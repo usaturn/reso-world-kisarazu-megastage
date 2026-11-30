@@ -8,7 +8,7 @@
       "components": [
         { "key": "${mesh}", "type": "FrooxEngine.BoxMesh", "fields": { "Size": "${size}" } },
         { "type": "FrooxEngine.MeshRenderer", "fields": { "Mesh": "$component:${mesh}", "Materials": ["${material}"] } },
-        { "type": "FrooxEngine.BoxCollider", "fields": { "Size": "${size}" } }
+        { "type": "FrooxEngine.BoxCollider", "fields": { "Size": "${size}", "CharacterCollider": true } }
       ]
     }
   },
