@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1",
+  "ownership": {"key": "world-resonite-acceptance-world-main"},
+  "slot": {"key": "root", "name": "resonite-acceptance-world", "parent": "Root"},
+  "components": []
+}
