@@ -2,7 +2,16 @@
 
 新しく開いたワールド（Resonite 2026.11.30.1384、ResoniteLink 0.13.1.0、セッション名 `Mega Stage`）のテンプレートの中身を取り除き、夜の会場向けに設定した記録。ワールドを作り直したときは、この記録の操作を同じ順で繰り返す。
 
-`resoloop` のコマンドには、すべて `--url` で接続先を明示する（セッションごとに URL が変わる）。ID（`Reso_...`）はこのセッションのもので、作り直すと変わる。作り直したときは、`resoloop hierarchy --depth 1 --summary --json` で名前と親から ID を引き直す。`resoloop slot delete` は変更を元に戻せないので、消す前に名前と親が下の表と同じことを確かめる。
+`resoloop` のコマンドには、すべて `--url` で接続先を明示する（セッションごとに URL が変わる）。ID（`Reso_...`）はこのセッションのもので、作り直すと変わる。作り直したときは、次のように引き直す。
+
+- Slot の ID: `resoloop hierarchy --depth 1 --summary --json --url <URL>` で名前と親から引く。この出力に Component の ID は出ない。
+- Slot の ID と、その Slot の Component の ID と型: `resoloop find --component FrooxEngine.Skybox --url <URL> --json`（型で探す）か、`resoloop find --name Skybox --exact --url <URL> --json`（名前で探す）。出力に Slot の `id`・`path` と、`components` の `id`・`type` が出る。
+- Slot の Component のメンバーと、その ID・値: `resoloop component list <SLOT の ID> --url <URL> --json`。
+- 複数の Slot の Component の ID をまとめて見る: `resoloop hierarchy --depth 2 --include-components --json --url <URL>`（出力は大きい）。
+
+ここに書いたコマンドは、2026-12-02 に実機で実行し、出力に Component の ID と型が出ることを確かめた。
+
+`resoloop slot delete` は変更を元に戻せないので、消す前に名前と親が下の表と同じことを確かめる。
 
 ## 消した Slot
 
@@ -42,13 +51,26 @@ resoloop component set Reso_424 GroundColor '{"r":0.02,"g":0.02,"b":0.04,"a":0.2
 
 ### 環境光（同じ Slot、`AmbientLightSH2` は `Reso_434`）
 
-`AmbientLight`（`SphericalHarmonicsL2<colorX>`）は直接書けない。`component set` は `VALUE_TYPE_UNSUPPORTED`（この型を v0.1 のコンバーターが扱わない）で失敗した。同じ Slot の `ValueCopy`（`Reso_46A`）が、`ReflectionProbeSH2`（`Reso_43A`）が skybox から作る値を `AmbientLight` へ写しているので、skybox を変えると環境光も暗くなる。直接は変えていない。
+`AmbientLight`（`SphericalHarmonicsL2<colorX>`）は直接書けない。ResoLoop 0.2.0・ResoniteLink 0.13.1.0 で、`component set` が `VALUE_TYPE_UNSUPPORTED` で失敗した。直接は変えていない。
+
+同じ Slot の部品が、有効な skybox の見た目から環境光を作っている（2026-12-02 14:30Z の `resoloop component inspect` の観測。ID はこのセッションのもの）。
+
+| 部品 | ID | つなぎ先 |
+|---|---|---|
+| `Skybox` | `Reso_420` | `Material` が `ProceduralSkyMaterial`（`Reso_424`） |
+| `ReferenceCopy` | `Reso_463` | `Skybox` の `Material` を、`ReferenceCast` の `Source` へ写す |
+| `ReferenceCast`（`IAssetProvider<Material>` から `IChangeable`） | `Reso_45C` | 材質を `IChangeable` にして、`ReflectionProbe` の `ChangesSources` の 2 つ目へ渡す |
+| `ReflectionProbe` | `Reso_43E` | `ProbeType` = `OnChanges`、`SkyboxOnly` = true、`ClearFlags` = `Skybox`、`Resolution` 64。`ChangesSources` は `Skybox`（`Reso_420`）と、`ReferenceCast` の `Target` |
+| `ReflectionProbeSH2` | `Reso_43A` | `Probe` が `ReflectionProbe`。自身の `AmbientLight` に、プローブから作った球面調和関数を出す（Order0Scale 1.5、Order1Scale 0.5、Order2Scale 0.5） |
+| `ValueCopy` | `Reso_46A` | `Source` が `ReflectionProbeSH2` の `AmbientLight`、`Target` が `AmbientLightSH2`（`Reso_434`）の `AmbientLight` |
+
+つまり、有効な skybox の見た目からプローブが描き直され、その球面調和関数が環境光になる。プローブが描き直すのは `ChangesSources` が変わったときなので、skybox の材質やその値を変えると環境光も変わる。`ReflectionProbeSH2` の 3 つのスケールは変えていない。
 
 | メンバー | 前 | 後（skybox の変更に追従） |
 |---|---|---|
 | AmbientLight の sh0 | r 0.478, g 0.636, b 0.838, a 1.5（Linear） | r 0.112, g 0.164, b 0.277, a 1.5（Linear） |
 
-`ReflectionProbeSH2`（Order0Scale 1.5、Order1Scale 0.5、Order2Scale 0.5）は変えていない。
+ブロックアウト後に Exposure を 1.2 にした後の `sh0` は、r 0.337, g 0.492, b 0.830, a 1.5（Linear。2026-12-02 14:30Z の観測）。
 
 ### スポーン（Slot `Root/SpawnArea`、`Reso_354`）
 
