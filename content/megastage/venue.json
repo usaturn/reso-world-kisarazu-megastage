@@ -29,9 +29,7 @@
           },
           "children": [
             {"$prototype": "material", "$with": {"key": "ground-mat", "name": "Ground", "color": [0.04, 0.04, 0.05, 1]}},
-            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.05, 0.06, 0.09, 1]}},
-            {"$prototype": "material", "$with": {"key": "truss-mat", "name": "Truss", "color": [0.6, 0.6, 0.62, 1]}},
-            {"$prototype": "material-emissive", "$with": {"key": "vision-mat", "name": "Vision", "color": [0.15, 0.2, 0.25, 1], "emissive": [0.05, 0.08, 0.12, 1]}}
+            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.05, 0.06, 0.09, 1]}}
           ]
         },
         {
@@ -247,24 +245,6 @@
               ]
             },
             {"$prototype": "pano", "$with": {"key": "pano-layers", "name": "Panorama layers", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
-          ]
-        },
-        {
-          "slot": {
-            "key": "truss",
-            "name": "Truss (blockout)"
-          },
-          "children": [
-            {"$prototype": "ring", "$with": {"key": "truss-frame", "name": "Frame", "material": "truss-mat", "y": 21.8, "height": 1.2, "mid": 19.25, "negMid": -19.25, "width": 1.5, "lengthOut": 40, "lengthIn": 37.0}}
-          ]
-        },
-        {
-          "slot": {
-            "key": "vision",
-            "name": "Center hung vision (blockout)"
-          },
-          "children": [
-            {"$prototype": "box", "$with": {"key": "vision-box", "name": "Vision", "material": "vision-mat", "position": [0, 26.8, 0], "size": [12, 8, 12]}}
           ]
         }
       ]

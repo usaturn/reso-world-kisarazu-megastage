@@ -1,0 +1,22 @@
+{
+  "include": [
+    "bundles/vision-frame-v1/fragment.json"
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "screens",
+        "name": "Screens"
+      },
+      "components": [
+        {
+          "key": "screens-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {"$prototype": "vision-frame", "$with": {"key": "vision", "name": "Center hung vision", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "assets": {
+    "truss-mesh_Truss_e97bd63e": {
+      "kind": "mesh",
+      "source": "megastage/bundles/truss-v1/mesh_Truss_e97bd63e.mesh.json"
+    }
+  },
+  "prototypes": {
+    "truss": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_Truss_e97bd63e",
+            "name": "Truss"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_Truss_e97bd63e",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:truss-mesh_Truss_e97bd63e"
+              }
+            },
+            {
+              "key": "${key}-renderer_Truss_e97bd63e",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_Truss_e97bd63e",
+                "Materials": [
+                  "$component:truss-mat_material_TrussAluminium_344b84d8"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "truss-providers",
+        "name": "truss-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "truss-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "truss-provider_mat_material_TrussAluminium_344b84d8",
+                "name": "mat_material_TrussAluminium_344b84d8"
+              },
+              "components": [
+                {
+                  "key": "truss-mat_material_TrussAluminium_344b84d8",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.8650420429846947,
+                      0.8703449433985444,
+                      0.8808250210902997,
+                      1.0
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 0.5999999940395355,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

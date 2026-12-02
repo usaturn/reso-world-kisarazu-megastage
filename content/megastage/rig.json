@@ -1,0 +1,55 @@
+{
+  "include": [
+    "bundles/movinghead-v2/fragment.json",
+    "bundles/truss-v1/fragment.json"
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "rig",
+        "name": "Rig"
+      },
+      "components": [
+        {
+          "key": "rig-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {"$prototype": "truss", "$with": {"key": "truss", "name": "Truss", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-0", "name": "MovingHead 0", "position": [-30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-1", "name": "MovingHead 1", "position": [-21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-2", "name": "MovingHead 2", "position": [-13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-3", "name": "MovingHead 3", "position": [-4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-4", "name": "MovingHead 4", "position": [4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-5", "name": "MovingHead 5", "position": [13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-6", "name": "MovingHead 6", "position": [21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-7", "name": "MovingHead 7", "position": [30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-8", "name": "MovingHead 8", "position": [35.0, 21.42, 30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-9", "name": "MovingHead 9", "position": [35.0, 21.42, 21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-10", "name": "MovingHead 10", "position": [35.0, 21.42, 13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-11", "name": "MovingHead 11", "position": [35.0, 21.42, 4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-12", "name": "MovingHead 12", "position": [35.0, 21.42, -4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-13", "name": "MovingHead 13", "position": [35.0, 21.42, -13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-14", "name": "MovingHead 14", "position": [35.0, 21.42, -21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-15", "name": "MovingHead 15", "position": [35.0, 21.42, -30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-16", "name": "MovingHead 16", "position": [30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-17", "name": "MovingHead 17", "position": [21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-18", "name": "MovingHead 18", "position": [13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-19", "name": "MovingHead 19", "position": [4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-20", "name": "MovingHead 20", "position": [-4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-21", "name": "MovingHead 21", "position": [-13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-22", "name": "MovingHead 22", "position": [-21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-23", "name": "MovingHead 23", "position": [-30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-24", "name": "MovingHead 24", "position": [-35.0, 21.42, -30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-25", "name": "MovingHead 25", "position": [-35.0, 21.42, -21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-26", "name": "MovingHead 26", "position": [-35.0, 21.42, -13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-27", "name": "MovingHead 27", "position": [-35.0, 21.42, -4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-28", "name": "MovingHead 28", "position": [-35.0, 21.42, 4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-29", "name": "MovingHead 29", "position": [-35.0, 21.42, 13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-30", "name": "MovingHead 30", "position": [-35.0, 21.42, 21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-31", "name": "MovingHead 31", "position": [-35.0, 21.42, 30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}}
+      ]
+    }
+  ]
+}

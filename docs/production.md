@@ -9,7 +9,7 @@
 方角は北 = +Z、東 = +X。会場の中心（ステージの中心）が原点で、ステージの床の上面は y = 1.8 m。
 
 - `content/megastage/stage.json`: 75 m x 75 m の床（歩ける）、低い柵（見た目）、高さ 2.5 m の見えない壁（衝突だけ）、バリケード帯（見た目）。
-- `content/megastage/venue.json`: 灰色の箱による仮の会場。アリーナの観客の範囲、下段スタンド、上段スタンド、屋根の縁（r 170 m）、トラスとセンターハングビジョンの仮の箱、遠景の欠けを見る目印の板（r 170 m は赤、r 600 m は青）。これはブロックアウトの時点の構成で、灰色の箱のうち観客の範囲と下段スタンドは[近景の観客と下段スタンド](#近景の観客と下段スタンド)、上段スタンド・屋根の縁・目印の板は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)で、本制作の版に置き換えて消した。
+- `content/megastage/venue.json`: 灰色の箱による仮の会場。アリーナの観客の範囲、下段スタンド、上段スタンド、屋根の縁（r 170 m）、トラスとセンターハングビジョンの仮の箱、遠景の欠けを見る目印の板（r 170 m は赤、r 600 m は青）。これはブロックアウトの時点の構成で、灰色の箱のうち観客の範囲と下段スタンドは[近景の観客と下段スタンド](#近景の観客と下段スタンド)、上段スタンド・屋根の縁・目印の板は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)で、本制作の版に置き換えて消した。トラスとビジョンの仮の箱は、[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)で置き換えて消した。
 - 撮影のカメラは `content/main.json` の `cameras`（`center`・`edge-*`・`corner-*`・`overhead`）。撮影は `resoloop capture content/main.json --camera <名前> --output artifacts/blockout-<名前>.jpg`。
 - 実機の反映は AW の `.agents/scripts/studio_worktree.py run`（`--mode diff|apply`）だけで行う。新しい所有キーの初回の apply の前に `bind-state --initial` を使う。
 
@@ -312,7 +312,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 ### 使われなくなったもの
 
-- `content/main.json` の prototype `board` は、目印の板を消したので使われなくなった（残してある）。`ring` は `truss-frame` が使う
+- `content/main.json` の prototype `board` は、目印の板を消したので使われなくなった（残してある）。`ring` も、`truss-frame`（トラスの仮の箱）を消したので今は使われていない（残してある）
 
 ### 資源
 
@@ -409,7 +409,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
   - 傾きの軸は、首振りの軸よりレンズの側（−Z）に 13.1 mm ずれている。Meshy の形に合わせたためで、首を振るとヘッドの中心が半径 13 mm の円を描く。見た目にはほぼ分からない
 - 回転 0 のレンズの向き: 前面の縁の面の法線が [−0.00337, 0.23963, −0.97086]（ほぼ −Z で、仰角 13.9°）。レンズは水平より 13.9° 上を向いている。水平にするなら `head-rotation` = [−0.12070, 0, 0, 0.99269]（φ = −13.9°）
 - 傾きの範囲: `head-rotation` の φ は **−55°〜+80°**（レンズの仰角では −41.1°〜+93.9°）。部品が当たらない範囲は −58°〜+85° で、端の 3° と 5° を余裕として外した。端での最小のすき間は、−55° で 25.4 mm、+80° で 22.9 mm。首振り（β）は全周で台座に当たらない。ヘッドの最低点は、φ −55°〜+80° で 0.281 m（首の切り口 0.230 m より 5.1 cm 上）、当たらない範囲 −58°〜+85° で 0.268 m（3.8 cm 上。summary の `head_lowest_in_free_range`）。高さは root からの値
-- `props.json` の行の形は、`content/megastage/props.json` の試作の 3 行（下の「試作の配置とカメラ」）を見る。含める断片は `bundles/movinghead-v2/fragment.json`。`$prototype` は `movinghead` で、`$with` には `key`・`name`・`position`・`rotation`（root の位置と向き）と `yoke-rotation`・`head-rotation` の 6 つを渡す
+- 行の形は、`content/megastage/rig.json` のムービングライト 32 行を見る（試作の 3 行は消した。下の「試作の配置とカメラ」）。含める断片は `bundles/movinghead-v2/fragment.json`。`$prototype` は `movinghead` で、`$with` には `key`・`name`・`position`・`rotation`（root の位置と向き）と `yoke-rotation`・`head-rotation` の 6 つを渡す
 
 ### 試作の配置とカメラ
 
@@ -428,6 +428,8 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | `front` | (x, 2.7, 32.5)（試作の 2 m 手前、−Z の側） | レンズの側（回転 0 でレンズは −Z を向く） |
 | `diag` | (x + 1.2, 3.0, 33.3)（斜め上） | 斜め上から、ヨークとヘッドの重なり |
 | `back` | (x, 2.9, 36.5)（試作の 2 m 後ろ。壁の内側の面 37.2 m の内側） | ヘッドの後ろの開いた部分 |
+
+試作の 3 台とカメラ 9 つは、`props-rig` で消した。本配置は[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)。
 
 ### 反映と撮影
 
@@ -467,13 +469,13 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 ### 後の子に持ち越すこと
 
 - **レンズを真下に向けられない**: 傾きの範囲はレンズの仰角で −41°〜+94°。下向きの演出や、トラスへ逆さに吊る配置では、root の `rotation` で器具ごと逆さにして使う。そのとき φ の上下の意味が入れ替わる。範囲は `props-rig`・`show-lighting` で決める
-- **回転は宣言で持つ**: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` が 32 台を置く前に、`show-lighting` の設計で引数の形を決める
+- **回転は宣言で持つ**: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` は、駆動用の Slot を挟まずに `$with` の形のまま 32 台を置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「後の子が使う名前」）。`show-lighting` が駆動用の Slot を挟むときは、`rig.json` の 32 行を書き直す
 - **32 台の負荷**: 1 台 20,751 三角形・draw section 3。32 台で約 66 万三角形・96 の描画単位になる。`props-rig` で負荷を測る
 - **ヘッドの後ろの開いた部分**: `props-rig` の撮影（トラスの上空約 20 m）で目立てば、Meshy で作り直す（`movinghead` の作り直しの残り 2 回）
 
 ## ステージの機材（Meshy、`<id>-v1`）
 
-ステージのまわりに置く機材 12 件を Meshy で作り、1 件ずつ bundle `content/megastage/bundles/<id>-v1/` に書き出して断片にした（`<id>` は `assets/meshy/models.json` の `id`）。どれも 1 つにつながった mesh のままで、部品に分けていない。ワールドにはまだ置いていない（配置は子キー `props-rig`）。実機（Resonite）では見ておらず、見た目は Blender の描画だけで確かめた。
+ステージのまわりに置く機材 12 件を Meshy で作り、1 件ずつ bundle `content/megastage/bundles/<id>-v1/` に書き出して断片にした（`<id>` は `assets/meshy/models.json` の `id`）。どれも 1 つにつながった mesh のままで、部品に分けていない。ワールドには子キー `props-rig` で置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)）。実機（Resonite）では見ておらず、見た目は Blender の描画だけで確かめた。
 
 ### 機材の一覧と消費
 
@@ -709,7 +711,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 
 ### 後の子に持ち越すこと
 
-- **配置（`props-rig`）**: 12 件ともまだ置いていない。含める断片と `$prototype` の行の形は上の「後の子が使う名前と値」。正面が −Z でない `line-array`・`mic-stand`・`fog-machine`（どれも −X）は、root の `rotation` で回す。`line-array` は吊る機材で、原点が底面の中心にあるので、吊る高さは上端（原点から 3.6 m 上）から決める
+- **配置（`props-rig`）**: 12 件とも置いた（61 台。[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)）。含める断片と `$prototype` の行の形は上の「後の子が使う名前と値」。正面が −Z でない `line-array`・`mic-stand`・`fog-machine`（どれも −X）は、root の `rotation` で回す。`line-array` は吊る機材で、原点が底面の中心にあるので、吊る高さは上端（原点から 3.6 m 上）から決める
 - **寸法の警告**: 9 件で幅・奥行きが `size_m` から 10% を超えて外れ、そのまま受け入れた（上の表）。大きく外れるのは `holo-projector`（直径約 2.1 m、目標の約 2 倍）、`spark-machine`（約 0.19 m 四方、目標の約半分）、`flame-unit`（目標の 0.55〜0.61 倍）。高さは `size_m` のとおりで、形の崩れではなく縦横の比の違い。置いてみて大きさが合わなければ、`--size` の高さを変えて取り込み直す（`blender/meshy_import.py` は高さから全体の倍率を決める）
 - **操作卓（`show-panel`）**: UIX のパネルは、上の「操作卓の操作面」の操作面か画面の面に合わせて置く。実寸の幅は 1.49 m で、目標の 1.8 m より 17% 狭い
 - **テクスチャの文字・表記**: `mixing-console` の実在のメーカーのロゴと機種名に読める表記は、上の「作り方」の手順 2 で塗って消した（Meshy は使っていない）。`mixing-console` のテクスチャのほかの場所と、ほかの 11 件には、実在の名称と読める文字は見つからなかった。これから実在の名称と読めるもの（実機の照明の下で見えてくるものを含む）が見つかれば、テクスチャを描き直す（Meshy は使わない）。塗った所（画面の上の帯の左右の端）は、base color だけでなく normal と roughness も単色なので、照明の下で四角い跡が見えれば、周りの模様を写して描き直す
@@ -717,3 +719,178 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 - **細かい形の乱れ**: `flame-unit` の小さな突起と法線の折れ目、`subwoofer` のウーファーの縁、`stage-monitor` の底の 5〜6 mm の浮き。`props-rig` の撮影で目立つかを確かめる
 - **負荷**: 12 件を 1 台ずつ置くと、三角形 122,857・draw section 12・テクスチャ約 240 MiB。台数を増やすと三角形が増える（テクスチャは増えない）。`props-rig` で台数を決めて負荷を測る
 - **材質の見え方**: 12 件とも `Metallic` 1.0・`Smoothness` 1.0 にマップを掛けた材質で、ムービングライトと同じ形。実機の照明（子キー `show-lighting`）の下での見え方はまだ見ていない
+
+## トラス・ビジョンの枠と機材の配置（props-rig）
+
+ステージの外周の上空にトラスを組み、32 台のムービングライトを吊り、中央の上空にビジョンの枠を置き、機材 61 台を並べた。トラスとビジョンの枠は Blender で作り（`blender/truss.py`・`blender/vision_frame.py`）、bundle `truss-v1`・`vision-frame-v1` に書き出した。どちらも頂点が世界座標で、原点が会場の中心なので、`position` は [0, 0, 0]、`rotation` は [0, 0, 0, 1] を渡す。宣言は `content/megastage/rig.json`（トラスとムービングライト）・`screens.json`（ビジョンの枠）・`props.json`（機材）に置いた。`venue.json` の仮の箱（`truss`・`vision` と材質 2 つ）は取り除いた。方角は北 = +Z、東 = +X、ステージの床の上面は y = 1.8 m（Resonite の座標。Blender では y と z が入れ替わる）。
+
+### トラスの寸法
+
+- 中心線は x・z = ±35.0 m（辺 70 m）の四角、中心線の高さ y = 21.8 m（床の上 20 m）。断面は 0.76 m 角で、辺ごとに 69 パネル（1 パネル 1.0023 m、クリアスパン ±34.58 m）。弦は 8 角、筋交いと横材は 6 角の管
+- 下の水平の弦の下面は、4 辺とも y = **21.42** m。ムービングライトの root の高さに使う
+- 四隅のタワーの中心は (±35.0, ±35.0)。床（台座板の底 y = 1.80、上面 1.84）から角ブロックの下面（y = 21.42）まで、1 本あたり 20 パネル（1 パネル 0.979 m）。台座板は 1.0 × 1.0 × 0.04 m
+- 角ブロックは、タワーと 2 方向の辺が交わる所を覆う 0.84 × 0.84 m の箱で、高さは y = 21.42〜22.18。トラスの全体の範囲は x・z が ±35.5 m、y が 1.8〜22.18 m
+- 台座板と角ブロックはタワーの外側に張り出すが、壁の内側の面（±37.2 m）の内側に収まる。ブロックアウトの 40 m 四方の仮の箱は使わなかった（ステージの外周に合わせた）
+
+### ビジョンの枠の寸法
+
+- 中心 (0, 26.8, 0)。外形は平面 12.0 × 12.0 m、高さ 7.2 m（y = 23.2〜30.4）。上面に吊り金具が 4 つあり（(±4.5, ±4.5)、y = 30.4〜30.7）、吊りのケーブルは付けていない（宙に浮く）。トラス（y = 21.8）より高いので、トラスから吊れない
+- 4 面に 16:9 の開口 11.2 × 6.3 m（高さ y = 23.65〜29.95、横は中心から ±5.6 m）。ふちは上下 0.45 m・左右 0.4 m、開口の奥行きは 0.30 m。上下の面はふさいである
+- 開口の奥に暗い裏板（材質 `VisionBack`）。裏板は各面で ±5.70 m の位置にある
+- 画面の板の場所（`show-screens` が使う）。裏板より 0.10 m 手前の ±5.80 m に、11.2 × 6.3 m の板を置く。枠の頂点はこの面の手前に何も無い（障害の頂点は 0）。座標は Resonite の座標
+
+| 面 | 画面の板の中心 | 法線（板が向く方向） | 外から見て右の向き |
+|---|---|---|---|
+| 北 | (0, 26.8, +5.80) | (0, 0, +1) | −x |
+| 東 | (+5.80, 26.8, 0) | (+1, 0, 0) | +z |
+| 南 | (0, 26.8, −5.80) | (0, 0, −1) | +x |
+| 西 | (−5.80, 26.8, 0) | (−1, 0, 0) | −z |
+
+- 右の向きの符号を取り違えると、映像が左右反転する。板は ±5.70（裏板）と ±6.00（ふちの面）の間のどこに置いてもよい（開口の中に頂点は無い）。ふちの面に近づけるほど、ステージの上から見たときに、開口の下の縁に隠れる下の帯が減る。±5.80 に置くと、目の高さ 3.4 m で、面から水平に 4 m の所では下の約 1.0 m、10 m で約 0.4 m、30 m で約 0.14 m が隠れる（計算値）
+
+### 作り直し方（トラスとビジョンの枠の bundle）
+
+どちらも `blender/<名前>.py` が `.blend` を作り、書き出して断片にする。studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。prefix で、後の子が見る key（`truss-providers`・`vision-frame-providers`・材質の key）が決まる。
+
+1. `resoloop blender run blender/truss.py --arg=--output --arg=blender/local/truss.blend --json`
+2. `resoloop blender export blender/local/truss.blend --output content/megastage/bundles/truss-v1 --name Truss --parent KisarazuMegaStage --collection Truss --json`
+3. `resoloop blender run blender/vision_frame.py --arg=--output --arg=blender/local/vision_frame.blend --json`
+4. `resoloop blender export blender/local/vision_frame.blend --output content/megastage/bundles/vision-frame-v1 --name VisionFrame --parent KisarazuMegaStage --collection VisionFrame --json`
+5. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）:
+   - `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/truss-v1 --prefix truss --prototype --relative-report`
+   - `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v1 --prefix vision-frame --prototype --relative-report`
+6. `resoloop validate content/megastage/bundles/<bundle>/model.apply.json --json` が `ok: true`。絶対パスの grep（上の「`report.json` の絶対パス」）と、50 MB を超えるファイルが無いことの確認
+
+書き出し先は新しいディレクトリでなければならない。書き出し直すときは、古い bundle を `gomi` で消してから行う。
+
+### 後の子が使う名前
+
+`rig.json`・`screens.json`・`props.json` の key。`show-lighting`・`show-screens`・`show-panel` が使う。
+
+| もの | key | 備考 |
+|---|---|---|
+| 全体の Slot | `rig`（名前 `Rig`）・`screens`（`Screens`）・`props`（`Props`） | それぞれ `FrooxEngine.ObjectRoot` を付けた（Component の key は `rig-root`・`screens-root`・`props-root`） |
+| トラス | `truss`（名前 `Truss`） | prototype `truss`。prototype の root にも ObjectRoot（`truss-root`）。材質は `truss-providers` に 1 組 |
+| ビジョンの枠 | `vision`（名前 `Center hung vision`） | prototype `vision-frame`。root の ObjectRoot は `vision-root`。材質は `vision-frame-providers` |
+| ムービングライト | `movinghead-<i>`（`i` は 0〜31。名前 `MovingHead <i>`） | 部品の Slot は `movinghead-<i>-Base`・`-Yoke`・`-Head`。`yoke-rotation`・`head-rotation` は 32 台とも `rig.json` の行で渡している |
+| 機材 | 下の「配置の表」の key | 各機材の root に ObjectRoot（`<key>-root`）があり、その下に mesh の Slot が 1 つ |
+| 操作卓 | `console` | prototype `mixing-console` |
+
+- 番号の付け方: 北の辺の西端が 0 で、上から見て時計回り（北 → 東 → 南 → 西）。各辺 8 台で、辺の中心から ±4.375・±13.125・±21.875・±30.625 m（間隔 8.75 m。角のタワーから 4.4 m 離す）
+  - 北（`movinghead-0`〜`-7`）: z = +35.0、x は −30.625 から +30.625 へ
+  - 東（`-8`〜`-15`）: x = +35.0、z は +30.625 から −30.625 へ
+  - 南（`-16`〜`-23`）: z = −35.0、x は +30.625 から −30.625 へ
+  - 西（`-24`〜`-31`）: x = −35.0、z は −30.625 から +30.625 へ
+- 逆さに吊る回転: root の高さは y = 21.42（下の弦の下面）。root の回転は、辺ごとの yaw に Z 軸まわり 180° を掛けた値。内側（ステージの中心）へ向くように、辺ごとに次の値にした
+
+  | 辺 | root の `rotation` |
+  |---|---|
+  | 北 | [0, 0, 1, 0] |
+  | 東 | [0.70710678, 0, 0.70710678, 0] |
+  | 南 | [1, 0, 0, 0] |
+  | 西 | [−0.70710678, 0, 0.70710678, 0] |
+
+- `yoke-rotation` は [0, 0, 0, 1]（β = 0）、`head-rotation` は φ = +31°（[0.26723838, 0, 0, 0.96363045]）。ヘッドの局所の座標ではレンズが 44.9° 上がり、逆さにすると水平から 44.9° 下を向く。32 台のレンズの向きを四元数で計算し、すべて辺に垂直に内側で、水平から 44.9° 下になることを確かめた。`movinghead-3` 1 台は、司令塔が一時的なカメラ 2 つ（宣言には残していない）で近くから撮り、逆さに吊られ、台座が下の弦の下に付き、レンズが内側の下を向くことを画像でも確かめた（下の「撮影の所見」）
+- 逆さにしたことで、`show-lighting` が使う回転の意味が変わる。`yoke-rotation` の β は、上から見て反時計回りになる（逆さにする前は時計回り）。`head-rotation` の φ > 0 はレンズを下げる（φ の範囲は −55°〜+80° のまま。上の「ムービングライトの部品（movinghead-v2）」）。駆動用の Slot は挟んでいない（`$with` の値で渡す形のまま）
+
+### 操作卓
+
+- key `console`。位置 (−31.0, 1.8, −31.0)（ステージの南西の角）、yaw 45°（[0, 0.38268343, 0, 0.92387953]）。操作する人は南西の角の側に立ち、ステージの中心（北東）を向く
+- 局所の座標（上の「ステージの機材（Meshy、`<id>-v1`）」の「操作卓の操作面」）から世界の座標へは、(x, y, z) を (−31.0 + 0.70711 x + 0.70711 z, 1.8 + y, −31.0 − 0.70711 x + 0.70711 z) に直す。法線などの向きは、同じ式の位置の分を除く。次の値は、この式で直した計算値で、実機では測っていない（`show-panel` が使う）
+
+| 面 | 中心 | 法線 | 補足 |
+|---|---|---|---|
+| 操作面 | (−31.113, 2.640, −31.113) | (−0.123, 0.985, −0.123) | 手前の縁の中心 (−31.259, 2.601, −31.259)、奥の縁の中心 (−30.969, 2.673, −30.969)。幅は ±0.69 m で、横の向きは (0.70711, 0, −0.70711) |
+| 画面の面 | (−30.901, 2.770, −30.901) | (−0.534, 0.655, −0.534) | 面は水平から約 49° 傾き、法線は水平から約 41° 上を向く。横の幅は ±0.69 m、横の向きは操作面と同じ |
+
+### 配置の表
+
+機材ごとの台数・位置の決め方・向き。位置は Resonite の座標。向きは root の yaw で、機材の正面（「後の子が使う名前と値」の表）が指す方向を決めた。値は `content/megastage/props.json` の行にある。
+
+| 機材（prototype） | 台数 | 位置の決め方 | 向き |
+|---|---|---|---|
+| `line-array` | 4 | 各辺の中点、トラスの下（root の y = 17.82。上端が 21.42）。上端の吊り具が外側の下の弦の真下に来るよう、会場の中心から辺に垂直に 34.91 m（辺の中心線 35.0 m の 0.09 m 内側）に置く。key `line-array-<n・e・s・w>` | 網の面（−X）が外向き |
+| `subwoofer` | 16 | 各辺 4 台。アリーナの床（y = 0）で、ステージの台の外（会場の中心から辺に垂直に 37.9 m で、ステージの縁の 0.4 m 外。辺に沿って ±5・±15 m）。key `subwoofer-<辺>-<0〜3>` | 前面が外向き |
+| `flame-unit` | 8 | 各辺 2 台。縁から 0.7 m 内側（会場の中心から辺に垂直に 36.8 m。辺に沿って ±24 m）。key `flame-unit-<辺>-<0・1>` | 操作面（−Z の面）が内側 |
+| `co2-jet` | 8 | 同上（辺に沿って ±16 m）。key `co2-jet-<辺>-<0・1>` | 操作面が内側 |
+| `spark-machine` | 8 | 同上（辺に沿って ±8 m）。key `spark-machine-<辺>-<0・1>` | 操作面が内側 |
+| `fog-machine` | 4 | 四隅 (±33, 1.8, ±33)。ただし `fog-machine-sw` は、操作卓（南西の角）の後ろに並んで噴出口が操作する人の側を向くのを避け、西の辺の (−33.0, 1.8, −27.0) に置く。key `fog-machine-<ne・se・sw・nw>` | 噴出口（−X）が中心へ。`fog-machine-sw` は (33, 27) の向きへ、yaw 140.71°（[0, 0.94179544, 0, 0.33618648]） |
+| `security-drone` | 4 | (±40, 14, ±40)。スポーンの円（中心、半径 4 m）と角のカメラを避ける。key `security-drone-<ne・se・sw・nw>` | カメラ（−Z）が中心へ |
+| `broadcast-camera` | 4 | ステージの縁から 4.5 m 内側（会場の中心から辺に垂直に 33.0 m。演出機の列から 3.8 m 内側）、辺に沿って 5 m ずらす。key `broadcast-camera-<n・e・s・w>` | レンズ（−Z）が中心へ |
+| `mixing-console` | 1 | (−31.0, 1.8, −31.0)。key `console` | 操作面が南西、yaw 45° |
+| `mic-stand` | 1 | (0, 1.8, 6.0)。key `mic-stand` | 頭（−X）が南を向く。歌う人が北を向く |
+| `stage-monitor` | 2 | マイクの北 (±0.9, 1.8, 7.3)。key `stage-monitor-<w・e>` | 網の斜面が南（演者の側） |
+| `holo-projector` | 1 | (0, 1.8, −12.0)。key `holo-projector` | 決まった正面は無い（円形） |
+| 合計 | 61 | | |
+
+- 台数は負荷（三角形）を見て抑えた。位置と向きは、機材の正面の向きを計算で確かめた値を、そのまま `props.json` に写した
+
+### カメラ
+
+- 消した 9 つ: `closeup-sample-<pose>-<view>`（`pose` は `rest`・`up`・`down`、`view` は `front`・`diag`・`back`）。試作の 3 台（`movinghead-sample-*`）も `props.json` から消した
+- 足した 4 つ（`fieldOfView` 75、1280 × 720。位置、狙い）:
+  - `rig-view-arena-s`: (0, 1.6, −62)、(0, 16, 0)。南のアリーナの目の高さから、南の辺のトラス・ムービングライト・ラインアレイ・ビジョン
+  - `rig-view-stage`: (0, 3.4, −20)、(0, 21, 20)。ステージの上から、北の辺のトラスとビジョンの下面
+  - `rig-view-console`: (−33.2, 3.3, −33.2)、(−31.0, 2.5, −31.0)。操作する人の側から操作卓
+  - `rig-view-corner-sw`: (−20, 3.4, −20)、(−35, 12, −35)。ステージの上から南西の角のタワーとトラス
+- 撮影の `center`・`edge-*`・`corner-*`・`overhead` は変えていない。`edge-*`・`corner-*` は外向きで、トラスは写らない（ステージの縁の目の高さから外を向く）
+
+### 反映と撮影
+
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`）は、変更 957 件: 作成 948（asset 50・Slot 333・Component 565）、移動 2、削除 7。変更がない（no-op）ものは 319。すべて `KisarazuMegaStage` の下と asset で、`Root`・ユーザー・システムの Slot、`Root/Skybox`、`Stage` の下、`Venue` のほかの下は出なかった
+  - 移動 2: 仮の箱の Slot の key `truss`・`vision` が、同じ key の本物（`Rig/Truss`・`Screens/Center hung vision`）として `Venue` の下から移った
+  - 削除 7: `Venue` の下の仮の箱 2 つの中身（`Truss (blockout)/Frame`・`Center hung vision (blockout)/Vision`）、材質 2 つ（`Venue/Palette/Truss`・`Venue/Palette/Vision`）、試作の 3 台（`Props/MovingHead (sample, rest・up・down)`）
+- apply（`--prune --yes`）は、Slot 333・Component 565 を作り、2 つを移動し、Slot 7 を消し、asset 50 を取り込んだ（asset 59 は変更なし）。apply の後の diff は 0 件
+- 一時的な照明を **使った**。夜の環境光だけでは、機材・トラス・ビジョンの枠がほぼ黒で、形を判断できなかった（照明を使う前の 14 枚で確かめた）。宣言の中（`rig` の下）に Slot `rig-capture-light`（名前 `Capture light (temporary)`）と `FrooxEngine.Light`（`LightType` = `Directional`、`ShadowType` = `None`、`Intensity` = 1、白）を置き、Slot の回転は X 軸まわり 70° の下向き（[0.5735764, 0, 0, 0.81915204]）にした。型とメンバーは Reflection（`type query`）で確かめた。照明を置いた後に diff は作成 2（Slot と Component）で、apply の後は 0 件。14 のカメラすべてをこの照明で撮り直し、環境光だけの画像を上書きした。撮影の後に宣言から取り除き、`--prune` で Slot を 1 つ消して、diff が 0 件に戻ったことを確かめた。照明は `show-lighting` の担当なので、残していない
+- 画像は `artifacts/props-rig-<カメラ>.jpg`（14 枚。Git の追跡外）。以下の所見は照明付きの画像による
+
+撮影の所見:
+
+- `overhead`: トラスの四角が、ステージの縁に沿って細い線として写る。中央に 12 m 四方のビジョンの枠（上面と吊り金具）。観客・看板・ステージは壊れていない
+- `rig-view-arena-s`: 南の辺のトラスと両端のタワーが写り、トラスの下にムービングライトが等間隔で並ぶ。中央の下の弦の下にラインアレイ。ビジョンの枠（黒い箱）はラインアレイより奥（ステージの中心）にあり、画面の上では下に写る。ムービングライトは、下の弦の下にぶら下がって見える
+- `rig-view-stage`: 北の辺のトラスにムービングライトが 8 台並ぶ。ビジョンの枠は下面が黒く、上に開口の銀色のふちと灰色の裏板が見える。足元にホログラム投影機が写り、床に埋まらない。スポーンの円のすぐ北（z 6〜7.3 m）に、マイクスタンドとモニターが小さく写る。右の観客席の上にドローンが写る
+- `center`: マイクスタンド（頭は水平）とその北に網の板が 2 枚（`stage-monitor`）。北の辺のトラスに 8 台のムービングライトと、中央にラインアレイ。両端のタワーは壊れず、看板も写る。モニターの網は粗い凹凸で、平らな網には見えない（既知の問題で、持ち越しに書いた）
+- `rig-view-console`: 操作卓が南西の角のステージ上に写り、画面とフェーダーの面がカメラ（南西の側）を向く。ほかの物と重ならない。左右の端に中継カメラの三脚が写る
+- `rig-view-corner-sw`: 南西のタワーが縦に立ち、角から 2 本の辺のトラスが伸びる。ムービングライトの小さな影が辺に並ぶ。床には、中央に後ろから見た操作卓、その右に小さくフォグマシン、左右に中継カメラの三脚が写る
+- `edge-*`・`corner-*`: カメラが外向きなので、観客・パノラマ・看板だけが写る。壊れていない。トラス・機材・操作卓は写らない（`corner-*` が操作卓やトラスを写すことを求めた Issue の観察できる結果は、`rig-view-*` で満たした）
+- ムービングライトの向き（逆さに吊られ、内側の下を向くか）: 14 のカメラの画像では、1 台が数十 px で読み取れない。司令塔が、宣言に残さない一時的なカメラ 2 つ（正面と横、`artifacts/props-rig-tmp-mh-front.jpg`・`-side.jpg`。Git の追跡外）で `movinghead-3` を近くから撮った。台座が上で下の弦の下に付き、ヘッドがぶら下がってレンズが内側の下を向く。ほかの 31 台は計算だけ（上の「逆さに吊る回転」）
+- 最終レビューの後の更新: `fog-machine-sw` を (−33.0, 1.8, −27.0) へ動かし、ラインアレイ 4 台を辺に垂直に 0.09 m 内側（34.91 m）へ寄せた。反映前の diff は更新 5（Slot 5 つ）だけで、apply の後は 0 件。同じ一時的な照明で `rig-view-console`・`rig-view-corner-sw`・`rig-view-arena-s` を撮り直した（`artifacts/props-rig-fix-<カメラ>.jpg`）。フォグマシンは操作卓の後ろから外れて左（西）の床に独立して写り、ほかの物と重ならない。ラインアレイは下の弦の下に吊られて見える。照明は撮影の後に取り除き、diff は 0 件に戻した
+- 機材の位置の誤りは見つからなかった。浮く・埋まる物は、写った範囲では見えなかった（数 cm の差は見えない）
+
+### 資源
+
+三角形・頂点などは `report.json` の値。
+
+| 種類 | 台数 | 1 台の三角形 | 合計の三角形 | 1 台の頂点 | 合計の頂点 | draw section（1 台） | テクスチャ |
+|---|---|---|---|---|---|---|---|
+| `truss` | 1 | 36,960 | 36,960 | 42,096 | 42,096 | 1 | なし。材質 1（`PBS_Metallic`、Metallic 1.0・Smoothness 0.6） |
+| `vision-frame` | 1 | 116 | 116 | 232 | 232 | 2 | なし。材質 2（`VisionFrame`・`VisionBack`） |
+| `movinghead` | 32 | 20,751 | 664,032 | 33,376 | 1,068,032 | 3 | 3 枚（1024 × 1024）を共有。約 16.0 MiB |
+| `line-array` | 4 | 19,522 | 78,088 | 39,212 | 156,848 | 1 | 約 16.0 MiB（共有） |
+| `subwoofer` | 16 | 2,902 | 46,432 | 5,952 | 95,232 | 1 | 約 16.0 MiB（共有） |
+| `flame-unit` | 8 | 5,693 | 45,544 | 11,801 | 94,408 | 1 | 約 16.0 MiB（共有） |
+| `co2-jet` | 8 | 5,820 | 46,560 | 9,743 | 77,944 | 1 | 約 16.0 MiB（共有） |
+| `spark-machine` | 8 | 4,299 | 34,392 | 8,718 | 69,744 | 1 | 約 16.0 MiB（共有） |
+| `fog-machine` | 4 | 4,656 | 18,624 | 9,106 | 36,424 | 1 | 約 16.0 MiB（共有） |
+| `security-drone` | 4 | 14,817 | 59,268 | 20,531 | 82,124 | 1 | 約 16.0 MiB（共有） |
+| `broadcast-camera` | 4 | 15,030 | 60,120 | 28,770 | 115,080 | 1 | 約 16.0 MiB（共有） |
+| `mixing-console` | 1 | 26,909 | 26,909 | 42,755 | 42,755 | 1 | 約 64.0 MiB（2048 × 2048） |
+| `mic-stand` | 1 | 6,027 | 6,027 | 7,372 | 7,372 | 1 | 約 16.0 MiB（共有） |
+| `stage-monitor` | 2 | 5,973 | 11,946 | 8,038 | 16,076 | 1 | 約 16.0 MiB（共有） |
+| `holo-projector` | 1 | 11,209 | 11,209 | 16,263 | 16,263 | 1 | 約 16.0 MiB（共有） |
+| 合計 | 95 | | 1,146,227 | | 1,920,630 | 160 | 約 256.0 MiB |
+
+- 材質は 16 種類（トラス 1・ビジョンの枠 2・ムービングライト 1・機材 12。種類ごとに共有するので台数では増えない）
+- 合計の内訳: ムービングライト 664,032、機材 61 台 445,119、トラス 36,960、ビジョンの枠 116。頂点は、ムービングライト 1,068,032、機材 61 台 810,270、トラス 42,096、ビジョンの枠 232。draw section は、ムービングライト 96・機材 61・トラス 1・ビジョンの枠 2
+- テクスチャのメモリは、種類ごとに共有するので台数で増えない。ムービングライト 16.0 MiB と機材 12 種類 240.0 MiB（1024 × 1024 は 1 種類 16.0 MiB が 11 種類、`mixing-console` の 2048 × 2048 は 64.0 MiB）の合計で、約 256.0 MiB（RGBA8、ミップ込み。幅 × 高さ × 4 バイト × 4/3 で数えた）
+- 上の三角形はこの節で置いたものの合計。観客・パノラマ・スタンドなど、ほかの物は含まない
+- 宣言の上限（`limits`）は変えていない。`resoloop validate` は上限を上げずに通った
+
+### 後の子に持ち越すこと
+
+- **`beam-<i>`（`show-lighting`）**: 光の筋とライトの回転の駆動。`movinghead-<i>` の下の `Head` に付ける。`yoke-rotation`・`head-rotation` は宣言で持つ値なので、apply のたびに戻る。駆動する回転との関係は、上の「ムービングライトの部品（movinghead-v2）」の「回転は宣言で持つ」
+- **画面の板（`show-screens`）**: 上の「ビジョンの枠の寸法」の表の中心と法線に、11.2 × 6.3 m の板を置く。枠だけを置いたので、画面は無い
+- **操作パネル（`show-panel`）**: key `console` の上の操作面か画面の面（上の「操作卓」の表）
+- **機材の見た目**: `stage-monitor` の網は、撮影でも粗い凹凸のまま（平らに見えない）。`holo-projector` は直径約 2.1 m で、`size_m` の約 2 倍。`rig-view-stage` では足元に大きく写るが、形は崩れていない。ムービングライトのヘッドの後ろの開いた部分は、画像の大きさでは見えなかった
+- **ムービングライトの向き**: 1 台（`movinghead-3`）は近くから撮って確かめ済み。`show-lighting` で光の筋を付けたときに、光が内側の下へ向くかを見る
+- **負荷**: 三角形 約 115 万・draw section 160・テクスチャ約 256 MiB（この節の物だけ）。実機の人数と環境での負荷はまだ測っていない。ムービングライトが三角形の約 58%（664,032）を占め、いつも 15 m 以上離れて見えるので、負荷を測るときの候補として、1 台 5,000 三角形程度に減らす案がある（`show-lighting` か `finish`）
