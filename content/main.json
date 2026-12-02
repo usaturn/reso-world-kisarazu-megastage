@@ -8,7 +8,8 @@
     "megastage/venue.json",
     "megastage/props.json",
     "megastage/rig.json",
-    "megastage/screens.json"
+    "megastage/screens.json",
+    "megastage/show.json"
   ],
   "prototypes": {
     "material": {
