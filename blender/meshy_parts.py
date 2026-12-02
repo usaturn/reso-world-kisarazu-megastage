@@ -1,0 +1,506 @@
+"""Split an imported Meshy moving head into Base, Yoke and Head with pivots at their origins.
+
+Input is the .blend written by blender/meshy_import.py (one mesh object, one material and the
+four packed PNG maps). The mesh is cut with planes perpendicular to the rotation axes:
+
+- pan cut: the horizontal plane z = --pan-cut through the neck between the base and the yoke;
+- tilt cuts: the planes x = +/- --tilt-cut through the hubs between the yoke arms and the head.
+  Only faces whose vertices all lie above z = --tilt-above are cut, so the yoke crossbar under
+  the head stays whole.
+
+Coordinates are Blender metres (Resonite (x, y, z) = Blender (x, z, y)). At each cut the
+section is fitted with a circle (the rotation axis passes through its centre), the cut vertices
+within --snap-tolerance of the circle are moved onto it so that the two sides still meet after
+rotating, and each open section is closed with a flat cap. Caps take one UV: that of the darkest
+base-colour texel among the cut loops. The faces are then grouped by connectivity (welded by
+position, not across the cuts): below the pan cut is Base, the pieces lying between the tilt
+planes are Head, the rest is Yoke.
+
+The model is moved so that the pan axis passes through the origin. The result is a hierarchy of
+mesh objects with identity rotation (the generated pose is rotation 0):
+
+    Base  origin on the pan axis at the floor (z = 0)
+      Yoke  origin on the pan axis at the pan cut; pans around its local Z (Resonite Y)
+        Head  origin at the midpoint of the two hub centres; tilts around its local X (Resonite X)
+
+With --texture-size N every image is scaled to N x N and packed again. The script also searches
+the tilt range in 1 degree steps for which the head does not intersect the yoke or the base
+(faces within 3 mm of a cut are left out of the test) and checks that the yoke and the head do
+not intersect the base at pan angles every 5 degrees. A JSON summary goes to stdout.
+
+Usage via ResoLoop CLI:
+    resoloop blender run blender/meshy_parts.py --blend blender/local/movinghead-v2-import.blend \\
+        --arg=--output --arg=blender/local/movinghead-v2.blend \\
+        --arg=--pan-cut --arg=0.230 \\
+        --arg=--tilt-cut --arg=0.212 --arg=--tilt-above --arg=0.47 \\
+        --arg=--texture-size --arg=1024 \\
+        --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+import mathutils
+import numpy as np
+from mathutils.bvhtree import BVHTree
+
+PART_NAMES = ("Base", "Yoke", "Head")
+WELD_DISTANCE = 1e-5
+CUT_CLEARANCE = 0.003
+TILT_STEP_DEG = 1
+PAN_STEP_DEG = 5
+NORMAL_ATTR = "_meshy_parts_normal"
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    script_args = argv[argv.index("--") + 1 :] if "--" in argv else []
+    parser = argparse.ArgumentParser(description="Split a Meshy moving head into Base, Yoke and Head.")
+    parser.add_argument("--output", required=True, help="Path to the output .blend file.")
+    parser.add_argument("--pan-cut", type=float, required=True, help="Height (Blender z, m) of the cut between base and yoke.")
+    parser.add_argument("--tilt-cut", type=float, required=True, help="Distance |x| (m) of the two cuts between the arms and the head.")
+    parser.add_argument("--tilt-above", type=float, required=True, help="Only faces above this height (m) get the tilt cuts.")
+    parser.add_argument("--snap-tolerance", type=float, default=0.004, help="Cut vertices this close (m) to the fitted circle are moved onto it.")
+    parser.add_argument("--texture-size", type=int, default=None, help="Scale every image to N x N (default: keep).")
+    args = parser.parse_args(script_args)
+    if min(args.pan_cut, args.tilt_cut, args.tilt_above, args.snap_tolerance) <= 0.0:
+        parser.error("--pan-cut, --tilt-cut, --tilt-above and --snap-tolerance must be positive")
+    if args.tilt_above <= args.pan_cut:
+        parser.error("--tilt-above must be above --pan-cut")
+    if args.texture_size is not None and args.texture_size <= 0:
+        parser.error("--texture-size must be positive")
+    return args
+
+
+def fit_circle(points: np.ndarray, tolerance: float) -> dict[str, object]:
+    """Fit a circle to 2D points, dropping the worst tenth of the points until all kept ones lie within tolerance."""
+    keep = np.ones(len(points), dtype=bool)
+    while True:
+        p = points[keep]
+        if len(p) < max(8, len(points) // 3):
+            raise ValueError(f"the section is not close to a circle ({len(p)} of {len(points)} points left)")
+        a = np.c_[2.0 * p[:, 0], 2.0 * p[:, 1], np.ones(len(p))]
+        b = (p**2).sum(1)
+        (cx, cy, c), *_ = np.linalg.lstsq(a, b, rcond=None)
+        r = math.sqrt(c + cx * cx + cy * cy)
+        resid = np.abs(np.hypot(points[:, 0] - cx, points[:, 1] - cy) - r)
+        if resid[keep].max() <= tolerance:
+            break
+        keep &= resid <= max(tolerance, float(np.percentile(resid[keep], 90)))
+    signed = np.hypot(points[:, 0] - cx, points[:, 1] - cy) - r
+    return {
+        "center": (float(cx), float(cy)),
+        "radius": float(r),
+        "points": int(len(points)),
+        "on_circle": int(keep.sum()),
+        "residual_rms_m": float(np.sqrt(np.mean(signed[keep] ** 2))),
+        "residual_max_m": float(np.max(np.abs(signed[keep]))),
+        "off_circle_max_m": float(np.max(signed)),
+    }
+
+
+def bisect(bm: bmesh.types.BMesh, faces: list[bmesh.types.BMFace], co: tuple[float, ...], no: tuple[float, ...]) -> list[bmesh.types.BMVert]:
+    edges = list({e for f in faces for e in f.edges})
+    verts = list({v for f in faces for v in f.verts})
+    result = bmesh.ops.bisect_plane(bm, geom=[*faces, *edges, *verts], dist=1e-7, plane_co=co, plane_no=no)
+    return [g for g in result["geom_cut"] if isinstance(g, bmesh.types.BMVert)]
+
+
+def snap_to_circle(verts: list[bmesh.types.BMVert], axes: tuple[int, int], center: tuple[float, float], radius: float, tolerance: float) -> float:
+    moved = 0.0
+    for v in verts:
+        du, dv = v.co[axes[0]] - center[0], v.co[axes[1]] - center[1]
+        d = math.hypot(du, dv)
+        if d > 0.0 and abs(d - radius) < tolerance:
+            moved = max(moved, abs(d - radius))
+            v.co[axes[0]] = center[0] + du / d * radius
+            v.co[axes[1]] = center[1] + dv / d * radius
+    return moved
+
+
+class UnionFind:
+    def __init__(self, n: int) -> None:
+        self.parent = list(range(n))
+
+    def find(self, a: int) -> int:
+        while self.parent[a] != a:
+            self.parent[a] = self.parent[self.parent[a]]
+            a = self.parent[a]
+        return a
+
+    def union(self, a: int, b: int) -> None:
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[ra] = rb
+
+
+def classify(bm: bmesh.types.BMesh, on_plane: set[int], pan_z: float, tilt_x: float) -> tuple[dict[int, int], list[dict[str, object]]]:
+    """Group faces by connectivity that does not pass through cut vertices; map each face index to a part index."""
+    bm.verts.index_update()
+    bm.faces.index_update()
+    uf = UnionFind(len(bm.verts))
+    by_position: dict[tuple[int, int, int], int] = {}
+    for v in bm.verts:
+        if v.index in on_plane:
+            continue
+        key = (round(v.co.x / WELD_DISTANCE), round(v.co.y / WELD_DISTANCE), round(v.co.z / WELD_DISTANCE))
+        if key in by_position:
+            uf.union(v.index, by_position[key])
+        else:
+            by_position[key] = v.index
+    face_root: dict[int, int] = {}
+    loose: list[bmesh.types.BMFace] = []
+    for f in bm.faces:
+        off = [v.index for v in f.verts if v.index not in on_plane]
+        if not off:
+            loose.append(f)
+            continue
+        for a, b in itertools.pairwise(off):
+            uf.union(a, b)
+    for f in bm.faces:
+        off = [v.index for v in f.verts if v.index not in on_plane]
+        if off:
+            face_root[f.index] = uf.find(off[0])
+    groups: dict[int, list[bmesh.types.BMFace]] = {}
+    for f in bm.faces:
+        if f.index in face_root:
+            groups.setdefault(face_root[f.index], []).append(f)
+    eps = 1e-5
+    face_part: dict[int, int] = {}
+    components = []
+    for faces in sorted(groups.values(), key=len, reverse=True):
+        co = np.array([v.co[:] for f in faces for v in f.verts])
+        lo, hi = co.min(0), co.max(0)
+        if hi[2] <= pan_z + eps:
+            part = 0
+        elif lo[2] >= pan_z - eps and np.abs(co[:, 0]).max() <= tilt_x + eps:
+            part = 2
+        else:
+            part = 1
+        for f in faces:
+            face_part[f.index] = part
+        components.append({"part": PART_NAMES[part], "faces": len(faces), "min": [round(float(x), 4) for x in lo], "max": [round(float(x), 4) for x in hi]})
+    for f in loose:
+        neighbours = [face_part[g.index] for e in f.edges for g in e.link_faces if g.index in face_part]
+        if not neighbours:
+            raise RuntimeError(f"face {f.index} lies on a cut and touches no other face")
+        face_part[f.index] = max(set(neighbours), key=neighbours.count)
+    return face_part, components
+
+
+def darkest_uv(bm: bmesh.types.BMesh, verts: list[bmesh.types.BMVert], pixels: np.ndarray) -> tuple[float, float]:
+    uv_layer = bm.loops.layers.uv.active
+    h, w = pixels.shape[:2]
+    best = None
+    for v in verts:
+        for loop in v.link_loops:
+            u, t = loop[uv_layer].uv
+            px = pixels[min(h - 1, max(0, int((t % 1.0) * h))), min(w - 1, max(0, int((u % 1.0) * w)))]
+            lum = 0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]
+            if best is None or lum < best[0]:
+                best = (lum, (float(u), float(t)))
+    if best is None:
+        raise RuntimeError("no loops at a cut to take a cap UV from")
+    return best[1]
+
+
+def build_part(
+    source: bpy.types.Mesh,
+    part: int,
+    planes: list[tuple[int, mathutils.Vector, mathutils.Vector]],
+    pixels: np.ndarray,
+) -> tuple[bpy.types.Mesh, dict[str, object]]:
+    """Copy one part's faces into a new mesh and close its cuts with flat caps.
+
+    planes holds (plane id, point, outward normal of this part's cap) for the cuts this part touches.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(source)
+    part_layer = bm.faces.layers.int["_part"]
+    plane_layer = bm.verts.layers.int["_plane"]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[part_layer] != part], context="FACES")
+    uv_layer = bm.loops.layers.uv.active
+    cap_faces: set[bmesh.types.BMFace] = set()
+    caps = []
+    for plane_id, _co, outward in planes:
+        ring = [v for v in bm.verts if v[plane_layer] == plane_id]
+        if not ring:
+            raise RuntimeError(f"{PART_NAMES[part]} has no vertices on cut {plane_id}")
+        uv = darkest_uv(bm, ring, pixels)
+        bmesh.ops.remove_doubles(bm, verts=ring, dist=WELD_DISTANCE)
+        ring = [v for v in bm.verts if v.is_valid and v[plane_layer] == plane_id]
+        edges = [e for e in bm.edges if e.is_boundary and all(v[plane_layer] == plane_id for v in e.verts)]
+        filled = bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=edges, normal=outward)
+        new_faces = [g for g in filled["geom"] if isinstance(g, bmesh.types.BMFace)]
+        flip = [f for f in new_faces if f.normal.dot(outward) < 0.0]
+        if flip:
+            bmesh.ops.reverse_faces(bm, faces=flip)
+        for f in new_faces:
+            f.smooth = False
+            f.material_index = 0
+            for loop in f.loops:
+                loop[uv_layer].uv = uv
+        cap_faces.update(new_faces)
+        left = [e for e in bm.edges if e.is_boundary and all(v[plane_layer] == plane_id for v in e.verts)]
+        caps.append(
+            {
+                "cut": plane_id,
+                "ring_vertices": len(ring),
+                "cap_triangles": len(new_faces),
+                "open_edges_left": len(left),
+                "uv": [round(uv[0], 5), round(uv[1], 5)],
+            }
+        )
+    bm.faces.index_update()
+    cap_index = {f.index for f in cap_faces}
+    mesh = bpy.data.meshes.new(f"MovingHead_{PART_NAMES[part]}")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    normal_attr = mesh.attributes[NORMAL_ATTR]
+    normals = np.empty(len(mesh.loops) * 3)
+    normal_attr.data.foreach_get("vector", normals)
+    normals = normals.reshape(-1, 3)
+    for poly in mesh.polygons:
+        if poly.index in cap_index:
+            normals[poly.loop_start : poly.loop_start + poly.loop_total] = poly.normal[:]
+    length = np.linalg.norm(normals, axis=1, keepdims=True)
+    normals = normals / np.where(length > 0.0, length, 1.0)
+    mesh.normals_split_custom_set([tuple(n) for n in normals])
+    for name in (NORMAL_ATTR, "_part", "_plane"):
+        mesh.attributes.remove(mesh.attributes[name])
+    return mesh, {"triangles": len(mesh.polygons), "vertices": len(mesh.vertices), "caps": caps}
+
+
+def scale_images(size: int) -> list[dict[str, object]]:
+    out = []
+    for img in bpy.data.images:
+        if img.size[0] != size or img.size[1] != size:
+            colorspace = img.colorspace_settings.name
+            img.scale(size, size)
+            img.pack()
+            img.colorspace_settings.name = colorspace
+        out.append({"name": img.name, "size": [img.size[0], img.size[1]]})
+    return out
+
+
+def triangles_world(obj: bpy.types.Object, skip) -> tuple[list[mathutils.Vector], list[tuple[int, ...]]]:
+    me = obj.data
+    mw = obj.matrix_world
+    verts = [mw @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons if not skip([verts[i] for i in p.vertices])]
+    return verts, polys
+
+
+def rotated_tree(verts: list[mathutils.Vector], polys: list[tuple[int, ...]], matrix: mathutils.Matrix) -> BVHTree:
+    return BVHTree.FromPolygons([matrix @ v for v in verts], polys)
+
+
+def collision_checks(
+    base: bpy.types.Object, yoke: bpy.types.Object, head: bpy.types.Object, pan_z: float, tilt_x: float, shift_x: float, tilt_axis: mathutils.Vector
+) -> dict[str, object]:
+    def near_pan(vs):
+        return any(abs(v.z - pan_z) < CUT_CLEARANCE for v in vs)
+
+    def near_tilt(vs):
+        return any(abs(abs(v.x - shift_x) - tilt_x) < CUT_CLEARANCE for v in vs)
+
+    bv, bp = triangles_world(base, near_pan)
+    yv, yp = triangles_world(yoke, lambda vs: near_pan(vs) or near_tilt(vs))
+    hv, hp = triangles_world(head, near_tilt)
+    base_tree = BVHTree.FromPolygons(bv, bp)
+    yoke_tree = BVHTree.FromPolygons(yv, yp)
+
+    def head_hits(deg: float) -> int:
+        m = mathutils.Matrix.Translation(tilt_axis) @ mathutils.Matrix.Rotation(math.radians(deg), 4, "X") @ mathutils.Matrix.Translation(-tilt_axis)
+        tree = rotated_tree(hv, hp, m)
+        return len(tree.overlap(yoke_tree)) + len(tree.overlap(base_tree))
+
+    rest = head_hits(0.0)
+    limits = {}
+    for sign, label in ((1, "positive_blender_deg"), (-1, "negative_blender_deg")):
+        deg = 0
+        while deg < 180 and head_hits(sign * (deg + TILT_STEP_DEG)) == 0:
+            deg += TILT_STEP_DEG
+        limits[label] = sign * deg
+    # Blender +deg about X is Resonite -deg about X (the axis mapping is a mirror).
+    limits["resonite_head_x_deg"] = [-limits["positive_blender_deg"], -limits["negative_blender_deg"]]
+    pan_hits = []
+    for deg in range(0, 360, PAN_STEP_DEG):
+        m = mathutils.Matrix.Rotation(math.radians(deg), 4, "Z")
+        hits = len(rotated_tree(yv, yp, m).overlap(base_tree)) + len(rotated_tree(hv, hp, m).overlap(base_tree))
+        if hits:
+            pan_hits.append(deg)
+    return {"head_hits_at_rest": rest, "tilt_free_range": limits, "pan_angles_with_base_hits": pan_hits}
+
+
+def main() -> None:
+    args = parse_args(sys.argv)
+    output_path = Path(args.output).resolve()
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    if len(meshes) != 1:
+        raise ValueError(f"expected exactly one mesh object, found {len(meshes)}")
+    obj = meshes[0]
+    if obj.parent is not None or obj.matrix_world != mathutils.Matrix.Identity(4):
+        raise ValueError("the mesh object must have an identity transform (run meshy_import.py first)")
+    source = obj.data
+    if len(source.materials) != 1:
+        raise ValueError(f"expected one material, found {len(source.materials)}")
+
+    corner = np.empty(len(source.loops) * 3)
+    source.corner_normals.foreach_get("vector", corner)
+    attr = source.attributes.new(NORMAL_ATTR, "FLOAT_VECTOR", "CORNER")
+    attr.data.foreach_set("vector", corner)
+
+    bm = bmesh.new()
+    bm.from_mesh(source)
+    # Adding a layer invalidates Python references to BMesh elements, so add both before cutting.
+    plane_layer = bm.verts.layers.int.new("_plane")
+    part_layer = bm.faces.layers.int.new("_part")
+    z_p, x_t = args.pan_cut, args.tilt_cut
+
+    # Pan cut (plane id 1): the neck between base and yoke.
+    pan_faces = [f for f in bm.faces if min(v.co.z for v in f.verts) < z_p < max(v.co.z for v in f.verts)]
+    pan_ring = bisect(bm, pan_faces, (0.0, 0.0, z_p), (0.0, 0.0, 1.0))
+    pan_fit = fit_circle(np.array([(v.co.x, v.co.y) for v in pan_ring]), args.snap_tolerance)
+    pan_center = pan_fit["center"]
+    pan_fit["snapped_max_m"] = snap_to_circle(pan_ring, (0, 1), pan_center, pan_fit["radius"], args.snap_tolerance)
+
+    # Tilt cuts (plane ids 2 at +x and 3 at -x): the hubs between the arms and the head.
+    tilt_rings = {}
+    tilt_fits = {}
+    for plane_id, x in ((2, x_t), (3, -x_t)):
+        faces = [
+            f
+            for f in bm.faces
+            if min(v.co.z for v in f.verts) > args.tilt_above and min(v.co.x for v in f.verts) < x < max(v.co.x for v in f.verts)
+        ]
+        tilt_rings[plane_id] = bisect(bm, faces, (x, 0.0, 0.0), (1.0, 0.0, 0.0))
+        tilt_fits[plane_id] = fit_circle(np.array([(v.co.y, v.co.z) for v in tilt_rings[plane_id]]), args.snap_tolerance)
+    c_pos, c_neg = tilt_fits[2]["center"], tilt_fits[3]["center"]
+    if math.hypot(c_pos[0] - c_neg[0], c_pos[1] - c_neg[1]) > 0.005:
+        raise ValueError(f"the two hub centres differ by more than 5 mm: {c_pos} and {c_neg}")
+    tilt_center = (0.5 * (c_pos[0] + c_neg[0]), 0.5 * (c_pos[1] + c_neg[1]))
+    for plane_id in (2, 3):
+        tilt_fits[plane_id]["snapped_max_m"] = snap_to_circle(tilt_rings[plane_id], (1, 2), tilt_center, tilt_fits[plane_id]["radius"], args.snap_tolerance)
+
+    for plane_id, ring in ((1, pan_ring), (2, tilt_rings[2]), (3, tilt_rings[3])):
+        for v in ring:
+            v[plane_layer] = plane_id
+    bm.verts.index_update()
+    on_plane = {v.index for v in bm.verts if v[plane_layer]}
+    face_part, components = classify(bm, on_plane, z_p, x_t)
+    for f in bm.faces:
+        f[part_layer] = face_part[f.index]
+    bm.to_mesh(source)
+    bm.free()
+
+    material = source.materials[0]
+    base_image = next(img for img in bpy.data.images if img.name.startswith("base_color"))
+    w, h = base_image.size
+    pixels = np.empty(w * h * base_image.channels, dtype=np.float32)
+    base_image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(h, w, base_image.channels)
+
+    up, down = mathutils.Vector((0, 0, 1)), mathutils.Vector((0, 0, -1))
+    plus_x, minus_x = mathutils.Vector((1, 0, 0)), mathutils.Vector((-1, 0, 0))
+    pan_co = mathutils.Vector((0, 0, z_p))
+    part_planes = {
+        0: [(1, pan_co, up)],
+        1: [(1, pan_co, down), (2, mathutils.Vector((x_t, 0, 0)), minus_x), (3, mathutils.Vector((-x_t, 0, 0)), plus_x)],
+        2: [(2, mathutils.Vector((x_t, 0, 0)), plus_x), (3, mathutils.Vector((-x_t, 0, 0)), minus_x)],
+    }
+    shift = mathutils.Vector((-pan_center[0], -pan_center[1], 0.0))
+    pivots_world = {
+        0: mathutils.Vector((0.0, 0.0, 0.0)),
+        1: mathutils.Vector((0.0, 0.0, z_p)),
+        2: mathutils.Vector((0.0, tilt_center[0], tilt_center[1])) + mathutils.Vector((shift.x, shift.y, 0.0)),
+    }
+    parts: dict[int, bpy.types.Object] = {}
+    part_info = {}
+    for part in (0, 1, 2):
+        mesh, info = build_part(source, part, part_planes[part], pixels)
+        mesh.transform(mathutils.Matrix.Translation(shift - pivots_world[part]))
+        mesh.update()
+        mesh.materials.clear()
+        mesh.materials.append(material)
+        part_obj = bpy.data.objects.new(PART_NAMES[part], mesh)
+        bpy.context.scene.collection.objects.link(part_obj)
+        parts[part] = part_obj
+        part_info[PART_NAMES[part]] = info
+    for collection in list(obj.users_collection):
+        collection.objects.unlink(obj)
+    bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.meshes.remove(source)
+    parts[0].location = pivots_world[0]
+    parts[1].parent = parts[0]
+    parts[1].location = pivots_world[1] - pivots_world[0]
+    parts[2].parent = parts[1]
+    parts[2].location = pivots_world[2] - pivots_world[1]
+    for part_obj in parts.values():
+        part_obj.matrix_parent_inverse = mathutils.Matrix.Identity(4)
+    bpy.context.view_layer.update()
+
+    head_obj = parts[2]
+    head_co = np.array([(head_obj.matrix_world @ v.co)[:] for v in head_obj.data.vertices])
+    centred = head_co - head_co.mean(0)
+    axis = np.linalg.svd(centred, full_matrices=False)[2][0]
+    if axis[1] > 0.0:  # the lens is at the front (-y in Blender)
+        axis = -axis
+    proj = centred @ axis
+    front = centred[proj > proj.max() - 0.015]
+    lens_normal = np.linalg.svd(front - front.mean(0), full_matrices=False)[2][2]
+    if lens_normal @ axis < 0.0:
+        lens_normal = -lens_normal
+
+    collisions = collision_checks(parts[0], parts[1], parts[2], z_p, x_t, shift.x, pivots_world[2])
+
+    textures = scale_images(args.texture_size) if args.texture_size else [{"name": i.name, "size": list(i.size)} for i in bpy.data.images]
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(output_path))
+
+    bpy.ops.wm.open_mainfile(filepath=str(output_path))
+    reopened = {o.name: (o.parent.name if o.parent else None) for o in bpy.data.objects}
+    expected = {"Base": None, "Yoke": "Base", "Head": "Yoke"}
+    if reopened != expected:
+        raise RuntimeError(f"reopened hierarchy {reopened} differs from {expected}")
+    for img in bpy.data.images:
+        if img.packed_file is None:
+            raise RuntimeError(f"reopened image is not packed: {img.name}")
+        if args.texture_size and tuple(img.size) != (args.texture_size, args.texture_size):
+            raise RuntimeError(f"reopened image {img.name} is {tuple(img.size)}")
+
+    def to_resonite(v) -> list[float]:
+        return [round(float(v[0]), 5), round(float(v[2]), 5), round(float(v[1]), 5)]
+
+    def rounded(v) -> list[float]:
+        return [round(float(x), 5) for x in v]
+
+    summary = {
+        "output": str(output_path),
+        "pan_cut": {"z_m": z_p, "fit": pan_fit},
+        "tilt_cuts": {"x_m": x_t, "above_z_m": args.tilt_above, "fit_plus_x": tilt_fits[2], "fit_minus_x": tilt_fits[3]},
+        "model_shift_blender_m": rounded(shift),
+        "pivots_world_blender_m": {PART_NAMES[k]: rounded(v) for k, v in pivots_world.items()},
+        "pivots_world_resonite_m": {PART_NAMES[k]: to_resonite(v) for k, v in pivots_world.items()},
+        "local_positions_resonite_m": {o.name: to_resonite(o.location) for o in bpy.data.objects},
+        "lens_direction_blender": {"head_long_axis": rounded(axis), "front_rim_normal": rounded(lens_normal)},
+        "lens_direction_resonite": {"head_long_axis": to_resonite(axis), "front_rim_normal": to_resonite(lens_normal)},
+        "components": components,
+        "parts": part_info,
+        "collisions": collisions,
+        "textures": textures,
+    }
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

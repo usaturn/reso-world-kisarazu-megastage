@@ -221,14 +221,14 @@ def collect_mesh_diagnostics(mesh_objects: list[bpy.types.Object]) -> dict[str, 
             elif len(e.link_faces) == 2 and uv_lay is not None:
                 f0, f1 = e.link_faces
                 uvs0 = {
-                    l.vert.index: (round(l[uv_lay].uv.x, 5), round(l[uv_lay].uv.y, 5))
-                    for l in f0.loops
-                    if l.vert in e.verts
+                    loop.vert.index: (round(loop[uv_lay].uv.x, 5), round(loop[uv_lay].uv.y, 5))
+                    for loop in f0.loops
+                    if loop.vert in e.verts
                 }
                 uvs1 = {
-                    l.vert.index: (round(l[uv_lay].uv.x, 5), round(l[uv_lay].uv.y, 5))
-                    for l in f1.loops
-                    if l.vert in e.verts
+                    loop.vert.index: (round(loop[uv_lay].uv.x, 5), round(loop[uv_lay].uv.y, 5))
+                    for loop in f1.loops
+                    if loop.vert in e.verts
                 }
                 if uvs0 != uvs1:
                     uv_seam_edges += 1
