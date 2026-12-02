@@ -3,7 +3,8 @@
 Usage:
     uv run --no-project python scripts/bundle_fragment.py <bundle_dir> --prefix <p> [--prototype]
         [--material NAME=KEY ...] [--relative-report] [--name-key REGEX]
-        [--part-key REGEX] [--rotation-param NAME=PARAM ...]
+        [--part-key REGEX] [--rotation-param NAME=PARAM ...] [--unmanaged-rotation NAME ...]
+        [--children-param NAME=PARAM ...]
 
 Writes <bundle_dir>/fragment.json. The ownership, schemaVersion and root slot
 are dropped; every Slot, Component and asset key gets the prefix "<p>-".
@@ -54,6 +55,23 @@ of the Slot named NAME a parameter of the prototype: its "rotation" becomes
 rotation). The Slot must be inside the prototype and the only Slot with that
 name; PARAM is ASCII letters, digits, "-" and "_" and is not key, name, position
 or rotation. Otherwise the script exits non-zero and writes nothing.
+
+--unmanaged-rotation NAME (repeatable) takes the rotation of the Slot named NAME
+out of the transforms that apply converges: the Slot gets "managedFields" with
+its other declared transforms ("position" and "scale"), so a native driver or
+ProtoFlux can drive its Rotation without the next apply writing the declared
+value back. The declared rotation (a literal or a --rotation-param parameter)
+stays in the fragment. The Slot must be the only Slot with that name in the
+fragment and must declare position or scale; otherwise the script exits
+non-zero and writes nothing.
+
+--children-param NAME=PARAM (repeatable, needs --prototype) lets every
+"$prototype" row give the Slot named NAME its children: the Slot's "children"
+becomes "${PARAM}", so each row passes PARAM in "$with" (an array of nodes,
+which may hold "$prototype" rows; [] for none). The Slot must be inside the
+prototype, the only Slot with that name, and have no exported children; PARAM
+follows the --rotation-param rules and differs from the --rotation-param
+parameters. Otherwise the script exits non-zero and writes nothing.
 """
 
 from __future__ import annotations
@@ -197,6 +215,63 @@ def set_rotation_params(
         found[0]["rotation"] = f"${{{param}}}"
 
 
+def unmanage_rotations(trees: list[dict[str, Any]], names: list[str]) -> None:
+    """Keep the rotation of each named Slot out of the transforms that apply manages."""
+    repeated = sorted({n for n in names if names.count(n) > 1})
+    if repeated:
+        raise SystemExit(f"--unmanaged-rotation repeats Slot names: {repeated}")
+    for name in names:
+        found: list[dict[str, Any]] = []
+        find_slots(trees, name, found)
+        if len(found) != 1:
+            raise SystemExit(f"--unmanaged-rotation: {len(found)} Slots are named {name!r}; expected 1")
+        managed = [f for f in ("position", "scale") if f in found[0]]
+        if not managed:
+            raise SystemExit(f"--unmanaged-rotation: the Slot {name!r} declares neither position nor scale")
+        found[0]["managedFields"] = managed
+
+
+def find_nodes(nodes: list[dict[str, Any]], name: str, out: list[dict[str, Any]]) -> None:
+    """Collect the nodes whose Slot is named name in the trees."""
+    for node in nodes:
+        if node.get("slot", {}).get("name") == name:
+            out.append(node)
+        find_nodes(node.get("children", []), name, out)
+
+
+def set_children_params(
+    template: dict[str, Any],
+    shared: list[dict[str, Any]],
+    children_params: list[tuple[str, str]],
+    rotation_params: list[tuple[str, str]],
+) -> None:
+    """Replace the children of each named Slot inside the prototype by a parameter."""
+    names = [n for n, _ in children_params]
+    params = [p for _, p in children_params]
+    for label, values in (("Slot names", names), ("parameters", params)):
+        repeated = sorted({v for v in values if values.count(v) > 1})
+        if repeated:
+            raise SystemExit(f"--children-param repeats {label}: {repeated}")
+    rotation_names = {p for _, p in rotation_params}
+    for name, param in children_params:
+        if not PARAM.match(param) or param in PROTOTYPE_PARAMS or param in rotation_names:
+            raise SystemExit(
+                f"--children-param {name}={param}: PARAM must use ASCII letters, digits, '-' or '_', "
+                f"must not be one of {sorted(PROTOTYPE_PARAMS)} and must differ from the --rotation-param parameters"
+            )
+        outside: list[dict[str, Any]] = []
+        find_nodes(shared, name, outside)
+        if outside:
+            raise SystemExit(f"--children-param: the Slot {name!r} is outside the prototype")
+        found: list[dict[str, Any]] = []
+        find_nodes(template.get("children", []), name, found)
+        if len(found) != 1:
+            raise SystemExit(f"--children-param: {len(found)} Slots in the prototype are named {name!r}; expected 1")
+        if found[0].get("children"):
+            raise SystemExit(f"--children-param: the Slot {name!r} already has exported children")
+        found[0]["children"] = f"${{{param}}}"
+
+
 def build(
     doc: dict[str, Any],
     prefix: str,
@@ -205,6 +280,8 @@ def build(
     name_key: re.Pattern[str] | None = None,
     part_key: re.Pattern[str] | None = None,
     rotation_params: list[tuple[str, str]] | None = None,
+    unmanaged_rotations: list[str] | None = None,
+    children_params: list[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
     children: list[dict[str, Any]] = doc.get("children", [])
     root_components = doc.get("components", [])
@@ -257,6 +334,8 @@ def build(
         key_map.update(part_keys(children, part_key, inst_keys, name_keys, key_map, prefix))
     if rotation_params and not prototype:
         raise SystemExit("--rotation-param needs --prototype")
+    if children_params and not prototype:
+        raise SystemExit("--children-param needs --prototype")
 
     assets = {
         f"{prefix}-{k}": {**v, "source": f"{source_dir}/{v['source']}"} for k, v in doc.get("assets", {}).items()
@@ -281,6 +360,10 @@ def build(
         shared_children = [rename(c, key_map, asset_map) for c in shared]
         if rotation_params:
             set_rotation_params(template, shared_children, rotation_params)
+        if unmanaged_rotations:
+            unmanage_rotations([*template["children"], *shared_children], unmanaged_rotations)
+        if children_params:
+            set_children_params(template, shared_children, children_params, rotation_params or [])
         fragment["prototypes"] = {prefix: template}
         fragment["children"] = [
             {"slot": {"key": f"{prefix}-providers", "name": f"{prefix}-providers"}, "children": shared_children}
@@ -293,6 +376,8 @@ def build(
                 "children": [rename(c, key_map, asset_map) for c in children],
             }
         ]
+        if unmanaged_rotations:
+            unmanage_rotations(fragment["children"][0]["children"], unmanaged_rotations)
     return fragment
 
 
@@ -425,6 +510,8 @@ def main() -> int:
     parser.add_argument("--name-key", action="append", metavar="REGEX")
     parser.add_argument("--part-key", action="append", metavar="REGEX")
     parser.add_argument("--rotation-param", action="append", default=[], metavar="NAME=PARAM")
+    parser.add_argument("--unmanaged-rotation", action="append", default=[], metavar="NAME")
+    parser.add_argument("--children-param", action="append", default=[], metavar="NAME=PARAM")
     args = parser.parse_args()
 
     source = args.bundle_dir / "model.apply.json"
@@ -458,10 +545,26 @@ def main() -> int:
         if not sep or not name or not param:
             raise SystemExit(f"--rotation-param expects NAME=PARAM, got {spec!r}")
         rotation_params.append((name, param))
+    children_params: list[tuple[str, str]] = []
+    for spec in args.children_param:
+        name, sep, param = spec.partition("=")
+        if not sep or not name or not param:
+            raise SystemExit(f"--children-param expects NAME=PARAM, got {spec!r}")
+        children_params.append((name, param))
     report_text = None
     if args.relative_report:
         report_text = relativize_report(args.bundle_dir / "report.json", content_root.parent)
-    fragment = build(doc, args.prefix, args.prototype, source_dir, name_key, part_key, rotation_params)
+    fragment = build(
+        doc,
+        args.prefix,
+        args.prototype,
+        source_dir,
+        name_key,
+        part_key,
+        rotation_params,
+        args.unmanaged_rotation,
+        children_params,
+    )
     target = args.bundle_dir / "fragment.json"
     target.write_text(json.dumps(fragment, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report_text is not None:

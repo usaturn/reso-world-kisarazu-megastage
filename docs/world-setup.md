@@ -111,6 +111,12 @@ SkyTint・GroundColor は変えていない。照明を入れる段階で、夜�
 - 夜空の材質を変えても、環境光のプローブは描き直されない。変えた後は「[環境光の描き直し](#環境光の描き直し)」の手順で描き直す
 - `Root/Skybox` の Component は、その描き直しの一時的な書き込み（値は元に戻す）のほかは変えない
 
+照明を入れた段階（#14 `show-lighting`、2026-12-03）で決めたこと:
+
+- `ProceduralSkyMaterial`（`Reso_424`）の Exposure は変えない。前後の値は同じ 1.2
+- 理由: #9 で宣言の夜空が有効になり、この空は見えない。環境光も夜空から作られている（上の注記と「[夜空の有効化（2026-12-03）](#夜空の有効化2026-12-03)」）。夜の暗さは、利用者が確かめた夜空ですでに決まっている。Exposure を下げても見える空は変わらず、環境光も描き直すと有効な空（夜空）から作られる（上の「環境光」の観測）。宣言の外の書き込みを増やさないため、書かなかった
+- 照明は宣言のライトと ProtoFlux で足した（[production.md の「照明の演出（show-lighting）」](production.md#照明の演出show-lighting)）。`Root/Skybox` の Component には書き込んでいない
+
 ## 夜空の有効化（2026-12-03）
 
 宣言の夜空（`content/megastage/venue.json` の Slot `night-sky`。実機では `Root/KisarazuMegaStage/Venue/Panorama/Night sky`）の `Skybox`（key `night-sky-skybox`）を、ワールドの空として有効にした記録。宣言の作り方は [production.md の「遠景のパノラマ・看板・夜空」](production.md#遠景のパノラマ看板夜空)。

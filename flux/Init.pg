@@ -1,0 +1,30 @@
+module Init
+
+// Fills in the show settings (content/megastage/show.json) that are out of
+// their range when the world starts. Only the host runs it, and it writes a
+// setting only when the value is outside its range, so a saved setting that
+// is in range is never overwritten. OnStart also runs on the host when this
+// graph is created or replaced by a deploy; in-range values stay as they are.
+//
+// The five checks do not depend on each other: each one runs whether or not
+// the previous one wrote. They are therefore tried in order (a Sequence),
+// not chained on OnWritten, and no write has a dependent continuation.
+// A NaN float is outside its range (the comparisons are written so that NaN
+// fails them). show-url, show-mute and show-crowd-motion have no range and
+// are not touched.
+in Preset: int mutable
+in Brightness: float mutable
+in ScreenSource: int mutable
+in Camera: int mutable
+in Bpm: float mutable
+
+where {
+    _fillMissing = impulse {
+        if Preset < 0 or Preset > 5 then Preset <- 0;
+        if not (Brightness >= 0.0 and Brightness <= 1.0) then Brightness <- 1.0;
+        if ScreenSource < 0 or ScreenSource > 3 then ScreenSource <- 0;
+        if Camera < 0 or Camera > 4 then Camera <- 0;
+        if not (Bpm >= 60.0 and Bpm <= 180.0) then Bpm <- 120.0;
+    };
+    OnStart(OnlyHost=true, Trigger=_fillMissing);
+}
