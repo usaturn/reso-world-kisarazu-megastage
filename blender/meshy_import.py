@@ -1,5 +1,8 @@
 """Import a Meshy GLB and separate PBR PNG maps into a clean Resonite-ready .blend.
 
+The model is scaled uniformly to match the target height (y); if the x or z footprint
+misses the target by more than 10%, a warning is added to the summary and printed to stderr.
+
 Usage via ResoLoop CLI:
     resoloop blender run blender/meshy_import.py \\
         --arg=--glb --arg=assets/local/meshy/movinghead/a1/model.glb \\
@@ -22,6 +25,8 @@ import bpy
 import mathutils
 import numpy as np
 
+
+SIZE_TOLERANCE = 0.10
 
 REQUIRED_TEXTURES = (
     ("base_color", "base_color.png", "sRGB"),
@@ -355,6 +360,19 @@ def main() -> None:
                     f"got {img.colorspace_settings.name}, expected {expected_cs}"
                 )
 
+    warnings = []
+    for axis, target, actual in (
+        ("x", target_w, final_dims_resonite[0]),
+        ("z", target_d, final_dims_resonite[2]),
+    ):
+        if abs(actual - target) > SIZE_TOLERANCE * target:
+            warnings.append({"axis": axis, "target_m": target, "actual_m": actual})
+            print(
+                f"WARNING: {axis} size {actual} m differs from target {target} m "
+                f"by more than {SIZE_TOLERANCE:.0%} (scaled by height)",
+                file=sys.stderr,
+            )
+
     summary = {
         "output": str(output_path),
         "glb": str(glb_path),
@@ -362,6 +380,7 @@ def main() -> None:
         "target_size_resonite_m": [target_w, target_h, target_d],
         "actual_size_resonite_m": final_dims_resonite,
         "actual_size_blender_m": [round(float(v), 5) for v in final_dims_blender],
+        "size_warnings": warnings,
         "scale_factor": round(float(scale_factor), 6),
         "bounds_blender_min": [round(float(v), 5) for v in final_min],
         "bounds_blender_max": [round(float(v), 5) for v in final_max],
