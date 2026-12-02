@@ -10,6 +10,7 @@ MESHY_API_KEY environment variable and is never printed or recorded.
 """
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -186,7 +187,11 @@ def generate(spec: ModelSpec, budget: Budget, ledger_path: Path, client: MeshyCl
         return task_id
 
     def run(request: Literal["preview", "refine"], task_id: str) -> bool:
-        task = wait_for_task(client, request, task_id)
+        try:
+            task = wait_for_task(client, request, task_id)
+        except MeshyError as e:
+            # The task is already paid for: say how to finish the ledger row and recover it later.
+            raise MeshyError(f"{e}; run: uv run --script scripts/meshy.py sync {spec.id} {attempt}") from e
         status = str(task.get("status"))
         done.append(record(request, task_id, consumed_of(task), status))
         return status == "SUCCEEDED"
@@ -249,7 +254,7 @@ def wait_for_task(client: MeshyClient, request: str, task_id: str) -> dict[str, 
         if task.get("status") in TERMINAL:
             return task
         if time.monotonic() > deadline:
-            raise MeshyError(f"task {task_id} did not finish in time; run sync later")
+            raise MeshyError(f"task {task_id} did not finish in time")
         time.sleep(POLL_INTERVAL)
 
 
@@ -281,8 +286,8 @@ class HttpClient:
                     time.sleep(min(max(wait, 0.0), MAX_RETRY_AFTER))
                     continue
                 raise MeshyHttpError(f"{method} {path} failed with HTTP {e.code}", e.code) from None
-            except (OSError, ValueError) as e:
-                # Timeouts, dropped connections and unparsable bodies: the outcome is unknown.
+            except (OSError, ValueError, http.client.HTTPException) as e:
+                # Timeouts, dropped connections, truncated reads (IncompleteRead) and unparsable bodies: the outcome is unknown.
                 raise MeshyError(f"{method} {path} failed: {type(e).__name__}") from None
         raise MeshyError(f"{method} {path} failed")  # pragma: no cover
 
@@ -352,6 +357,9 @@ def asset_urls(task: dict[str, object]) -> dict[str, str]:
     return urls
 
 
+REQUIRED_ASSETS = ("model.glb", "base_color.png", "metallic.png", "roughness.png", "normal.png")
+
+
 def fetch(spec_id: str, attempt: int, ledger_path: Path, client: MeshyClient, out_root: Path) -> Path:
     sync(spec_id, attempt, ledger_path, client)
     refine = [
@@ -362,20 +370,24 @@ def fetch(spec_id: str, attempt: int, ledger_path: Path, client: MeshyClient, ou
     if not refine or refine[0].task_id is None:
         raise MeshyError(f"no succeeded refine task for {spec_id} attempt {attempt}")
     task_id = refine[0].task_id
+    task = client.get_task("refine", task_id)
+    urls = asset_urls(task)
+    missing = [name for name in REQUIRED_ASSETS if name not in urls]
+    if missing:
+        raise MeshyError(f"task {task_id} has no URL for: {', '.join(missing)}")
     out = out_root / spec_id / f"a{attempt}"
     out.mkdir(parents=True, exist_ok=True)
-    task = client.get_task("refine", task_id)
-    for name, url in asset_urls(task).items():
+    for name, url in urls.items():
         try:
             download(url, out / name)
-        except OSError:
+        except (OSError, http.client.HTTPException):
             # The signed URL may have expired: ask for a new one and retry once.
             fresh = asset_urls(client.get_task("refine", task_id)).get(name)
             if fresh is None:
                 raise MeshyError(f"{name} is no longer available") from None
             try:
                 download(fresh, out / name)
-            except OSError:
+            except (OSError, http.client.HTTPException):
                 raise MeshyError(f"{name} could not be downloaded") from None
     return out
 
