@@ -25,8 +25,28 @@ mesh objects with identity rotation (the generated pose is rotation 0):
 
 With --texture-size N every image is scaled to N x N and packed again. The script also searches
 the tilt range in 1 degree steps for which the head does not intersect the yoke or the base
-(faces within 3 mm of a cut are left out of the test) and checks that the yoke and the head do
-not intersect the base at pan angles every 5 degrees. A JSON summary goes to stdout.
+(faces within 3 mm of a cut are left out of the test). A JSON summary goes to stdout.
+
+The script stops with an exception, before it writes the .blend, when the input or the result
+does not fit these assumptions:
+
+- the input has one mesh object with an identity transform, one material and one packed image
+  for each of base_color, metallic, roughness and normal;
+- each section is close to a circle (at least a third of its points within --snap-tolerance)
+  and the two hub centres are within 5 mm of each other;
+- no group put into Yoke reaches below the pan cut; every face at a cut lies on one side of it
+  and belongs to the part expected there (Base below the pan cut, Yoke above it, Head inside
+  the tilt cuts, Yoke outside them); each part is one body touching all its cuts (Base: pan;
+  Yoke: pan and both tilt cuts; Head: both tilt cuts), plus loose pieces that touch no cut; the
+  largest group is Head;
+- each cap closes its cut (no open edge left on the cut plane);
+- the head does not intersect the yoke or the base at rotation 0 and tilts at least 45 degrees
+  each way before it does (the pan needs no test: Base lies below the pan cut and Yoke and Head
+  above it, and panning keeps heights);
+- the head's long axis is within 45 degrees of the front (-y).
+
+After saving, the script opens the file again and stops if the hierarchy, the packing or the
+image sizes differ; the written .blend is then left in place.
 
 Usage via ResoLoop CLI:
     resoloop blender run blender/meshy_parts.py --blend blender/local/movinghead-v2-import.blend \\
@@ -53,10 +73,17 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 PART_NAMES = ("Base", "Yoke", "Head")
+# Plane ids: 1 = pan cut, 2 = tilt cut at +x, 3 = tilt cut at -x.
+# Part expected on each side of a cut (index from cut_side: 0 = below / inside, 1 = above / outside).
+CUT_SIDE_PARTS = {1: (0, 1), 2: (2, 1), 3: (2, 1)}
+PART_CUTS = {0: {1}, 1: {1, 2, 3}, 2: {2, 3}}
+REQUIRED_MAPS = ("base_color", "metallic", "roughness", "normal")
 WELD_DISTANCE = 1e-5
+EPS = 1e-5
 CUT_CLEARANCE = 0.003
 TILT_STEP_DEG = 1
-PAN_STEP_DEG = 5
+MIN_TILT_DEG = 45
+MAX_LENS_ANGLE_DEG = 45
 NORMAL_ATTR = "_meshy_parts_normal"
 
 
@@ -141,10 +168,25 @@ class UnionFind:
             self.parent[ra] = rb
 
 
-def classify(bm: bmesh.types.BMesh, on_plane: set[int], pan_z: float, tilt_x: float) -> tuple[dict[int, int], list[dict[str, object]]]:
-    """Group faces by connectivity that does not pass through cut vertices; map each face index to a part index."""
+def cut_side(plane_id: int, co: mathutils.Vector, pan_z: float, tilt_x: float) -> int:
+    """0 below the pan cut or inside a tilt cut (towards x = 0), 1 above or outside."""
+    if plane_id == 1:
+        return int(co.z > pan_z)
+    if plane_id == 2:
+        return int(co.x > tilt_x)
+    return int(co.x < -tilt_x)
+
+
+def classify(
+    bm: bmesh.types.BMesh, plane_layer: bmesh.types.BMLayerItem, pan_z: float, tilt_x: float
+) -> tuple[dict[int, int], list[dict[str, object]]]:
+    """Group faces by connectivity that does not pass through cut vertices; map each face index to a part index.
+
+    Raises RuntimeError when the groups do not fit the parts (see check_classification).
+    """
     bm.verts.index_update()
     bm.faces.index_update()
+    on_plane = {v.index for v in bm.verts if v[plane_layer]}
     uf = UnionFind(len(bm.verts))
     by_position: dict[tuple[int, int, int], int] = {}
     for v in bm.verts:
@@ -172,27 +214,86 @@ def classify(bm: bmesh.types.BMesh, on_plane: set[int], pan_z: float, tilt_x: fl
     for f in bm.faces:
         if f.index in face_root:
             groups.setdefault(face_root[f.index], []).append(f)
-    eps = 1e-5
     face_part: dict[int, int] = {}
     components = []
+    yoke_low = []
     for faces in sorted(groups.values(), key=len, reverse=True):
         co = np.array([v.co[:] for f in faces for v in f.verts])
         lo, hi = co.min(0), co.max(0)
-        if hi[2] <= pan_z + eps:
+        if hi[2] <= pan_z + EPS:
             part = 0
-        elif lo[2] >= pan_z - eps and np.abs(co[:, 0]).max() <= tilt_x + eps:
+        elif lo[2] >= pan_z - EPS and np.abs(co[:, 0]).max() <= tilt_x + EPS:
             part = 2
         else:
             part = 1
         for f in faces:
             face_part[f.index] = part
-        components.append({"part": PART_NAMES[part], "faces": len(faces), "min": [round(float(x), 4) for x in lo], "max": [round(float(x), 4) for x in hi]})
+        cuts = sorted({v[plane_layer] for f in faces for v in f.verts if v[plane_layer]})
+        components.append(
+            {
+                "part": PART_NAMES[part],
+                "faces": len(faces),
+                "cuts": cuts,
+                "min": [round(float(x), 4) for x in lo],
+                "max": [round(float(x), 4) for x in hi],
+            }
+        )
+        if part == 1 and lo[2] < pan_z - EPS:
+            yoke_low.append(components[-1])
     for f in loose:
         neighbours = [face_part[g.index] for e in f.edges for g in e.link_faces if g.index in face_part]
         if not neighbours:
             raise RuntimeError(f"face {f.index} lies on a cut and touches no other face")
         face_part[f.index] = max(set(neighbours), key=neighbours.count)
+    check_classification(bm, plane_layer, face_part, components, yoke_low, pan_z, tilt_x)
     return face_part, components
+
+
+def check_classification(
+    bm: bmesh.types.BMesh,
+    plane_layer: bmesh.types.BMLayerItem,
+    face_part: dict[int, int],
+    components: list[dict[str, object]],
+    yoke_low: list[dict[str, object]],
+    pan_z: float,
+    tilt_x: float,
+) -> None:
+    """Stop unless the cuts separate the parts the way classify assumes.
+
+    - no Yoke group reaches below the pan cut (classify puts every group it cannot place into Yoke);
+    - every face at a cut lies on one side of it and belongs to the part expected on that side;
+    - each part has exactly one group that touches cuts (its body), and that body touches all the
+      part's cuts, so no part is empty or split into several bodies;
+    - the largest group belongs to Head (the head body).
+    """
+    if yoke_low:
+        raise RuntimeError(f"groups put into Yoke reach below the pan cut (the cut does not separate them): {yoke_low[:3]}")
+    spanning: dict[int, int] = {}
+    wrong: dict[tuple[int, int, str], int] = {}
+    for f in bm.faces:
+        off = [v for v in f.verts if not v[plane_layer]]
+        if not off:
+            continue
+        for plane_id in {v[plane_layer] for v in f.verts if v[plane_layer]}:
+            sides = {cut_side(plane_id, v.co, pan_z, tilt_x) for v in off}
+            if len(sides) > 1:
+                spanning[plane_id] = spanning.get(plane_id, 0) + 1
+                continue
+            side = sides.pop()
+            if face_part[f.index] != CUT_SIDE_PARTS[plane_id][side]:
+                key = (plane_id, side, PART_NAMES[face_part[f.index]])
+                wrong[key] = wrong.get(key, 0) + 1
+    if spanning:
+        raise RuntimeError(f"faces at a cut lie on both sides of it (cut: count): {spanning}")
+    if wrong:
+        detail = {f"cut {p} side {s} ({PART_NAMES[CUT_SIDE_PARTS[p][s]]} expected)": f"{n} {got} faces" for (p, s, got), n in wrong.items()}
+        raise RuntimeError(f"faces at a cut belong to the wrong part: {detail}")
+    for part, name in enumerate(PART_NAMES):
+        bodies = [c for c in components if c["part"] == name and c["cuts"]]
+        if len(bodies) != 1 or set(bodies[0]["cuts"]) != PART_CUTS[part]:
+            raise RuntimeError(f"{name} must be one body touching cuts {sorted(PART_CUTS[part])}; groups touching cuts: {bodies[:3]}")
+    if components[0]["part"] != "Head":
+        raise RuntimeError(f"the largest group is not Head: {components[0]}")
 
 
 def darkest_uv(bm: bmesh.types.BMesh, verts: list[bmesh.types.BMVert], pixels: np.ndarray) -> tuple[float, float]:
@@ -249,6 +350,10 @@ def build_part(
                 loop[uv_layer].uv = uv
         cap_faces.update(new_faces)
         left = [e for e in bm.edges if e.is_boundary and all(v[plane_layer] == plane_id for v in e.verts)]
+        if not new_faces or left:
+            raise RuntimeError(
+                f"{PART_NAMES[part]}: the cap does not close cut {plane_id} ({len(new_faces)} cap triangles, {len(left)} open edges left)"
+            )
         caps.append(
             {
                 "cut": plane_id,
@@ -324,6 +429,8 @@ def collision_checks(
         return len(tree.overlap(yoke_tree)) + len(tree.overlap(base_tree))
 
     rest = head_hits(0.0)
+    if rest:
+        raise RuntimeError(f"the head intersects the yoke or the base at rotation 0 ({rest} triangle pairs)")
     limits = {}
     for sign, label in ((1, "positive_blender_deg"), (-1, "negative_blender_deg")):
         deg = 0
@@ -332,13 +439,9 @@ def collision_checks(
         limits[label] = sign * deg
     # Blender +deg about X is Resonite -deg about X (the axis mapping is a mirror).
     limits["resonite_head_x_deg"] = [-limits["positive_blender_deg"], -limits["negative_blender_deg"]]
-    pan_hits = []
-    for deg in range(0, 360, PAN_STEP_DEG):
-        m = mathutils.Matrix.Rotation(math.radians(deg), 4, "Z")
-        hits = len(rotated_tree(yv, yp, m).overlap(base_tree)) + len(rotated_tree(hv, hp, m).overlap(base_tree))
-        if hits:
-            pan_hits.append(deg)
-    return {"head_hits_at_rest": rest, "tilt_free_range": limits, "pan_angles_with_base_hits": pan_hits}
+    if min(limits["positive_blender_deg"], -limits["negative_blender_deg"]) < MIN_TILT_DEG:
+        raise RuntimeError(f"the head tilts less than {MIN_TILT_DEG} degrees before it hits the yoke or the base: {limits}")
+    return {"head_hits_at_rest": rest, "tilt_free_range": limits}
 
 
 def main() -> None:
@@ -353,6 +456,10 @@ def main() -> None:
     source = obj.data
     if len(source.materials) != 1:
         raise ValueError(f"expected one material, found {len(source.materials)}")
+    maps = {name: [img for img in bpy.data.images if img.name.startswith(name)] for name in REQUIRED_MAPS}
+    bad_maps = {name: [img.name for img in found] for name, found in maps.items() if len(found) != 1 or found[0].packed_file is None}
+    if bad_maps:
+        raise ValueError(f"expected one packed image for each of {list(REQUIRED_MAPS)}; problems: {bad_maps}")
 
     corner = np.empty(len(source.loops) * 3)
     source.corner_normals.foreach_get("vector", corner)
@@ -394,16 +501,14 @@ def main() -> None:
     for plane_id, ring in ((1, pan_ring), (2, tilt_rings[2]), (3, tilt_rings[3])):
         for v in ring:
             v[plane_layer] = plane_id
-    bm.verts.index_update()
-    on_plane = {v.index for v in bm.verts if v[plane_layer]}
-    face_part, components = classify(bm, on_plane, z_p, x_t)
+    face_part, components = classify(bm, plane_layer, z_p, x_t)
     for f in bm.faces:
         f[part_layer] = face_part[f.index]
     bm.to_mesh(source)
     bm.free()
 
     material = source.materials[0]
-    base_image = next(img for img in bpy.data.images if img.name.startswith("base_color"))
+    base_image = maps["base_color"][0]
     w, h = base_image.size
     pixels = np.empty(w * h * base_image.channels, dtype=np.float32)
     base_image.pixels.foreach_get(pixels)
@@ -454,8 +559,13 @@ def main() -> None:
     axis = np.linalg.svd(centred, full_matrices=False)[2][0]
     if axis[1] > 0.0:  # the lens is at the front (-y in Blender)
         axis = -axis
+    lens_angle = math.degrees(math.acos(min(1.0, -float(axis[1]))))
+    if lens_angle > MAX_LENS_ANGLE_DEG:
+        raise RuntimeError(f"the head's long axis is {lens_angle:.1f} degrees from the front (-y); expected the lens to face -y")
     proj = centred @ axis
     front = centred[proj > proj.max() - 0.015]
+    if len(front) < 3:
+        raise RuntimeError(f"only {len(front)} head vertices lie at the front rim")
     lens_normal = np.linalg.svd(front - front.mean(0), full_matrices=False)[2][2]
     if lens_normal @ axis < 0.0:
         lens_normal = -lens_normal
