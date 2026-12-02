@@ -1,10 +1,11 @@
 module Lighting
 
 // Lighting presets (docs/production.md, "照明の演出（show-lighting）").
-// Reads the shared settings show-preset and show-brightness and drives the
-// receivers of content/megastage/rig.json and the penlight materials of
-// venue.json. Every output is a Drive evaluated locally by each user from
-// the world time; nothing here writes synchronized state.
+// Reads the shared settings show-preset and show-brightness and the penlight
+// level receivers, and drives the receivers of content/megastage/rig.json and
+// the penlight materials of venue.json. Every output is a Drive evaluated
+// locally by each user from the world time; nothing here writes synchronized
+// state.
 //
 // Phase p (0-7) is the position along an edge; the 4 moving heads with the
 // same p (one per edge) share the receivers light-yoke-<p> / light-head-<p>
@@ -15,10 +16,22 @@ module Lighting
 // counterclockwise seen from above and f > 0 lowers the lens. f stays inside
 // -55..+80 in every preset.
 //
-// Time-varying values are smooth waves (no hard switching). The fastest
-// change is the chase of preset 3: each beam rises and falls once every 2 s.
+// Time-varying values are smooth waves (no hard switching). The level waves
+// (the chase of preset 3 and the pulse of preset 4) rise and fall once every
+// 4 s. Do not make the movement or the chase of preset 3 faster: a person on
+// the stage sees the moving beams cross their eyes, and that count, not the
+// period of one beam, is what has to stay at 3 per second or less
+// (docs/production.md, "プリセット").
+//
+// PenlightLevel<g> (receiver penlight-level-<g>, default 1.0) scales the
+// colour of penlight group g. show-crowd drives that receiver; only this
+// module drives the penlight materials.
 in Preset: int
 in Brightness: float
+in PenlightLevel0: float
+in PenlightLevel1: float
+in PenlightLevel2: float
+in PenlightLevel3: float
 
 out Yoke0: floatQ
 out Yoke1: floatQ
@@ -73,9 +86,10 @@ where {
     // Beam level. level = LevelBase + LevelWave * (0.5 + 0.5 * cos(LevelSpeed * t - p * LevelStep))
     _levelBase = ValueMultiplex<float>(Index=_k, Inputs=[0.3, 1.0, 1.0, 0.15, 0.1, 0.0]).Output;
     _levelWave = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.85, 0.9, 0.0]).Output;
-    // rad/s: preset 3 one cycle per 2 s (chase), preset 4 one cycle per 4 s (pulse).
-    _levelSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 3.1415927, 1.5707963, 0.0]).Output;
-    // Preset 3 shifts the wave by pi/4 per phase, so the peak runs clockwise along each edge.
+    // rad/s: preset 3 one cycle per 4 s (chase), preset 4 one cycle per 4 s (pulse).
+    _levelSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 1.5707963, 1.5707963, 0.0]).Output;
+    // Preset 3 shifts the wave by pi/4 per phase, so the peak runs clockwise along each edge
+    // and moves on to the next phase every 0.5 s.
     _levelStep = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.7853982, 0.0, 0.0]).Output;
 
     // Beam colour. colour = Base + Rainbow * rainbow(hue), hue = t * pi/4 + p * pi/4 (8 s per turn).
@@ -84,7 +98,8 @@ where {
     _beamB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.08, 1.0, 0.0, 1.0, 0.0]).Output;
     _rainbow = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 1.0, 0.0, 0.0]).Output;
 
-    // show-brightness scales the beams and the stage lights (not the penlights).
+    // show-brightness scales the beams and the stage lights (not the penlights;
+    // they are scaled by PenlightLevel<g> below).
     _brightness = Clamp01_Float(Brightness);
     _beamGain = _brightness * 0.55;
     _hueTime = _t * 0.7853982;
@@ -96,35 +111,60 @@ where {
     StageLightColor = Pack_ColorX(R=_stageR * _brightness, G=_stageG * _brightness, B=_stageB * _brightness, A=1.0);
 
     // Penlights (4 groups). Not scaled by show-brightness; blackout keeps them dim.
-    Penlight0 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+    // The four groups are copies written out by hand: each group is a 6-entry
+    // colour list (presets 0..5) followed by the same unpack and the same
+    // PenlightLevel<g> gain. To change a preset's penlight colours, edit entry
+    // <preset> of all four lists and the table in docs/production.md
+    // ("プリセット"); to change the gain, edit all four Penlight<g> lines the same
+    // way. PenlightLevel<g> is kept inside 0..1 before it is applied.
+    _pen0 = ValueMultiplex<colorX>(Index=_k, Inputs=[
         Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
         Pack_ColorX(R=1.0, G=0.35, B=0.05, A=1.0),
         Pack_ColorX(R=0.1, G=0.4, B=1.0, A=1.0),
         Pack_ColorX(R=1.0, G=0.1, B=0.1, A=1.0),
         Pack_ColorX(R=0.75, G=0.15, B=1.0, A=1.0),
         Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
-    Penlight1 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+    _penRgb0 = Unpack_ColorX(V=_pen0);
+    _penGain0 = Clamp01_Float(PenlightLevel0);
+    Penlight0 = Pack_ColorX(R=_penRgb0.R * _penGain0, G=_penRgb0.G * _penGain0, B=_penRgb0.B * _penGain0, A=1.0);
+    _pen1 = ValueMultiplex<colorX>(Index=_k, Inputs=[
         Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
         Pack_ColorX(R=1.0, G=0.75, B=0.05, A=1.0),
         Pack_ColorX(R=0.1, G=0.9, B=1.0, A=1.0),
         Pack_ColorX(R=0.1, G=1.0, B=0.2, A=1.0),
         Pack_ColorX(R=1.0, G=0.3, B=0.8, A=1.0),
         Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
-    Penlight2 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+    _penRgb1 = Unpack_ColorX(V=_pen1);
+    _penGain1 = Clamp01_Float(PenlightLevel1);
+    Penlight1 = Pack_ColorX(R=_penRgb1.R * _penGain1, G=_penRgb1.G * _penGain1, B=_penRgb1.B * _penGain1, A=1.0);
+    _pen2 = ValueMultiplex<colorX>(Index=_k, Inputs=[
         Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
         Pack_ColorX(R=1.0, G=0.1, B=0.05, A=1.0),
         Pack_ColorX(R=0.4, G=0.2, B=1.0, A=1.0),
         Pack_ColorX(R=0.1, G=0.3, B=1.0, A=1.0),
         Pack_ColorX(R=0.5, G=0.2, B=1.0, A=1.0),
         Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
-    Penlight3 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+    _penRgb2 = Unpack_ColorX(V=_pen2);
+    _penGain2 = Clamp01_Float(PenlightLevel2);
+    Penlight2 = Pack_ColorX(R=_penRgb2.R * _penGain2, G=_penRgb2.G * _penGain2, B=_penRgb2.B * _penGain2, A=1.0);
+    _pen3 = ValueMultiplex<colorX>(Index=_k, Inputs=[
         Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
         Pack_ColorX(R=1.0, G=0.55, B=0.25, A=1.0),
         Pack_ColorX(R=0.6, G=0.85, B=1.0, A=1.0),
         Pack_ColorX(R=1.0, G=0.9, B=0.1, A=1.0),
         Pack_ColorX(R=1.0, G=0.5, B=0.9, A=1.0),
         Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
+    _penRgb3 = Unpack_ColorX(V=_pen3);
+    _penGain3 = Clamp01_Float(PenlightLevel3);
+    Penlight3 = Pack_ColorX(R=_penRgb3.R * _penGain3, G=_penRgb3.G * _penGain3, B=_penRgb3.B * _penGain3, A=1.0);
 
+    // Phases 0..7. The eight blocks below are copies of one block written out by
+    // hand. They differ only in the index p and in the constants that come from
+    // it: the phase offset p * pi/4 (0.7853982) in _m<p> and _h<p>, the sign of
+    // _betaFan (+ for even p, - for odd p) and _levelStep * p. To change how a
+    // phase is computed, edit all eight blocks the same way. Per-preset values
+    // belong in the ValueMultiplex tables above, not here. Keep the block count
+    // at 8 (one per receiver phase) so the graph does not grow.
     // Phase 0 (even)
     _m0 = _moveSpeed * _t;
     _b0 = _betaCentre + _betaFan + _betaSway * Sin_Float(_m0);

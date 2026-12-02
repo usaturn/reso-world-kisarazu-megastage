@@ -24,6 +24,10 @@
       "bindings": {
         "Preset": { "target": "$member:show-preset.Value", "mode": "source" },
         "Brightness": { "target": "$member:show-brightness.Value", "mode": "source" },
+        "PenlightLevel0": { "target": "$member:penlight-level-0.Value", "mode": "source" },
+        "PenlightLevel1": { "target": "$member:penlight-level-1.Value", "mode": "source" },
+        "PenlightLevel2": { "target": "$member:penlight-level-2.Value", "mode": "source" },
+        "PenlightLevel3": { "target": "$member:penlight-level-3.Value", "mode": "source" },
         "Yoke0": { "target": "$member:light-yoke-0.Value", "mode": "drive" },
         "Yoke1": { "target": "$member:light-yoke-1.Value", "mode": "drive" },
         "Yoke2": { "target": "$member:light-yoke-2.Value", "mode": "drive" },
