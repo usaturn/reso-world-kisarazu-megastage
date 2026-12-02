@@ -5,7 +5,8 @@
   },
   "include": [
     "megastage/stage.json",
-    "megastage/venue.json"
+    "megastage/venue.json",
+    "megastage/props.json"
   ],
   "prototypes": {
     "material": {
@@ -436,6 +437,51 @@
         0
       ],
       "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-movinghead-front": {
+      "position": [
+        34.5,
+        2.7,
+        32.4
+      ],
+      "target": [
+        34.5,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-movinghead-diag": {
+      "position": [
+        36.2,
+        3.0,
+        32.8
+      ],
+      "target": [
+        34.5,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-movinghead-top": {
+      "position": [
+        34.5,
+        4.3,
+        33.5
+      ],
+      "target": [
+        34.5,
+        2.0,
+        34.5
+      ],
+      "fieldOfView": 60,
       "width": 1280,
       "height": 720
     }

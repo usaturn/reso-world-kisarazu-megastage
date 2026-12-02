@@ -1,0 +1,16 @@
+{
+  "include": [
+    "bundles/movinghead-v1/fragment.json"
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "props",
+        "name": "Props"
+      },
+      "children": [
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-0", "name": "MovingHead", "position": [34.5, 1.8, 34.5], "rotation": [0, 0, 0, 1]}}
+      ]
+    }
+  ]
+}
