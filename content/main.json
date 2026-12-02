@@ -1,53 +1,443 @@
 {
   "schemaVersion": "1",
-  "ownership": { "key": "world-resonite-acceptance-world-main" },
-  "slot": { "key": "root", "name": "ResoLoop_Test_LanternRoom", "parent": "Root", "position": [0, 0, 4] },
+  "ownership": {
+    "key": "world-kisarazu-megastage"
+  },
+  "include": [
+    "megastage/stage.json",
+    "megastage/venue.json"
+  ],
   "prototypes": {
-    "panel": {
-      "slot": { "name": "${name}", "position": "${position}" },
+    "material": {
+      "slot": {
+        "key": "${key}-slot",
+        "name": "${name}"
+      },
       "components": [
-        { "key": "${mesh}", "type": "FrooxEngine.BoxMesh", "fields": { "Size": "${size}" } },
-        { "type": "FrooxEngine.MeshRenderer", "fields": { "Mesh": "$component:${mesh}", "Materials": ["${material}"] } },
-        { "type": "FrooxEngine.BoxCollider", "fields": { "Size": "${size}", "CharacterCollider": true } }
+        {
+          "key": "${key}",
+          "type": "FrooxEngine.PBS_Metallic",
+          "fields": {
+            "AlbedoColor": "${color}",
+            "Smoothness": 0.1
+          }
+        }
+      ]
+    },
+    "material-emissive": {
+      "slot": {
+        "key": "${key}-slot",
+        "name": "${name}"
+      },
+      "components": [
+        {
+          "key": "${key}",
+          "type": "FrooxEngine.PBS_Metallic",
+          "fields": {
+            "AlbedoColor": "${color}",
+            "Smoothness": 0.1,
+            "EmissiveColor": "${emissive}"
+          }
+        }
+      ]
+    },
+    "box": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}"
+      },
+      "components": [
+        {
+          "key": "${key}-mesh",
+          "type": "FrooxEngine.BoxMesh",
+          "fields": {
+            "Size": "${size}"
+          }
+        },
+        {
+          "type": "FrooxEngine.MeshRenderer",
+          "fields": {
+            "Mesh": "$component:${key}-mesh",
+            "Materials": [
+              "$component:${material}"
+            ]
+          }
+        }
+      ]
+    },
+    "solid-box": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}"
+      },
+      "components": [
+        {
+          "key": "${key}-mesh",
+          "type": "FrooxEngine.BoxMesh",
+          "fields": {
+            "Size": "${size}"
+          }
+        },
+        {
+          "type": "FrooxEngine.MeshRenderer",
+          "fields": {
+            "Mesh": "$component:${key}-mesh",
+            "Materials": [
+              "$component:${material}"
+            ]
+          }
+        },
+        {
+          "key": "${key}-collider",
+          "type": "FrooxEngine.BoxCollider",
+          "fields": {
+            "Size": "${size}",
+            "CharacterCollider": true
+          }
+        }
+      ]
+    },
+    "wall": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}"
+      },
+      "components": [
+        {
+          "key": "${key}-collider",
+          "type": "FrooxEngine.BoxCollider",
+          "fields": {
+            "Size": "${size}",
+            "CharacterCollider": true
+          }
+        }
+      ]
+    },
+    "board": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-mesh",
+          "type": "FrooxEngine.BoxMesh",
+          "fields": {
+            "Size": "${size}"
+          }
+        },
+        {
+          "type": "FrooxEngine.MeshRenderer",
+          "fields": {
+            "Mesh": "$component:${key}-mesh",
+            "Materials": [
+              "$component:${material}"
+            ]
+          }
+        }
+      ]
+    },
+    "ring": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-n",
+            "name": "North",
+            "position": [
+              0,
+              "${y}",
+              "${mid}"
+            ]
+          },
+          "components": [
+            {
+              "key": "${key}-n-mesh",
+              "type": "FrooxEngine.BoxMesh",
+              "fields": {
+                "Size": [
+                  "${lengthOut}",
+                  "${height}",
+                  "${width}"
+                ]
+              }
+            },
+            {
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-n-mesh",
+                "Materials": [
+                  "$component:${material}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-s",
+            "name": "South",
+            "position": [
+              0,
+              "${y}",
+              "${negMid}"
+            ]
+          },
+          "components": [
+            {
+              "key": "${key}-s-mesh",
+              "type": "FrooxEngine.BoxMesh",
+              "fields": {
+                "Size": [
+                  "${lengthOut}",
+                  "${height}",
+                  "${width}"
+                ]
+              }
+            },
+            {
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-s-mesh",
+                "Materials": [
+                  "$component:${material}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-e",
+            "name": "East",
+            "position": [
+              "${mid}",
+              "${y}",
+              0
+            ]
+          },
+          "components": [
+            {
+              "key": "${key}-e-mesh",
+              "type": "FrooxEngine.BoxMesh",
+              "fields": {
+                "Size": [
+                  "${width}",
+                  "${height}",
+                  "${lengthIn}"
+                ]
+              }
+            },
+            {
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-e-mesh",
+                "Materials": [
+                  "$component:${material}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-w",
+            "name": "West",
+            "position": [
+              "${negMid}",
+              "${y}",
+              0
+            ]
+          },
+          "components": [
+            {
+              "key": "${key}-w-mesh",
+              "type": "FrooxEngine.BoxMesh",
+              "fields": {
+                "Size": [
+                  "${width}",
+                  "${height}",
+                  "${lengthIn}"
+                ]
+              }
+            },
+            {
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-w-mesh",
+                "Materials": [
+                  "$component:${material}"
+                ]
+              }
+            }
+          ]
+        }
       ]
     }
   },
-  "children": [
-    {
-      "slot": { "key": "palette", "name": "Palette" },
-      "children": [
-        { "slot": { "key": "slate-slot", "name": "Slate" }, "components": [
-          { "key": "slate", "type": "FrooxEngine.PBS_Metallic", "fields": { "AlbedoColor": [0.18, 0.23, 0.25, 1], "Smoothness": 0.16 } }
-        ] },
-        { "slot": { "key": "chalk-slot", "name": "Chalk" }, "components": [
-          { "key": "chalk", "type": "FrooxEngine.PBS_Metallic", "fields": { "AlbedoColor": [0.64, 0.72, 0.70, 1], "Smoothness": 0.18 } }
-        ] },
-        { "slot": { "key": "amber-slot", "name": "Amber" }, "components": [
-          { "key": "amber", "type": "FrooxEngine.PBS_Metallic", "fields": { "AlbedoColor": [0.94, 0.40, 0.08, 1], "EmissiveColor": [0.32, 0.09, 0.01, 1] } }
-        ] }
-      ]
-    },
-    { "$prototype": "panel", "$with": { "name": "Floor", "mesh": "floor-mesh", "position": [0, 0.02, 0], "size": [4.2, 0.08, 4.8], "material": "$component:slate" } },
-    { "$prototype": "panel", "$with": { "name": "West wall", "mesh": "west-mesh", "position": [-2.05, 1.25, 0], "size": [0.1, 2.5, 4.8], "material": "$component:chalk" } },
-    { "$prototype": "panel", "$with": { "name": "East wall", "mesh": "east-mesh", "position": [2.05, 1.25, 0], "size": [0.1, 2.5, 4.8], "material": "$component:chalk" } },
-    { "$prototype": "panel", "$with": { "name": "Back wall", "mesh": "back-mesh", "position": [0, 1.25, 2.35], "size": [4, 2.5, 0.1], "material": "$component:chalk" } },
-    { "$prototype": "panel", "$with": { "name": "West entry", "mesh": "west-entry-mesh", "position": [-1.45, 1.25, -2.35], "size": [1.1, 2.5, 0.1], "material": "$component:chalk" } },
-    { "$prototype": "panel", "$with": { "name": "East entry", "mesh": "east-entry-mesh", "position": [1.45, 1.25, -2.35], "size": [1.1, 2.5, 0.1], "material": "$component:chalk" } },
-    {
-      "slot": { "key": "waymark", "name": "Amber waymark", "position": [0, 1.55, 2.26], "rotation": [0, 0, 0.38268343, 0.92387953] },
-      "components": [
-        { "key": "waymark-mesh", "type": "FrooxEngine.BoxMesh", "fields": { "Size": [0.5, 0.5, 0.035] } },
-        { "type": "FrooxEngine.MeshRenderer", "fields": { "Mesh": "$component:waymark-mesh", "Materials": ["$component:amber"] } }
-      ]
-    },
-    {
-      "slot": { "key": "room-light", "name": "Reading light", "position": [0, 2.3, -0.1] },
-      "components": [
-        { "key": "room-light-source", "type": "FrooxEngine.Light", "fields": { "LightType": "Point", "Color": [1, 0.87, 0.7, 1], "Intensity": 1.7, "Range": 4.5 } }
-      ]
-    }
-  ],
+  "slot": {
+    "key": "root",
+    "name": "KisarazuMegaStage",
+    "parent": "Root"
+  },
   "cameras": {
-    "entry": { "position": [0, 1.6, -0.8], "target": [0, 1.35, 6.2], "fieldOfView": 62, "width": 1280, "height": 720 }
+    "center": {
+      "position": [
+        0,
+        3.4,
+        0
+      ],
+      "target": [
+        0,
+        3.4,
+        80
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "edge-n": {
+      "position": [
+        0.0,
+        3.4,
+        36.2
+      ],
+      "target": [
+        0.0,
+        3.4,
+        116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "edge-e": {
+      "position": [
+        36.2,
+        3.4,
+        0.0
+      ],
+      "target": [
+        116.2,
+        3.4,
+        0.0
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "edge-s": {
+      "position": [
+        0.0,
+        3.4,
+        -36.2
+      ],
+      "target": [
+        0.0,
+        3.4,
+        -116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "edge-w": {
+      "position": [
+        -36.2,
+        3.4,
+        0.0
+      ],
+      "target": [
+        -116.2,
+        3.4,
+        0.0
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "corner-ne": {
+      "position": [
+        36.2,
+        3.4,
+        36.2
+      ],
+      "target": [
+        116.2,
+        3.4,
+        116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "corner-se": {
+      "position": [
+        36.2,
+        3.4,
+        -36.2
+      ],
+      "target": [
+        116.2,
+        3.4,
+        -116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "corner-sw": {
+      "position": [
+        -36.2,
+        3.4,
+        -36.2
+      ],
+      "target": [
+        -116.2,
+        3.4,
+        -116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "corner-nw": {
+      "position": [
+        -36.2,
+        3.4,
+        36.2
+      ],
+      "target": [
+        -116.2,
+        3.4,
+        116.2
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    },
+    "overhead": {
+      "position": [
+        0,
+        120,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fieldOfView": 75,
+      "width": 1280,
+      "height": 720
+    }
   }
 }

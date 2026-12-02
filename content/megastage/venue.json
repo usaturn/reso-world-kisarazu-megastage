@@ -1,0 +1,99 @@
+{
+  "children": [
+    {
+      "slot": {
+        "key": "venue",
+        "name": "Venue"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "venue-palette",
+            "name": "Palette"
+          },
+          "children": [
+            {"$prototype": "material", "$with": {"key": "ground-mat", "name": "Ground", "color": [0.04, 0.04, 0.05, 1]}},
+            {"$prototype": "material", "$with": {"key": "crowd-mat", "name": "Crowd", "color": [0.22, 0.22, 0.25, 1]}},
+            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.3, 0.3, 0.33, 1]}},
+            {"$prototype": "material", "$with": {"key": "stand-mat", "name": "Upper stand", "color": [0.38, 0.38, 0.4, 1]}},
+            {"$prototype": "material", "$with": {"key": "roof-mat", "name": "Roof edge", "color": [0.5, 0.5, 0.52, 1]}},
+            {"$prototype": "material", "$with": {"key": "truss-mat", "name": "Truss", "color": [0.6, 0.6, 0.62, 1]}},
+            {"$prototype": "material-emissive", "$with": {"key": "vision-mat", "name": "Vision", "color": [0.15, 0.2, 0.25, 1], "emissive": [0.05, 0.08, 0.12, 1]}},
+            {"$prototype": "material-emissive", "$with": {"key": "marker-170-mat", "name": "Marker r170", "color": [0.9, 0.2, 0.1, 1], "emissive": [0.9, 0.2, 0.1, 1]}},
+            {"$prototype": "material-emissive", "$with": {"key": "marker-600-mat", "name": "Marker r600", "color": [0.1, 0.5, 0.95, 1], "emissive": [0.1, 0.5, 0.95, 1]}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "arena-crowd",
+            "name": "Arena crowd"
+          },
+          "children": [
+            {"$prototype": "box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
+            {"$prototype": "ring", "$with": {"key": "arena-ring", "name": "Crowd range", "material": "crowd-mat", "y": 0.85, "height": 1.7, "mid": 56.0, "negMid": -56.0, "width": 28, "lengthOut": 140, "lengthIn": 84}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "lower-tiers",
+            "name": "Lower tiers"
+          },
+          "children": [
+            {"$prototype": "ring", "$with": {"key": "lower-1", "name": "Step 1", "material": "tier-mat", "y": 1.5, "height": 3.0, "mid": 74.5, "negMid": -74.5, "width": 9, "lengthOut": 158, "lengthIn": 140}},
+            {"$prototype": "ring", "$with": {"key": "lower-2", "name": "Step 2", "material": "tier-mat", "y": 3.0, "height": 6.0, "mid": 83.5, "negMid": -83.5, "width": 9, "lengthOut": 176, "lengthIn": 158}},
+            {"$prototype": "ring", "$with": {"key": "lower-3", "name": "Step 3", "material": "tier-mat", "y": 4.5, "height": 9.0, "mid": 92.5, "negMid": -92.5, "width": 9, "lengthOut": 194, "lengthIn": 176}},
+            {"$prototype": "ring", "$with": {"key": "lower-4", "name": "Step 4", "material": "tier-mat", "y": 6.0, "height": 12.0, "mid": 101.5, "negMid": -101.5, "width": 9, "lengthOut": 212, "lengthIn": 194}},
+            {"$prototype": "ring", "$with": {"key": "lower-5", "name": "Step 5", "material": "tier-mat", "y": 7.5, "height": 15.0, "mid": 110.5, "negMid": -110.5, "width": 9, "lengthOut": 230, "lengthIn": 212}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "panorama",
+            "name": "Panorama"
+          },
+          "children": [
+            {"$prototype": "ring", "$with": {"key": "upper-1", "name": "Step 1", "material": "stand-mat", "y": 10.0, "height": 20, "mid": 120.625, "negMid": -120.625, "width": 11.25, "lengthOut": 252.5, "lengthIn": 230.0}},
+            {"$prototype": "ring", "$with": {"key": "upper-2", "name": "Step 2", "material": "stand-mat", "y": 12.5, "height": 25, "mid": 131.875, "negMid": -131.875, "width": 11.25, "lengthOut": 275.0, "lengthIn": 252.5}},
+            {"$prototype": "ring", "$with": {"key": "upper-3", "name": "Step 3", "material": "stand-mat", "y": 15.0, "height": 30, "mid": 143.125, "negMid": -143.125, "width": 11.25, "lengthOut": 297.5, "lengthIn": 275.0}},
+            {"$prototype": "ring", "$with": {"key": "upper-4", "name": "Step 4", "material": "stand-mat", "y": 17.5, "height": 35, "mid": 154.375, "negMid": -154.375, "width": 11.25, "lengthOut": 320.0, "lengthIn": 297.5}},
+            {"$prototype": "ring", "$with": {"key": "roof-edge", "name": "Roof edge", "material": "roof-mat", "y": 45, "height": 3, "mid": 169.0, "negMid": -169.0, "width": 2, "lengthOut": 340, "lengthIn": 336}},
+            {"$prototype": "board", "$with": {"key": "marker-170-0", "name": "Marker r170 0", "material": "marker-170-mat", "position": [0.0, 20, 170.0], "size": [40, 30, 1], "rotation": [0, 0.0, 0, 1.0]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-45", "name": "Marker r170 45", "material": "marker-170-mat", "position": [120.2082, 20, 120.2082], "size": [40, 30, 1], "rotation": [0, 0.382683, 0, 0.92388]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-90", "name": "Marker r170 90", "material": "marker-170-mat", "position": [170.0, 20, 0.0], "size": [40, 30, 1], "rotation": [0, 0.707107, 0, 0.707107]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-135", "name": "Marker r170 135", "material": "marker-170-mat", "position": [120.2082, 20, -120.2082], "size": [40, 30, 1], "rotation": [0, 0.92388, 0, 0.382683]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-180", "name": "Marker r170 180", "material": "marker-170-mat", "position": [0.0, 20, -170.0], "size": [40, 30, 1], "rotation": [0, 1.0, 0, 0.0]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-225", "name": "Marker r170 225", "material": "marker-170-mat", "position": [-120.2082, 20, -120.2082], "size": [40, 30, 1], "rotation": [0, 0.92388, 0, -0.382683]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-270", "name": "Marker r170 270", "material": "marker-170-mat", "position": [-170.0, 20, -0.0], "size": [40, 30, 1], "rotation": [0, 0.707107, 0, -0.707107]}},
+            {"$prototype": "board", "$with": {"key": "marker-170-315", "name": "Marker r170 315", "material": "marker-170-mat", "position": [-120.2082, 20, 120.2082], "size": [40, 30, 1], "rotation": [0, 0.382683, 0, -0.92388]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-0", "name": "Marker r600 0", "material": "marker-600-mat", "position": [0.0, 75, 600.0], "size": [250, 150, 2], "rotation": [0, 0.0, 0, 1.0]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-45", "name": "Marker r600 45", "material": "marker-600-mat", "position": [424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, 0.92388]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-90", "name": "Marker r600 90", "material": "marker-600-mat", "position": [600.0, 75, 0.0], "size": [250, 150, 2], "rotation": [0, 0.707107, 0, 0.707107]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-135", "name": "Marker r600 135", "material": "marker-600-mat", "position": [424.2641, 75, -424.2641], "size": [250, 150, 2], "rotation": [0, 0.92388, 0, 0.382683]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-180", "name": "Marker r600 180", "material": "marker-600-mat", "position": [0.0, 75, -600.0], "size": [250, 150, 2], "rotation": [0, 1.0, 0, 0.0]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-225", "name": "Marker r600 225", "material": "marker-600-mat", "position": [-424.2641, 75, -424.2641], "size": [250, 150, 2], "rotation": [0, 0.92388, 0, -0.382683]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-270", "name": "Marker r600 270", "material": "marker-600-mat", "position": [-600.0, 75, -0.0], "size": [250, 150, 2], "rotation": [0, 0.707107, 0, -0.707107]}},
+            {"$prototype": "board", "$with": {"key": "marker-600-315", "name": "Marker r600 315", "material": "marker-600-mat", "position": [-424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, -0.92388]}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "truss",
+            "name": "Truss (blockout)"
+          },
+          "children": [
+            {"$prototype": "ring", "$with": {"key": "truss-frame", "name": "Frame", "material": "truss-mat", "y": 21.8, "height": 1.2, "mid": 19.25, "negMid": -19.25, "width": 1.5, "lengthOut": 40, "lengthIn": 37.0}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "vision",
+            "name": "Center hung vision (blockout)"
+          },
+          "children": [
+            {"$prototype": "box", "$with": {"key": "vision-box", "name": "Vision", "material": "vision-mat", "position": [0, 26.8, 0], "size": [12, 8, 12]}}
+          ]
+        }
+      ]
+    }
+  ]
+}
