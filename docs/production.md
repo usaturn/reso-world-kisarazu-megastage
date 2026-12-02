@@ -68,6 +68,8 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 
 観客のカードの試作（`crowd-proto-v1`・`crowd-mat`・南・東・西の灰色の箱）と下段スタンドの仮の箱は、本制作の版に置き換えて消した（[近景の観客と下段スタンド](#近景の観客と下段スタンド)）。この節の観客の記述は試作の記録として残す。
 
+パノラマと夜空の試作（bundle `panorama-proto-v1`、画像の `images/proto/`（観客のアトラスの試作 `crowd-atlas-proto.png` と `README.md` を含む）、材質の Slot `pano-stand-materials`・`pano-city-materials`、夜空の Slot `sky-proto`）と、上段スタンドと屋根の縁の灰色の箱・目印の板 16 枚も、本制作の版に置き換えて消した（[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)）。消したファイルは commit `6138ed6` より前の履歴にある。この節のパノラマと夜空の記述も試作の記録として残す。
+
 - 観客のカード: bundle `content/megastage/bundles/crowd-proto-v1/`（`blender/crowd_cards.py` が作る）。カードの中心を x ±69 m・z 42.5〜69.5 m に収めて、2.0 m 四方（0.92〜1.08 倍）のカード 2,422 枚を千鳥に並べ、すべて会場の中心を向ける。傾いたカードの端と倍率のため、mesh の範囲は x ±69.7 m・z 41.6〜70.24 m、上端は最大 2.16 m。アトラスは 4 × 2 のセル（1 セル = 1 枚のカード、1 m = 256 px）。`venue.json` の `arena-crowd` が prototype `crowd-proto` を `$prototype` で置く。北の灰色の箱（`arena-ring-n`）は外し、仮の箱は南・東・西の 3 つ（`arena-ring-s`・`-e`・`-w`）にした
 - パノラマ: bundle `content/megastage/bundles/panorama-proto-v1/`（`blender/panorama.py` が作る）。内向きの円筒 2 つで、上段スタンドと屋根の縁の層（r 114.5 m、高さ 0〜44.96 m）と外景の層（r 600 m、高さ 0〜471.24 m）。画像の左端 = 真西、中央 = 真北、右端 = 真東。スタンドの層は高さ 34 m より下を不透明にして、後ろの仮の灰色の箱（上段スタンド・屋根の縁・目印）を隠す。外景の層は屋根の縁より上（ステージの中心からは高さ約 165〜200 m より上）だけが見える
 - 夜空: `night-sky-proto.png`（正距円筒図法 2048 × 1024）を `Projection360Material`（`Projection` = `View`）に貼り、`Skybox` の Component を `panorama` の下の Slot `sky-proto` に置いた。**有効にはしていない**（下の「skybox」）
@@ -92,7 +94,7 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 
 書き出しの bundle の材質は定数色の仮のもの（`CrowdCardsProto`・`PanoStandProto`・`PanoCityProto`）。断片に変えるときに、宣言の側で定義した材質に差し替える。
 
-試作のときのコマンド（`crowd-proto-v1` は消したので、1 行目は今は動かない。今の観客のコマンドは[断片への変換](#断片への変換)）:
+試作のときのコマンド（`crowd-proto-v1` と `panorama-proto-v1` は消したので、2 行とも今は動かない。今の観客のコマンドは[断片への変換](#断片への変換)、今のパノラマのコマンドは[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)の「断片への変換」）:
 
 ```bash
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/crowd-proto-v1 --prefix crowd-proto --prototype --material CrowdCardsProto=crowd-proto-unlit --relative-report
@@ -115,7 +117,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 ### skybox
 
-- 宣言の `Skybox`（`night-sky-proto-skybox`）には `IsActive` を書かない。ResoniteLink では `IsActive` を書けず（apply は成功するが値が入らない）、ResoLoop には Component のメソッド（Set Active）を呼ぶコマンドが無い
+- 宣言の `Skybox`（試作の `night-sky-proto-skybox`、今の `night-sky-skybox`）には `IsActive` を書かない。ResoniteLink では `IsActive` を書けず（apply は成功するが値が入らない）、ResoLoop には Component のメソッド（Set Active）を呼ぶコマンドが無い
 - 昼と夜は利用者が別のツールで切り替える。宣言の apply が切り替えを上書きしないよう、有効にするのはその切り替えのツールか、インスペクターの `Skybox` の Set Active に任せる
 - ワールドの既定の skybox（`Root/Skybox` の `ProceduralSkyMaterial`）は変えていない（[world-setup.md](world-setup.md)）
 
@@ -224,3 +226,102 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | 会場のテクスチャの合計 | 約 85.7 MiB（近景の 43.0 と、パノラマ・夜空の試作の 42.7） |
 
 - `resoloop blender export` は `arena-crowd-v1` に目安の警告を 2 つ出す（三角形が 5 万を超える、draw sections が 16 を超える）。区画と組ごとにメッシュを分け、ペンライトを別の材質にしたためで、受け入れた。後の子で負荷を測って多すぎれば、組の数を減らすか、遠い段のカードを減らす
+
+## 遠景のパノラマ・看板・夜空
+
+ステージから見る会場の外（上段スタンドと屋根の縁、木更津湖と街の外景）を全周のパノラマにし、上段スタンドの前に 4 方向の看板を付け、夜空の skybox を本制作の版にした。北の半周の試作、上段スタンドと屋根の縁の灰色の箱、目印の板は消した。担当の分け方は試作と同じで、今回のものは下の「画像とメッシュの担当」の表に書く。
+
+- パノラマ: bundle `content/megastage/bundles/panorama-v1/`（`blender/panorama.py` が作る）
+  - 2 層。上段スタンドと屋根の縁の層は r 114.5 m・高さ 0〜44.96 m、外景の層は r 600 m・高さ 0〜471.24 m
+  - 層ごとに、北の半周（西 → 北 → 東、u 0〜1）と南の半周（東 → 南 → 西）の 2 つの円筒にした。どれも 180 区間で、面は内向き。北と南の半周は東（90°）と西（270°）で継ぐ
+  - 画像は半周ごとに幅 4096 px で、画素は円筒の上で正方形になる（上段スタンドの層は 1 px が約 0.088 m、外景の層は約 0.46 m）
+  - 北の半周は承認した試作の画像を使い、北の中央の色の境目だけをなじませた。南の半周は新しく作り、東・西で北の半周に継いだ
+  - 外景で高い建物はモスク（北西）だけ。北の遠くに湖（対岸は見せない）、東に低い見本市会場と観覧車、ほかは低い街並みの灯り。南の半周の外景は高さ約 60 m 以下の低い街並みで、ステージからは屋根に隠れて見えない。ステージから見える外景は、屋根の縁より上に出るものだけ
+- 看板: 同じ bundle の曲面の板 4 枚（r 113.8 m、高さ 22.4〜30.4 m）。下段スタンドの背の壁（r 113.2 m・高さ 22.4 m）の上にあたる
+  - 北・南（`SignN`・`SignS`）は「木更津メガステージ」と「KISARAZU MEGA STAGE」の 2 段（幅 64 m、`sign-megastage.png` 2048 × 256）
+  - 東・西（`SignE`・`SignW`）は「N◎VA」（幅 32 m、`sign-nova.png` 1024 × 256）。`◎` はフォントのグリフではなく、同心の 2 つの輪の形で描いた
+  - 画像は `blender/signage.py` が Blender で描く。フォント（IPA P ゴシック、Liberation Sans Bold）はコンテナのファイルを参照するだけで、リポジトリに入れていない
+  - 板の u は会場の中心から見て左から右へ増えるので、中から見て左右反転せずに読める
+- 夜空: `content/megastage/sky/night-sky.png`（4096 × 2048、正距円筒図法、RGB）を `Projection360Material`（`Projection` = `View`）に貼り、Slot `night-sky` の `Skybox`（`night-sky-skybox`）に付けた。宣言に `IsActive` を書かない（理由は [skybox](#skybox)）。有効にする手順と環境光の記録は [world-setup.md](world-setup.md)
+- 画像: `content/megastage/images/panorama/`・`content/megastage/images/signage/`・`content/megastage/sky/`（作り方はそれぞれの `README.md`）
+
+### 画像とメッシュの担当
+
+| もの | 担当 | 作り方の記録 |
+|---|---|---|
+| 上段スタンドの層 `pano-stand-n.png`・`pano-stand-s.png` | Codex | `content/megastage/images/panorama/README.md` |
+| 外景の層 `pano-city-n.png`・`pano-city-s.png` | Codex | 同上 |
+| 夜空 `night-sky.png` | Codex | `content/megastage/sky/README.md` |
+| 円筒と看板の板のメッシュ（bundle `panorama-v1`、`blender/panorama.py`） | Antigravity（Blender） | `blender/panorama.py` の docstring、`panorama-v1/report.json` |
+| 看板の画像 `sign-megastage.png`・`sign-nova.png`（`blender/signage.py`） | Antigravity（Blender） | `content/megastage/images/signage/README.md` |
+| 断片への変換・材質・配置・反映・撮影 | Claude Code | この節 |
+
+### 材質
+
+- パノラマの 4 枚: `FrooxEngine.UnlitMaterial`（`BlendMode` = `Cutout`、`AlphaCutoff` = 0.5、`Sidedness` = `Double`）。屋根の上とトラスの隙間を切り抜く
+- 看板の 2 種: `UnlitMaterial`（`BlendMode` = `Opaque`、`Sidedness` = `Double`）。画像のアルファは全面 255 で、文字の発光のにじみは画像に描いてある
+- 夜空: `FrooxEngine.Projection360Material`（`Projection` = `View`）
+- テクスチャ: `FrooxEngine.StaticTexture2D`。パノラマと看板は `WrapModeU/V` = `Clamp`、`MipMaps` = true。夜空は `WrapModeU` = `Repeat`（左右の端が一周してつながる）、`WrapModeV` = `Clamp`
+- 光と影は画像の中に描き、照明は受けない（試作と同じ）
+- 1 つの Slot に同じ型の Component を 2 つ置かない（`APPLY_COMPONENT_IDENTITY_RISK`。試作の[材質](#材質)）。パノラマは層と半周ごと、看板は画像ごとに Slot を分け、それぞれにテクスチャと材質を 1 つずつ置いた。夜空はテクスチャ・材質・`Skybox` の型が違うので、1 つの Slot `night-sky` にまとめた
+
+### 後の子が使う名前
+
+照明（子キー `show-lighting`）が明るさを変えるときに使う。名前の形は変えない。
+
+| もの | key | 内容 |
+|---|---|---|
+| パノラマの材質の Slot | `pano-<層>-<半周>-mat` | `<層>` は `stand`・`city`、`<半周>` は `n`・`s`。4 つ。Slot `pano-materials` の下にある |
+| パノラマのテクスチャと材質 | `pano-<層>-<半周>-tex`・`pano-<層>-<半周>-unlit` | `StaticTexture2D` と `UnlitMaterial`。同じ層と半周の `-mat` の Slot にある |
+| 看板の材質の Slot | `sign-megastage-mat`・`sign-nova-mat` | Slot `signage-materials` の下にある |
+| 看板のテクスチャと材質 | `sign-megastage-tex`・`sign-megastage-unlit`、`sign-nova-tex`・`sign-nova-unlit` | 北・南の板が `sign-megastage-unlit` を、東・西の板が `sign-nova-unlit` を共有する |
+| 夜空 | Slot `night-sky`、`night-sky-tex`・`night-sky-mat`・`night-sky-skybox` | `StaticTexture2D`・`Projection360Material`・`Skybox` |
+| パノラマと看板の実体 | Slot `pano-layers` | prototype `pano` を置いたもの。子の object 8 つの key は `pano-layers-object_<名前>_<8 桁の 16 進数>` |
+
+- 明るさを変えるときは、`UnlitMaterial` の `TintColor`、`Projection360Material` の `Exposure`（既定 1）と `Tint` を使う。どれも今は宣言に書いていない（既定値）
+- object の Slot の key は書き出しの名前（`object_<名前>_<8 桁の 16 進数>`）から作るので、書き出し直すと変わることがある。後の子は object の Slot ではなく、材質の Component の key を使う
+- Slot `pano-layers` の原点は会場の中心（0, 0, 0）で、回転は無い
+
+### 断片への変換
+
+```bash
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/panorama-v1 --prefix pano --prototype --material PanoStandN=pano-stand-n-unlit --material PanoStandS=pano-stand-s-unlit --material PanoCityN=pano-city-n-unlit --material PanoCityS=pano-city-s-unlit --material SignMegastage=sign-megastage-unlit --material SignNova=sign-nova-unlit --relative-report
+```
+
+- 書き出しの材質 6 つ（定数色の `PBS_Metallic`）をすべて宣言の材質に差し替えたので、`pano-providers` は中身の無い Slot になる（試作の[材質](#材質)の `--material` の説明のとおり、害は無い）
+- `venue.json` の `panorama` が prototype `pano` を `pano-layers` として 1 回置く。asset の `source` は `main.json` からの相対パスで書く
+
+### 反映と撮影
+
+- 反映前の diff は、作成 67（asset 15・Slot 19・Component 33）、更新 0、削除 30。apply（`--prune --yes`）の後の diff は 0 件
+- `--prune` で消したもの: 上段スタンドの段（`upper-1`〜`upper-4`）と屋根の縁（`roof-edge`）の灰色の箱、目印の板 16 枚（`marker-170-*`・`marker-600-*`）、その材質の Slot 4 つ（`stand-mat-slot`・`roof-mat-slot`・`marker-170-mat-slot`・`marker-600-mat-slot`）、試作の材質の Slot（`pano-stand-materials`・`pano-city-materials`）、夜空の Slot（`sky-proto`）、試作のパノラマの実体（`pano-proto-n`）、試作の断片の `pano-proto-providers`。消した Slot 30 の中に、Slot 52・Component 89（それぞれ 30 の Slot 自身を含む）があった
+- state に残った asset の記録は 7 件: 試作のパノラマと夜空の `pano-stand-proto`・`pano-city-proto`・`night-sky-proto`・`pano-proto-mesh_PanoCityProto_663528ba`・`pano-proto-mesh_PanoStandProto_c5d9ca96` と、近景のときから残る `crowd-atlas-proto`・`crowd-proto-mesh_CrowdProtoN_6a6294ac`。`--prune` は asset の記録を消さない（近景の[反映と撮影](#反映と撮影)と同じ）。これを参照していた Component は Slot ごと消え、apply の後の diff は 0 件
+- 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/layers-far-<名前>.jpg`（10 個のカメラ）。ステージの外は、追跡外の撮影用の文書（`artifacts/flyout-cameras-far.json`、カメラだけを書いたもの）で、南の外の上空（`[0, 150, -250]`）と、北のスタンドの層の外側（`[0, 30, 130]`、北の外景を向く）から撮った
+- 撮影の時点では夜空の `Skybox` は有効でなく、空はワールドの既定の空（`ProceduralSkyMaterial`。青灰色で、北の地平線に太陽の光がある）だった。夜の会場に対して空だけが明るい
+- 灰色の箱と目印は、どのカメラからも見えない。パノラマは 2 層とも貼られ、屋根の上とトラスの隙間はきれいに切り抜かれる。白・無地・四角い縁・背景の色は見えない
+- 看板は 4 枚とも、中から見て左右反転せずに読め、`◎` も欠けない。看板は下段スタンドの背の壁の上に収まり、浮いては見えない。`edge-*` からは、看板の下の端が下段スタンドの最後列の観客の頭にわずかに隠れる
+- `center` からは、北の中央に上段スタンドの正面と看板があり、北西の屋根越しにモスクのドームと尖塔が見える。北の半周は試作と同じ見た目
+- 北と南の半周の継ぎ目（`edge-e`・`edge-w` の画面の中央）で、屋根のトラスと客席はつながって見える。西の継ぎ目では、屋根の LED の帯の色が南側でシアン、北側でマゼンタに分かれる。帯が区画ごとに描かれているので、区画ごとの照明の違いとして受け入れた
+- 上段スタンドの層の下の端は下段スタンドの最後列の向こうに隠れ、継ぎ目に空や隙間は見えない
+- `corner-nw` からは、モスクの尖塔の先だけが屋根越しに見え、ドームは屋根に隠れる。`center` より屋根（r 114.5 m）に近い位置から見た視差で、実際の配置どおりの見え方。`corner-*` で遠景が不自然にゆがんで見えることは無い
+- ステージの外（飛行で出たとき）: 会場は閉じた輪に見え、欠けや崩れは無い。上段スタンドの円筒は両面表示のため、外側の面に内側の絵が裏から映る。会場と外景の間には地面が無く（地面の板はアリーナの 140 m 四方だけ）、空の地平線より下の暗い色が見える。どちらも受け入れた。北の外景は、左（北西）にモスク、地平線に沿って低い街並みの窓明かり、中央に湖の切れ目、北東に観覧車が見える
+
+### 使われなくなったもの
+
+- `content/main.json` の prototype `board` は、目印の板を消したので使われなくなった（残してある）。`ring` は `truss-frame` が使う
+
+### 資源
+
+| 項目 | 値 |
+|---|---|
+| パノラマと看板（`panorama-v1`） | 三角形 1,632（円筒 4 つで 1,440、看板 4 枚で 192）、頂点 1,648、mesh 8、draw sections 8、材質 6。警告なし |
+| 材質 | `UnlitMaterial` 6（パノラマ 4・看板 2）、`Projection360Material` 1 |
+| `pano-stand-n`・`pano-stand-s` | 各 4096 × 512、約 10.7 MiB（RGBA8、ミップ込み） |
+| `pano-city-n`・`pano-city-s` | 各 4096 × 1024、約 21.3 MiB |
+| `night-sky` | 4096 × 2048、約 42.7 MiB（画像は RGB だが RGBA8 として数えた。ミップ込み） |
+| `sign-megastage` | 2048 × 256、約 2.7 MiB |
+| `sign-nova` | 1024 × 256、約 1.3 MiB |
+| 遠景のテクスチャの合計 | 約 110.7 MiB |
+| 会場のテクスチャの合計 | 約 153.7 MiB（近景の 43.0 と遠景の 110.7。パノラマ・夜空の試作の 42.7 は使わなくなった） |
+
+- 推定メモリは、幅 × 高さ × 4 バイト × 4/3（ミップの分）で数えた

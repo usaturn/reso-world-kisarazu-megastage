@@ -33,6 +33,8 @@
 
 南の 2 枚は切り抜きの緑かぶりを抑え、アルファを 0 / 255 にした。透明画素の RGB は近くの不透明画素から広げた。
 
+上に書いた試作の画像（`pano-stand-proto.png`・`pano-city-proto.png`）はリポジトリから消し（commit `6138ed6`）、控えは制作した studio worktree の `assets/local/codex/layers-far/` にある。
+
 ## ローカルでの再生成と検査
 
 制作した studio worktree の `assets/local/codex/layers-far/` に、生成元の `stand-s-original.png` と `city-s-original.png`、承認済みの北側 PNG の控え、スクリプトを置いた。次のコマンドを worktree のルートから実行する。ビルドは夜空も同時に出力する。
