@@ -1,0 +1,6 @@
+{"spec_id":"movinghead","attempt":1,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T08:26:04+00:00"}
+{"spec_id":"movinghead","attempt":1,"request":"preview","task_id":"01a235dc-6068-734b-8593-c65f32393e00","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T08:26:06+00:00"}
+{"spec_id":"movinghead","attempt":1,"request":"preview","task_id":"01a235dc-6068-734b-8593-c65f32393e00","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-02T08:27:24+00:00"}
+{"spec_id":"movinghead","attempt":1,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T08:27:24+00:00"}
+{"spec_id":"movinghead","attempt":1,"request":"refine","task_id":"01a235dd-9976-73fc-bbbc-fb0fe389dcc0","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T08:27:24+00:00"}
+{"spec_id":"movinghead","attempt":1,"request":"refine","task_id":"01a235dd-9976-73fc-bbbc-fb0fe389dcc0","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-02T08:27:56+00:00"}
