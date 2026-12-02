@@ -16,6 +16,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Protocol
@@ -71,6 +72,27 @@ class BudgetError(Exception):
 
 class MeshyError(Exception):
     """A request failed or a task did not succeed."""
+
+
+class MeshyHttpError(MeshyError):
+    """The server answered with an HTTP error status."""
+
+    def __init__(self, message: str, status: int) -> None:
+        super().__init__(message)
+        self.status = status
+
+    @property
+    def rejected(self) -> bool:
+        """4xx (including 429 after the retries): the server did not accept the request, so no credit is used."""
+        return 400 <= self.status < 500
+
+    @property
+    def transient(self) -> bool:
+        return self.status >= 500 or self.status == 429
+
+
+TERMINAL = ("SUCCEEDED", "FAILED", "CANCELED")
+MAX_POLL_FAILURES = 5
 
 
 class MeshyClient(Protocol):
@@ -150,31 +172,84 @@ def generate(spec: ModelSpec, budget: Budget, ledger_path: Path, client: MeshyCl
         append_entry(ledger_path, e)
         return e
 
-    def run(request: Literal["preview", "refine"], task_id: str) -> bool:
+    def create(request: Literal["preview", "refine"], make: Callable[[], str]) -> str:
+        # Write the row before the request: if the answer is lost after the server accepted it,
+        # the estimate is still counted. Only a 4xx (not accepted) cancels it.
+        record(request, None, None, "REQUESTING")
+        try:
+            task_id = make()
+        except MeshyHttpError as e:
+            if e.rejected:
+                record(request, None, 0, "REJECTED")
+            raise
         record(request, task_id, None, "CREATED")
+        return task_id
+
+    def run(request: Literal["preview", "refine"], task_id: str) -> bool:
         task = wait_for_task(client, request, task_id)
         status = str(task.get("status"))
-        consumed = task.get("consumed_credits")
-        done.append(record(request, task_id, consumed if isinstance(consumed, int) else None, status))
+        done.append(record(request, task_id, consumed_of(task), status))
         return status == "SUCCEEDED"
 
-    preview_id = client.create_preview(spec)
+    preview_id = create("preview", lambda: client.create_preview(spec))
     if not run("preview", preview_id):
         raise MeshyError(f"preview task {preview_id} did not succeed")
-    refine_id = client.create_refine(preview_id, spec)
+    # The preview's real cost may differ from the estimate: check again before the refine.
+    refine_price = PRICES["refine"]
+    used = spent(read_ledger(ledger_path))
+    if used + refine_price > budget.cap:
+        raise BudgetError(f"cap {budget.cap} would be exceeded by the refine: spent {used} + {refine_price}")
+    balance = client.balance()
+    if balance < refine_price:
+        raise BudgetError(f"balance {balance} is below {refine_price} for the refine")
+    refine_id = create("refine", lambda: client.create_refine(preview_id, spec))
     if not run("refine", refine_id):
         raise MeshyError(f"refine task {refine_id} did not succeed")
     return done
 
 
+def consumed_of(task: dict[str, object]) -> int | None:
+    value = task.get("consumed_credits")
+    return value if isinstance(value, int) else None
+
+
+def sync(spec_id: str, attempt: int, ledger_path: Path, client: MeshyClient) -> list[LedgerEntry]:
+    """Ask Meshy about requests left unfinished in the ledger and append their final rows."""
+    written: list[LedgerEntry] = []
+    for e in latest_per_request(read_ledger(ledger_path)):
+        if e.spec_id != spec_id or e.attempt != attempt or e.task_id is None or e.status in TERMINAL:
+            continue
+        task = client.get_task(e.request, e.task_id)
+        status = str(task.get("status"))
+        if status not in TERMINAL:
+            continue
+        final = e.model_copy(update={"status": status, "consumed_credits": consumed_of(task), "at": now()})
+        append_entry(ledger_path, final)
+        written.append(final)
+    return written
+
+
 def wait_for_task(client: MeshyClient, request: str, task_id: str) -> dict[str, object]:
     deadline = time.monotonic() + POLL_TIMEOUT
+    failures = 0
     while True:
-        task = client.get_task(request, task_id)
-        if task.get("status") in ("SUCCEEDED", "FAILED", "CANCELED"):
+        try:
+            task = client.get_task(request, task_id)
+            failures = 0
+        except MeshyHttpError as e:
+            failures += 1
+            if not e.transient or failures >= MAX_POLL_FAILURES:
+                raise
+            task = {}
+        except MeshyError:
+            failures += 1
+            if failures >= MAX_POLL_FAILURES:
+                raise
+            task = {}
+        if task.get("status") in TERMINAL:
             return task
         if time.monotonic() > deadline:
-            raise MeshyError(f"task {task_id} did not finish in time")
+            raise MeshyError(f"task {task_id} did not finish in time; run sync later")
         time.sleep(POLL_INTERVAL)
 
 
@@ -205,9 +280,10 @@ class HttpClient:
                         wait = 2.0
                     time.sleep(min(max(wait, 0.0), MAX_RETRY_AFTER))
                     continue
-                raise MeshyError(f"{method} {path} failed with HTTP {e.code}") from None
-            except urllib.error.URLError as e:
-                raise MeshyError(f"{method} {path} failed: {type(e.reason).__name__}") from None
+                raise MeshyHttpError(f"{method} {path} failed with HTTP {e.code}", e.code) from None
+            except (OSError, ValueError) as e:
+                # Timeouts, dropped connections and unparsable bodies: the outcome is unknown.
+                raise MeshyError(f"{method} {path} failed: {type(e).__name__}") from None
         raise MeshyError(f"{method} {path} failed")  # pragma: no cover
 
     def balance(self) -> int:
@@ -277,6 +353,7 @@ def asset_urls(task: dict[str, object]) -> dict[str, str]:
 
 
 def fetch(spec_id: str, attempt: int, ledger_path: Path, client: MeshyClient, out_root: Path) -> Path:
+    sync(spec_id, attempt, ledger_path, client)
     refine = [
         e
         for e in latest_per_request(read_ledger(ledger_path))
@@ -291,14 +368,14 @@ def fetch(spec_id: str, attempt: int, ledger_path: Path, client: MeshyClient, ou
     for name, url in asset_urls(task).items():
         try:
             download(url, out / name)
-        except (urllib.error.HTTPError, urllib.error.URLError):
+        except OSError:
             # The signed URL may have expired: ask for a new one and retry once.
             fresh = asset_urls(client.get_task("refine", task_id)).get(name)
             if fresh is None:
                 raise MeshyError(f"{name} is no longer available") from None
             try:
                 download(fresh, out / name)
-            except (urllib.error.HTTPError, urllib.error.URLError):
+            except OSError:
                 raise MeshyError(f"{name} could not be downloaded") from None
     return out
 
@@ -334,6 +411,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("plan")
     gen = sub.add_parser("generate")
     gen.add_argument("spec_id")
+    sy = sub.add_parser("sync")
+    sy.add_argument("spec_id")
+    sy.add_argument("attempt", type=int)
     fe = sub.add_parser("fetch")
     fe.add_argument("spec_id")
     fe.add_argument("attempt", type=int)
@@ -352,6 +432,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "generate":
             for e in generate(load_spec(args.spec_id), load_budget(), LEDGER_PATH, client):
                 print(f"{e.request} {e.task_id} {e.status} consumed={e.consumed_credits}")
+        elif args.command == "sync":
+            for e in sync(args.spec_id, args.attempt, LEDGER_PATH, client):
+                print(f"{e.request} {e.task_id} {e.status} consumed={e.consumed_credits}")
+            for e in latest_per_request(read_ledger(LEDGER_PATH)):
+                if (e.spec_id, e.attempt) == (args.spec_id, args.attempt) and e.task_id is None and e.status == "REQUESTING":
+                    print(f"{e.request}: no task id was received; counted as {e.estimated_credits} credits (check the Meshy dashboard)")
         else:
             print(fetch(args.spec_id, args.attempt, LEDGER_PATH, client, LOCAL_DIR))
     except (BudgetError, MeshyError) as e:
