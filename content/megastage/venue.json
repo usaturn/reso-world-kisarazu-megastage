@@ -2,14 +2,18 @@
   "include": [
     "bundles/arena-crowd-v1/fragment.json",
     "bundles/lower-tiers-v1/fragment.json",
-    "bundles/panorama-proto-v1/fragment.json"
+    "bundles/panorama-v1/fragment.json"
   ],
   "assets": {
     "crowd-atlas": {"kind": "texture", "source": "megastage/images/crowd/crowd-atlas.png"},
     "penlight-sprite": {"kind": "texture", "source": "megastage/images/crowd/penlight-sprite.png"},
-    "pano-stand-proto": {"kind": "texture", "source": "megastage/images/proto/pano-stand-proto.png"},
-    "pano-city-proto": {"kind": "texture", "source": "megastage/images/proto/pano-city-proto.png"},
-    "night-sky-proto": {"kind": "texture", "source": "megastage/images/proto/night-sky-proto.png"}
+    "pano-stand-n": {"kind": "texture", "source": "megastage/images/panorama/pano-stand-n.png"},
+    "pano-stand-s": {"kind": "texture", "source": "megastage/images/panorama/pano-stand-s.png"},
+    "pano-city-n": {"kind": "texture", "source": "megastage/images/panorama/pano-city-n.png"},
+    "pano-city-s": {"kind": "texture", "source": "megastage/images/panorama/pano-city-s.png"},
+    "night-sky": {"kind": "texture", "source": "megastage/sky/night-sky.png"},
+    "sign-megastage": {"kind": "texture", "source": "megastage/images/signage/sign-megastage.png"},
+    "sign-nova": {"kind": "texture", "source": "megastage/images/signage/sign-nova.png"}
   },
   "children": [
     {
@@ -26,12 +30,8 @@
           "children": [
             {"$prototype": "material", "$with": {"key": "ground-mat", "name": "Ground", "color": [0.04, 0.04, 0.05, 1]}},
             {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.05, 0.06, 0.09, 1]}},
-            {"$prototype": "material", "$with": {"key": "stand-mat", "name": "Upper stand", "color": [0.38, 0.38, 0.4, 1]}},
-            {"$prototype": "material", "$with": {"key": "roof-mat", "name": "Roof edge", "color": [0.5, 0.5, 0.52, 1]}},
             {"$prototype": "material", "$with": {"key": "truss-mat", "name": "Truss", "color": [0.6, 0.6, 0.62, 1]}},
-            {"$prototype": "material-emissive", "$with": {"key": "vision-mat", "name": "Vision", "color": [0.15, 0.2, 0.25, 1], "emissive": [0.05, 0.08, 0.12, 1]}},
-            {"$prototype": "material-emissive", "$with": {"key": "marker-170-mat", "name": "Marker r170", "color": [0.9, 0.2, 0.1, 1], "emissive": [0.9, 0.2, 0.1, 1]}},
-            {"$prototype": "material-emissive", "$with": {"key": "marker-600-mat", "name": "Marker r600", "color": [0.1, 0.5, 0.95, 1], "emissive": [0.1, 0.5, 0.95, 1]}}
+            {"$prototype": "material-emissive", "$with": {"key": "vision-mat", "name": "Vision", "color": [0.15, 0.2, 0.25, 1], "emissive": [0.05, 0.08, 0.12, 1]}}
           ]
         },
         {
@@ -126,78 +126,127 @@
             "name": "Panorama"
           },
           "children": [
-            {"$prototype": "ring", "$with": {"key": "upper-1", "name": "Step 1", "material": "stand-mat", "y": 10.0, "height": 20, "mid": 120.625, "negMid": -120.625, "width": 11.25, "lengthOut": 252.5, "lengthIn": 230.0}},
-            {"$prototype": "ring", "$with": {"key": "upper-2", "name": "Step 2", "material": "stand-mat", "y": 12.5, "height": 25, "mid": 131.875, "negMid": -131.875, "width": 11.25, "lengthOut": 275.0, "lengthIn": 252.5}},
-            {"$prototype": "ring", "$with": {"key": "upper-3", "name": "Step 3", "material": "stand-mat", "y": 15.0, "height": 30, "mid": 143.125, "negMid": -143.125, "width": 11.25, "lengthOut": 297.5, "lengthIn": 275.0}},
-            {"$prototype": "ring", "$with": {"key": "upper-4", "name": "Step 4", "material": "stand-mat", "y": 17.5, "height": 35, "mid": 154.375, "negMid": -154.375, "width": 11.25, "lengthOut": 320.0, "lengthIn": 297.5}},
-            {"$prototype": "ring", "$with": {"key": "roof-edge", "name": "Roof edge", "material": "roof-mat", "y": 45, "height": 3, "mid": 169.0, "negMid": -169.0, "width": 2, "lengthOut": 340, "lengthIn": 336}},
-            {"$prototype": "board", "$with": {"key": "marker-170-0", "name": "Marker r170 0", "material": "marker-170-mat", "position": [0.0, 20, 170.0], "size": [40, 30, 1], "rotation": [0, 0.0, 0, 1.0]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-45", "name": "Marker r170 45", "material": "marker-170-mat", "position": [120.2082, 20, 120.2082], "size": [40, 30, 1], "rotation": [0, 0.382683, 0, 0.92388]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-90", "name": "Marker r170 90", "material": "marker-170-mat", "position": [170.0, 20, 0.0], "size": [40, 30, 1], "rotation": [0, 0.707107, 0, 0.707107]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-135", "name": "Marker r170 135", "material": "marker-170-mat", "position": [120.2082, 20, -120.2082], "size": [40, 30, 1], "rotation": [0, 0.92388, 0, 0.382683]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-180", "name": "Marker r170 180", "material": "marker-170-mat", "position": [0.0, 20, -170.0], "size": [40, 30, 1], "rotation": [0, 1.0, 0, 0.0]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-225", "name": "Marker r170 225", "material": "marker-170-mat", "position": [-120.2082, 20, -120.2082], "size": [40, 30, 1], "rotation": [0, 0.92388, 0, -0.382683]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-270", "name": "Marker r170 270", "material": "marker-170-mat", "position": [-170.0, 20, -0.0], "size": [40, 30, 1], "rotation": [0, 0.707107, 0, -0.707107]}},
-            {"$prototype": "board", "$with": {"key": "marker-170-315", "name": "Marker r170 315", "material": "marker-170-mat", "position": [-120.2082, 20, 120.2082], "size": [40, 30, 1], "rotation": [0, 0.382683, 0, -0.92388]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-0", "name": "Marker r600 0", "material": "marker-600-mat", "position": [0.0, 75, 600.0], "size": [250, 150, 2], "rotation": [0, 0.0, 0, 1.0]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-45", "name": "Marker r600 45", "material": "marker-600-mat", "position": [424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, 0.92388]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-90", "name": "Marker r600 90", "material": "marker-600-mat", "position": [600.0, 75, 0.0], "size": [250, 150, 2], "rotation": [0, 0.707107, 0, 0.707107]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-135", "name": "Marker r600 135", "material": "marker-600-mat", "position": [424.2641, 75, -424.2641], "size": [250, 150, 2], "rotation": [0, 0.92388, 0, 0.382683]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-180", "name": "Marker r600 180", "material": "marker-600-mat", "position": [0.0, 75, -600.0], "size": [250, 150, 2], "rotation": [0, 1.0, 0, 0.0]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-225", "name": "Marker r600 225", "material": "marker-600-mat", "position": [-424.2641, 75, -424.2641], "size": [250, 150, 2], "rotation": [0, 0.92388, 0, -0.382683]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-270", "name": "Marker r600 270", "material": "marker-600-mat", "position": [-600.0, 75, -0.0], "size": [250, 150, 2], "rotation": [0, 0.707107, 0, -0.707107]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-315", "name": "Marker r600 315", "material": "marker-600-mat", "position": [-424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, -0.92388]}},
             {
-              "slot": {"key": "pano-stand-materials", "name": "Panorama stand prototype materials"},
-              "components": [
+              "slot": {"key": "pano-materials", "name": "Panorama materials"},
+              "children": [
                 {
-                  "key": "pano-stand-proto-tex",
-                  "type": "FrooxEngine.StaticTexture2D",
-                  "fields": {"URL": "$asset:pano-stand-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                  "slot": {"key": "pano-stand-n-mat", "name": "Panorama stand n"},
+                  "components": [
+                    {
+                      "key": "pano-stand-n-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:pano-stand-n", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "pano-stand-n-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:pano-stand-n-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                    }
+                  ]
                 },
                 {
-                  "key": "pano-stand-unlit",
-                  "type": "FrooxEngine.UnlitMaterial",
-                  "fields": {"Texture": "$component:pano-stand-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                  "slot": {"key": "pano-stand-s-mat", "name": "Panorama stand s"},
+                  "components": [
+                    {
+                      "key": "pano-stand-s-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:pano-stand-s", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "pano-stand-s-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:pano-stand-s-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "pano-city-n-mat", "name": "Panorama city n"},
+                  "components": [
+                    {
+                      "key": "pano-city-n-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:pano-city-n", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "pano-city-n-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:pano-city-n-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "pano-city-s-mat", "name": "Panorama city s"},
+                  "components": [
+                    {
+                      "key": "pano-city-s-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:pano-city-s", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "pano-city-s-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:pano-city-s-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                    }
+                  ]
                 }
               ]
             },
             {
-              "slot": {"key": "pano-city-materials", "name": "Panorama city prototype materials"},
-              "components": [
+              "slot": {"key": "signage-materials", "name": "Signage materials"},
+              "children": [
                 {
-                  "key": "pano-city-proto-tex",
-                  "type": "FrooxEngine.StaticTexture2D",
-                  "fields": {"URL": "$asset:pano-city-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                  "slot": {"key": "sign-megastage-mat", "name": "Sign Kisarazu Mega Stage"},
+                  "components": [
+                    {
+                      "key": "sign-megastage-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:sign-megastage", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "sign-megastage-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:sign-megastage-tex", "BlendMode": "Opaque", "Sidedness": "Double"}
+                    }
+                  ]
                 },
                 {
-                  "key": "pano-city-unlit",
-                  "type": "FrooxEngine.UnlitMaterial",
-                  "fields": {"Texture": "$component:pano-city-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                  "slot": {"key": "sign-nova-mat", "name": "Sign NOVA"},
+                  "components": [
+                    {
+                      "key": "sign-nova-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:sign-nova", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                    },
+                    {
+                      "key": "sign-nova-unlit",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:sign-nova-tex", "BlendMode": "Opaque", "Sidedness": "Double"}
+                    }
+                  ]
                 }
               ]
             },
             {
-              "slot": {"key": "sky-proto", "name": "Night sky prototype"},
+              "slot": {"key": "night-sky", "name": "Night sky"},
               "components": [
                 {
-                  "key": "night-sky-proto-tex",
+                  "key": "night-sky-tex",
                   "type": "FrooxEngine.StaticTexture2D",
-                  "fields": {"URL": "$asset:night-sky-proto", "WrapModeU": "Repeat", "WrapModeV": "Clamp"}
+                  "fields": {"URL": "$asset:night-sky", "WrapModeU": "Repeat", "WrapModeV": "Clamp"}
                 },
                 {
-                  "key": "night-sky-proto-mat",
+                  "key": "night-sky-mat",
                   "type": "FrooxEngine.Projection360Material",
-                  "fields": {"Texture": "$component:night-sky-proto-tex", "Projection": "View"}
+                  "fields": {"Texture": "$component:night-sky-tex", "Projection": "View"}
                 },
                 {
-                  "key": "night-sky-proto-skybox",
+                  "key": "night-sky-skybox",
                   "type": "FrooxEngine.Skybox",
-                  "fields": {"Material": "$component:night-sky-proto-mat"}
+                  "fields": {"Material": "$component:night-sky-mat"}
                 }
               ]
             },
-            {"$prototype": "pano-proto", "$with": {"key": "pano-proto-n", "name": "Panorama prototype (north)", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+            {"$prototype": "pano", "$with": {"key": "pano-layers", "name": "Panorama layers", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {
