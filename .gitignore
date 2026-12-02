@@ -9,6 +9,7 @@
 /flux/build/
 /flux/.protograph/
 *.blend1
+__pycache__/
 
 # Local settings and credentials.
 /.env

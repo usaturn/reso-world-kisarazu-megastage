@@ -12,3 +12,5 @@ fi
 # --strict connects to Resonite. This profile's default check is offline.
 resoloop validate content/main.json
 resoloop skills sync . --check
+
+uv run --no-project --with pydantic --with pytest python -m pytest -q -p no:cacheprovider scripts/test_meshy.py
