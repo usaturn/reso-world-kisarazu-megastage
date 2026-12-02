@@ -28,7 +28,7 @@ resoloop slot delete Reso_3FC --yes --url <URL>
 
 | メンバー | 型 | 前 | 後 |
 |---|---|---|---|
-| Exposure | float | 0.8 | 0.4 |
+| Exposure | float | 0.8 | 0.4（ブロックアウトの撮影後に 1.2 へ変更。下の「ブロックアウト後の調整」） |
 | SkyTint | colorX | r 0.5, g 0.5, b 0.5, a 1（sRGB） | r 0.05, g 0.07, b 0.15, a 1（sRGB） |
 | GroundColor | colorX | r 0.25, g 0.25, b 0.25, a 0.25（sRGB） | r 0.02, g 0.02, b 0.04, a 0.25（sRGB） |
 
@@ -63,6 +63,20 @@ resoloop component set Reso_424 GroundColor '{"r":0.02,"g":0.02,"b":0.04,"a":0.2
 ```
 resoloop slot set Reso_354 --position 0,1.81,0 --url <URL>
 ```
+
+## ブロックアウト後の調整
+
+ブロックアウトの撮影（2026-12-02）で、Exposure 0.4 では灰色の箱がほとんど見分けられなかった（環境光も skybox から作るため暗くなる）。
+
+| 対象 | メンバー | 前 | 後 |
+|---|---|---|---|
+| `ProceduralSkyMaterial`（`Reso_424`） | Exposure | 0.4 | 1.2 |
+
+```
+resoloop component set Reso_424 Exposure 1.2 --url <URL>
+```
+
+SkyTint・GroundColor は変えていない。照明を入れる段階で、夜らしい暗さに戻すかどうかを決める。
 
 ## 確認
 

@@ -2,7 +2,7 @@
   "schemaVersion": "1",
   "projectDirectory": ".",
   "parent": "$slot:root",
-  "worldState": "../.resoloop/state/world-resonite-acceptance-world-main.json",
+  "worldState": "../.resoloop/state/world-kisarazu-megastage.json",
   "deployState": "../.resoloop/flux-state/main.json",
   "modules": [
     {
