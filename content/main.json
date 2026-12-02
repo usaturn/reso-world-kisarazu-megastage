@@ -3,12 +3,16 @@
   "ownership": {
     "key": "world-kisarazu-megastage"
   },
+  "limits": {
+    "expandedNodes": 20000
+  },
   "include": [
     "megastage/stage.json",
     "megastage/venue.json",
     "megastage/props.json",
     "megastage/rig.json",
-    "megastage/screens.json"
+    "megastage/screens.json",
+    "megastage/show.json"
   ],
   "prototypes": {
     "material": {

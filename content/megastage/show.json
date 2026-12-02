@@ -1,0 +1,809 @@
+{
+  "children": [
+    {
+      "slot": {"key": "show", "name": "Show", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]},
+      "children": [
+        {
+          "slot": {"key": "show-preset-field", "name": "Preset"},
+          "components": [
+            {"key": "show-preset", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-brightness-field", "name": "Brightness"},
+          "components": [
+            {"key": "show-brightness", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 1.0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-screen-source-field", "name": "Screen source"},
+          "components": [
+            {"key": "show-screen-source", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-camera-field", "name": "Camera"},
+          "components": [
+            {"key": "show-camera", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-url-field", "name": "URL"},
+          "components": [
+            {"key": "show-url", "type": "[FrooxEngine]FrooxEngine.ValueField<string>", "initialFields": {"Value": ""}}
+          ]
+        },
+        {
+          "slot": {"key": "show-mute-field", "name": "Mute"},
+          "components": [
+            {"key": "show-mute", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}}
+          ]
+        },
+        {
+          "slot": {"key": "show-crowd-motion-field", "name": "Crowd motion"},
+          "components": [
+            {"key": "show-crowd-motion", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}}
+          ]
+        },
+        {
+          "slot": {"key": "show-bpm-field", "name": "BPM"},
+          "components": [
+            {"key": "show-bpm", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 120.0}}
+          ]
+        },
+        {
+          "slot": {"key": "panel", "name": "Panel", "position": [-30.71466, 3.30637, -30.71466], "rotation": [0.12059048, 0.37940952, -0.04995021, 0.91597562], "scale": [0.001, 0.001, 0.001]},
+          "components": [
+            {"key": "panel-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+            {"key": "panel-canvas", "type": "[FrooxEngine]FrooxEngine.UIX.Canvas", "fields": {"Size": [1200, 800], "UnitScale": 1, "PixelScale": 1}},
+            {"key": "panel-root", "type": "[FrooxEngine]FrooxEngine.ObjectRoot"}
+          ],
+          "children": [
+            {
+              "slot": {"key": "panel-assets", "name": "Assets"},
+              "children": [
+                {
+                  "slot": {"key": "panel-front-material-slot", "name": "Front material"},
+                  "components": [
+                    {"key": "panel-front-material", "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial", "fields": {"Sidedness": "Front", "ZWrite": "On", "ZTest": "LessOrEqual", "OffsetFactor": 1, "OffsetUnits": 100}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-rear-material-slot", "name": "Rear material"},
+                  "components": [
+                    {"key": "panel-rear-material", "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial", "fields": {"Sidedness": "Back", "ZWrite": "On", "ZTest": "LessOrEqual", "OffsetFactor": 1, "OffsetUnits": 100}}
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "panel-logic", "name": "Logic"},
+              "children": [
+                {
+                  "slot": {"key": "panel-logic-preset", "name": "Preset highlight"},
+                  "children": [
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-0", "valueType": "colorX", "source": "$member:uix-choice--preset-0-selected.Value", "target": "$member:preset-0-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 0 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-1", "valueType": "colorX", "source": "$member:uix-choice--preset-1-selected.Value", "target": "$member:preset-1-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 1 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-2", "valueType": "colorX", "source": "$member:uix-choice--preset-2-selected.Value", "target": "$member:preset-2-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 2 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-3", "valueType": "colorX", "source": "$member:uix-choice--preset-3-selected.Value", "target": "$member:preset-3-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 3 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-4", "valueType": "colorX", "source": "$member:uix-choice--preset-4-selected.Value", "target": "$member:preset-4-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 4 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-5", "valueType": "colorX", "source": "$member:uix-choice--preset-5-selected.Value", "target": "$member:preset-5-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 5 highlight"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-brightness", "name": "Brightness binding"},
+                  "components": [
+                    {"key": "brightness-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-brightness.Value", "Target": "$member:uix-slider--brightness-slider.Value", "WriteBack": true}},
+                    {"key": "brightness-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-brightness.Value", "Format": "{0:0%}", "Text": "$member:brightness-value-text.Content"}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-source", "name": "Screen source highlight"},
+                  "children": [
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "source-0", "valueType": "colorX", "source": "$member:uix-choice--source-0-selected.Value", "target": "$member:source-0-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Source option 0 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "source-1", "valueType": "colorX", "source": "$member:uix-choice--source-1-selected.Value", "target": "$member:source-1-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Source option 1 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "source-2", "valueType": "colorX", "source": "$member:uix-choice--source-2-selected.Value", "target": "$member:source-2-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Source option 2 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "source-3", "valueType": "colorX", "source": "$member:uix-choice--source-3-selected.Value", "target": "$member:source-3-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Source option 3 highlight"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-camera", "name": "Camera highlight"},
+                  "children": [
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "camera-0", "valueType": "colorX", "source": "$member:uix-choice--camera-0-selected.Value", "target": "$member:camera-0-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Camera option 0 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "camera-1", "valueType": "colorX", "source": "$member:uix-choice--camera-1-selected.Value", "target": "$member:camera-1-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Camera option 1 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "camera-2", "valueType": "colorX", "source": "$member:uix-choice--camera-2-selected.Value", "target": "$member:camera-2-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Camera option 2 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "camera-3", "valueType": "colorX", "source": "$member:uix-choice--camera-3-selected.Value", "target": "$member:camera-3-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Camera option 3 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "camera-4", "valueType": "colorX", "source": "$member:uix-choice--camera-4-selected.Value", "target": "$member:camera-4-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Camera option 4 highlight"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-url", "name": "URL binding"},
+                  "components": [
+                    {"key": "url-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>", "fields": {"Source": "$member:show-url.Value", "Target": "$member:url-text.Content", "WriteBack": true}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-mute", "name": "Mute binding"},
+                  "components": [
+                    {"key": "mute-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>", "fields": {"Source": "$member:show-mute.Value", "Target": "$member:mute-multi.Value", "WriteBack": false}},
+                    {"key": "mute-multi", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>", "fields": {"Drives": ["$member:mute-face-driver.State", "$member:mute-label-driver.State"]}},
+                    {"key": "mute-face-driver", "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>", "fields": {"TargetField": "$member:mute-face.Tint", "FalseValue": [0.16, 0.18, 0.24, 1], "TrueValue": [0.1, 0.45, 0.85, 1]}},
+                    {"key": "mute-label-driver", "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>", "fields": {"TargetField": "$member:mute-label-text.Content", "FalseValue": "オフ", "TrueValue": "オン"}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-crowd-motion", "name": "Crowd motion binding"},
+                  "components": [
+                    {"key": "crowd-motion-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>", "fields": {"Source": "$member:show-crowd-motion.Value", "Target": "$member:crowd-motion-multi.Value", "WriteBack": false}},
+                    {"key": "crowd-motion-multi", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<bool>", "fields": {"Drives": ["$member:crowd-motion-face-driver.State", "$member:crowd-motion-label-driver.State"]}},
+                    {"key": "crowd-motion-face-driver", "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<colorX>", "fields": {"TargetField": "$member:crowd-motion-face.Tint", "FalseValue": [0.16, 0.18, 0.24, 1], "TrueValue": [0.1, 0.45, 0.85, 1]}},
+                    {"key": "crowd-motion-label-driver", "type": "[FrooxEngine]FrooxEngine.BooleanValueDriver<string>", "fields": {"TargetField": "$member:crowd-motion-label-text.Content", "FalseValue": "オフ", "TrueValue": "オン"}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-logic-bpm", "name": "BPM binding"},
+                  "components": [
+                    {"key": "bpm-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-bpm.Value", "Target": "$member:uix-slider--bpm-slider.Value", "WriteBack": true}},
+                    {"key": "bpm-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-bpm.Value", "Format": "{0:0}", "Text": "$member:bpm-value-text.Content"}}
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "panel-backdrop", "name": "Backdrop"},
+              "components": [
+                {"key": "panel-backdrop-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                {"key": "panel-backdrop-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.04, 0.05, 0.08, 1], "Material": "$component:panel-front-material", "InteractionTarget": false}}
+              ],
+              "children": [
+                {
+                  "slot": {"key": "panel-backdrop-rear", "name": "Backdrop rear"},
+                  "components": [
+                    {"key": "panel-backdrop-rear-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "panel-backdrop-rear-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.04, 0.05, 0.08, 1], "Material": "$component:panel-rear-material", "InteractionTarget": false}}
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "panel-content", "name": "Content"},
+              "components": [
+                {"key": "panel-content-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [32, 24], "OffsetMax": [-32, -24]}},
+                {"key": "panel-content-layout", "type": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": true, "ForceExpandHeight": false, "VerticalAlign": "Top"}}
+              ],
+              "children": [
+                {
+                  "slot": {"key": "panel-title", "name": "Title"},
+                  "components": [
+                    {"key": "panel-title-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "panel-title-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "演出パネル", "Size": 40, "Color": [1, 1, 1, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "panel-title-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 56, "PreferredHeight": 56, "FlexibleHeight": 0}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-heading-lighting", "name": "Lighting heading"},
+                  "components": [
+                    {"key": "panel-heading-lighting-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "panel-heading-lighting-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "照明", "Size": 26, "Color": [0.5, 0.78, 1.0, 1], "HorizontalAlign": "Left", "VerticalAlign": "Bottom"}},
+                    {"key": "panel-heading-lighting-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 44, "PreferredHeight": 44, "FlexibleHeight": 0}}
+                  ]
+                },
+                {
+                  "slot": {"key": "row-preset", "name": "Preset row"},
+                  "components": [
+                    {"key": "row-preset-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-preset-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-preset-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 68, "PreferredHeight": 68, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-preset-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-preset-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-preset-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "プリセット", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-preset-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-0", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 0},
+                      "slot": {"name": "Preset option 0"},
+                      "components": [
+                        {"key": "preset-0-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-0-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-0-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-0-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-0-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "客電", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-1", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 1},
+                      "slot": {"name": "Preset option 1"},
+                      "components": [
+                        {"key": "preset-1-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-1-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-1-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-1-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-1-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "暖色", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-2", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 2},
+                      "slot": {"name": "Preset option 2"},
+                      "components": [
+                        {"key": "preset-2-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-2-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-2-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-2-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-2-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "寒色", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-3", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 3},
+                      "slot": {"name": "Preset option 3"},
+                      "components": [
+                        {"key": "preset-3-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-3-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-3-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-3-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-3-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "虹色の\n追いかけ", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-4", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 4},
+                      "slot": {"name": "Preset option 4"},
+                      "components": [
+                        {"key": "preset-4-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-4-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-4-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-4-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-4-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "ゆっくりした\n明滅", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-5", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 5},
+                      "slot": {"name": "Preset option 5"},
+                      "components": [
+                        {"key": "preset-5-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-5-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-5-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-5-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-5-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "暗転", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "row-brightness", "name": "Brightness row"},
+                  "components": [
+                    {"key": "row-brightness-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-brightness-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-brightness-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 52, "PreferredHeight": 52, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-brightness-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-brightness-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-brightness-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "明るさ", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-brightness-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "slider",
+                      "$with": {"key": "brightness", "rect": {}, "min": 0, "max": 1, "initial": 1.0, "direction": "Horizontal", "anchorOffset": [0, 0.5], "handle": "brightness-handle-rect"},
+                      "slot": {"name": "Brightness slider"},
+                      "components": [
+                        {"key": "brightness-hit", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0, 0, 0, 0], "InteractionTarget": true}},
+                        {"key": "brightness-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "brightness-track", "name": "Track"},
+                          "components": [
+                            {"key": "brightness-track-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"AnchorMin": [0, 0.5], "AnchorMax": [1, 0.5], "OffsetMin": [0, -4], "OffsetMax": [0, 4]}},
+                            {"key": "brightness-track-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.3, 0.33, 0.4, 1], "InteractionTarget": false}}
+                          ]
+                        },
+                        {
+                          "slot": {"key": "brightness-handle", "name": "Handle"},
+                          "components": [
+                            {"key": "brightness-handle-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [-14, -20], "OffsetMax": [14, 20]}},
+                            {"key": "brightness-handle-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.95, 0.75, 0.25, 1], "InteractionTarget": false}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {"key": "brightness-value", "name": "Value"},
+                      "components": [
+                        {"key": "brightness-value-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "brightness-value-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 26, "Color": [1.0, 0.85, 0.45, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "brightness-value-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 110, "PreferredWidth": 110, "FlexibleWidth": 0}}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-heading-screen", "name": "Screen heading"},
+                  "components": [
+                    {"key": "panel-heading-screen-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "panel-heading-screen-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "スクリーン", "Size": 26, "Color": [0.5, 0.78, 1.0, 1], "HorizontalAlign": "Left", "VerticalAlign": "Bottom"}},
+                    {"key": "panel-heading-screen-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 44, "PreferredHeight": 44, "FlexibleHeight": 0}}
+                  ]
+                },
+                {
+                  "slot": {"key": "row-source", "name": "Screen source row"},
+                  "components": [
+                    {"key": "row-source-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-source-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-source-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 56, "PreferredHeight": 56, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-source-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-source-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-source-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "映すもの", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-source-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "source-0", "rect": {}, "valueType": "int", "state": "$member:show-screen-source.Value", "option": 0},
+                      "slot": {"name": "Source option 0"},
+                      "components": [
+                        {"key": "source-0-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "source-0-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "source-0-label", "name": "Label"},
+                          "components": [
+                            {"key": "source-0-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "source-0-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "ライブ映像", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "source-1", "rect": {}, "valueType": "int", "state": "$member:show-screen-source.Value", "option": 1},
+                      "slot": {"name": "Source option 1"},
+                      "components": [
+                        {"key": "source-1-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "source-1-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "source-1-label", "name": "Label"},
+                          "components": [
+                            {"key": "source-1-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "source-1-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "動画", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "source-2", "rect": {}, "valueType": "int", "state": "$member:show-screen-source.Value", "option": 2},
+                      "slot": {"name": "Source option 2"},
+                      "components": [
+                        {"key": "source-2-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "source-2-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "source-2-label", "name": "Label"},
+                          "components": [
+                            {"key": "source-2-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "source-2-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "画像", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "source-3", "rect": {}, "valueType": "int", "state": "$member:show-screen-source.Value", "option": 3},
+                      "slot": {"name": "Source option 3"},
+                      "components": [
+                        {"key": "source-3-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "source-3-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "source-3-label", "name": "Label"},
+                          "components": [
+                            {"key": "source-3-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "source-3-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "照明と連動する模様", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "row-camera", "name": "Camera row"},
+                  "components": [
+                    {"key": "row-camera-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-camera-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-camera-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 56, "PreferredHeight": 56, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-camera-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-camera-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-camera-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "カメラ", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-camera-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "camera-0", "rect": {}, "valueType": "int", "state": "$member:show-camera.Value", "option": 0},
+                      "slot": {"name": "Camera option 0"},
+                      "components": [
+                        {"key": "camera-0-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "camera-0-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "camera-0-label", "name": "Label"},
+                          "components": [
+                            {"key": "camera-0-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "camera-0-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "北", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "camera-1", "rect": {}, "valueType": "int", "state": "$member:show-camera.Value", "option": 1},
+                      "slot": {"name": "Camera option 1"},
+                      "components": [
+                        {"key": "camera-1-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "camera-1-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "camera-1-label", "name": "Label"},
+                          "components": [
+                            {"key": "camera-1-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "camera-1-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "東", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "camera-2", "rect": {}, "valueType": "int", "state": "$member:show-camera.Value", "option": 2},
+                      "slot": {"name": "Camera option 2"},
+                      "components": [
+                        {"key": "camera-2-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "camera-2-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "camera-2-label", "name": "Label"},
+                          "components": [
+                            {"key": "camera-2-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "camera-2-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "南", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "camera-3", "rect": {}, "valueType": "int", "state": "$member:show-camera.Value", "option": 3},
+                      "slot": {"name": "Camera option 3"},
+                      "components": [
+                        {"key": "camera-3-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "camera-3-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "camera-3-label", "name": "Label"},
+                          "components": [
+                            {"key": "camera-3-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "camera-3-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "西", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "camera-4", "rect": {}, "valueType": "int", "state": "$member:show-camera.Value", "option": 4},
+                      "slot": {"name": "Camera option 4"},
+                      "components": [
+                        {"key": "camera-4-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "camera-4-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "camera-4-label", "name": "Label"},
+                          "components": [
+                            {"key": "camera-4-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "camera-4-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "真上", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "row-url", "name": "URL row"},
+                  "components": [
+                    {"key": "row-url-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-url-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-url-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 52, "PreferredHeight": 52, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-url-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-url-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-url-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "URL", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-url-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "text-input",
+                      "$with": {"key": "url", "rect": {}, "text": "$component:url-text"},
+                      "slot": {"name": "URL input"},
+                      "components": [
+                        {"key": "url-box", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.12, 0.13, 0.18, 1], "InteractionTarget": true}},
+                        {"key": "url-mask", "type": "[FrooxEngine]FrooxEngine.UIX.Mask", "fields": {"ShowMaskGraphic": true}},
+                        {"key": "url-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "url-field-text", "name": "Text"},
+                          "components": [
+                            {"key": "url-text-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [12, 10], "OffsetMax": [-12, -10]}},
+                            {"key": "url-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 20, "Color": [1, 1, 1, 1], "HorizontalAlign": "Left", "VerticalAlign": "Bottom", "ParseRichText": false}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "row-mute", "name": "Mute row"},
+                  "components": [
+                    {"key": "row-mute-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-mute-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-mute-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 52, "PreferredHeight": 52, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-mute-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-mute-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-mute-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "消音", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-mute-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "toggle",
+                      "$with": {"key": "mute", "rect": {}, "state": "$member:show-mute.Value"},
+                      "slot": {"name": "Mute toggle"},
+                      "components": [
+                        {"key": "mute-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "mute-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 180, "PreferredWidth": 180, "FlexibleWidth": 0}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "mute-label", "name": "Label"},
+                          "components": [
+                            {"key": "mute-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "mute-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 24, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-heading-crowd", "name": "Crowd heading"},
+                  "components": [
+                    {"key": "panel-heading-crowd-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "panel-heading-crowd-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "観客", "Size": 26, "Color": [0.5, 0.78, 1.0, 1], "HorizontalAlign": "Left", "VerticalAlign": "Bottom"}},
+                    {"key": "panel-heading-crowd-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 44, "PreferredHeight": 44, "FlexibleHeight": 0}}
+                  ]
+                },
+                {
+                  "slot": {"key": "row-crowd-motion", "name": "Crowd motion row"},
+                  "components": [
+                    {"key": "row-crowd-motion-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-crowd-motion-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-crowd-motion-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 52, "PreferredHeight": 52, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-crowd-motion-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-crowd-motion-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-crowd-motion-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "揺れ", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-crowd-motion-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "toggle",
+                      "$with": {"key": "crowd-motion", "rect": {}, "state": "$member:show-crowd-motion.Value"},
+                      "slot": {"name": "Crowd motion toggle"},
+                      "components": [
+                        {"key": "crowd-motion-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "crowd-motion-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 180, "PreferredWidth": 180, "FlexibleWidth": 0}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "crowd-motion-label", "name": "Label"},
+                          "components": [
+                            {"key": "crowd-motion-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "crowd-motion-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 24, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "row-bpm", "name": "BPM row"},
+                  "components": [
+                    {"key": "row-bpm-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                    {"key": "row-bpm-layout", "type": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout", "fields": {"Spacing": 10, "ForceExpandWidth": false, "ForceExpandHeight": true, "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                    {"key": "row-bpm-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinHeight": 52, "PreferredHeight": 52, "FlexibleHeight": 0}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "row-bpm-label", "name": "Label"},
+                      "components": [
+                        {"key": "row-bpm-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-bpm-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "BPM", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Left", "VerticalAlign": "Middle"}},
+                        {"key": "row-bpm-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 150, "PreferredWidth": 150, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "slider",
+                      "$with": {"key": "bpm", "rect": {}, "min": 60, "max": 180, "initial": 120.0, "direction": "Horizontal", "anchorOffset": [0, 0.5], "handle": "bpm-handle-rect"},
+                      "slot": {"name": "BPM slider"},
+                      "components": [
+                        {"key": "bpm-hit", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0, 0, 0, 0], "InteractionTarget": true}},
+                        {"key": "bpm-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "bpm-track", "name": "Track"},
+                          "components": [
+                            {"key": "bpm-track-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"AnchorMin": [0, 0.5], "AnchorMax": [1, 0.5], "OffsetMin": [0, -4], "OffsetMax": [0, 4]}},
+                            {"key": "bpm-track-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.3, 0.33, 0.4, 1], "InteractionTarget": false}}
+                          ]
+                        },
+                        {
+                          "slot": {"key": "bpm-handle", "name": "Handle"},
+                          "components": [
+                            {"key": "bpm-handle-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [-14, -20], "OffsetMax": [14, 20]}},
+                            {"key": "bpm-handle-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.95, 0.75, 0.25, 1], "InteractionTarget": false}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {"key": "bpm-value", "name": "Value"},
+                      "components": [
+                        {"key": "bpm-value-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "bpm-value-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 26, "Color": [1.0, 0.85, 0.45, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "bpm-value-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 110, "PreferredWidth": 110, "FlexibleWidth": 0}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
