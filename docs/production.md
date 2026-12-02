@@ -27,7 +27,7 @@
 台帳のルール（台帳は上限のガードの入力）:
 
 - 追記するだけにする。手で直さず、行を消さない。`REQUESTING` と `CREATED` の行は消費が未確定なので、見込み（estimated_credits）で数える。残骸に見えても消さない。
-- 中断したとき（ポーリングの失敗・タイムアウト・端末の切断）は、`sync <spec_id> <attempt>` を実行して最終の状態を追記する。`generate` がポーリングの失敗で止まったときは、エラーの後ろに `sync` のコマンド（`uv run --script scripts/meshy.py sync <spec_id> <attempt>`）が出る。ポーリングの読み取りの途中の切断（`IncompleteRead`）も、タイムアウトと同じく失敗として数えて取り直す（続けて失敗すると止まる）。`sync` は task id を受け取れなかった `REQUESTING` の行も、見込みで数えていることを表示する。
+- 中断したとき（ポーリングの失敗・タイムアウト・端末の切断）は、`sync <spec_id> <attempt>` を実行して最終の状態を追記する。`generate` がポーリングの失敗で止まったときは、エラーの後ろに `sync` のコマンド（`uv run --script scripts/meshy.py sync <spec_id> <attempt>`）が出る。ポーリングの読み取りの途中の切断（`IncompleteRead`）も、タイムアウトと同じく失敗として数えて取り直す（続けて失敗すると止まる）。`sync` は task id を受け取れなかった `REQUESTING` の行も、見込みで数えていることを表示する。preview の待ちで止まった試行は、`sync` で台帳の行を閉じられるだけで、refine へは進められない（`fetch` は成功した refine が無いので止まる）。作り直すときは次の `generate` を実行する（新しい試行になり、試行の回数の上限に数え、preview から払い直す）。
 - `generate` は同時に 1 つだけ実行する。ロックは無く、同じ spec を 2 つ同時に動かすと同じ attempt の番号を取り、台帳の集計が 1 行に畳むので、片方の消費が台帳から消える。別の spec の `generate` も、上限の判定が互いの消費を見落とすので並べない。
 
 ## Meshy の試作（ムービングライト 1 台）
@@ -502,7 +502,14 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 すべて studio worktree の root で実行する。`mixing-console` はテクスチャを 2048 × 2048 のまま使い、ほかの 11 件は 1024 × 1024 に縮小する。縮小した PNG は Git の追跡外の `assets/local/meshy/<id>/a<n>/1024/` に書き、`blender/meshy_import.py` の引数と出力の形は変えていない。`mixing-console` のテクスチャには実在のメーカーのロゴと機種名に読める表記があったので、手順 2 でその場所を周りの色で塗り、Git の追跡外の `assets/local/meshy/mixing-console/a1/clean/` に書いてから取り込む（Meshy は使っていない）。
 
+ブロックは全体をサブシェルにして `set -euo pipefail` で動かすので、どれかのコマンドが 0 以外で終わると、そこで止まり、後の validate・断片と次の機材へは進まない（対話の zsh に貼っても端末は閉じない）。`resoloop blender run`・`export`・`validate` は、失敗のとき 0 以外を返す。止めるのは、取り込みが失敗しても `blender/local/<id>-v1.blend` には前の実行の .blend が残り、そのまま書き出すと古い中身の bundle が成功として出るため。
+
+書き出し直すときは、ブロックの前に、書き出し直す機材の bundle を `git rm -r -q content/megastage/bundles/<id>-v1`（`-f` は付けない）で消し、手順 3 の行をその機材の行だけにして実行する。bundle が残っていると、`resoloop blender export` が書き出し先を拒否し、ブロックはそこで止まる（bundle がある状態で `co2-jet` の行だけで実行して確かめた。取り込みの後に `export` が終了コード 6 で止まり、validate と断片は動かず、bundle は変わらなかった）。
+
 ```bash
+(
+set -euo pipefail
+
 # 1. テクスチャを 1024 × 1024 に縮小する（mixing-console を除く 11 件）
 uv run --no-project --with pillow==12.3.0 python -I -c '
 import sys
@@ -587,6 +594,7 @@ security-drone a1 1024 0.9,0.3,0.9 SecurityDrone
 holo-projector a1 1024 1.0,0.8,1.0 HoloProjector
 broadcast-camera a1 1024 0.8,1.6,1.0 BroadcastCamera
 EOF
+)
 ```
 
 - 手順 1 の縮小は Lanczos。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色の PNG のまま書く。`blender/meshy_import.py` が読んだ画像に色空間を付け直す（base color は sRGB、metallic・roughness・normal は Non-Color）ので、取り込みの summary と、保存した .blend を開き直した確認の両方で、4 枚ともこの色空間になった
@@ -594,12 +602,12 @@ EOF
   - 画面の上の帯の左端の表記（点の模様を含む）: テクスチャでは斜めに走るので、8 行ずつの矩形 14 個（x 548〜598、y 816〜926）で覆う。左隣は画面の絵なので、色は右の辺の外側からだけ取る
   - 左端の表記の続き（別の UV の島にある印）: x 1393〜1430、y 1148〜1188 の矩形 1 個
   - 画面の上の帯の右端の表記: 右上がりに傾くので、列ごとの矩形 4 個（x 650〜716、y 459〜489）で覆う。すぐ上に黒い部品の絵があるので、色は左と下の辺、右端の列は上・右・下の辺から取り、間の 2 列は左の列と同じ色にする（`<`）
-- 塗る色: 矩形の外側 3 px の帯のうち `sides` に書いた辺の画素（ほかの矩形の内側は除く）から、チャンネルごとに中央値（`median_low`）を取り、矩形全体をその色で塗る。色はどれも元の画像から取るので、矩形の順番で結果は変わらない。4 枚とも同じ矩形と同じ規則で塗る。normal と roughness にも同じ場所に表記の凹凸と濃淡があった。normal の塗った色は (127, 127, 254)（ほぼ平ら）、metallic は周りも矩形の内側も 0 なので変わらない
+- 塗る色: 矩形の外側 3 px の帯のうち `sides` に書いた辺の画素（ほかの矩形の内側は除く）から、チャンネルごとに中央値（`median_low`）を取り、矩形全体をその色で塗る。色はどれも元の画像から取る。`<` は直前の矩形の色を使うので、`<` の行は、色を取る元の矩形の直後に置く。ほかの矩形は、順番を変えても結果は変わらない。4 枚とも同じ矩形と同じ規則で塗る。normal と roughness にも同じ場所に表記の凹凸と濃淡があった。normal の塗った色は (126〜128, 126〜127, 254)（ほぼ平ら）、metallic は周りも矩形の内側も 0 なので変わらない
 - 4 枚とも元の形式のまま書く（8 bit。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色）。色空間は、手順 1 の縮小と同じく、手順 3 の取り込みで付け直す
 - 場所の探し方: 表記を拡大して描いた画像の、表記の範囲の画素から光線を当て、当たった三角形の UV を画素に直して、テクスチャの上の場所を求めた。そのうえで 2048 × 2048 のテクスチャ全体を 512 px ごとに 2 倍に拡大して見て、ほかに会社名・機種名に読める文字や印が無いことを確かめた（つまみ・ボタン・画面の中の小さな記号と、楕円の浅い凹みはあるが、言葉や名称とは読めない）
 - 縮小した後の寸法は、書き出しの `report.json` の `textures` で確かめた（`mixing-console` は 3 枚とも 2048 × 2048、ほかの 11 件は 3 枚とも 1024 × 1024）
 - 同じ結果をもう一度作れること: 手順 1 をもう一度実行すると、44 枚の PNG がバイト単位で同じになった。手順 2 を 2 回実行すると、4 枚の PNG がバイト単位で同じになった。手順 3 を、bundle を退けてから `co2-jet` の行で実行し直すと、7 つのファイルがすべてバイト単位で同じになった。`mixing-console` は、表記を塗る前のテクスチャで 2 回書き出すと、mesh の tangent だけが最大 1.2 × 10^-7 違い（Blender の浮動小数点の揺れ。[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の作り方と同じ）、ほかの 6 つのファイルは同じだった。塗った後のテクスチャで書き出し直した bundle も、塗る前の bundle と比べて、`fragment.json`・`model.apply.json`・`report.json` は同じで、テクスチャ 3 枚（base color・ORM・normal）は矩形の内側の画素だけが変わり、mesh は tangent（726 頂点、最大 1.2 × 10^-7）だけが違った。prototype の名前・asset の prefix・寸法・原点は変わらない
-- `resoloop blender export` の `--output` は新しいディレクトリでなければならない。書き出し直すときは、先に古い bundle を消す
+- `resoloop blender export` の `--output` は新しいディレクトリでなければならない。書き出し直すときは、ブロックの前に古い bundle を消す（上の段落）
 - `--preserve-hierarchy` は付けていない（部品に分けないため）。`report.json` は `preserveHierarchy: false`、`providerLayout: slots`
 - `blender/meshy_import.py` は、高さ（y）を `size_m` に合わせ、全体を同じ倍率で縮める（Meshy の glb は一番長い辺が約 1.9 に正規化されている）。幅・奥行きは目標から外れることがあり、10% を超えると警告が出る。12 件のうち 9 件で警告が出て、そのまま受け入れた（下の表）
 
@@ -704,7 +712,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 - **配置（`props-rig`）**: 12 件ともまだ置いていない。含める断片と `$prototype` の行の形は上の「後の子が使う名前と値」。正面が −Z でない `line-array`・`mic-stand`・`fog-machine`（どれも −X）は、root の `rotation` で回す。`line-array` は吊る機材で、原点が底面の中心にあるので、吊る高さは上端（原点から 3.6 m 上）から決める
 - **寸法の警告**: 9 件で幅・奥行きが `size_m` から 10% を超えて外れ、そのまま受け入れた（上の表）。大きく外れるのは `holo-projector`（直径約 2.1 m、目標の約 2 倍）、`spark-machine`（約 0.19 m 四方、目標の約半分）、`flame-unit`（目標の 0.55〜0.61 倍）。高さは `size_m` のとおりで、形の崩れではなく縦横の比の違い。置いてみて大きさが合わなければ、`--size` の高さを変えて取り込み直す（`blender/meshy_import.py` は高さから全体の倍率を決める）
 - **操作卓（`show-panel`）**: UIX のパネルは、上の「操作卓の操作面」の操作面か画面の面に合わせて置く。実寸の幅は 1.49 m で、目標の 1.8 m より 17% 狭い
-- **テクスチャの文字・表記**: `mixing-console` の実在のメーカーのロゴと機種名に読める表記は、上の「作り方」の手順 2 で塗って消した（Meshy は使っていない）。`mixing-console` のテクスチャのほかの場所と、ほかの 11 件には、実在の名称と読める文字は見つからなかった。これから実在の名称と読めるもの（実機の照明の下で見えてくるものを含む）が見つかれば、テクスチャを描き直す（Meshy は使わない）
+- **テクスチャの文字・表記**: `mixing-console` の実在のメーカーのロゴと機種名に読める表記は、上の「作り方」の手順 2 で塗って消した（Meshy は使っていない）。`mixing-console` のテクスチャのほかの場所と、ほかの 11 件には、実在の名称と読める文字は見つからなかった。これから実在の名称と読めるもの（実機の照明の下で見えてくるものを含む）が見つかれば、テクスチャを描き直す（Meshy は使わない）。塗った所（画面の上の帯の左右の端）は、base color だけでなく normal と roughness も単色なので、照明の下で四角い跡が見えれば、周りの模様を写して描き直す
 - **生成で合わなかった機材**: 3 回とも合わなかった機材は無い。`stage-monitor` は 2 回目でも前面の網が凹凸の形のまま。`props-rig` の撮影で目立てば、Blender で作るか、置かない
 - **細かい形の乱れ**: `flame-unit` の小さな突起と法線の折れ目、`subwoofer` のウーファーの縁、`stage-monitor` の底の 5〜6 mm の浮き。`props-rig` の撮影で目立つかを確かめる
 - **負荷**: 12 件を 1 台ずつ置くと、三角形 122,857・draw section 12・テクスチャ約 240 MiB。台数を増やすと三角形が増える（テクスチャは増えない）。`props-rig` で台数を決めて負荷を測る

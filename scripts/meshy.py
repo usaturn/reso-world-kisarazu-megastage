@@ -190,7 +190,7 @@ def generate(spec: ModelSpec, budget: Budget, ledger_path: Path, client: MeshyCl
         try:
             task = wait_for_task(client, request, task_id)
         except MeshyError as e:
-            # The task is already paid for: say how to finish the ledger row and recover it later.
+            # The task is already paid for: say how to finish the ledger row (and, for a refine, fetch it later).
             raise MeshyError(f"{e}; run: uv run --script scripts/meshy.py sync {spec.id} {attempt}") from e
         status = str(task.get("status"))
         done.append(record(request, task_id, consumed_of(task), status))
