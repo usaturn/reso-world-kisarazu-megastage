@@ -318,7 +318,7 @@ def main() -> int:
     parser.add_argument("--prototype", action="store_true")
     parser.add_argument("--material", action="append", default=[], metavar="NAME=KEY")
     parser.add_argument("--relative-report", action="store_true")
-    parser.add_argument("--name-key", metavar="REGEX")
+    parser.add_argument("--name-key", action="append", metavar="REGEX")
     args = parser.parse_args()
 
     source = args.bundle_dir / "model.apply.json"
@@ -332,8 +332,10 @@ def main() -> int:
         doc = swap_material(doc, name, key)
     name_key = None
     if args.name_key is not None:
+        if len(args.name_key) > 1:
+            raise SystemExit("--name-key may be given only once; join the patterns with |")
         try:
-            name_key = re.compile(args.name_key)
+            name_key = re.compile(args.name_key[0])
         except re.error as e:
             raise SystemExit(f"--name-key is not a valid regular expression: {e}") from e
     report_text = None

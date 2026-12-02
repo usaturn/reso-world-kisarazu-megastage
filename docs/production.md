@@ -92,6 +92,8 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 
 書き出しの bundle の材質は定数色の仮のもの（`CrowdCardsProto`・`PanoStandProto`・`PanoCityProto`）。断片に変えるときに、宣言の側で定義した材質に差し替える。
 
+試作のときのコマンド（`crowd-proto-v1` は消したので、1 行目は今は動かない。今の観客のコマンドは[断片への変換](#断片への変換)）:
+
 ```bash
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/crowd-proto-v1 --prefix crowd-proto --prototype --material CrowdCardsProto=crowd-proto-unlit --relative-report
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/panorama-proto-v1 --prefix pano-proto --prototype --material PanoStandProto=pano-stand-unlit --material PanoCityProto=pano-city-unlit --relative-report
@@ -157,7 +159,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - 観客とペンライト: bundle `content/megastage/bundles/arena-crowd-v1/`（`blender/crowd_cards.py` が作る。乱数の種 20261203）
   - カードは 20,270 枚（アリーナ 4,771、下段スタンド 15,499）。2.0 m 四方を 0.92〜1.08 倍にし、会場の中心に向けてから ±6° 揺らし、半数を左右反転する
   - アリーナの行はバリケードの正方形に沿い（最前列は中心から約 43 m）、外側の縁は円 r 69 m。下段スタンドは各段に 1 列
-  - カードの下の辺は立つ面より 0.08 m 下に沈める（アトラスの足の線をセルの行 490 にそろえ、0.08 m 分の画素を足の下に空けた）
+  - カードの下の辺は立つ面より 0.08 m 下に沈める。アトラスの足の線はセルの行 490 で、その下の透明な余白（約 0.08 m）を床の下に入れるため、静止時の足の裏は立つ面の高さに来る
   - ペンライトは 13,346 個。`crowd-atlas.json` に記録した上げた手の位置（27 セルに 28 か所）に、確率 0.75 で 0.12 m × 0.48 m（カードの倍率をかける）の板を、カードの 0.04 m 手前に置く。手の角度に合わせて傾ける
 - 下段スタンド: bundle `content/megastage/bundles/lower-tiers-v1/`（`blender/tiers.py` が作る）
   - 会場の中心を中心とする円形。前の壁は r 70 m・高さ 2.4 m、段は 48（奥行き 0.9 m・高さ 0.4 m、最上段の床 21.2 m）、背の壁は r 113.2 m・高さ 22.4 m
@@ -185,7 +187,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - 組 `g` は、区画の始まりから 22.5° ずつ時計回りに 0〜3 と数える（`n-0` は −45°〜−22.5°）。組の境目は下段スタンドの通路の位置に合わせた。組の番号の順に光らせると、区画の中を時計回りに波が進む
 - 1 つの `crowd-<sector>-<g>` に、その方位の範囲のアリーナと下段スタンドのカードをまとめた
 - Slot の原点はすべて会場の中心（0, 0, 0）で、回転は無い。回すと会場の中心のまわりに回る
-- 上下の揺れは 0.06 m 以下にする。カードの下の辺を 0.08 m 沈めてあり、それより上げると足元にすき間が見える
+- 上下に揺らすときは、静止時の位置から下向き（0〜−0.06 m）にだけ動かす。静止時の足の裏はすでに立つ面の高さにあるので、上げるとその分だけ足が浮いて見える。下げた足は、不透明のアリーナの床と段の床・蹴上げに隠れる。0.06 m より深く下げると、足首から上が床に沈んで見える
 - prototype `crowd` は 1 回しか置けない。名前をそのまま key にした Slot には prototype の `${key}-` が付かないので、2 回置くと key がぶつかる
 
 ### 断片への変換
@@ -207,7 +209,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - `corner-*`・`edge-*` からは、近くの観客の大きさの違う人が前後に重なって見え、平らな看板には見えない。カードの四角い縁・すき間・足元の浮きは見えない。ペンライトはピンクの柔らかい棒に見え、四角い縁は見えない
 - `center` からは、アリーナの観客が今もステージの縁の柵（`stage.json` の `fence-n`）に隠れて見えない（[撮影と所見](#撮影と所見)の試作のときと同じ）。下段スタンドの観客は柵の上に見え、通路は黒い縦の筋に見える。段の上端とパノラマの継ぎ目はほとんど目立たない。最上段の観客の頭は背の壁の上端より約 0.9 m 上に出るが、パノラマの層に重なって見える
 - 東・南・西の段の上には、上段スタンドの灰色の仮の箱と r 600 m の目印が見える。パノラマの層が北の半周の試作だけのためで、全周は子キー `layers-far` で作る
-- ステージの外（飛行で出たとき）: 会場の欠けや崩れは無い。数 m まで近づくと、アトラスの画素の粗さと切り抜きの縁のぎざぎざが見える。ステージ側から見るとカードの裏が見え、両面表示のため正面の絵が左右反転して見える。ペンライトはカードの手前（会場の中心の側）にあるので、裏から見ると反転した手と位置がずれる。上空からは、カードが放射状の細い筋に見える
+- ステージの外（飛行で出たとき）: 会場の欠けや崩れは無い。数 m まで近づくと、アトラスの画素の粗さと切り抜きの縁のぎざぎざが見える。観客の中からステージの方を見るとカードの裏が見え、両面表示のため正面の絵が左右反転して見える。ペンライトはカードの手前（会場の中心の側）にあるので、裏から見ると反転した手と位置がずれる。上空からは、カードが放射状の細い筋に見える
 
 ### 資源
 
