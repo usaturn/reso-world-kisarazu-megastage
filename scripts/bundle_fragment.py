@@ -3,6 +3,7 @@
 Usage:
     uv run --no-project python scripts/bundle_fragment.py <bundle_dir> --prefix <p> [--prototype]
         [--material NAME=KEY ...] [--relative-report] [--name-key REGEX]
+        [--part-key REGEX] [--rotation-param NAME=PARAM ...]
 
 Writes <bundle_dir>/fragment.json. The ownership, schemaVersion and root slot
 are dropped; every Slot, Component and asset key gets the prefix "<p>-".
@@ -35,6 +36,24 @@ exits non-zero and writes nothing when REGEX is invalid, matches no Slot,
 matches two Slots with the same name, or a matched name equals another key of
 the fragment. With --prototype such a Slot has no "${key}-" part, so the
 prototype can be placed only once.
+
+--part-key REGEX (at most one) names the parts of a hierarchy (an export with
+--preserve-hierarchy). Every Slot whose name fully matches REGEX gets a key made
+from its name instead of the exported key: "${key}-<name>" inside the prototype
+(with --prototype) and "<p>-<name>" elsewhere, so the key survives a new export
+and the prototype can still be placed many times. The "$slot:" and
+"$slot-member:" references follow; Component and asset keys are unchanged. The
+script exits non-zero and writes nothing when REGEX is invalid, matches no Slot,
+matches two Slots with the same name, matches a Slot that --name-key also
+matches, or a new key equals another key of the fragment.
+
+--rotation-param NAME=PARAM (repeatable, needs --prototype) makes the rotation
+of the Slot named NAME a parameter of the prototype: its "rotation" becomes
+"${PARAM}", so every "$prototype" row passes PARAM in "$with" (a quaternion
+[x, y, z, w]; [0, 0, 0, 1] keeps the exported pose when the export has no
+rotation). The Slot must be inside the prototype and the only Slot with that
+name; PARAM is ASCII letters, digits, "-" and "_" and is not key, name, position
+or rotation. Otherwise the script exits non-zero and writes nothing.
 """
 
 from __future__ import annotations
@@ -48,6 +67,8 @@ from pathlib import Path
 from typing import Any
 
 REF = re.compile(r"^(\$(?:asset|component|slot|member|slot-member):)([^.]+)(.*)$")
+PARAM = re.compile(r"^[A-Za-z0-9_-]+$")
+PROTOTYPE_PARAMS = {"key", "name", "position", "rotation"}
 
 
 def walk_keys(node: dict[str, Any], out: set[str]) -> None:
@@ -109,8 +130,81 @@ def collect_slots(node: dict[str, Any], out: list[tuple[str, str]]) -> None:
         collect_slots(child, out)
 
 
+def find_slots(nodes: list[dict[str, Any]], name: str, out: list[dict[str, Any]]) -> None:
+    """Collect the slot objects named name in the trees."""
+    for node in nodes:
+        slot = node.get("slot", {})
+        if slot.get("name") == name:
+            out.append(slot)
+        find_slots(node.get("children", []), name, out)
+
+
+def part_keys(
+    children: list[dict[str, Any]],
+    part_key: re.Pattern[str],
+    inst_keys: set[str],
+    name_keys: set[str],
+    key_map: dict[str, str],
+    prefix: str,
+) -> dict[str, str]:
+    """Map the exported key of every Slot whose name matches part_key to a key made from its name."""
+    slots: list[tuple[str, str]] = []
+    for c in children:
+        collect_slots(c, slots)
+    matched = [(k, n) for k, n in slots if part_key.fullmatch(n)]
+    if not matched:
+        raise SystemExit(f"--part-key {part_key.pattern!r} matches no Slot name")
+    names = [n for _, n in matched]
+    duplicated = sorted({n for n in names if names.count(n) > 1})
+    if duplicated:
+        raise SystemExit(f"--part-key {part_key.pattern!r} matches several Slots with the same name: {duplicated}")
+    both = sorted(n for k, n in matched if k in name_keys)
+    if both:
+        raise SystemExit(f"--part-key and --name-key both match these Slots: {both}")
+    new = {k: (f"${{key}}-{n}" if k in inst_keys else f"{prefix}-{n}") for k, n in matched}
+    others = {v for k, v in key_map.items() if k not in new}
+    others |= {f"{prefix}-root", f"{prefix}-providers", prefix, "${key}", "${key}-root"}
+    clash = sorted(set(new.values()) & others)
+    if clash:
+        raise SystemExit(f"--part-key keys collide with other keys: {clash}")
+    return new
+
+
+def set_rotation_params(
+    template: dict[str, Any], shared: list[dict[str, Any]], rotation_params: list[tuple[str, str]]
+) -> None:
+    """Replace the rotation of each named Slot inside the prototype by a parameter."""
+    names = [n for n, _ in rotation_params]
+    params = [p for _, p in rotation_params]
+    for label, values in (("Slot names", names), ("parameters", params)):
+        repeated = sorted({v for v in values if values.count(v) > 1})
+        if repeated:
+            raise SystemExit(f"--rotation-param repeats {label}: {repeated}")
+    for name, param in rotation_params:
+        if not PARAM.match(param) or param in PROTOTYPE_PARAMS:
+            raise SystemExit(
+                f"--rotation-param {name}={param}: PARAM must use ASCII letters, digits, '-' or '_' "
+                f"and must not be one of {sorted(PROTOTYPE_PARAMS)}"
+            )
+        outside: list[dict[str, Any]] = []
+        find_slots(shared, name, outside)
+        if outside:
+            raise SystemExit(f"--rotation-param: the Slot {name!r} is outside the prototype")
+        found: list[dict[str, Any]] = []
+        find_slots(template.get("children", []), name, found)
+        if len(found) != 1:
+            raise SystemExit(f"--rotation-param: {len(found)} Slots in the prototype are named {name!r}; expected 1")
+        found[0]["rotation"] = f"${{{param}}}"
+
+
 def build(
-    doc: dict[str, Any], prefix: str, prototype: bool, source_dir: str, name_key: re.Pattern[str] | None = None
+    doc: dict[str, Any],
+    prefix: str,
+    prototype: bool,
+    source_dir: str,
+    name_key: re.Pattern[str] | None = None,
+    part_key: re.Pattern[str] | None = None,
+    rotation_params: list[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
     children: list[dict[str, Any]] = doc.get("children", [])
     root_components = doc.get("components", [])
@@ -137,6 +231,7 @@ def build(
     key_map.update({k: f"${{key}}-{k}" for k in inst_keys})
     asset_map = {k: f"{prefix}-{k}" for k in asset_keys}
 
+    name_keys: set[str] = set()
     if name_key is not None:
         slots: list[tuple[str, str]] = []
         for c in children:
@@ -156,6 +251,12 @@ def build(
             raise SystemExit(f"--name-key names collide with other keys: {clash_names}")
         for k, n in matched:
             key_map[k] = n
+        name_keys = matched_keys
+
+    if part_key is not None:
+        key_map.update(part_keys(children, part_key, inst_keys, name_keys, key_map, prefix))
+    if rotation_params and not prototype:
+        raise SystemExit("--rotation-param needs --prototype")
 
     assets = {
         f"{prefix}-{k}": {**v, "source": f"{source_dir}/{v['source']}"} for k, v in doc.get("assets", {}).items()
@@ -177,9 +278,12 @@ def build(
             ],
             "children": [rename(c, key_map, asset_map) for c in inst],
         }
+        shared_children = [rename(c, key_map, asset_map) for c in shared]
+        if rotation_params:
+            set_rotation_params(template, shared_children, rotation_params)
         fragment["prototypes"] = {prefix: template}
         fragment["children"] = [
-            {"slot": {"key": f"{prefix}-providers", "name": f"{prefix}-providers"}, "children": [rename(c, key_map, asset_map) for c in shared]}
+            {"slot": {"key": f"{prefix}-providers", "name": f"{prefix}-providers"}, "children": shared_children}
         ]
     else:
         fragment["children"] = [
@@ -319,6 +423,8 @@ def main() -> int:
     parser.add_argument("--material", action="append", default=[], metavar="NAME=KEY")
     parser.add_argument("--relative-report", action="store_true")
     parser.add_argument("--name-key", action="append", metavar="REGEX")
+    parser.add_argument("--part-key", action="append", metavar="REGEX")
+    parser.add_argument("--rotation-param", action="append", default=[], metavar="NAME=PARAM")
     args = parser.parse_args()
 
     source = args.bundle_dir / "model.apply.json"
@@ -338,10 +444,24 @@ def main() -> int:
             name_key = re.compile(args.name_key[0])
         except re.error as e:
             raise SystemExit(f"--name-key is not a valid regular expression: {e}") from e
+    part_key = None
+    if args.part_key is not None:
+        if len(args.part_key) > 1:
+            raise SystemExit("--part-key may be given only once; join the patterns with |")
+        try:
+            part_key = re.compile(args.part_key[0])
+        except re.error as e:
+            raise SystemExit(f"--part-key is not a valid regular expression: {e}") from e
+    rotation_params: list[tuple[str, str]] = []
+    for spec in args.rotation_param:
+        name, sep, param = spec.partition("=")
+        if not sep or not name or not param:
+            raise SystemExit(f"--rotation-param expects NAME=PARAM, got {spec!r}")
+        rotation_params.append((name, param))
     report_text = None
     if args.relative_report:
         report_text = relativize_report(args.bundle_dir / "report.json", content_root.parent)
-    fragment = build(doc, args.prefix, args.prototype, source_dir, name_key)
+    fragment = build(doc, args.prefix, args.prototype, source_dir, name_key, part_key, rotation_params)
     target = args.bundle_dir / "fragment.json"
     target.write_text(json.dumps(fragment, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report_text is not None:

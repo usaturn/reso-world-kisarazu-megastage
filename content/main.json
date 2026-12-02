@@ -440,11 +440,11 @@
       "width": 1280,
       "height": 720
     },
-    "closeup-movinghead-front": {
+    "closeup-sample-rest-front": {
       "position": [
         34.5,
         2.7,
-        32.4
+        32.5
       ],
       "target": [
         34.5,
@@ -455,11 +455,11 @@
       "width": 1280,
       "height": 720
     },
-    "closeup-movinghead-diag": {
+    "closeup-sample-rest-diag": {
       "position": [
-        36.2,
+        35.7,
         3.0,
-        32.8
+        33.3
       ],
       "target": [
         34.5,
@@ -470,15 +470,105 @@
       "width": 1280,
       "height": 720
     },
-    "closeup-movinghead-top": {
+    "closeup-sample-rest-back": {
       "position": [
         34.5,
-        4.3,
-        33.5
+        2.9,
+        36.5
       ],
       "target": [
         34.5,
-        2.0,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-up-front": {
+      "position": [
+        33.0,
+        2.7,
+        32.5
+      ],
+      "target": [
+        33.0,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-up-diag": {
+      "position": [
+        34.2,
+        3.0,
+        33.3
+      ],
+      "target": [
+        33.0,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-up-back": {
+      "position": [
+        33.0,
+        2.9,
+        36.5
+      ],
+      "target": [
+        33.0,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-down-front": {
+      "position": [
+        31.5,
+        2.7,
+        32.5
+      ],
+      "target": [
+        31.5,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-down-diag": {
+      "position": [
+        32.7,
+        3.0,
+        33.3
+      ],
+      "target": [
+        31.5,
+        2.25,
+        34.5
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "closeup-sample-down-back": {
+      "position": [
+        31.5,
+        2.9,
+        36.5
+      ],
+      "target": [
+        31.5,
+        2.25,
         34.5
       ],
       "fieldOfView": 60,

@@ -2,19 +2,27 @@
   "assets": {
     "movinghead-tex_base_color_png_color_6a09d90d": {
       "kind": "texture",
-      "source": "megastage/bundles/movinghead-v1/tex_base_color_png_color_6a09d90d.png"
+      "source": "megastage/bundles/movinghead-v2/tex_base_color_png_color_6a09d90d.png"
     },
     "movinghead-pbr_mat_material_MovingHead_Material_7c7a750_3b01074f": {
       "kind": "texture",
-      "source": "megastage/bundles/movinghead-v1/pbr_mat_material_MovingHead_Material_7c7a750_3b01074f.png"
+      "source": "megastage/bundles/movinghead-v2/pbr_mat_material_MovingHead_Material_7c7a750_3b01074f.png"
     },
     "movinghead-tex_normal_png_normal_5aeb17e1": {
       "kind": "texture",
-      "source": "megastage/bundles/movinghead-v1/tex_normal_png_normal_5aeb17e1.png"
+      "source": "megastage/bundles/movinghead-v2/tex_normal_png_normal_5aeb17e1.png"
     },
-    "movinghead-mesh_MovingHead_4c6e4fb7": {
+    "movinghead-mesh_Base_7b47361a": {
       "kind": "mesh",
-      "source": "megastage/bundles/movinghead-v1/mesh_MovingHead_4c6e4fb7.mesh.json"
+      "source": "megastage/bundles/movinghead-v2/mesh_Base_7b47361a.mesh.json"
+    },
+    "movinghead-mesh_Head_9bb0aacc": {
+      "kind": "mesh",
+      "source": "megastage/bundles/movinghead-v2/mesh_Head_9bb0aacc.mesh.json"
+    },
+    "movinghead-mesh_Yoke_10f07a37": {
+      "kind": "mesh",
+      "source": "megastage/bundles/movinghead-v2/mesh_Yoke_10f07a37.mesh.json"
     }
   },
   "prototypes": {
@@ -34,26 +42,118 @@
       "children": [
         {
           "slot": {
-            "key": "${key}-object_MovingHead_4c6e4fb7",
-            "name": "MovingHead"
+            "key": "${key}-Base",
+            "name": "Base",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
           },
           "components": [
             {
-              "key": "${key}-mesh_MovingHead_4c6e4fb7",
+              "key": "${key}-mesh_Base_7b47361a",
               "type": "FrooxEngine.StaticMesh",
               "fields": {
-                "URL": "$asset:movinghead-mesh_MovingHead_4c6e4fb7"
+                "URL": "$asset:movinghead-mesh_Base_7b47361a"
               }
             },
             {
-              "key": "${key}-renderer_MovingHead_4c6e4fb7",
+              "key": "${key}-renderer_Base_7b47361a",
               "type": "FrooxEngine.MeshRenderer",
               "fields": {
-                "Mesh": "$component:${key}-mesh_MovingHead_4c6e4fb7",
+                "Mesh": "$component:${key}-mesh_Base_7b47361a",
                 "Materials": [
                   "$component:movinghead-mat_material_MovingHead_Material_7c7a7506"
                 ]
               }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "${key}-Yoke",
+                "name": "Yoke",
+                "position": [
+                  0.0,
+                  0.23000000417232513,
+                  0.0
+                ],
+                "rotation": "${yoke-rotation}",
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "components": [
+                {
+                  "key": "${key}-mesh_Yoke_10f07a37",
+                  "type": "FrooxEngine.StaticMesh",
+                  "fields": {
+                    "URL": "$asset:movinghead-mesh_Yoke_10f07a37"
+                  }
+                },
+                {
+                  "key": "${key}-renderer_Yoke_10f07a37",
+                  "type": "FrooxEngine.MeshRenderer",
+                  "fields": {
+                    "Mesh": "$component:${key}-mesh_Yoke_10f07a37",
+                    "Materials": [
+                      "$component:movinghead-mat_material_MovingHead_Material_7c7a7506"
+                    ]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "${key}-Head",
+                    "name": "Head",
+                    "position": [
+                      -6.356747326208279e-05,
+                      0.40061259269714355,
+                      -0.013110276311635971
+                    ],
+                    "rotation": "${head-rotation}",
+                    "scale": [
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "components": [
+                    {
+                      "key": "${key}-mesh_Head_9bb0aacc",
+                      "type": "FrooxEngine.StaticMesh",
+                      "fields": {
+                        "URL": "$asset:movinghead-mesh_Head_9bb0aacc"
+                      }
+                    },
+                    {
+                      "key": "${key}-renderer_Head_9bb0aacc",
+                      "type": "FrooxEngine.MeshRenderer",
+                      "fields": {
+                        "Mesh": "$component:${key}-mesh_Head_9bb0aacc",
+                        "Materials": [
+                          "$component:movinghead-mat_material_MovingHead_Material_7c7a7506"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
