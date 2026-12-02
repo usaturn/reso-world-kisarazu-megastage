@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "broadcast-camera-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/broadcast-camera-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "broadcast-camera-pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa": {
+      "kind": "texture",
+      "source": "megastage/bundles/broadcast-camera-v1/pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa.png"
+    },
+    "broadcast-camera-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/broadcast-camera-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "broadcast-camera-mesh_BroadcastCamera_b744a648": {
+      "kind": "mesh",
+      "source": "megastage/bundles/broadcast-camera-v1/mesh_BroadcastCamera_b744a648.mesh.json"
+    }
+  },
+  "prototypes": {
+    "broadcast-camera": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_BroadcastCamera_b744a648",
+            "name": "BroadcastCamera"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_BroadcastCamera_b744a648",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:broadcast-camera-mesh_BroadcastCamera_b744a648"
+              }
+            },
+            {
+              "key": "${key}-renderer_BroadcastCamera_b744a648",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_BroadcastCamera_b744a648",
+                "Materials": [
+                  "$component:broadcast-camera-mat_material_BroadcastCamera_Material_0869ee4b"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "broadcast-camera-providers",
+        "name": "broadcast-camera-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "broadcast-camera-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "broadcast-camera-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "broadcast-camera-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:broadcast-camera-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "broadcast-camera-provider_pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa",
+                "name": "pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa"
+              },
+              "components": [
+                {
+                  "key": "broadcast-camera-pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:broadcast-camera-pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "broadcast-camera-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "broadcast-camera-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:broadcast-camera-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "broadcast-camera-provider_mat_material_BroadcastCamera_Material_0869ee4b",
+                "name": "mat_material_BroadcastCamera_Material_0869ee4b"
+              },
+              "components": [
+                {
+                  "key": "broadcast-camera-mat_material_BroadcastCamera_Material_0869ee4b",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:broadcast-camera-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:broadcast-camera-pbr_mat_material_BroadcastCamera_Material_08_7dd3b6fa",
+                    "NormalMap": "$component:broadcast-camera-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

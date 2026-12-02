@@ -21,13 +21,13 @@
 
 1. `uv run --no-project python scripts/meshy.py plan`: 消費・上限・spec ごとの試行回数を表示する（API に接続しない）。`balance` は残りのクレジットを表示する。
 2. `generate <spec_id>`: preview と refine を続けて作る。上限・試行回数・残高の確認は最初の request の前に行う。
-3. `fetch <spec_id> <attempt>`: 成功した refine の glb とテクスチャを `assets/local/meshy/<spec_id>/a<attempt>/` に保存する（Git に入れない）。
+3. `fetch <spec_id> <attempt>`: 成功した refine の glb とテクスチャを `assets/local/meshy/<spec_id>/a<attempt>/` に保存する（Git に入れない）。5 つのファイル（`model.glb`・`base_color.png`・`metallic.png`・`roughness.png`・`normal.png`）の URL がそろわなければ、ファイルを 1 つも保存せずに止まる。ダウンロードがタイムアウト・切断・読み取りの途中の切断（`IncompleteRead`）で失敗したときは、URL を取り直して 1 回だけやり直す。
 4. 取り込み: `resoloop blender run blender/meshy_import.py --arg=--glb --arg=... --arg=--textures --arg=... --arg=--size --arg=... --arg=--output --arg=... --arg=--name --arg=... --json`（引数は `blender/meshy_import.py` の docstring）→ `resoloop blender export --pack-pbr`（bundle を `content/megastage/bundles/<name>/` に書く）→ `scripts/bundle_fragment.py ... --relative-report`（下の「変換」。`report.json` の絶対パスを相対パスに直す。「2D の層の試作」の「`report.json` の絶対パス」）。
 
 台帳のルール（台帳は上限のガードの入力）:
 
 - 追記するだけにする。手で直さず、行を消さない。`REQUESTING` と `CREATED` の行は消費が未確定なので、見込み（estimated_credits）で数える。残骸に見えても消さない。
-- 中断したとき（ポーリングの失敗・タイムアウト・端末の切断）は、`sync <spec_id> <attempt>` を実行して最終の状態を追記する。`generate` がポーリングの失敗で止まっても、`sync` の案内は出ない。`sync` は task id を受け取れなかった `REQUESTING` の行も、見込みで数えていることを表示する。
+- 中断したとき（ポーリングの失敗・タイムアウト・端末の切断）は、`sync <spec_id> <attempt>` を実行して最終の状態を追記する。`generate` がポーリングの失敗で止まったときは、エラーの後ろに `sync` のコマンド（`uv run --script scripts/meshy.py sync <spec_id> <attempt>`）が出る。ポーリングの読み取りの途中の切断（`IncompleteRead`）も、タイムアウトと同じく失敗として数えて取り直す（続けて失敗すると止まる）。`sync` は task id を受け取れなかった `REQUESTING` の行も、見込みで数えていることを表示する。
 - `generate` は同時に 1 つだけ実行する。ロックは無く、同じ spec を 2 つ同時に動かすと同じ attempt の番号を取り、台帳の集計が 1 行に畳むので、片方の消費が台帳から消える。別の spec の `generate` も、上限の判定が互いの消費を見落とすので並べない。
 
 ## Meshy の試作（ムービングライト 1 台）
@@ -470,3 +470,242 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - **回転は宣言で持つ**: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` が 32 台を置く前に、`show-lighting` の設計で引数の形を決める
 - **32 台の負荷**: 1 台 20,751 三角形・draw section 3。32 台で約 66 万三角形・96 の描画単位になる。`props-rig` で負荷を測る
 - **ヘッドの後ろの開いた部分**: `props-rig` の撮影（トラスの上空約 20 m）で目立てば、Meshy で作り直す（`movinghead` の作り直しの残り 2 回）
+
+## ステージの機材（Meshy、`<id>-v1`）
+
+ステージのまわりに置く機材 12 件を Meshy で作り、1 件ずつ bundle `content/megastage/bundles/<id>-v1/` に書き出して断片にした（`<id>` は `assets/meshy/models.json` の `id`）。どれも 1 つにつながった mesh のままで、部品に分けていない。ワールドにはまだ置いていない（配置は子キー `props-rig`）。実機（Resonite）では見ておらず、見た目は Blender の描画だけで確かめた。
+
+### 機材の一覧と消費
+
+| id | 用途 | 採った試行 | 試行の数 | 消費（クレジット） |
+|---|---|---|---|---|
+| `line-array` | ステージの横に吊るラインアレイのスピーカー | a1 | 1 | 30 |
+| `subwoofer` | ステージの前に並べるサブウーファー | a1 | 1 | 30 |
+| `stage-monitor` | ステージの床に置く足元のモニタースピーカー | a2 | 2 | 60 |
+| `mixing-console` | ステージの角の操作卓。UIX の操作パネルを載せる | a1 | 1 | 30 |
+| `mic-stand` | ステージの中央のボーカルのマイクスタンド | a1 | 1 | 30 |
+| `co2-jet` | ステージの縁の CO2 ジェット | a1 | 1 | 30 |
+| `flame-unit` | ステージの縁の炎の演出機 | a1 | 1 | 30 |
+| `spark-machine` | ステージの縁のコールドスパーク | a1 | 1 | 30 |
+| `fog-machine` | ステージの床のヘイズマシン | a1 | 1 | 30 |
+| `security-drone` | アリーナの上を飛ぶ警備ドローン | a1 | 1 | 30 |
+| `holo-projector` | ステージのホログラム投影機の台 | a1 | 1 | 30 |
+| `broadcast-camera` | ステージの縁の三脚付きの中継カメラ | a1 | 1 | 30 |
+| 合計 | | | 13 | 390 |
+
+- 1 回の試行は preview 20 + refine 10 = 30 クレジット（`meshy-7.1`）。13 試行とも preview と refine が `SUCCEEDED` になり、失敗（`FAILED`・`CANCELED`）と `sync` の案内は一度も出なかった。`fetch` は 13 試行とも 5 つのファイルをそろえた
+- `stage-monitor` は、1 回目の前面の網がとげ状の三角形の凹凸で崩れたので、プロンプトの網の指定を「平らな穴あきの黒い金属の網」に直して 2 回目を作った。2 回目も平らにはならなかったが、凹凸が浅く丸いので 2 回目を採った（下の「見た目の所見」）。3 回目は作っていない
+- 照合: `balance` は 2,590 から 2,200 に 390 減り、台帳の 13 試行の `consumed_credits` の合計 390 と一致した。生成のたびに `plan` と `balance` を読み、1 試行ごとに累計が 30 増えて `balance` が 30 減ったことも確かめた
+- 台帳の累計（`plan`）は、ムービングライトの 30 を含めて 420。目標 1,500・上限 2,000 の内に収まる
+
+### 作り方
+
+すべて studio worktree の root で実行する。`mixing-console` はテクスチャを 2048 × 2048 のまま使い、ほかの 11 件は 1024 × 1024 に縮小する。縮小した PNG は Git の追跡外の `assets/local/meshy/<id>/a<n>/1024/` に書き、`blender/meshy_import.py` の引数と出力の形は変えていない。`mixing-console` のテクスチャには実在のメーカーのロゴと機種名に読める表記があったので、手順 2 でその場所を周りの色で塗り、Git の追跡外の `assets/local/meshy/mixing-console/a1/clean/` に書いてから取り込む（Meshy は使っていない）。
+
+```bash
+# 1. テクスチャを 1024 × 1024 に縮小する（mixing-console を除く 11 件）
+uv run --no-project --with pillow==12.3.0 python -I -c '
+import sys
+from pathlib import Path
+from PIL import Image
+for d in map(Path, sys.argv[1:]):
+    (d / "1024").mkdir(exist_ok=True)
+    for n in ("base_color", "metallic", "roughness", "normal"):
+        Image.open(d / f"{n}.png").resize((1024, 1024), Image.Resampling.LANCZOS).save(d / "1024" / f"{n}.png")
+' assets/local/meshy/{line-array,subwoofer,mic-stand,co2-jet,flame-unit,spark-machine,fog-machine,security-drone,holo-projector,broadcast-camera}/a1 \
+  assets/local/meshy/stage-monitor/a2
+
+# 2. mixing-console のテクスチャの表記を塗り、4 枚を clean/ に書く
+uv run --no-project --with pillow==12.3.0 python -I - assets/local/meshy/mixing-console/a1 <<'PY'
+import sys
+from pathlib import Path
+from statistics import median_low
+from PIL import Image
+
+src = Path(sys.argv[1])
+# (x0, y0, x1, y1, sides). Texture pixels, origin top left, x1 and y1 exclusive.
+# sides: the sides whose 3 px ring outside the rectangle gives the fill; "<" reuses the previous fill.
+RECTS = [
+    (548, 816, 564, 824, "r"), (550, 824, 567, 832, "r"), (551, 832, 571, 840, "r"),
+    (553, 840, 574, 848, "r"), (555, 848, 579, 856, "r"), (557, 856, 580, 864, "r"),
+    (558, 864, 585, 872, "r"), (560, 872, 589, 880, "r"), (562, 880, 590, 888, "r"),
+    (564, 888, 595, 896, "r"), (566, 896, 598, 904, "r"), (567, 904, 595, 912, "r"),
+    (569, 912, 593, 920, "r"), (571, 920, 591, 926, "rb"),
+    (1393, 1148, 1430, 1188, "ltrb"),
+    (650, 470, 668, 489, "lb"), (668, 467, 688, 486, "<"), (688, 463, 700, 482, "<"),
+    (700, 459, 716, 479, "trb"),
+]
+
+
+def ring(x0, y0, x1, y1, sides, w=3):
+    pts = set()
+    if "l" in sides: pts |= {(x, y) for x in range(x0 - w, x0) for y in range(y0, y1)}
+    if "r" in sides: pts |= {(x, y) for x in range(x1, x1 + w) for y in range(y0, y1)}
+    if "t" in sides: pts |= {(x, y) for x in range(x0, x1) for y in range(y0 - w, y0)}
+    if "b" in sides: pts |= {(x, y) for x in range(x0, x1) for y in range(y1, y1 + w)}
+    return [p for p in pts if not any(r[0] <= p[0] < r[2] and r[1] <= p[1] < r[3] for r in RECTS)]
+
+
+(src / "clean").mkdir(exist_ok=True)
+for name in ("base_color", "metallic", "roughness", "normal"):
+    im = Image.open(src / f"{name}.png")
+    im.load()
+    out, px = im.copy(), im.load()
+    for r in RECTS:
+        if r[4] != "<":
+            vals = [px[p] for p in ring(*r)]
+            fill = median_low(vals) if im.mode == "L" else tuple(median_low(c) for c in zip(*vals))
+        out.paste(fill, r[:4])
+    out.save(src / "clean" / f"{name}.png")
+PY
+
+# 3. 取り込み・書き出し・validate・断片（列は id、採った試行、テクスチャのディレクトリ、size_m、名前）
+while read -r id att tex size name; do
+  resoloop blender run blender/meshy_import.py \
+      --arg=--glb --arg=assets/local/meshy/$id/$att/model.glb \
+      --arg=--textures --arg=assets/local/meshy/$id/$att/$tex \
+      --arg=--size --arg=$size \
+      --arg=--output --arg=blender/local/$id-v1.blend \
+      --arg=--name --arg=$name --json
+  resoloop blender export blender/local/$id-v1.blend \
+      --output content/megastage/bundles/$id-v1 \
+      --name $name --parent KisarazuMegaStage --pack-pbr --json
+  resoloop validate content/megastage/bundles/$id-v1/model.apply.json --json
+  uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/$id-v1 \
+      --prefix $id --prototype --relative-report
+done <<'EOF'
+line-array a1 1024 1.3,3.6,0.9 LineArray
+subwoofer a1 1024 1.2,0.6,0.8 Subwoofer
+stage-monitor a2 1024 0.65,0.4,0.5 StageMonitor
+mixing-console a1 clean 1.8,1.1,0.9 MixingConsole
+mic-stand a1 1024 0.35,1.6,0.35 MicStand
+co2-jet a1 1024 0.35,0.5,0.35 Co2Jet
+flame-unit a1 1024 0.5,0.55,0.5 FlameUnit
+spark-machine a1 1024 0.4,0.3,0.4 SparkMachine
+fog-machine a1 1024 0.6,0.3,0.35 FogMachine
+security-drone a1 1024 0.9,0.3,0.9 SecurityDrone
+holo-projector a1 1024 1.0,0.8,1.0 HoloProjector
+broadcast-camera a1 1024 0.8,1.6,1.0 BroadcastCamera
+EOF
+```
+
+- 手順 1 の縮小は Lanczos。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色の PNG のまま書く。`blender/meshy_import.py` が読んだ画像に色空間を付け直す（base color は sRGB、metallic・roughness・normal は Non-Color）ので、取り込みの summary と、保存した .blend を開き直した確認の両方で、4 枚ともこの色空間になった
+- 手順 2 で塗る場所は 3 か所。`RECTS` の値はテクスチャの画素（左上が原点、x1・y1 は含まない）:
+  - 画面の上の帯の左端の表記（点の模様を含む）: テクスチャでは斜めに走るので、8 行ずつの矩形 14 個（x 548〜598、y 816〜926）で覆う。左隣は画面の絵なので、色は右の辺の外側からだけ取る
+  - 左端の表記の続き（別の UV の島にある印）: x 1393〜1430、y 1148〜1188 の矩形 1 個
+  - 画面の上の帯の右端の表記: 右上がりに傾くので、列ごとの矩形 4 個（x 650〜716、y 459〜489）で覆う。すぐ上に黒い部品の絵があるので、色は左と下の辺、右端の列は上・右・下の辺から取り、間の 2 列は左の列と同じ色にする（`<`）
+- 塗る色: 矩形の外側 3 px の帯のうち `sides` に書いた辺の画素（ほかの矩形の内側は除く）から、チャンネルごとに中央値（`median_low`）を取り、矩形全体をその色で塗る。色はどれも元の画像から取るので、矩形の順番で結果は変わらない。4 枚とも同じ矩形と同じ規則で塗る。normal と roughness にも同じ場所に表記の凹凸と濃淡があった。normal の塗った色は (127, 127, 254)（ほぼ平ら）、metallic は周りも矩形の内側も 0 なので変わらない
+- 4 枚とも元の形式のまま書く（8 bit。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色）。色空間は、手順 1 の縮小と同じく、手順 3 の取り込みで付け直す
+- 場所の探し方: 表記を拡大して描いた画像の、表記の範囲の画素から光線を当て、当たった三角形の UV を画素に直して、テクスチャの上の場所を求めた。そのうえで 2048 × 2048 のテクスチャ全体を 512 px ごとに 2 倍に拡大して見て、ほかに会社名・機種名に読める文字や印が無いことを確かめた（つまみ・ボタン・画面の中の小さな記号と、楕円の浅い凹みはあるが、言葉や名称とは読めない）
+- 縮小した後の寸法は、書き出しの `report.json` の `textures` で確かめた（`mixing-console` は 3 枚とも 2048 × 2048、ほかの 11 件は 3 枚とも 1024 × 1024）
+- 同じ結果をもう一度作れること: 手順 1 をもう一度実行すると、44 枚の PNG がバイト単位で同じになった。手順 2 を 2 回実行すると、4 枚の PNG がバイト単位で同じになった。手順 3 を、bundle を退けてから `co2-jet` の行で実行し直すと、7 つのファイルがすべてバイト単位で同じになった。`mixing-console` は、表記を塗る前のテクスチャで 2 回書き出すと、mesh の tangent だけが最大 1.2 × 10^-7 違い（Blender の浮動小数点の揺れ。[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の作り方と同じ）、ほかの 6 つのファイルは同じだった。塗った後のテクスチャで書き出し直した bundle も、塗る前の bundle と比べて、`fragment.json`・`model.apply.json`・`report.json` は同じで、テクスチャ 3 枚（base color・ORM・normal）は矩形の内側の画素だけが変わり、mesh は tangent（726 頂点、最大 1.2 × 10^-7）だけが違った。prototype の名前・asset の prefix・寸法・原点は変わらない
+- `resoloop blender export` の `--output` は新しいディレクトリでなければならない。書き出し直すときは、先に古い bundle を消す
+- `--preserve-hierarchy` は付けていない（部品に分けないため）。`report.json` は `preserveHierarchy: false`、`providerLayout: slots`
+- `blender/meshy_import.py` は、高さ（y）を `size_m` に合わせ、全体を同じ倍率で縮める（Meshy の glb は一番長い辺が約 1.9 に正規化されている）。幅・奥行きは目標から外れることがあり、10% を超えると警告が出る。12 件のうち 9 件で警告が出て、そのまま受け入れた（下の表）
+
+### 後の子が使う名前と値
+
+- prototype の名前と asset の prefix は、どれも id と同じ（`--prefix <id> --prototype`）。含める断片は `bundles/<id>-v1/fragment.json`。`$prototype` に id を書き、`$with` に `key`・`name`・`position`・`rotation` を渡す（ほかの引数は無い）
+- prototype の root には `FrooxEngine.ObjectRoot` が付き、その下に mesh の Slot が 1 つある（名前は下の表の「名前」、key は `${key}-object_<名前>_<8 桁の 16 進数>`）。材質とテクスチャの provider は Slot `<id>-providers` に 1 組だけ書かれ、同じ機材を何台置いても mesh・材質・テクスチャを共有する
+- 材質は `FrooxEngine.PBS_Metallic` 1 つ（key は `<id>-mat_material_<名前>_Material_<8 桁の 16 進数>`）。`Metallic` 1.0・`Smoothness` 1.0 にマップを掛け、ORM は R = metallic、G = 1、B = 0、A = smoothness
+- 原点はどれも底面の中心: mesh の x・z の範囲の中心が 0 で、一番低い点が y = 0。下の表の実寸は、書き出した mesh の頂点の範囲（Resonite の座標）
+- 三角形・頂点・材質・draw section・テクスチャの寸法と推定メモリ・ファイルの大きさは、下の「資源」の表
+- 正面の向きは、root の `rotation` が 0 のときに、使う面が向く方向（Resonite の座標。北 = +Z、東 = +X）。向きを変えるときは root の `rotation` で Y 軸のまわりに回す。[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の「β > 0 でレンズが −Z から −X へ回る」から、[0, sin(β/2), 0, cos(β/2)] で −X を向く面を −Z に向けるには β = −90°（[0, −0.70711, 0, 0.70711]）になる。この値は実機では確かめていない
+
+| id | 名前 | 実寸 x × y × z（m） | `size_m` | 寸法の警告（10% を超える差） | 正面の向き |
+|---|---|---|---|---|---|
+| `line-array` | `LineArray` | 1.386 × 3.600 × 0.930 | 1.3 × 3.6 × 0.9 | なし（x +6.6%、z +3.4%） | スピーカーの前面（網）は −X。8 箱の列は J の字に曲がり、下端が +X（後ろ）へ反る。吊り具は上端（y = 3.6 m）の枠にある |
+| `subwoofer` | `Subwoofer` | 0.955 × 0.600 × 0.599 | 1.2 × 0.6 × 0.8 | x −20.5%、z −25.2% | ウーファー 2 つの面は −Z。+X の側面に取っ手の凹みが 2 つ |
+| `stage-monitor` | `StageMonitor` | 0.645 × 0.400 × 0.546 | 0.65 × 0.4 × 0.5 | なし（x −0.7%、z +9.1%） | 網の斜面は −Z の側の上を向き、水平から約 42° 傾く（演者は −Z の側に立つ） |
+| `mixing-console` | `MixingConsole` | 1.494 × 1.100 × 0.893 | 1.8 × 1.1 × 0.9 | x −17.0% | 操作面と画面は −Z の側を向く（操作する人は −Z の側に立つ）。下の「操作卓の操作面」 |
+| `mic-stand` | `MicStand` | 0.429 × 1.600 × 0.413 | 0.35 × 1.6 × 0.35 | x +22.5%、z +17.9% | マイクは水平で、頭（網の球）は −X を向く（歌う人は −X の側に立つ） |
+| `co2-jet` | `Co2Jet` | 0.257 × 0.500 × 0.368 | 0.35 × 0.5 × 0.35 | x −26.6% | 噴出口は上（+Y）。接続端子の面は −Z、「CO2 CRYO JET」の文字は ±X の面 |
+| `flame-unit` | `FlameUnit` | 0.306 × 0.550 × 0.275 | 0.5 × 0.55 × 0.5 | x −38.7%、z −45.0% | 噴出口は上（+Y）。取っ手と通気口は −Z、「STAGE FLAME PROJECTOR」の文字と警告の印は ±X の面 |
+| `spark-machine` | `SparkMachine` | 0.190 × 0.300 × 0.196 | 0.4 × 0.3 × 0.4 | x −52.5%、z −51.0% | 噴出口（上面の網）は上（+Y）。表示・ボタン・文字の面は −Z |
+| `fog-machine` | `FogMachine` | 0.467 × 0.300 × 0.301 | 0.6 × 0.3 × 0.35 | x −22.1%、z −14.0% | 噴出口（丸い口）は −X。長い辺は x。上に取っ手と液のタンク、±Z の側面に吊り金具 |
+| `security-drone` | `SecurityDrone` | 0.869 × 0.300 × 0.823 | 0.9 × 0.3 × 0.9 | なし（x −3.4%、z −8.5%） | カメラ（前の下のジンバル）は −Z。一番低い点はジンバルの下端 |
+| `holo-projector` | `HoloProjector` | 2.087 × 0.800 × 2.147 | 1.0 × 0.8 × 1.0 | x +108.7%、z +114.7% | 投影のレンズの輪は上（+Y）。円形で、側面に 3 か所の張り出しがある。決まった正面は無い |
+| `broadcast-camera` | `BroadcastCamera` | 0.828 × 1.600 × 1.351 | 0.8 × 1.6 × 1.0 | z +35.1% | レンズは −Z、パン棒は +Z。脚は 3 本 |
+
+### 操作卓の操作面
+
+UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ mesh に真上から光線を当てて測った（root の `rotation` が 0 のときの Resonite の座標、m）。
+
+| 面 | x の範囲 | z の範囲 | 高さ y | 傾き |
+|---|---|---|---|---|
+| 操作面（フェーダーとつまみの面） | −0.69〜+0.69 | −0.366（手前）〜+0.044（奥） | 0.801（手前の縁）〜0.873（奥の縁） | 奥へ上がる約 10°。法線は真上から −Z の側へ約 10° 傾く |
+| 画面の面（画面 3 つとメーター） | −0.69〜+0.69 | +0.054〜+0.224 | 0.876〜1.087 | 水平から約 49°。法線はおよそ (0, 0.655, −0.755) で、−Z の側の上を向く |
+
+- 操作面はほぼ y = 0.867 + 0.177 × z の平面に乗り、中心はおよそ (0, 0.84, −0.16)。フェーダーの溝とつまみで、面から −2.2〜+0.9 cm 出入りする
+- 画面の面の中心はおよそ (0, 0.97, 0.14)
+- 手前の縁（ひじ掛け）は z −0.44〜−0.38、高さ 0.79〜0.81。上端の稜線は z +0.24〜+0.30、高さ 1.09〜1.10。左右の端（x が ±0.70 より外）は、操作面より 1.3〜1.4 cm 高い縁
+- 測り方: x −0.45〜+0.43 の帯で 2 cm ごと、z で 1 cm ごとに光線を当て、z の行ごとに当たった高さと面の法線の中央値を取った。傾きは、中央値の高さの変化と法線から求めた。x の範囲は、5 つの z（−0.30・−0.15・0・+0.10・+0.18）で x を 2 cm ごとに調べて決めた。画像は `blender/local/equipment-v1-renders/mixing-console-profile.png`（+X の側から見た形）と `mixing-console-surface.png`（真上から）
+
+### 見た目の所見
+
+取り込んだ .blend（縮小した後のテクスチャ。`mixing-console` は表記を塗った後のテクスチャ）を Blender の EEVEE で描いた。材質は裏面を描かない設定にした（裏返った面は穴として見える）。床は y = 0 の市松模様（1 マス 0.1 m）で、桃色の十字が原点。画像は `blender/local/equipment-v1-renders/`（Git の追跡外）にある。
+
+- `<id>-front.png`（−Z の側から）・`<id>-diag.png`（+X・−Z の側の斜め上から）・`<id>-back.png`（+Z の側から）・`<id>-side.png`（+X の側から、正投影）
+- `<id>-orient-front.png`・`<id>-orient-back.png`: 表の面を青、裏の面を赤で描いた（裏面も描く）
+- 拡大と追加の向き: `<id>-<部位>.png`（文字・網・形など）。12 件の斜め上の画像を並べた一覧は `overview.png`（機材ごとに画面に合わせたので、縮尺はそろっていない）
+- 描画のスクリプトは `blender/local/equipment-v1-render.py`・`equipment-v1-closeup.py`、並べる処理は `equipment-v1-sheet.py`（どれも追跡外で、bundle の作り方には使わない）
+
+12 件に共通の所見:
+
+- 面の裏返り: mesh を位置で溶接して数えると、隣の面と巻き方向が逆の辺は `subwoofer` 67 本、`fog-machine` 18 本、ほかは 0〜7 本。符号付きの体積は 12 件とも正で、面は全体として外を向く。`orient-*` では、`subwoofer` のウーファーの縁に赤い小さな面が散らばり、ほかは細い欠片が数か所見える程度。裏面を描かない画像では、その場所から背景が透ける穴は見えなかった
+- normal: 頂点の normal が面の向きと逆を向く角は 12 件とも 0。光の当たる側が暗くなる所（normal の反転）は、どの画像にも見えなかった
+- UV の継ぎ目: base color の色のずれや線は見えなかった
+- 底面: 12 件とも、書き出した mesh の一番低い点が y = 0 で、x・z の範囲の中心が原点にある
+- テクスチャの縮小: 1024 × 1024 にした 11 件でも、大きな文字は読める。副題や注意書きの小さな文字はぼやけて読めない
+
+機材ごとの所見:
+
+- `line-array`: 8 箱の列と上の吊り枠。−X の面に網と小さな四角の印、+X の面に取っ手の凹みが並ぶ。崩れは見えない。床に触れるのは J の字の下端の角（+X の側）だけ
+- `subwoofer`: ウーファーの縁の形が粗く、細い三角形が光って見える（上の巻き方向が逆の面がある場所）。前面の網と側面の取っ手は崩れていない
+- `stage-monitor`: 前面の網の斜面全体が、不規則な多角形の凹凸で覆われている（`stage-monitor-grille.png`）。網の穴の模様はテクスチャで薄く見えるが、形は平らな網に見えない。側面の通気口とくさびの形は保たれている。底は +X の側が床に触れ、−X の側が 5〜6 mm 浮く
+- `mixing-console`: フェーダー・つまみ・画面 3 つ・メーターの形と絵に崩れは見えない。Meshy のテクスチャ（2048 × 2048）には、画面の上の帯の左端に点の模様と実在のメーカーのロゴに読める表記、右端に機種名に読める表記があった（塗る前のテクスチャで描いた `mixing-console-logo-left.png`・`mixing-console-logo-right.png`）。上の「作り方」の手順 2 で 3 か所を塗った後は、同じ向きの拡大（`mixing-console-clean-logo-left.png`・`mixing-console-clean-logo-right.png`）、真上と画面の面（`mixing-console-clean-surface.png`・`mixing-console-clean-screens.png`）、正面と斜め上（`mixing-console-clean-front.png`・`mixing-console-clean-diag.png`）のどれでも、文字も印も読めない。塗った所は帯のほかの所と同じ灰色に見え、四角い跡や継ぎ目は見えない。画面の中の小さな記号とボタンの印は崩れた模様で、言葉や名称とは読めない
+- `mic-stand`: 丸い台座（直径約 0.41 m）・伸縮する柱・ホルダー・マイク。崩れは見えない。文字は無い
+- `co2-jet`: ±X の面の「CO2 CRYO JET」「STAGE EFFECTS MACHINE」と、−Z の面の「DMX IN」「DMX OUT」「POWER IN」が読める。+Z の面には「CCO'OYPO sOT」のような崩れた文字がある（`co2-jet-back-text.png`）。どれも機材の説明か崩れた文字で、実在の名称とは読めない
+- `flame-unit`: ±X の面の「STAGE FLAME PROJECTOR」と炎の警告の印が読める。副題と、印の下の小さな文字はぼやけて読めない。実在の名称とは読めない。−X の面に、対角の線で明るさが変わる所がある（面の法線の折れ目で、裏返りではない）。上面の噴出口の根元に、小さな三角形の突起（1〜2 cm）が 1 つある
+- `spark-machine`: −Z の面の「COLD SPARK FOUNTAIN」「STAGE EFFECTS MACHINE」、数字の表示「8.8.8.8」と、「MENU」「UP」「DOWN」「ENTER」「POWER IN」に見える文字が読める。実在の名称とは読めない。上面に通気口の網。崩れは見えない
+- `fog-machine`: −X の端に丸い噴出口、+X の端に小さな穴。−Z の面の −X 寄りに、形として浮き出た文字があるが、崩れて読めない（`fog-machine-front-text.png`）
+- `security-drone`: 4 つのローター・白い胴体・ジンバルのカメラ・青い灯。胴体の上に盾の形の印があり、文字は無い
+- `holo-projector`: 丸い台と、上面の同心円の光る模様。直径が約 2.1 m で、`size_m` の 1.0 m の約 2 倍（高さを 0.8 m に合わせたため）。形の崩れは無い
+- `broadcast-camera`: 三脚・雲台・パン棒・ズームレンズ・ビューファインダー。側面に「1」の札と「HD」の文字があり、メーカー名は見えない
+
+### 資源
+
+`report.json` の値。ファイルの大きさは 1 MB = 10^6 B。
+
+| id | 三角形 | 頂点 | 材質 | draw section | テクスチャ | 推定メモリ | mesh のファイル | bundle 全体 |
+|---|---|---|---|---|---|---|---|---|
+| `line-array` | 19,522 | 39,212 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 13.59 MB | 16.97 MB |
+| `subwoofer` | 2,902 | 5,952 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 2.07 MB | 5.48 MB |
+| `stage-monitor` | 5,973 | 8,038 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 2.81 MB | 5.23 MB |
+| `mixing-console` | 26,909 | 42,755 | 1 | 1 | 3 枚、各 2048 × 2048 | 64.0 MiB | 14.94 MB | 26.73 MB |
+| `mic-stand` | 6,027 | 7,372 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 2.59 MB | 6.00 MB |
+| `co2-jet` | 5,820 | 9,743 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 3.41 MB | 6.10 MB |
+| `flame-unit` | 5,693 | 11,801 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 4.12 MB | 7.69 MB |
+| `spark-machine` | 4,299 | 8,718 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 3.05 MB | 5.94 MB |
+| `fog-machine` | 4,656 | 9,106 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 3.17 MB | 5.71 MB |
+| `security-drone` | 14,817 | 20,531 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 7.20 MB | 10.91 MB |
+| `holo-projector` | 11,209 | 16,263 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 5.67 MB | 10.21 MB |
+| `broadcast-camera` | 15,030 | 28,770 | 1 | 1 | 3 枚、各 1024 × 1024 | 16.0 MiB | 9.98 MB | 13.38 MB |
+| 合計 | 122,857 | 208,261 | 12 | 12 | 36 枚 | 240.0 MiB | 72.59 MB | 120.36 MB |
+
+- テクスチャは base color・ORM（R = metallic、G = 1、B = 0、A = smoothness）・normal の 3 枚。推定メモリ（RGBA8、ミップ込み）は、1024 × 1024 が 1 枚 5,592,406 B・3 枚で 16,777,218 B、2048 × 2048 が 1 枚 22,369,622 B・3 枚で 67,108,866 B
+- 全部の機材のテクスチャの合計は 251,658,264 B（約 240.0 MiB）。同じ機材を何台置いても増えない
+- 書き出しの警告は 12 件とも無い。一番大きいファイルは `mixing-console` の mesh（14.94 MB）で、どのファイルも 50 MB 未満
+- 同じ機材を増やすと、1 台ごとに Slot 2 つ（root と mesh）・Component 3 つ（`ObjectRoot`・`StaticMesh`・`MeshRenderer`）と、描画する三角形が増える
+- 推定メモリは、幅 × 高さ × 4 バイト × 4/3（ミップの分）で数えた（`report.json` の `rgba8MipBytesEstimate`）
+
+### 後の子に持ち越すこと
+
+- **配置（`props-rig`）**: 12 件ともまだ置いていない。含める断片と `$prototype` の行の形は上の「後の子が使う名前と値」。正面が −Z でない `line-array`・`mic-stand`・`fog-machine`（どれも −X）は、root の `rotation` で回す。`line-array` は吊る機材で、原点が底面の中心にあるので、吊る高さは上端（原点から 3.6 m 上）から決める
+- **寸法の警告**: 9 件で幅・奥行きが `size_m` から 10% を超えて外れ、そのまま受け入れた（上の表）。大きく外れるのは `holo-projector`（直径約 2.1 m、目標の約 2 倍）、`spark-machine`（約 0.19 m 四方、目標の約半分）、`flame-unit`（目標の 0.55〜0.61 倍）。高さは `size_m` のとおりで、形の崩れではなく縦横の比の違い。置いてみて大きさが合わなければ、`--size` の高さを変えて取り込み直す（`blender/meshy_import.py` は高さから全体の倍率を決める）
+- **操作卓（`show-panel`）**: UIX のパネルは、上の「操作卓の操作面」の操作面か画面の面に合わせて置く。実寸の幅は 1.49 m で、目標の 1.8 m より 17% 狭い
+- **テクスチャの文字・表記**: `mixing-console` の実在のメーカーのロゴと機種名に読める表記は、上の「作り方」の手順 2 で塗って消した（Meshy は使っていない）。`mixing-console` のテクスチャのほかの場所と、ほかの 11 件には、実在の名称と読める文字は見つからなかった。これから実在の名称と読めるもの（実機の照明の下で見えてくるものを含む）が見つかれば、テクスチャを描き直す（Meshy は使わない）
+- **生成で合わなかった機材**: 3 回とも合わなかった機材は無い。`stage-monitor` は 2 回目でも前面の網が凹凸の形のまま。`props-rig` の撮影で目立てば、Blender で作るか、置かない
+- **細かい形の乱れ**: `flame-unit` の小さな突起と法線の折れ目、`subwoofer` のウーファーの縁、`stage-monitor` の底の 5〜6 mm の浮き。`props-rig` の撮影で目立つかを確かめる
+- **負荷**: 12 件を 1 台ずつ置くと、三角形 122,857・draw section 12・テクスチャ約 240 MiB。台数を増やすと三角形が増える（テクスチャは増えない）。`props-rig` で台数を決めて負荷を測る
+- **材質の見え方**: 12 件とも `Metallic` 1.0・`Smoothness` 1.0 にマップを掛けた材質で、ムービングライトと同じ形。実機の照明（子キー `show-lighting`）の下での見え方はまだ見ていない
