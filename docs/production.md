@@ -32,6 +32,8 @@
 
 ## Meshy の試作（ムービングライト 1 台）
 
+この試作の bundle `movinghead-v1` は、台座・ヨーク・ヘッドに分けた `movinghead-v2` に置き換えて消した（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)）。消したファイルは commit `ea10d00` にある。下の変換のコマンドは、bundle を消したので今は動かない。この節のほかの記述は試作の記録として残す。
+
 Meshy で作って Resonite 用に書き出した bundle `content/megastage/bundles/movinghead-v1/` を、断片にしてステージの北東の角に 1 台置いた。
 
 - 変換: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/movinghead-v1 --prefix movinghead --prototype --relative-report` が `fragment.json` を書き、`report.json` の絶対パスを相対パスに直す。mesh・材質・テクスチャの provider は 1 組だけ（`movinghead-providers`）、Slot と Component は prototype `movinghead` にして、`content/megastage/props.json` が `$prototype` で置く。同じ機材を増やすときは `props.json` に `$prototype` の行を足すだけでよい。asset の `source` は `main.json` からの相対パスで書く（include 先のファイルからの相対ではない）。
@@ -327,3 +329,137 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | 会場のテクスチャの合計 | 約 153.7 MiB（近景の 43.0 と遠景の 110.7。パノラマ・夜空の試作の 42.7 は使わなくなった） |
 
 - 推定メモリは、幅 × 高さ × 4 バイト × 4/3（ミップの分）で数えた
+
+## ムービングライトの部品（movinghead-v2）
+
+照明の演出（子キー `show-lighting`）でヨークを左右に、ヘッドを上下に回せるよう、試作の `movinghead-v1`（1 つにつながった mesh）を台座・ヨーク・ヘッドの 3 部品に分け、階層を保った bundle `content/megastage/bundles/movinghead-v2/` にした。`movinghead-v1` は消した。元の形は `movinghead` の attempt 1（`assets/local/meshy/movinghead/a1`）のままで、Meshy では作り直していない。
+
+### 作り方
+
+元の glb は 1 つにつながった mesh なので、スクリプト `blender/meshy_parts.py` で切り分ける。同じ入力と同じ引数で実行すると同じ結果になる（mesh の tangent だけ、Blender の浮動小数点の揺れで 1.8 × 10^-7 違うことがある）。すべて studio worktree の root で実行する。
+
+```bash
+# 1. glb とテクスチャを .blend に取り込む（高さ 0.9 m に合わせる）
+resoloop blender run blender/meshy_import.py \
+    --arg=--glb --arg=assets/local/meshy/movinghead/a1/model.glb \
+    --arg=--textures --arg=assets/local/meshy/movinghead/a1 \
+    --arg=--size --arg=0.6,0.9,0.6 \
+    --arg=--output --arg=blender/local/movinghead-v2-import.blend \
+    --arg=--name --arg=MovingHead \
+    --json
+
+# 2. 部品に切り分ける
+resoloop blender run blender/meshy_parts.py --blend blender/local/movinghead-v2-import.blend \
+    --arg=--output --arg=blender/local/movinghead-v2.blend \
+    --arg=--pan-cut --arg=0.230 --arg=--tilt-cut --arg=0.212 --arg=--tilt-above --arg=0.47 \
+    --arg=--texture-size --arg=1024 --json
+
+# 3. 階層を保って書き出す
+resoloop blender export blender/local/movinghead-v2.blend \
+    --output content/megastage/bundles/movinghead-v2 \
+    --name MovingHead --parent KisarazuMegaStage \
+    --preserve-hierarchy --pack-pbr --json
+
+# 4. 断片にする
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/movinghead-v2 \
+    --prefix movinghead --prototype \
+    --part-key 'Base|Yoke|Head' \
+    --rotation-param Yoke=yoke-rotation --rotation-param Head=head-rotation \
+    --relative-report
+```
+
+- 手順 1 の `meshy_import.py` の引数は、`blender/meshy_import.py` の docstring の例と同じ。奥行きは目標の 0.6 m より 30% 大きい 0.781 m になり、警告が 1 件出る（試作のときと同じ。そのまま受け入れた）
+- 手順 2 の値の求め方: 3 つとも、取り込んだ mesh の断面を測って決めた（Blender の座標、z が上）。`--pan-cut` は首の円筒の中ほどの高さ 0.230 m。台座の上面（0.21 m）より 2 cm 上で、首の断面の高さにあたる。`--tilt-cut` はハブ（ヘッドとヨークの腕の境目）の x 座標 0.212 m で、左右とも ±0.212 m で切る。`--tilt-above` 0.47 は、この z より上の面だけをハブの面として切る下限で、ヨークの横棒（上面の高さ 0.332 m）を切らないための値。別の機材に使うときは、断面を測り直して決める
+- 手順 3 の `--preserve-hierarchy` を付けないと、部品の階層と支点（Slot の原点）が失われる。bundle の `report.json` は `preserveHierarchy: true`、`providerLayout: slots`
+- 手順 4 の `--part-key` と `--rotation-param` は、`scripts/bundle_fragment.py` に足した引数（既存の引数と、付けないときの出力は変えていない）。`--part-key REGEX` は、名前が REGEX に完全に一致する Slot の key を prototype の中で `${key}-<名前>` にする。`--rotation-param NAME=PARAM` は、その名前の Slot の `rotation` を `${PARAM}` にする。`--name-key` は名前をそのまま key にして `${key}-` を付けないため、prototype を複数回置けず、この bundle には使えない
+
+### 切り分けの方法
+
+- 首（台座とヨークの境目）は、z = 0.230 m の水平面で切る。切り口は、半径約 107.6 mm の円筒（上下の形の中を通る管）の断面になる
+- ハブ（ヘッドとヨークの腕の境目）は、x = ±0.212 m の垂直面で切る。切り口は、半径約 107.4 mm の円の断面（左右で中心が 2.6 mm ずれる）。ヨークの腕の側の三日月形のつばと、ヘッドの側壁は、円の外に最大 39〜40 mm 張り出す。この張り出しは円に移さず、元の形のまま残す
+- 各断面を円に最小二乗で当てはめ（外れた点を除く）、円から 4 mm 以内の切り口の頂点を円の上へ移す（移した量は最大 4 mm 弱）。回したときに両側の切り口が同じ円の上で接し続ける。左右のハブの中心は平均して 1 本の軸にした
+- 切った面を、位置で溶接した面のつながり（切り口はまたがない）で部品に分ける。首より下は `Base`、左右のハブの面の間にあるものは `Head`、残りは `Yoke`。分け方が前提に合わないとき（切り口に接する面が両側にまたがる、部品の本体が複数ある、一番大きいつながりが `Head` でない など）は、スクリプトが .blend を書かずに止まる
+- 開いた断面は、平らな面でふさぐ。両側のふたは同じ平面に背中合わせで重なり、管の中に隠れて外から見えない。ふたの UV は切り口の輪の中で base color が一番暗い画素の 1 点にした。元の custom normal は切った後に戻し、ふたは面の法線にする
+- 回転 0 のときにヘッドがヨークと台座に当たらないこと、ヘッドを 45° 傾けるまでに当たらないこと（傾きの範囲の検査）、ヘッドの長軸が前（−Y）から 45° 以内であること（レンズの向きの前提）も、スクリプトが止まる条件にした。首振りは高さを変えないので、`Base` が首の下、`Yoke`・`Head` が首の上にあれば当たらない
+- テクスチャは 2048 × 2048 を 1024 × 1024 に縮小して pack し直した。ORM は、試作と同じ R = metallic、G = 1、B = 0、A = smoothness
+
+### 後の子が使う名前
+
+照明（子キー `show-lighting`）と、機材を並べる子（`props-rig` など）が使う。名前の形は変えない。
+
+| もの | 内容 |
+|---|---|
+| prototype | `movinghead`。root → `Base` → `Yoke` → `Head` の Slot（ヨークは台座の子、ヘッドはヨークの子）。root に `FrooxEngine.ObjectRoot` を付けた |
+| 部品の Slot の key | `${key}-Base`・`${key}-Yoke`・`${key}-Head`。`$with` の `key` が `movinghead-0` なら `movinghead-0-Yoke`。書き出し直して hash が変わっても key は変わらない。Component の key は `${key}-mesh_Yoke_10f07a37` のように書き出しの key のまま |
+| 引数（Yoke の回転） | `yoke-rotation`: 四元数 [x, y, z, w]。`Yoke` の `rotation` |
+| 引数（Head の回転） | `head-rotation`: 四元数 [x, y, z, w]。`Head` の `rotation` |
+| そのほかの引数 | `key`・`name`・`position`・`rotation`（root。置く位置と向き） |
+| asset と材質の key | prefix `movinghead-`。provider は 1 組だけ（`movinghead-providers`）で、3 部品が材質 1 つを共有する |
+
+- **`yoke-rotation`・`head-rotation` に既定値は無い。** `$prototype` の行ごとに渡す。渡し忘れると validate が `APPLY_PARAMETER_NOT_FOUND` で止まる。文書の `parameters` に既定値を置くこともできるが、include をまたいで 1 つの名前空間を共有するので使っていない（`$with` の名前の書き間違いが、既定値で通ってしまう）
+- 回転の軸と向き（Resonite の座標。ヨークは Y 軸の周り、ヘッドは X 軸の周り）:
+  - ヨーク: `yoke-rotation` = [0, sin(β/2), 0, cos(β/2)]。β > 0 でレンズが −Z から −X へ回る（上から見て時計回り）
+  - ヘッド: `head-rotation` = [sin(φ/2), 0, 0, cos(φ/2)]。φ > 0 でレンズが上がる
+  - Blender で同じ向きに回すと符号が反対になる（Blender の z 軸の周りに +30° → Resonite の `rotation` は [0, −0.2588, 0, 0.9659]）。座標の対応 (x, z, y) が鏡映のため。書き出した `model.apply.json` の値で確かめた
+- 支点（Resonite の座標）:
+  - `Yoke`: root の下の (0, 0.230, 0)。首の断面の高さで、首振りの軸の上
+  - `Head`: `Yoke` の親からの位置が [−0.0000636, 0.400613, −0.013110]（root から見て (−0.00006, 0.63061, −0.01311)）。左右のハブの中心の中点
+  - 傾きの軸は、首振りの軸よりレンズの側（−Z）に 13.1 mm ずれている。Meshy の形に合わせたためで、首を振るとヘッドの中心が半径 13 mm の円を描く。見た目にはほぼ分からない
+- 回転 0 のレンズの向き: 前面の縁の面の法線が [−0.00337, 0.23963, −0.97086]（ほぼ −Z で、仰角 13.9°）。レンズは水平より 13.9° 上を向いている。水平にするなら `head-rotation` = [−0.12070, 0, 0, 0.99269]（φ = −13.9°）
+- 傾きの範囲: `head-rotation` の φ は **−55°〜+80°**（レンズの仰角では −41.1°〜+93.9°）。部品が当たらない範囲は −58°〜+85° で、端の 3° と 5° を余裕として外した。端での最小のすき間は、−55° で 25.4 mm、+80° で 22.9 mm。首振り（β）は全周で台座に当たらない
+- `props.json` の行の形は、`content/megastage/props.json` の試作の 3 行（下の「試作の配置とカメラ」）を見る。含める断片は `bundles/movinghead-v2/fragment.json`。`$prototype` は `movinghead` で、`$with` には `key`・`name`・`position`・`rotation`（root の位置と向き）と `yoke-rotation`・`head-rotation` の 6 つを渡す
+
+### 試作の配置とカメラ
+
+`content/megastage/props.json` に、ステージの北東の角に 3 台置いた（本配置の key `movinghead-<i>` と衝突しない `movinghead-sample-<pose>` にした）。どれも root の位置は y = 1.8 m（床の上面）、z = 34.5 m（壁の内側の面 37.2 m から 2.7 m 内側）、root の回転は 0。
+
+| key | 名前 | 位置 x | ヨーク β | ヘッド φ |
+|---|---|---|---|---|
+| `movinghead-sample-rest` | `MovingHead (sample, rest)` | 34.5 | 0° | 0° |
+| `movinghead-sample-up` | `MovingHead (sample, up)` | 33.0 | +45°（`[0, 0.38268343, 0, 0.92387953]`） | +45°（`[0.38268343, 0, 0, 0.92387953]`） |
+| `movinghead-sample-down` | `MovingHead (sample, down)` | 31.5 | −45°（`[0, -0.38268343, 0, 0.92387953]`） | −45°（`[-0.38268343, 0, 0, 0.92387953]`） |
+
+撮影のカメラは `content/main.json` の `cameras` の `closeup-sample-<pose>-<view>` の 9 つ（`pose` は `rest`・`up`・`down`、`view` は `front`・`diag`・`back`）。どれも、試作の中心（x = 試作の位置、y = 2.25 m、z = 34.5 m）を向き、`fieldOfView` 60・1280 × 720。
+
+| view | 位置（試作の位置 x に対して） | 狙い |
+|---|---|---|
+| `front` | (x, 2.7, 32.5)（試作の 2 m 手前、−Z の側） | レンズの側（回転 0 でレンズは −Z を向く） |
+| `diag` | (x + 1.2, 3.0, 33.3)（斜め上） | 斜め上から、ヨークとヘッドの重なり |
+| `back` | (x, 2.9, 36.5)（試作の 2 m 後ろ。壁の内側の面 37.2 m の内側） | ヘッドの後ろの開いた部分 |
+
+### 反映と撮影
+
+- 反映前の diff は、作成 42（asset 6・Slot 12・Component 24）、更新 0、削除 1（`Props/MovingHead`（`movinghead-0`）の Slot 1 つ。管理下の Slot 2 つと Component 4 つを含む）。すべて `KisarazuMegaStage/Props` の下で、`Root`・`Venue`・`Stage`・`Root/Skybox` は出なかった。試作のときの `movinghead-providers` の Slot と材質・テクスチャの provider は、`movinghead-v2` と key が同じなので消えずにそのまま使われた。apply（`--prune --yes`）は Slot 12・Component 24・asset 6 を作り、Slot 1 を消し、Component 3 を更新した。apply の後の diff は 0 件
+- `--prune` は、state にある asset の記録を消さない。試作の mesh の記録 `movinghead-mesh_MovingHead_4c6e4fb7` が state に残る（これを参照していた Component は Slot ごと消えた）。テクスチャの asset の key は `movinghead-v2` と同じなので、取り込み直した
+- 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/props-movinghead-<名前>.jpg`（9 つのカメラと `corner-ne`）。画像は Git に入れない
+- 所見（撮影の確認は夜の会場の照明が無い状態で、全体がとても暗い。試作のときと同じ）:
+  - 首とハブ: 9 枚のどれでも、切り口の面・すき間・めり込みは見えない。ヨークを ±45°、ヘッドを ±45° 回した試作でも、台座・ヨーク・ヘッドは離れず、境目で面が欠けない
+  - ヘッドの後ろの開いた部分とヨークの細い割れ目（Meshy の元の形）: `back` で、ヘッドの後ろに格子状の凹凸と内側の部品が見える。暗いので目立たない。`up`・`down` の `back` でも、回した姿勢で後ろの形が見えるが、暗い影に埋もれる。ヨークの割れ目は、この暗さと距離では見えなかった
+  - テクスチャと ORM: 1024 に縮小しても、レンズの同心円・本体の凹凸・側面の文字が読め、ぼやけは見えない。ORM（G = 1、B = 0）の見え方は試作と同じで、金属の反射がほとんど出ず、全体が暗い灰色から黒。照明を入れた後に、暗すぎないか撮り直して確かめる（試作の所見から持ち越し）
+  - `corner-ne`: 会場は壊れていない。観客・スタンド・屋根・看板・夜空が揃って写る。試作の 3 台はこのカメラには写っていない
+  - 撮影のカメラが隣の試作に視線を遮られる所は無く、`rest` の `front` に `up` の試作（左）、`up` の `front` に左右の試作が写る
+
+### 資源
+
+`report.json` の値。
+
+| 項目 | `movinghead-v2` | 試作 `movinghead-v1` |
+|---|---|---|
+| 三角形 | 20,751（`Base` 6,319・`Yoke` 3,419・`Head` 11,013） | 19,559 |
+| 頂点 | 33,376（`Base` 10,908・`Yoke` 4,863・`Head` 17,605） | 31,523 |
+| 材質 | 1（`PBS_Metallic`、3 部品で共有） | 1 |
+| draw section | 3 | 1 |
+| テクスチャ | base color・ORM・normal の 3 枚、各 1024 × 1024 | 各 2048 × 2048 |
+| テクスチャの推定メモリ（RGBA8、ミップ込み） | 1 枚 5,592,406 B、3 枚で 16,777,218 B（約 16.0 MiB） | 67,108,866 B（約 64.0 MiB） |
+| ファイル | mesh は `Head` 6.13 MB・`Base` 3.7 MB・`Yoke` 1.6 MB 前後（JSON）、bundle 全体 約 14 MB | 約 20 MB |
+| 警告 | なし | なし |
+
+- 32 台のときの合計: 三角形 約 66 万（20,751 × 32 = 664,032）、draw section 96。テクスチャと mesh の asset は共有なので、32 台でもテクスチャは約 16.0 MiB のまま。1 台ごとに増えるのは、Slot 4 つ（root・`Base`・`Yoke`・`Head`）と Component 8 つ
+- 推定メモリは、幅 × 高さ × 4 バイト × 4/3（ミップの分）で数えた
+
+### 後の子に持ち越すこと
+
+- **レンズを真下に向けられない**: 傾きの範囲はレンズの仰角で −41°〜+94°。下向きの演出や、トラスへ逆さに吊る配置では、root の `rotation` で器具ごと逆さにして使う。そのとき φ の上下の意味が入れ替わる。範囲は `props-rig`・`show-lighting` で決める
+- **回転は宣言で持つ**: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める
+- **32 台の負荷**: 1 台 20,751 三角形・draw section 3。32 台で約 66 万三角形・96 の描画単位になる。`props-rig` で負荷を測る
+- **ヘッドの後ろの開いた部分**: Meshy の元の形で、切り分けとは関係ない。ヨークを回したり、ヘッドを大きく傾けたりすると、斜め後ろ・下から中の部品の形が見える。照明を入れた後の撮影で目立つかを見て、目立つなら Meshy で作り直す
