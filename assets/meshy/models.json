@@ -33,7 +33,7 @@
     "id": "stage-monitor",
     "purpose": "Floor wedge monitor speaker on the stage",
     "in_world": true,
-    "prompt": "A black stage floor monitor wedge speaker with an angled front and a metal grille, realistic concert audio equipment, game asset, clean surfaces, single object",
+    "prompt": "A black stage floor monitor wedge speaker with an angled front covered by a flat perforated black metal grille, smooth flat panels, realistic concert audio equipment, game asset, clean surfaces, single object",
     "ai_model": "meshy-7.1",
     "texture_resolution": "2k",
     "target_polycount": 6000,

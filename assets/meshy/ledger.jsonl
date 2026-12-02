@@ -76,3 +76,9 @@
 {"spec_id":"broadcast-camera","attempt":1,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T18:22:42+00:00"}
 {"spec_id":"broadcast-camera","attempt":1,"request":"refine","task_id":"01a237fe-9d74-7400-a8ad-c24be1dcd410","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T18:22:42+00:00"}
 {"spec_id":"broadcast-camera","attempt":1,"request":"refine","task_id":"01a237fe-9d74-7400-a8ad-c24be1dcd410","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-02T18:23:03+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T18:27:01+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"preview","task_id":"01a23802-9091-7027-bc3b-f371bd62ecaa","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T18:27:03+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"preview","task_id":"01a23802-9091-7027-bc3b-f371bd62ecaa","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-02T18:28:36+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T18:28:36+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":"01a23804-03cf-7266-aa52-c337cdd73d10","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T18:28:36+00:00"}
+{"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":"01a23804-03cf-7266-aa52-c337cdd73d10","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-02T18:29:08+00:00"}
