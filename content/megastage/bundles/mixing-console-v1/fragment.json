@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "mixing-console-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/mixing-console-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "mixing-console-pbr_mat_material_MixingConsole_Material_d314_6efb3211": {
+      "kind": "texture",
+      "source": "megastage/bundles/mixing-console-v1/pbr_mat_material_MixingConsole_Material_d314_6efb3211.png"
+    },
+    "mixing-console-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/mixing-console-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "mixing-console-mesh_MixingConsole_f78ebd62": {
+      "kind": "mesh",
+      "source": "megastage/bundles/mixing-console-v1/mesh_MixingConsole_f78ebd62.mesh.json"
+    }
+  },
+  "prototypes": {
+    "mixing-console": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_MixingConsole_f78ebd62",
+            "name": "MixingConsole"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_MixingConsole_f78ebd62",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:mixing-console-mesh_MixingConsole_f78ebd62"
+              }
+            },
+            {
+              "key": "${key}-renderer_MixingConsole_f78ebd62",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_MixingConsole_f78ebd62",
+                "Materials": [
+                  "$component:mixing-console-mat_material_MixingConsole_Material_d314ce65"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "mixing-console-providers",
+        "name": "mixing-console-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "mixing-console-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "mixing-console-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "mixing-console-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:mixing-console-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "mixing-console-provider_pbr_mat_material_MixingConsole_Material_d314_6efb3211",
+                "name": "pbr_mat_material_MixingConsole_Material_d314_6efb3211"
+              },
+              "components": [
+                {
+                  "key": "mixing-console-pbr_mat_material_MixingConsole_Material_d314_6efb3211",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:mixing-console-pbr_mat_material_MixingConsole_Material_d314_6efb3211",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "mixing-console-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "mixing-console-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:mixing-console-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "mixing-console-provider_mat_material_MixingConsole_Material_d314ce65",
+                "name": "mat_material_MixingConsole_Material_d314ce65"
+              },
+              "components": [
+                {
+                  "key": "mixing-console-mat_material_MixingConsole_Material_d314ce65",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:mixing-console-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:mixing-console-pbr_mat_material_MixingConsole_Material_d314_6efb3211",
+                    "NormalMap": "$component:mixing-console-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

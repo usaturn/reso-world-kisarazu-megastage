@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "stage-monitor-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/stage-monitor-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "stage-monitor-pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769": {
+      "kind": "texture",
+      "source": "megastage/bundles/stage-monitor-v1/pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769.png"
+    },
+    "stage-monitor-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/stage-monitor-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "stage-monitor-mesh_StageMonitor_b614a940": {
+      "kind": "mesh",
+      "source": "megastage/bundles/stage-monitor-v1/mesh_StageMonitor_b614a940.mesh.json"
+    }
+  },
+  "prototypes": {
+    "stage-monitor": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_StageMonitor_b614a940",
+            "name": "StageMonitor"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_StageMonitor_b614a940",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:stage-monitor-mesh_StageMonitor_b614a940"
+              }
+            },
+            {
+              "key": "${key}-renderer_StageMonitor_b614a940",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_StageMonitor_b614a940",
+                "Materials": [
+                  "$component:stage-monitor-mat_material_StageMonitor_Material_aed6f758"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "stage-monitor-providers",
+        "name": "stage-monitor-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "stage-monitor-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "stage-monitor-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "stage-monitor-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:stage-monitor-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "stage-monitor-provider_pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769",
+                "name": "pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769"
+              },
+              "components": [
+                {
+                  "key": "stage-monitor-pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:stage-monitor-pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "stage-monitor-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "stage-monitor-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:stage-monitor-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "stage-monitor-provider_mat_material_StageMonitor_Material_aed6f758",
+                "name": "mat_material_StageMonitor_Material_aed6f758"
+              },
+              "components": [
+                {
+                  "key": "stage-monitor-mat_material_StageMonitor_Material_aed6f758",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:stage-monitor-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:stage-monitor-pbr_mat_material_StageMonitor_Material_aed6f_ae8c6769",
+                    "NormalMap": "$component:stage-monitor-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

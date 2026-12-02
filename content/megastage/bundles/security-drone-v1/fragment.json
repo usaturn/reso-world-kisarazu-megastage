@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "security-drone-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/security-drone-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "security-drone-pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9": {
+      "kind": "texture",
+      "source": "megastage/bundles/security-drone-v1/pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9.png"
+    },
+    "security-drone-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/security-drone-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "security-drone-mesh_SecurityDrone_18d58b60": {
+      "kind": "mesh",
+      "source": "megastage/bundles/security-drone-v1/mesh_SecurityDrone_18d58b60.mesh.json"
+    }
+  },
+  "prototypes": {
+    "security-drone": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_SecurityDrone_18d58b60",
+            "name": "SecurityDrone"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SecurityDrone_18d58b60",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:security-drone-mesh_SecurityDrone_18d58b60"
+              }
+            },
+            {
+              "key": "${key}-renderer_SecurityDrone_18d58b60",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SecurityDrone_18d58b60",
+                "Materials": [
+                  "$component:security-drone-mat_material_SecurityDrone_Material_4b5d0350"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "security-drone-providers",
+        "name": "security-drone-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "security-drone-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "security-drone-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "security-drone-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:security-drone-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "security-drone-provider_pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9",
+                "name": "pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9"
+              },
+              "components": [
+                {
+                  "key": "security-drone-pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:security-drone-pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "security-drone-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "security-drone-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:security-drone-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "security-drone-provider_mat_material_SecurityDrone_Material_4b5d0350",
+                "name": "mat_material_SecurityDrone_Material_4b5d0350"
+              },
+              "components": [
+                {
+                  "key": "security-drone-mat_material_SecurityDrone_Material_4b5d0350",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:security-drone-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:security-drone-pbr_mat_material_SecurityDrone_Material_4b5d_f5ad3ca9",
+                    "NormalMap": "$component:security-drone-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

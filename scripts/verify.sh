@@ -13,4 +13,4 @@ fi
 resoloop validate content/main.json
 resoloop skills sync . --check
 
-uv run --no-project --with pydantic --with pytest python -m pytest -q -p no:cacheprovider scripts/test_meshy.py
+uv run --no-project --python 3.14 --with pydantic --with pytest python -m pytest -q -p no:cacheprovider scripts/test_meshy.py
