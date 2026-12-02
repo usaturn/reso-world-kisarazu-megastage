@@ -70,7 +70,7 @@
                     {
                       "key": "penlight-material-0",
                       "type": "FrooxEngine.UnlitMaterial",
-                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [1.0, 0.35, 0.8, 1]}
                     }
                   ]
                 },
@@ -80,7 +80,7 @@
                     {
                       "key": "penlight-material-1",
                       "type": "FrooxEngine.UnlitMaterial",
-                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [1.0, 0.35, 0.8, 1]}
                     }
                   ]
                 },
@@ -90,7 +90,7 @@
                     {
                       "key": "penlight-material-2",
                       "type": "FrooxEngine.UnlitMaterial",
-                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [1.0, 0.35, 0.8, 1]}
                     }
                   ]
                 },
@@ -100,7 +100,7 @@
                     {
                       "key": "penlight-material-3",
                       "type": "FrooxEngine.UnlitMaterial",
-                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [1.0, 0.35, 0.8, 1]}
                     }
                   ]
                 }

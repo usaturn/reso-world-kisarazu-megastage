@@ -365,6 +365,8 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
     --prefix movinghead --prototype \
     --part-key 'Base|Yoke|Head' \
     --rotation-param Yoke=yoke-rotation --rotation-param Head=head-rotation \
+    --unmanaged-rotation Yoke --unmanaged-rotation Head \
+    --children-param Head=head-children \
     --relative-report
 ```
 
@@ -372,6 +374,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - 手順 2 の値の求め方: 3 つとも、取り込んだ mesh の断面を測って決めた（Blender の座標、z が上）。`--pan-cut` は首の円筒の中ほどの高さ 0.230 m。台座の上面（0.21 m）より 2 cm 上で、首の断面の高さにあたる。`--tilt-cut` はハブ（ヘッドとヨークの腕の境目）の x 座標 0.212 m で、左右とも ±0.212 m で切る。`--tilt-above` 0.47 は、この z より上の面だけをハブの面として切る下限で、ヨークの横棒（上面の高さ 0.332 m）を切らないための値。別の機材に使うときは、断面を測り直して決める
 - 手順 3 の `--preserve-hierarchy` を付けないと、部品の階層と支点（Slot の原点）が失われる。bundle の `report.json` は `preserveHierarchy: true`、`providerLayout: slots`
 - 手順 4 の `--part-key` と `--rotation-param` は、`scripts/bundle_fragment.py` に足した引数（既存の引数と、付けないときの出力は変えていない）。`--part-key REGEX` は、名前が REGEX に完全に一致する Slot の key を prototype の中で `${key}-<名前>` にする。`--rotation-param NAME=PARAM` は、その名前の Slot の `rotation` を `${PARAM}` にする。`--name-key` は名前をそのまま key にして `${key}-` を付けないため、prototype を複数回置けず、この bundle には使えない
+- 手順 4 の `--unmanaged-rotation` と `--children-param` は、`show-lighting` で `scripts/bundle_fragment.py` に足した引数（既存の引数と、付けないときの出力は変えていない。付けずに実行した出力が、足す前の `fragment.json` と同じになることを確かめた）。`--unmanaged-rotation NAME` は、その名前の Slot に、回転以外の宣言した transform（`position`・`scale`）を `managedFields` として付ける。宣言の回転は断片に残り、作るときの初期値になる。apply は以後その回転を書かないので、native の driver や ProtoFlux が回転を駆動しても diff に出ない。`--children-param NAME=PARAM` は、その名前の Slot の子を `${PARAM}` にし、`$prototype` の行ごとに `$with` の PARAM で子の配列（`$prototype` の行を含めてよい。無ければ空の配列）を渡せるようにする。理由と確かめた結果は[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」
 
 ### 切り分けの方法
 
@@ -393,6 +396,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | 部品の Slot の key | `${key}-Base`・`${key}-Yoke`・`${key}-Head`。`$with` の `key` が `movinghead-0` なら `movinghead-0-Yoke`。書き出し直して hash が変わっても key は変わらない。Component の key は `${key}-mesh_Yoke_10f07a37` のように書き出しの key のまま |
 | 引数（Yoke の回転） | `yoke-rotation`: 四元数 [x, y, z, w]。`Yoke` の `rotation` |
 | 引数（Head の回転） | `head-rotation`: 四元数 [x, y, z, w]。`Head` の `rotation` |
+| 引数（Head の子） | `head-children`: `Head` の子の配列。`rig.json` は光の筋（prototype `beam`）を 1 つ渡す（[照明の演出（show-lighting）](#照明の演出show-lighting)） |
 | そのほかの引数 | `key`・`name`・`position`・`rotation`（root。置く位置と向き） |
 | asset と材質の key | prefix `movinghead-`。provider は 1 組だけ（`movinghead-providers`）で、3 部品が材質 1 つを共有する |
 | レンズの中心 | `Head` の局所座標で (0.0001, 0.1365, −0.3971) m（Resonite の座標。Blender の局所座標では (0.0001, −0.3971, 0.1365)）。ヘッドの長軸の向きで先端から 15 mm 以内にある前面の縁の頂点を、縁の面に投影した範囲の中心。光の筋の根元を置くのに使う。`meshy_parts.py` の summary の `lens_centre_in_head_resonite_m` |
@@ -409,7 +413,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
   - 傾きの軸は、首振りの軸よりレンズの側（−Z）に 13.1 mm ずれている。Meshy の形に合わせたためで、首を振るとヘッドの中心が半径 13 mm の円を描く。見た目にはほぼ分からない
 - 回転 0 のレンズの向き: 前面の縁の面の法線が [−0.00337, 0.23963, −0.97086]（ほぼ −Z で、仰角 13.9°）。レンズは水平より 13.9° 上を向いている。水平にするなら `head-rotation` = [−0.12070, 0, 0, 0.99269]（φ = −13.9°）
 - 傾きの範囲: `head-rotation` の φ は **−55°〜+80°**（レンズの仰角では −41.1°〜+93.9°）。部品が当たらない範囲は −58°〜+85° で、端の 3° と 5° を余裕として外した。端での最小のすき間は、−55° で 25.4 mm、+80° で 22.9 mm。首振り（β）は全周で台座に当たらない。ヘッドの最低点は、φ −55°〜+80° で 0.281 m（首の切り口 0.230 m より 5.1 cm 上）、当たらない範囲 −58°〜+85° で 0.268 m（3.8 cm 上。summary の `head_lowest_in_free_range`）。高さは root からの値
-- 行の形は、`content/megastage/rig.json` のムービングライト 32 行を見る（試作の 3 行は消した。下の「試作の配置とカメラ」）。含める断片は `bundles/movinghead-v2/fragment.json`。`$prototype` は `movinghead` で、`$with` には `key`・`name`・`position`・`rotation`（root の位置と向き）と `yoke-rotation`・`head-rotation` の 6 つを渡す
+- 行の形は、`content/megastage/rig.json` のムービングライト 32 行を見る（試作の 3 行は消した。下の「試作の配置とカメラ」）。含める断片は `bundles/movinghead-v2/fragment.json`。`$prototype` は `movinghead` で、`$with` には `key`・`name`・`position`・`rotation`（root の位置と向き）と `yoke-rotation`・`head-rotation`・`head-children` の 7 つを渡す（`head-children` は `show-lighting` で足した）
 
 ### 試作の配置とカメラ
 
@@ -469,7 +473,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 ### 後の子に持ち越すこと
 
 - **レンズを真下に向けられない**: 傾きの範囲はレンズの仰角で −41°〜+94°。下向きの演出や、トラスへ逆さに吊る配置では、root の `rotation` で器具ごと逆さにして使う。そのとき φ の上下の意味が入れ替わる。範囲は `props-rig`・`show-lighting` で決める
-- **回転は宣言で持つ**: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` は、駆動用の Slot を挟まずに `$with` の形のまま 32 台を置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「後の子が使う名前」）。`show-lighting` が駆動用の Slot を挟むときは、`rig.json` の 32 行を書き直す
+- **回転は宣言で持つ**（`show-lighting` で、回転を apply の管理から外し、受け口の driver で駆動する形にした。[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」。以下は決める前の記録）: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` は、駆動用の Slot を挟まずに `$with` の形のまま 32 台を置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「後の子が使う名前」）。`show-lighting` が駆動用の Slot を挟むときは、`rig.json` の 32 行を書き直す
 - **32 台の負荷**: 1 台 20,751 三角形・draw section 3。32 台で約 66 万三角形・96 の描画単位になる。`props-rig` で負荷を測る
 - **ヘッドの後ろの開いた部分**: `props-rig` の撮影（トラスの上空約 20 m）で目立てば、Meshy で作り直す（`movinghead` の作り直しの残り 2 回）
 
@@ -1016,3 +1020,96 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 - **`show` の ObjectRoot**: `show` には ObjectRoot を付けていない（設定値を持つ Slot で、アイテムの境界ではない。パネルの root `panel` には `panel-root` がある）。`rig`・`screens`・`props` と揃えて付けるかは、後の子で判断する
 - **`console` を動かすとき**: `panel` は世界の座標で置いたので、`console` を動かしても付いてこない。動かすときは、上の「パネルの位置」の式で `panel` の位置と回転を直す
 - **resoloop を上げるとき**: パネルは、入っている CLI（resoloop 0.2.0）の recipe から作られる（`$recipe` を直接使い、書き出した写しを持たない）。CLI を上げたら、パネルの diff に作り直し（`recreate`）が出ないかを確かめる
+
+## 照明の演出（show-lighting）
+
+ムービングライト 32 台に光の筋を付け、ステージの床を照らす実際のライトを 6 灯置き、ProtoFlux（`Lighting.pg`）が駆動する受け口を宣言に作った。宣言は `content/megastage/rig.json`（光の筋の prototype `beam`、受け口、光の筋の材質、実際のライト）。ムービングライトの回転とペンライトの色は、駆動できるように apply の管理から外した（`scripts/bundle_fragment.py` の引数 2 つ、`bundles/movinghead-v2/fragment.json` の作り直し、`venue.json` の 4 行）。LED の床は作っていない。
+
+### 駆動と宣言の管理
+
+resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動しているときの扱いを、実機で確かめた（`movinghead-3-Yoke` の回転と `penlight-material-0` の `TintColor` に、一時的な `ValueCopy<T>` を付けて試し、元に戻した）。
+
+- 駆動された管理下の値は、diff に毎回「更新」として出る（Slot は `one or more managed transforms differ`、材質は `TintColor` の `value differs`）
+- apply は、その値を書いたと報告し（`slotsUpdated`・`componentsUpdated` に数え、警告もエラーも出ない）、実機の値は駆動の値のまま変わらない。次の diff にも同じ更新が出るので、反映後の diff 0 件が成り立たない
+- 駆動を外すとき: apply は Slot と Component の書き込みを prune より先に行う。駆動する Slot を `--prune` で消した apply の時点では、まだ駆動されていて値が戻らず、もう 1 回の apply で宣言の値に戻った
+
+決めた形:
+
+- ムービングライトの `Yoke`・`Head` の回転: 手順 4 の `--unmanaged-rotation Yoke --unmanaged-rotation Head` で、2 つの Slot に `managedFields`（`position`・`scale`）を付けた。宣言の回転（`$with` の `yoke-rotation`・`head-rotation`）は残り、`rig.json` の値は変えていない
+- ペンライトの材質 `penlight-material-0`〜`3`: `TintColor` だけを `fields` から `initialFields` に移した（値は同じ (1.0, 0.35, 0.8, 1)）
+- 受け口・光の筋の材質・実際のライトでも、駆動される値（`ValueMultiDriver<T>` の `Value`、材質の `TintColor`、ライトの `Color`）は `initialFields` に置いた
+- 確かめた結果（実機）: 上の形で、`ValueMultiDriver<floatQ>`（`Drives` が `$slot-member:movinghead-3-Yoke.Rotation`・`-Head.Rotation`）と `ValueCopy<colorX>`（ペンライトの材質へ）で駆動したまま apply した後の diff は 0 件。`ValueMultiDriver<T>` の `Value` を `initialFields` にすると、diff が比べる管理のメンバーは `Drives` だけになる
+- 初めて作る Slot（新しいワールド）: `managedFields` から回転を外した Slot でも、作るときは宣言の回転が入った（yaw 30° を宣言した新しい Slot で確かめた）。今のワールドは受け口が駆動するので、回転は受け口の値になる
+- 既存の Slot（今の実機）: 管理を外した直後の diff は 0 件で、回転と色は今の値のまま。以後の apply は回転と `TintColor` を書かない
+- 駆動を外したときに残る値: 管理から外した値は、駆動を外すと最後の駆動の値が残り、apply しても宣言の値に戻らない。受け口の `ValueMultiDriver<floatQ>` は常に回転を駆動するので、Flux を外したときに残るのは、受け口の `Value`・光の筋とペンライトの材質の `TintColor`・`stage-light-color` の `Value` の最後の値になる。戻し方は下の「確かめていないこと」
+
+光の筋は `Head` の子にする必要があった（ヘッドと一緒に動く）。`rig.json` の入れ子の Slot に `parent`（key や `$slot:` の形）を書くと、validate は通るが、diff では無視されて `Rig` の直下に置かれる（警告も出ない）。このため、手順 4 の `--children-param Head=head-children` で、prototype の `Head` の子を `$with` の引数 `head-children` で受け取る形にし、`rig.json` の 32 行がそれぞれ光の筋を 1 本渡す。
+
+### 光の筋と実際のライト
+
+光の筋（`rig.json` の prototype `beam`。`movinghead-<i>` の行の `head-children` が、prototype `beam` の行を 1 つ渡す）:
+
+| もの | key | 内容 |
+|---|---|---|
+| 光の筋の Slot | `beam-<i>`（`i` は 0〜31。名前 `Beam`） | `movinghead-<i>-Head` の子。位置はレンズの中心 (0.0001, 0.1365, −0.3971)、回転は局所の +Y をレンズの向き [−0.00337, 0.23963, −0.97086] に向ける [−0.61658787, 0, 0.00214027, 0.78728319]。Slot の +Y が光の筋の軸 |
+| 円錐の Slot | `beam-<i>-cone`（名前 `Cone`） | `beam-<i>` の子で、位置 (0, 13.25, 0)。MeshRenderer `beam-<i>-renderer`（`ShadowCastMode` Off、mesh は `beam-mesh`、材質は下の位相の材質） |
+| 円錐の mesh | `beam-mesh`（Slot `beam-assets`、名前 `Beam assets`） | `FrooxEngine.ConeMesh`。`Height` 26.5、`RadiusBase` 0.09、`RadiusTop` 1.2、`Sides` 24、`Caps` false。32 本で共有 |
+| 光の筋の材質 | 位相 `p` = 0 は `beam-material`、1〜7 は `beam-material-<p>`（Slot は `<key>-slot`、名前 `Beam phase <p>`） | `FrooxEngine.UnlitMaterial`。`BlendMode` Additive、`Sidedness` Double、`ZWrite` Off（`fields`）。`TintColor` は `initialFields` で (0.22, 0.2, 0.17, 1) |
+
+- 位相 `p` は `i mod 8`（辺の中の位置）。`beam-<i>` は位相 `i mod 8` の材質を使う。同じ位相の 4 本は、4 つの辺で同じ位置にある（北 `p`、東 `p+8`、南 `p+16`、西 `p+24`）
+- 円錐の向き: ConeMesh は Slot の原点を中心に、局所の Y 軸に沿って作られ、`RadiusBase` の端が −Y の側にある。撮影で、細い端（半径 0.09 m）がレンズに付き、太い端が床の側にあることを確かめた（下の撮影）。このため円錐の Slot を、長さの半分（13.25 m）だけ +Y にずらした
+- 長さの決め方: 回転 0（β = 0、φ = +31°）のとき、レンズの中心は y = 20.468 m（下の弦の下面 21.42 m から 0.95 m 下）、向きは水平から 44.86° 下で、床（y = 1.8 m）まで 26.46 m（計算値。32 台とも同じ）。長さを 26.5 m にした。太さは、レンズの側の半径 0.09 m、床の側の半径 1.2 m（広がりの半角は約 2.4°）
+- 光の筋は床より下には描かれない（床に隠れる）。ヘッドを上げると、光の筋は 26.5 m の長さのまま空中で終わる
+
+実際のライト（`stage-lights`、名前 `Stage lights` の子）:
+
+| key | 位置 | 狙う床の点 |
+|---|---|---|
+| `stage-light-0` | (−12.0, 21.2, 34.2) | (−12, 1.8, 8) |
+| `stage-light-1` | (12.0, 21.2, 34.2) | (12, 1.8, 8) |
+| `stage-light-2` | (34.2, 21.2, 0) | (10, 1.8, 0) |
+| `stage-light-3` | (12.0, 21.2, −34.2) | (12, 1.8, −8) |
+| `stage-light-4` | (−12.0, 21.2, −34.2) | (−12, 1.8, −8) |
+| `stage-light-5` | (−34.2, 21.2, 0) | (−10, 1.8, 0) |
+
+- 各 Slot に `FrooxEngine.Light`（Component の key `stage-light-<n>-light`）。`LightType` Spot、`ShadowType` None（影なし）、`Intensity` 3、`Range` 55、`SpotAngle` 70（`fields`）。`Color` は `initialFields` で (1, 0.92, 0.8, 1)。型とメンバーは Reflection で確かめた
+- 位置は、トラスの下の弦の内側の面（±34.62 m）より内側で、高さ 21.2 m（弦の下面 21.42 m の少し下）。北と南に 2 灯ずつ、東と西に 1 灯ずつ。番号は北の西から時計回り
+- 向きは Slot の +Z（Light の照らす向き）を狙う点へ向けた回転（上の向きは +Y）。値は `rig.json` にある
+- 撮影のための一時的な照明は置いていない。撮影はこのライトで照らした
+
+反映と撮影:
+
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`）は、作成 161（Slot 97・Component 64）、更新 0、削除 0、変更なし 1661。すべて `KisarazuMegaStage/Rig` の下で、asset は無い。Slot 97 の内訳は、まとめの Slot 3（`light-drives`・`beam-assets`・`stage-lights`）、受け口 16、材質 8、ライト 6、光の筋 64（`beam-<i>` と `beam-<i>-cone`）。apply は Slot 97・Component 64 を作り、apply の後の diff は 0 件
+- 撮影（`resoloop capture content/main.json --camera <カメラ> --output artifacts/show-lighting-<カメラ>.jpg`。画像は Git の追跡外）:
+  - `rig-view-stage`: 4 辺のトラスから、光の筋がステージの内側の下へ伸び、床に届く。床はライトで照らされ、手前のホログラム投影機も照らされて写る
+  - `rig-view-arena-s`: 南のアリーナから、トラスに並ぶムービングライトの光の筋が内側の下へ伸びる。手前の観客のペンライトはピンクのまま
+  - `overhead`: 32 本の光の筋が 4 辺から内側へ向き、床の中央に、ライトの照らす範囲が重なって明るく写る。四隅は暗い
+  - 近くから見る一時的なカメラ 2 つ（`content/main.json` に足して撮り、撮った後に戻した。宣言には残していない）: `movinghead-3` のレンズのすぐ横（`artifacts/show-lighting-tmp-lens-close.jpg`）では、光の筋の細い端がレンズの面に付き、内側の下へ伸びる。東の側から北の辺の光の筋を横から見た画像（`artifacts/show-lighting-tmp-beam-side.jpg`）では、光の筋がレンズから床まで届く
+- 宣言の上限（`content/main.json` の `limits.expandedNodes` 20000）は変えていない。`resoloop validate content/main.json` は上限を上げずに通った
+
+### 駆動の受け口
+
+`Lighting.pg`（`show-lighting` の Flux）と後の子が使う。Flux は manifest の `bindings` で、下の「駆動先」の member を `mode: drive` で駆動する（drive の binding は Component の member だけを対象にできる。Slot の回転は、受け口の `ValueMultiDriver<floatQ>` が native の driver として駆動する）。すべて `initialFields` に置いた値で、宣言はこれらを管理しない。駆動された値は各ユーザーの手元で計算され、同期する値には書き込まない。
+
+| 受け口（駆動先） | 型 | 既定値（`initialFields`） | 動かすもの | つなぎ方 |
+|---|---|---|---|---|
+| `$member:light-yoke-<p>.Value`（`p` は 0〜7。Slot `light-yoke-<p>-slot`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>` | [0, 0, 0, 1]（β = 0） | `movinghead-<i>-Yoke` の回転（`i` は `p`・`p+8`・`p+16`・`p+24`） | `Drives` に 4 台の `$slot-member:movinghead-<i>-Yoke.Rotation` |
+| `$member:light-head-<p>.Value`（Slot `light-head-<p>-slot`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>` | [0.26723838, 0, 0, 0.96363045]（φ = +31°） | `movinghead-<i>-Head` の回転（同じ 4 台）。`beam-<i>` が一緒に動く | `Drives` に 4 台の `$slot-member:movinghead-<i>-Head.Rotation` |
+| `$member:beam-material.TintColor`（位相 0）・`$member:beam-material-<p>.TintColor`（位相 1〜7） | `FrooxEngine.UnlitMaterial` の `TintColor`（colorX） | (0.22, 0.2, 0.17, 1) | 位相 `p` の光の筋 4 本（`beam-<i>`、`i mod 8 = p`）の色と明るさ | Flux が材質の `TintColor` を直接駆動する |
+| `$member:stage-light-color.Value`（Slot `stage-lights`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>` | (1, 0.92, 0.8, 1) | 実際のライト 6 灯の色（`stage-light-<n>-light.Color`） | `Drives` に 6 灯の `$member:stage-light-<n>-light.Color` |
+| `$member:penlight-material-<g>.TintColor`（`g` は 0〜3。`venue.json`） | `FrooxEngine.UnlitMaterial` の `TintColor`（colorX） | (1.0, 0.35, 0.8, 1) | ペンライトの組 `g` の色 | Flux が材質の `TintColor` を直接駆動する |
+
+- 回転の値: ヨークは [0, sin(β/2), 0, cos(β/2)]、ヘッドは [sin(φ/2), 0, 0, cos(φ/2)]。逆さに吊ってあるので、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「逆さに吊る回転」）。φ の範囲は −55°〜+80°（部品が当たらない範囲から余裕を外した値）。φ = +31° で水平から 44.9° 下を向く
+- 位相: 同じ `p` の 4 台は 4 つの辺の同じ位置にあり、同じ値で動くと上から見て 4 回対称の動きになる。`p` を辺に沿った順（北は西から東、東は北から南、南は東から西、西は南から北。どの辺も上から見て時計回り）に位相をずらすと、追いかけになる
+- 明るさ: 光の筋の材質は加算なので、`TintColor` の RGB に明るさを掛けて渡す。実際のライトは `Intensity`（3）を宣言が管理するので、明るさは `stage-light-color` の色に掛けて渡す。`Intensity`・`Range` など、宣言が `fields` で管理する member を Flux が駆動すると、上の「駆動と宣言の管理」の衝突が戻る
+- 受け口を確かめた方法: `resoloop component set` で `light-yoke-3` の `Value` を yaw 30°、`light-head-3` を φ = +10° にした。`movinghead-3`・`-11`・`-19`・`-27` の `Yoke`・`Head` の回転が同じ値になり（inspect）、ほかの台（`movinghead-2`）は変わらなかった。`overhead` の撮影（`artifacts/show-lighting-overhead-set.jpg`）では、4 辺の 4 本の光の筋だけが向きを変えて長く写る。確かめた後に元の値に戻し、observe で既定値を確かめた（受け口は宣言が管理しないので、diff は変わらない）
+- 受け口の数: 回転 16（位相 8 × ヨーク・ヘッド）、光の筋の色 8、実際のライトの色 1、ペンライトの色 4 の計 29。32 台を 1 台ずつ動かさず、位相の組で動かす。光の筋の明るさの追いかけは材質の色で行えるので、`beam-<i>` の `Scale`・`Active` は駆動しない（光の筋の Slot の transform は宣言が管理する）
+
+### 確かめていないこと
+
+- Flux（`Lighting.pg`）からの駆動。受け口が Flux の manifest の `mode: drive` の binding で駆動できること（`flux validate-manifest`・deploy）は、まだ確かめていない。確かめたのは `component set` で値を書いたときに従うことだけ
+- 光の筋の材質の `TintColor` を黒にしたときに、光の筋が見えなくなること（加算なので見えなくなるはず）
+- 2 人以上での見え方。受け口の値が各ユーザーの手元の駆動でだけ変わること（駆動された値が同期されないこと）は、Flux を入れた後に 2 人で確かめる
+- 保存して開き直したときの `managedFields`・`initialFields` の扱い（開き直した後の diff が 0 件か）
+- 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない
+- 駆動を外したときの戻し方: Flux を外したり作り直したりすると、受け口の `Value`、光の筋とペンライトの材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る

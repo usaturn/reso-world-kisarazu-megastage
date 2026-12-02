@@ -95,6 +95,10 @@
                   1.0,
                   1.0,
                   1.0
+                ],
+                "managedFields": [
+                  "position",
+                  "scale"
                 ]
               },
               "components": [
@@ -131,6 +135,10 @@
                       1.0,
                       1.0,
                       1.0
+                    ],
+                    "managedFields": [
+                      "position",
+                      "scale"
                     ]
                   },
                   "components": [
@@ -151,7 +159,8 @@
                         ]
                       }
                     }
-                  ]
+                  ],
+                  "children": "${head-children}"
                 }
               ]
             }

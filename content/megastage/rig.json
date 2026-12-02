@@ -3,6 +3,51 @@
     "bundles/movinghead-v2/fragment.json",
     "bundles/truss-v1/fragment.json"
   ],
+  "prototypes": {
+    "beam": {
+      "slot": {
+        "key": "${key}",
+        "name": "Beam",
+        "position": [
+          0.0001,
+          0.1365,
+          -0.3971
+        ],
+        "rotation": [
+          -0.61658787,
+          0.0,
+          0.00214027,
+          0.78728319
+        ]
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-cone",
+            "name": "Cone",
+            "position": [
+              0,
+              13.25,
+              0
+            ]
+          },
+          "components": [
+            {
+              "key": "${key}-renderer",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:beam-mesh",
+                "Materials": [
+                  "$component:${material}"
+                ],
+                "ShadowCastMode": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "children": [
     {
       "slot": {
@@ -16,39 +61,90 @@
         }
       ],
       "children": [
+        {
+          "slot": {"key": "light-drives", "name": "Light drives"},
+          "children": [
+            {"slot": {"key": "light-yoke-0-slot", "name": "Yoke phase 0"}, "components": [{"key": "light-yoke-0", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-0-Yoke.Rotation", "$slot-member:movinghead-8-Yoke.Rotation", "$slot-member:movinghead-16-Yoke.Rotation", "$slot-member:movinghead-24-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-1-slot", "name": "Yoke phase 1"}, "components": [{"key": "light-yoke-1", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-1-Yoke.Rotation", "$slot-member:movinghead-9-Yoke.Rotation", "$slot-member:movinghead-17-Yoke.Rotation", "$slot-member:movinghead-25-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-2-slot", "name": "Yoke phase 2"}, "components": [{"key": "light-yoke-2", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-2-Yoke.Rotation", "$slot-member:movinghead-10-Yoke.Rotation", "$slot-member:movinghead-18-Yoke.Rotation", "$slot-member:movinghead-26-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-3-slot", "name": "Yoke phase 3"}, "components": [{"key": "light-yoke-3", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-3-Yoke.Rotation", "$slot-member:movinghead-11-Yoke.Rotation", "$slot-member:movinghead-19-Yoke.Rotation", "$slot-member:movinghead-27-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-4-slot", "name": "Yoke phase 4"}, "components": [{"key": "light-yoke-4", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-4-Yoke.Rotation", "$slot-member:movinghead-12-Yoke.Rotation", "$slot-member:movinghead-20-Yoke.Rotation", "$slot-member:movinghead-28-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-5-slot", "name": "Yoke phase 5"}, "components": [{"key": "light-yoke-5", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-5-Yoke.Rotation", "$slot-member:movinghead-13-Yoke.Rotation", "$slot-member:movinghead-21-Yoke.Rotation", "$slot-member:movinghead-29-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-6-slot", "name": "Yoke phase 6"}, "components": [{"key": "light-yoke-6", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-6-Yoke.Rotation", "$slot-member:movinghead-14-Yoke.Rotation", "$slot-member:movinghead-22-Yoke.Rotation", "$slot-member:movinghead-30-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-yoke-7-slot", "name": "Yoke phase 7"}, "components": [{"key": "light-yoke-7", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:movinghead-7-Yoke.Rotation", "$slot-member:movinghead-15-Yoke.Rotation", "$slot-member:movinghead-23-Yoke.Rotation", "$slot-member:movinghead-31-Yoke.Rotation"]}}]},
+            {"slot": {"key": "light-head-0-slot", "name": "Head phase 0"}, "components": [{"key": "light-head-0", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-0-Head.Rotation", "$slot-member:movinghead-8-Head.Rotation", "$slot-member:movinghead-16-Head.Rotation", "$slot-member:movinghead-24-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-1-slot", "name": "Head phase 1"}, "components": [{"key": "light-head-1", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-1-Head.Rotation", "$slot-member:movinghead-9-Head.Rotation", "$slot-member:movinghead-17-Head.Rotation", "$slot-member:movinghead-25-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-2-slot", "name": "Head phase 2"}, "components": [{"key": "light-head-2", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-2-Head.Rotation", "$slot-member:movinghead-10-Head.Rotation", "$slot-member:movinghead-18-Head.Rotation", "$slot-member:movinghead-26-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-3-slot", "name": "Head phase 3"}, "components": [{"key": "light-head-3", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-3-Head.Rotation", "$slot-member:movinghead-11-Head.Rotation", "$slot-member:movinghead-19-Head.Rotation", "$slot-member:movinghead-27-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-4-slot", "name": "Head phase 4"}, "components": [{"key": "light-head-4", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-4-Head.Rotation", "$slot-member:movinghead-12-Head.Rotation", "$slot-member:movinghead-20-Head.Rotation", "$slot-member:movinghead-28-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-5-slot", "name": "Head phase 5"}, "components": [{"key": "light-head-5", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-5-Head.Rotation", "$slot-member:movinghead-13-Head.Rotation", "$slot-member:movinghead-21-Head.Rotation", "$slot-member:movinghead-29-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-6-slot", "name": "Head phase 6"}, "components": [{"key": "light-head-6", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-6-Head.Rotation", "$slot-member:movinghead-14-Head.Rotation", "$slot-member:movinghead-22-Head.Rotation", "$slot-member:movinghead-30-Head.Rotation"]}}]},
+            {"slot": {"key": "light-head-7-slot", "name": "Head phase 7"}, "components": [{"key": "light-head-7", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0.26723838, 0, 0, 0.96363045]}, "fields": {"Drives": ["$slot-member:movinghead-7-Head.Rotation", "$slot-member:movinghead-15-Head.Rotation", "$slot-member:movinghead-23-Head.Rotation", "$slot-member:movinghead-31-Head.Rotation"]}}]}
+          ]
+        },
+        {
+          "slot": {"key": "beam-assets", "name": "Beam assets"},
+          "components": [
+            {"key": "beam-mesh", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 26.5, "RadiusBase": 0.09, "RadiusTop": 1.2, "Sides": 24, "Caps": false}}
+          ],
+          "children": [
+            {"slot": {"key": "beam-material-slot", "name": "Beam phase 0"}, "components": [{"key": "beam-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-1-slot", "name": "Beam phase 1"}, "components": [{"key": "beam-material-1", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-2-slot", "name": "Beam phase 2"}, "components": [{"key": "beam-material-2", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-3-slot", "name": "Beam phase 3"}, "components": [{"key": "beam-material-3", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-4-slot", "name": "Beam phase 4"}, "components": [{"key": "beam-material-4", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-5-slot", "name": "Beam phase 5"}, "components": [{"key": "beam-material-5", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-6-slot", "name": "Beam phase 6"}, "components": [{"key": "beam-material-6", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]},
+            {"slot": {"key": "beam-material-7-slot", "name": "Beam phase 7"}, "components": [{"key": "beam-material-7", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off"}, "initialFields": {"TintColor": [0.22, 0.2, 0.17, 1]}}]}
+          ]
+        },
+        {
+          "slot": {"key": "stage-lights", "name": "Stage lights"},
+          "components": [
+            {"key": "stage-light-color", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>", "initialFields": {"Value": [1, 0.92, 0.8, 1]}, "fields": {"Drives": ["$member:stage-light-0-light.Color", "$member:stage-light-1-light.Color", "$member:stage-light-2-light.Color", "$member:stage-light-3-light.Color", "$member:stage-light-4-light.Color", "$member:stage-light-5-light.Color"]}}
+          ],
+          "children": [
+            {"slot": {"key": "stage-light-0", "name": "Stage light 0", "position": [-12.0, 21.2, 34.2], "rotation": [0.0, 0.94964884, -0.31331625, 0.0]}, "components": [{"key": "stage-light-0-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]},
+            {"slot": {"key": "stage-light-1", "name": "Stage light 1", "position": [12.0, 21.2, 34.2], "rotation": [0.0, 0.94964884, -0.31331625, 0.0]}, "components": [{"key": "stage-light-1-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]},
+            {"slot": {"key": "stage-light-2", "name": "Stage light 2", "position": [34.2, 21.2, 0.0], "rotation": [0.2343932, -0.66712805, 0.2343932, 0.66712805]}, "components": [{"key": "stage-light-2-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]},
+            {"slot": {"key": "stage-light-3", "name": "Stage light 3", "position": [12.0, 21.2, -34.2], "rotation": [0.31331625, 0.0, 0.0, 0.94964884]}, "components": [{"key": "stage-light-3-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]},
+            {"slot": {"key": "stage-light-4", "name": "Stage light 4", "position": [-12.0, 21.2, -34.2], "rotation": [0.31331625, 0.0, 0.0, 0.94964884]}, "components": [{"key": "stage-light-4-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]},
+            {"slot": {"key": "stage-light-5", "name": "Stage light 5", "position": [-34.2, 21.2, 0.0], "rotation": [0.2343932, 0.66712805, -0.2343932, 0.66712805]}, "components": [{"key": "stage-light-5-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 70.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]}
+          ]
+        },
         {"$prototype": "truss", "$with": {"key": "truss", "name": "Truss", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-0", "name": "MovingHead 0", "position": [-30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-1", "name": "MovingHead 1", "position": [-21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-2", "name": "MovingHead 2", "position": [-13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-3", "name": "MovingHead 3", "position": [-4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-4", "name": "MovingHead 4", "position": [4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-5", "name": "MovingHead 5", "position": [13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-6", "name": "MovingHead 6", "position": [21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-7", "name": "MovingHead 7", "position": [30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-8", "name": "MovingHead 8", "position": [35.0, 21.42, 30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-9", "name": "MovingHead 9", "position": [35.0, 21.42, 21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-10", "name": "MovingHead 10", "position": [35.0, 21.42, 13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-11", "name": "MovingHead 11", "position": [35.0, 21.42, 4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-12", "name": "MovingHead 12", "position": [35.0, 21.42, -4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-13", "name": "MovingHead 13", "position": [35.0, 21.42, -13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-14", "name": "MovingHead 14", "position": [35.0, 21.42, -21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-15", "name": "MovingHead 15", "position": [35.0, 21.42, -30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-16", "name": "MovingHead 16", "position": [30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-17", "name": "MovingHead 17", "position": [21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-18", "name": "MovingHead 18", "position": [13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-19", "name": "MovingHead 19", "position": [4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-20", "name": "MovingHead 20", "position": [-4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-21", "name": "MovingHead 21", "position": [-13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-22", "name": "MovingHead 22", "position": [-21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-23", "name": "MovingHead 23", "position": [-30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-24", "name": "MovingHead 24", "position": [-35.0, 21.42, -30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-25", "name": "MovingHead 25", "position": [-35.0, 21.42, -21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-26", "name": "MovingHead 26", "position": [-35.0, 21.42, -13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-27", "name": "MovingHead 27", "position": [-35.0, 21.42, -4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-28", "name": "MovingHead 28", "position": [-35.0, 21.42, 4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-29", "name": "MovingHead 29", "position": [-35.0, 21.42, 13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-30", "name": "MovingHead 30", "position": [-35.0, 21.42, 21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-31", "name": "MovingHead 31", "position": [-35.0, 21.42, 30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045]}}
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-0", "name": "MovingHead 0", "position": [-30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-0", "material": "beam-material"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-1", "name": "MovingHead 1", "position": [-21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-1", "material": "beam-material-1"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-2", "name": "MovingHead 2", "position": [-13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-2", "material": "beam-material-2"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-3", "name": "MovingHead 3", "position": [-4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-3", "material": "beam-material-3"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-4", "name": "MovingHead 4", "position": [4.375, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-4", "material": "beam-material-4"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-5", "name": "MovingHead 5", "position": [13.125, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-5", "material": "beam-material-5"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-6", "name": "MovingHead 6", "position": [21.875, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-6", "material": "beam-material-6"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-7", "name": "MovingHead 7", "position": [30.625, 21.42, 35.0], "rotation": [0, 0, 1.0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-7", "material": "beam-material-7"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-8", "name": "MovingHead 8", "position": [35.0, 21.42, 30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-8", "material": "beam-material"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-9", "name": "MovingHead 9", "position": [35.0, 21.42, 21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-9", "material": "beam-material-1"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-10", "name": "MovingHead 10", "position": [35.0, 21.42, 13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-10", "material": "beam-material-2"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-11", "name": "MovingHead 11", "position": [35.0, 21.42, 4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-11", "material": "beam-material-3"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-12", "name": "MovingHead 12", "position": [35.0, 21.42, -4.375], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-12", "material": "beam-material-4"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-13", "name": "MovingHead 13", "position": [35.0, 21.42, -13.125], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-13", "material": "beam-material-5"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-14", "name": "MovingHead 14", "position": [35.0, 21.42, -21.875], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-14", "material": "beam-material-6"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-15", "name": "MovingHead 15", "position": [35.0, 21.42, -30.625], "rotation": [0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-15", "material": "beam-material-7"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-16", "name": "MovingHead 16", "position": [30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-16", "material": "beam-material"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-17", "name": "MovingHead 17", "position": [21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-17", "material": "beam-material-1"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-18", "name": "MovingHead 18", "position": [13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-18", "material": "beam-material-2"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-19", "name": "MovingHead 19", "position": [4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-19", "material": "beam-material-3"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-20", "name": "MovingHead 20", "position": [-4.375, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-20", "material": "beam-material-4"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-21", "name": "MovingHead 21", "position": [-13.125, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-21", "material": "beam-material-5"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-22", "name": "MovingHead 22", "position": [-21.875, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-22", "material": "beam-material-6"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-23", "name": "MovingHead 23", "position": [-30.625, 21.42, -35.0], "rotation": [1.0, 0, 0, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-23", "material": "beam-material-7"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-24", "name": "MovingHead 24", "position": [-35.0, 21.42, -30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-24", "material": "beam-material"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-25", "name": "MovingHead 25", "position": [-35.0, 21.42, -21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-25", "material": "beam-material-1"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-26", "name": "MovingHead 26", "position": [-35.0, 21.42, -13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-26", "material": "beam-material-2"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-27", "name": "MovingHead 27", "position": [-35.0, 21.42, -4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-27", "material": "beam-material-3"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-28", "name": "MovingHead 28", "position": [-35.0, 21.42, 4.375], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-28", "material": "beam-material-4"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-29", "name": "MovingHead 29", "position": [-35.0, 21.42, 13.125], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-29", "material": "beam-material-5"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-30", "name": "MovingHead 30", "position": [-35.0, 21.42, 21.875], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-30", "material": "beam-material-6"}}]}},
+        {"$prototype": "movinghead", "$with": {"key": "movinghead-31", "name": "MovingHead 31", "position": [-35.0, 21.42, 30.625], "rotation": [-0.70710678, 0, 0.70710678, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-31", "material": "beam-material-7"}}]}}
       ]
     }
   ]
