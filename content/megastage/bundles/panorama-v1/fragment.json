@@ -1,0 +1,263 @@
+{
+  "assets": {
+    "pano-mesh_PanoCityN_1ba783fa": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_PanoCityN_1ba783fa.mesh.json"
+    },
+    "pano-mesh_PanoCityS_5030e63a": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_PanoCityS_5030e63a.mesh.json"
+    },
+    "pano-mesh_PanoStandN_6c3a27dd": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_PanoStandN_6c3a27dd.mesh.json"
+    },
+    "pano-mesh_PanoStandS_90d5741e": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_PanoStandS_90d5741e.mesh.json"
+    },
+    "pano-mesh_SignE_19aca0c9": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_SignE_19aca0c9.mesh.json"
+    },
+    "pano-mesh_SignN_dc031b03": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_SignN_dc031b03.mesh.json"
+    },
+    "pano-mesh_SignS_5a9bb59b": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_SignS_5a9bb59b.mesh.json"
+    },
+    "pano-mesh_SignW_136e52d6": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-v1/mesh_SignW_136e52d6.mesh.json"
+    }
+  },
+  "prototypes": {
+    "pano": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_PanoCityN_1ba783fa",
+            "name": "PanoCityN"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoCityN_1ba783fa",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_PanoCityN_1ba783fa"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoCityN_1ba783fa",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoCityN_1ba783fa",
+                "Materials": [
+                  "$component:pano-city-n-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_PanoCityS_5030e63a",
+            "name": "PanoCityS"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoCityS_5030e63a",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_PanoCityS_5030e63a"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoCityS_5030e63a",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoCityS_5030e63a",
+                "Materials": [
+                  "$component:pano-city-s-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_PanoStandN_6c3a27dd",
+            "name": "PanoStandN"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoStandN_6c3a27dd",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_PanoStandN_6c3a27dd"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoStandN_6c3a27dd",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoStandN_6c3a27dd",
+                "Materials": [
+                  "$component:pano-stand-n-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_PanoStandS_90d5741e",
+            "name": "PanoStandS"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoStandS_90d5741e",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_PanoStandS_90d5741e"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoStandS_90d5741e",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoStandS_90d5741e",
+                "Materials": [
+                  "$component:pano-stand-s-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_SignE_19aca0c9",
+            "name": "SignE"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SignE_19aca0c9",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_SignE_19aca0c9"
+              }
+            },
+            {
+              "key": "${key}-renderer_SignE_19aca0c9",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SignE_19aca0c9",
+                "Materials": [
+                  "$component:sign-nova-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_SignN_dc031b03",
+            "name": "SignN"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SignN_dc031b03",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_SignN_dc031b03"
+              }
+            },
+            {
+              "key": "${key}-renderer_SignN_dc031b03",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SignN_dc031b03",
+                "Materials": [
+                  "$component:sign-megastage-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_SignS_5a9bb59b",
+            "name": "SignS"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SignS_5a9bb59b",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_SignS_5a9bb59b"
+              }
+            },
+            {
+              "key": "${key}-renderer_SignS_5a9bb59b",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SignS_5a9bb59b",
+                "Materials": [
+                  "$component:sign-megastage-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_SignW_136e52d6",
+            "name": "SignW"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SignW_136e52d6",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-mesh_SignW_136e52d6"
+              }
+            },
+            {
+              "key": "${key}-renderer_SignW_136e52d6",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SignW_136e52d6",
+                "Materials": [
+                  "$component:sign-nova-unlit"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "pano-providers",
+        "name": "pano-providers"
+      },
+      "children": []
+    }
+  ]
+}
