@@ -78,7 +78,7 @@ BANDS: tuple[BandSpec, ...] = (
         "az_end_deg": 270.0,
         "segments": 180,
     },
-    # Outer panorama cylinder (distant city & Tokyo Bay)
+    # Outer panorama cylinder (distant city & Kisarazu lake)
     {
         "name": "PanoCityN",
         "material": "PanoCityN",

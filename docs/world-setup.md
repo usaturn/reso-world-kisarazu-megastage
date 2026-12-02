@@ -9,7 +9,7 @@
 - Slot の Component のメンバーと、その ID・値: `resoloop component list <SLOT の ID> --url <URL> --json`。出力は Component の配列で、Component ごとに `id`・`type` と `members`（メンバーごとの `kind`・`id` と、`value` または参照先の `targetId`）が出る。
 - 複数の Slot の Component の ID をまとめて見る: `resoloop hierarchy --depth 2 --include-components --json --url <URL>`（出力は大きい。2026-12-03 に約 0.6 MB）。Slot ごとの `id`・`name`・`parentId` と、`components` の配列（`component list` と同じ `id`・`type`・`members`）が出る。
 
-ここに書いた 5 つのコマンドは、2026-12-03 に実機で 1 回ずつ実行し、出力の上のどこに ID と型が出るかを確かめた（2026-12-02 にも実行している）。
+ここに書いた 5 つのコマンドは、2026-12-03 に実機で 1 回ずつ実行し、上に書いた出力の形を確かめた（2026-12-02 にも実行している）。Component の ID と型が出るのは、`hierarchy --depth 1 --summary` を除く 4 つ。
 
 `resoloop slot delete` は変更を元に戻せないので、消す前に名前と親が下の表と同じことを確かめる。
 
@@ -42,6 +42,8 @@ resoloop slot delete Reso_3FC --yes --url <URL>
 | GroundColor | colorX | r 0.25, g 0.25, b 0.25, a 0.25（sRGB） | r 0.02, g 0.02, b 0.04, a 0.25（sRGB） |
 
 夜空の仮の色。後で色や明るさを調整してよい。ブロックアウトの灰色の箱を撮影で見分けられる明るさを残している。
+
+夜空を有効にした後（2026-12-03 から）は、この `ProceduralSkyMaterial` は見えない空になり、値を変えても見た目は変わらない。今の見える空の色と明るさを変えるときは、下の「[ブロックアウト後の調整](#ブロックアウト後の調整)」の注記に従う。
 
 ```
 resoloop component set Reso_424 Exposure 0.4 --url <URL>
@@ -100,7 +102,14 @@ resoloop slot set Reso_354 --position 0,1.81,0 --url <URL>
 resoloop component set Reso_424 Exposure 1.2 --url <URL>
 ```
 
-SkyTint・GroundColor は変えていない。照明を入れる段階で、夜らしい暗さに戻すかどうかを決める。
+SkyTint・GroundColor は変えていない。照明を入れる段階で、夜らしい暗さに戻すかどうかを決める予定だった。
+
+夜空を有効にした後（2026-12-03 から）の注記:
+
+- `Reso_424` は見えない空になった。値を変えても見た目は変わらない（下の「[夜空の有効化（2026-12-03）](#夜空の有効化2026-12-03)」）
+- 見える夜の空の明るさは、宣言の夜空の材質（`content/megastage/venue.json` の `night-sky-mat`、`Projection360Material`）の `Exposure`・`Tint` で変える（今は宣言に書いていない既定値。`Exposure` の既定は 1）
+- 夜空の材質を変えても、環境光のプローブは描き直されない。変えた後は「[環境光の描き直し](#環境光の描き直し)」の手順で描き直す
+- `Root/Skybox` の Component は、その描き直しの一時的な書き込み（値は元に戻す）のほかは変えない
 
 ## 夜空の有効化（2026-12-03）
 
@@ -140,7 +149,7 @@ SkyTint・GroundColor は変えていない。照明を入れる段階で、夜�
 resoloop component set <夜空の材質の ID> Sidedness Double --url <URL>
 ```
 
-この値は宣言（`content/megastage/venue.json` の `night-sky-mat` の `Sidedness` = `Double`）にも書いた。宣言に書いたので、apply は `Sidedness` を `Double` に合わせる。宣言に書いた後の diff は 0 件だった（実機はすでに `Double`）。
+この値は宣言（`content/megastage/venue.json` の `night-sky-mat` の `Sidedness` = `Double`）にも書いた。宣言に書いた後の diff は 0 件で、宣言の値と実機の値が同じことを確かめた（実機はすでに `Double` だったので、apply は実行していない）。
 
 ### 環境光の描き直し
 
@@ -154,7 +163,7 @@ resoloop component set <夜空の材質の ID> Sidedness Double --url <URL>
   resoloop component set <ProceduralSkyMaterial の ID> Exposure 1.2 --url <URL>
   ```
 
-`Reso_424` は有効な空ではなくなったので、値を変えても見た目は変わらない。`Reso_424` の Exposure は 1.21 にしてから 1.2 に戻したので、`Root/Skybox` の Component の値は変わっていない。
+`Reso_424` は有効な空ではなくなったので、値を変えても見た目は変わらない。この手順は、描き直しのために `Root/Skybox` の Component（`Reso_424` の Exposure）へ一時的に書き込む。1.21 にしてから 1.2 に戻したので、最後の値は書き込む前と同じ。
 
 | 時点 | AmbientLight の sh0（`Reso_434`、Linear） |
 |---|---|

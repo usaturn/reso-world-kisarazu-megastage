@@ -9,7 +9,7 @@
 方角は北 = +Z、東 = +X。会場の中心（ステージの中心）が原点で、ステージの床の上面は y = 1.8 m。
 
 - `content/megastage/stage.json`: 75 m x 75 m の床（歩ける）、低い柵（見た目）、高さ 2.5 m の見えない壁（衝突だけ）、バリケード帯（見た目）。
-- `content/megastage/venue.json`: 灰色の箱による仮の会場。アリーナの観客の範囲、下段スタンド、上段スタンド、屋根の縁（r 170 m）、トラスとセンターハングビジョンの仮の箱、遠景の欠けを見る目印の板（r 170 m は赤、r 600 m は青）。
+- `content/megastage/venue.json`: 灰色の箱による仮の会場。アリーナの観客の範囲、下段スタンド、上段スタンド、屋根の縁（r 170 m）、トラスとセンターハングビジョンの仮の箱、遠景の欠けを見る目印の板（r 170 m は赤、r 600 m は青）。これはブロックアウトの時点の構成で、灰色の箱のうち観客の範囲と下段スタンドは[近景の観客と下段スタンド](#近景の観客と下段スタンド)、上段スタンド・屋根の縁・目印の板は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)で、本制作の版に置き換えて消した。
 - 撮影のカメラは `content/main.json` の `cameras`（`center`・`edge-*`・`corner-*`・`overhead`）。撮影は `resoloop capture content/main.json --camera <名前> --output artifacts/blockout-<名前>.jpg`。
 - 実機の反映は AW の `.agents/scripts/studio_worktree.py run`（`--mode diff|apply`）だけで行う。新しい所有キーの初回の apply の前に `bind-state --initial` を使う。
 
@@ -60,7 +60,7 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 - ORM 側のテクスチャ（金属・つや）: `Metallic = 1.0`・`Smoothness = 1.0` にマップを掛けている。撮影では全体が暗い灰色から黒で、レンズの周りだけ明るい。ブロックアウトの環境に反射する対象が少ないため、金属の反射はほぼ出ない。照明（`rig.json`）を入れた後に、暗すぎないか撮り直して確かめる。
 - 色: base color は黒と濃い灰色が中心。ステージの床（ほぼ黒）の上では輪郭が埋もれやすい。
 
-スポーンの位置、skybox、取り除いたテンプレートの Slot は宣言の管理の外にある。記録は [world-setup.md](world-setup.md)。
+スポーンの位置、ワールドの既定の skybox（`Root/Skybox`）、夜空の `Skybox` の有効化、取り除いたテンプレートの Slot は宣言の管理の外にある。記録は [world-setup.md](world-setup.md)。
 
 ## 2D の層の試作（北の観客・パノラマ・夜空）
 
@@ -119,7 +119,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 - 宣言の `Skybox`（試作の `night-sky-proto-skybox`、今の `night-sky-skybox`）には `IsActive` を書かない。ResoniteLink では `IsActive` を書けず（apply は成功するが値が入らない）、ResoLoop には Component のメソッド（Set Active）を呼ぶコマンドが無い
 - 昼と夜は利用者が別のツールで切り替える。宣言の apply が切り替えを上書きしないよう、有効にするのはその切り替えのツールか、インスペクターの `Skybox` の Set Active に任せる
-- ワールドの既定の skybox（`Root/Skybox` の `ProceduralSkyMaterial`）は変えていない（[world-setup.md](world-setup.md)）
+- ワールドの既定の skybox（`Root/Skybox` の `ProceduralSkyMaterial`）は、宣言では変えていない（ワールドの設定で変えた値は [world-setup.md](world-setup.md)）。夜空を有効にした後、環境光を描き直すために `Exposure` へ一時的に書き込み、値は元に戻した（[world-setup.md の「環境光の描き直し」](world-setup.md#環境光の描き直し)）
 
 ### 承認（2026-12-02）
 
@@ -210,7 +210,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/layers-near-<名前>.jpg`（10 個のカメラ）。ステージの外は、追跡外の撮影用の文書（`artifacts/` の下、カメラだけを書いたもの）で、アリーナの中（`[0, 1.7, 56]` から内向きと外向き）と北東の上空（`[75, 45, 75]`）から撮った
 - `corner-*`・`edge-*` からは、近くの観客の大きさの違う人が前後に重なって見え、平らな看板には見えない。カードの四角い縁・すき間・足元の浮きは見えない。ペンライトはピンクの柔らかい棒に見え、四角い縁は見えない
 - `center` からは、アリーナの観客が今もステージの縁の柵（`stage.json` の `fence-n`）に隠れて見えない（[撮影と所見](#撮影と所見)の試作のときと同じ）。下段スタンドの観客は柵の上に見え、通路は黒い縦の筋に見える。段の上端とパノラマの継ぎ目はほとんど目立たない。最上段の観客の頭は背の壁の上端より約 0.9 m 上に出るが、パノラマの層に重なって見える
-- 東・南・西の段の上には、上段スタンドの灰色の仮の箱と r 600 m の目印が見える。パノラマの層が北の半周の試作だけのためで、全周は子キー `layers-far` で作る
+- 東・南・西の段の上には、上段スタンドの灰色の仮の箱と r 600 m の目印が見える。パノラマの層が北の半周の試作だけのためで、全周は子キー `layers-far` で作る（近景の撮影の時点。灰色の箱・目印・北の半周の試作は、[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)で全周の版に置き換えて消した）
 - ステージの外（飛行で出たとき）: 会場の欠けや崩れは無い。数 m まで近づくと、アトラスの画素の粗さと切り抜きの縁のぎざぎざが見える。観客の中からステージの方を見るとカードの裏が見え、両面表示のため正面の絵が左右反転して見える。ペンライトはカードの手前（会場の中心の側）にあるので、裏から見ると反転した手と位置がずれる。上空からは、カードが放射状の細い筋に見える
 
 ### 資源
@@ -223,7 +223,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | `crowd-atlas` | 4096 × 2048、約 42.7 MiB（RGBA8、ミップ込み） |
 | `penlight-sprite` | 128 × 512、約 0.33 MiB |
 | 近景のテクスチャの合計 | 約 43.0 MiB（試作のアトラス 約 10.7 MiB は使わなくなった） |
-| 会場のテクスチャの合計 | 約 85.7 MiB（近景の 43.0 と、パノラマ・夜空の試作の 42.7） |
+| 会場のテクスチャの合計 | 約 85.7 MiB（近景の 43.0 と、パノラマ・夜空の試作の 42.7。近景の制作の時点の値で、今の合計は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)の「資源」） |
 
 - `resoloop blender export` は `arena-crowd-v1` に目安の警告を 2 つ出す（三角形が 5 万を超える、draw sections が 16 を超える）。区画と組ごとにメッシュを分け、ペンライトを別の材質にしたためで、受け入れた。後の子で負荷を測って多すぎれば、組の数を減らすか、遠い段のカードを減らす
 
@@ -279,6 +279,8 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | パノラマと看板の実体 | Slot `pano-layers` | prototype `pano` を置いたもの。子の object 8 つの key は `pano-layers-object_<名前>_<8 桁の 16 進数>` |
 
 - 明るさを変えるときは、`UnlitMaterial` の `TintColor`、`Projection360Material` の `Exposure`（既定 1）と `Tint` を使う。どれも今は宣言に書いていない（既定値）
+  - 見える夜の空は `night-sky-mat` で変える。`Root/Skybox` の `ProceduralSkyMaterial` は夜空を有効にした後は見えない空で、変えても見た目は変わらない
+  - 夜空の材質を変えても、環境光は描き直されない。変えた後は [world-setup.md の「環境光の描き直し」](world-setup.md#環境光の描き直し) の手順で環境光を描き直す
 - object の Slot の key は書き出しの名前（`object_<名前>_<8 桁の 16 進数>`）から作るので、書き出し直すと変わることがある。後の子は object の Slot ではなく、材質の Component の key を使う
 - Slot `pano-layers` の原点は会場の中心（0, 0, 0）で、回転は無い
 
