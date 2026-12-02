@@ -1240,3 +1240,122 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 - **`show-crowd`**: 同じく manifest の決まり。ペンライトの明るさ（組の位相差で波のように光らせる動きなど）は、受け口 `$member:penlight-level-<g>.Value` を自分のモジュールの `mode: drive` で駆動して変える。`Lighting` がその値を 0〜1 に丸めて、プリセットの色に掛ける。ペンライトの材質 `penlight-material-<g>.TintColor` は `Lighting` だけが駆動するので、`show-crowd` は駆動しない。色そのもの（色相）を変える受け口は無い
 - **`show-sync`**: 上の「確かめていないこと」の 2 人での見え方と、保存して開き直したとき。`Init.pg` が範囲外の値を直すことも、そこで確かめる。たとえば、`show-preset` を 9、`show-bpm` を 0 にして、範囲外の `show-preset` が光の筋にプリセット 0 として写ることを見てから保存し、開き直して 0・120 に戻ることを確かめる。範囲内の値（`show-preset` 3、`show-brightness` 0.5）が開き直した後も残ることも確かめる。今は `Init.pg` の書き込みの経路を一度も通していないので、壊れていてもエラーに出ない
 - **器具を見せる照明（`finish` など）**: ムービングライトの器具は、実際のライトが当たらず黒く写る。器具の金属の見え方を見せるなら、トラスの高さの器具を照らす弱いライトを足すか、材質を調整する
+
+## スクリーンの演出（show-screens）
+
+ビジョンの枠（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「ビジョンの枠の寸法」）の 4 面に画面の板を置き、ライブ映像のカメラ 5 台・RenderTexture・動画と画像の provider・模様のテクスチャ・動画の音の出口を宣言した。宣言は `content/megastage/screens.json` の `screens` の下（Slot `vision-display`、名前 `Vision display`）。4 面は 1 つの材質 `vision-material` を使い、同じ映像が 4 面に出る。表示（ライブ映像・動画・画像・模様）とカメラの切り替えは、ProtoFlux（`Screens.pg`）が下の「駆動の受け口」を駆動して行う形にした（ProtoFlux の部分は、この節に後から足す）。型とメンバーは Reflection（`type search`・`type describe`・`type query`）で確かめた。
+
+### 宣言の構成
+
+| Slot の key（名前） | 位置 | Component（key と型） |
+|---|---|---|
+| `vision-display`（`Vision display`） | 原点 | なし。下の Slot をまとめる |
+| `vision-assets`（`Vision assets`） | 原点 | `vision-screen-mesh`（`FrooxEngine.QuadMesh`）・`vision-material`（`FrooxEngine.UnlitMaterial`）・`vision-texture-select`（`[FrooxEngine]FrooxEngine.AssetMultiplexer<[FrooxEngine]FrooxEngine.ITexture2D>`） |
+| `vision-sources`（`Vision sources`） | 原点 | `vision-live-texture`（`FrooxEngine.RenderTextureProvider`）・`vision-image`（`FrooxEngine.StaticTexture2D`）・`vision-pattern-texture`（`FrooxEngine.NoiseTexture`） |
+| `vision-video-slot`（`Vision video`） | (0, 26.8, 0)（ビジョンの中心） | `vision-video`（`FrooxEngine.VideoTextureProvider`）・`vision-audio`（`FrooxEngine.AudioOutput`） |
+| `vision-screen-n`・`-e`・`-s`・`-w`（`Screen N`・`E`・`S`・`W`） | 下の「画面の板」 | `vision-screen-<面>-renderer`（`FrooxEngine.MeshRenderer`） |
+| `vision-cameras`（`Live cameras`） | 原点 | なし。子にカメラ 5 台 |
+| `cam-north`・`cam-east`・`cam-south`・`cam-west`・`cam-top`（`Camera N`・`E`・`S`・`W`・`Camera top`） | 下の「カメラ」 | `cam-<向き>-camera`（`FrooxEngine.Camera`） |
+
+- 同じ型の Component を 1 つの Slot に 2 つ以上置いていない（[材質](#材質)の節の決まり）。画面の板とカメラは、`screens.json` の prototype `vision-screen`・`live-camera` から作る
+- `vision-display` の位置は原点・回転 0 なので、子の局所の値がそのまま世界の座標になる
+- 宣言の JSON のノード数は上限（`content/main.json` の `limits.expandedNodes` 20000）を超えなかった（`resoloop validate content/main.json` が上限を上げずに通った）
+
+### 画面の板
+
+| 面 | Slot の key | 中心 | 回転 | 外から見て右（Slot の +X） |
+|---|---|---|---|---|
+| 北 | `vision-screen-n` | (0, 26.8, 5.8) | [0, 1, 0, 0] | −x |
+| 東 | `vision-screen-e` | (5.8, 26.8, 0) | [0, −0.70710678, 0, 0.70710678] | +z |
+| 南 | `vision-screen-s` | (0, 26.8, −5.8) | [0, 0, 0, 1] | +x |
+| 西 | `vision-screen-w` | (−5.8, 26.8, 0) | [0, 0.70710678, 0, 0.70710678] | −z |
+
+- mesh は 4 面で共有する `vision-screen-mesh`（`QuadMesh`、`Size` 11.2 × 6.3）。MeshRenderer は `ShadowCastMode` Off、材質は `vision-material`
+- 回転は、Slot の −Z を「ビジョンの枠の寸法」の表の法線に、+X を「外から見て右の向き」に合わせた値。QuadMesh の表（`Sidedness` Front で描かれる面）が Slot の −Z の側にあり、テクスチャの横が +X の向きに並ぶことは、文字の入った画像を映した撮影で 4 面とも確かめた（下の「反映と撮影」）
+- 板は裏板（±5.70 m）とふちの面（±6.00 m）の間の ±5.80 m に置いた。開口の下の縁に隠れる帯は「ビジョンの枠の寸法」の計算のとおり
+
+### 材質と映すもの
+
+- `vision-material`: `UnlitMaterial`。`BlendMode` Opaque、`Sidedness` Front（`fields`）。`TintColor` は `initialFields` で (1, 1, 1, 1)。`Texture` は宣言に書かず、`vision-texture-select` が駆動する（宣言が管理する値を駆動すると、[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」の衝突になるため）
+- `vision-texture-select`: `AssetMultiplexer<ITexture2D>`。`Target` は `$member:vision-material.Texture`、`Assets` は下の順の 4 つ（`fields`）。`Index` は `initialFields` で 0。候補の順は `show-screen-source` の値の順にした
+
+  | `Index` | 候補 | 内容 |
+  |---|---|---|
+  | 0 | `vision-live-texture` | `RenderTextureProvider`。`Size` 1920 × 1080、`Depth` 24、`FilterMode` Bilinear、`WrapModeU/V` Clamp。カメラ 5 台がここに描く |
+  | 1 | `vision-video` | `VideoTextureProvider`。`FilterMode` Bilinear、`WrapModeU/V` Clamp。`URL` は `initialFields` で空（null） |
+  | 2 | `vision-image` | `StaticTexture2D`。`MipMaps` true、`WrapModeU/V` Clamp。`URL` は `initialFields` で空（null） |
+  | 3 | `vision-pattern-texture` | `NoiseTexture`。`Size` 16 × 9、`Seed` 15、`Monochrome` true、`MonochromeMin` (0.6, 0.6, 0.6, 1)・`MonochromeMax` (1, 1, 1, 1)、`FilterMode` Bilinear、`Mipmaps` false、`WrapModeU/V` Clamp |
+
+- 模様のテクスチャは、明るさ 0.6〜1.0 の低いコントラストで、16 × 9 の画素を Bilinear で引き伸ばした、ぼやけた斑の模様（撮影で確かめた）。テクスチャ自体は動かない。色と時間の変化は、`vision-material` の `TintColor` を駆動して付ける（下の「駆動の受け口」）
+- 動画の再生の状態（`Playback`、`SyncPlayback`）は宣言に書けなかった。`initialFields` に書くと、diff の前の検証が `MEMBER_TYPE_UNSUPPORTED`（Setting SyncPlaybackDefinition members is not supported）で止まる。作った直後の実機の値は、observe で play false・loop false・position 0・speed 1。再生とループは ProtoFlux が書く（下の「駆動の受け口」）
+- `URL` が空のとき: `Index` を 1（動画）・2（画像）にすると、画面は細かい暗い市松の模様（ほぼ黒）で写った（撮影で確かめた）。読み込めない URL のときの見え方は確かめていない
+
+### 音の出口
+
+- `vision-audio`（`AudioOutput`）を、ビジョンの中心 (0, 26.8, 0) の Slot `vision-video-slot` に置いた。`Source` は `vision-video`（observe で、参照が `vision-video` に解決されることを確かめた）
+- `fields`: `Spatialize` true、`SpatialBlend` 1、`Global` false（会場全体へ配信しない）、`RolloffMode` Linear、`MinDistance` 25、`MaxDistance` 60、`DopplerLevel` 0、`AudioTypeGroup` Multimedia
+- `Volume` は `initialFields` で 0（既定は消音）。`show-mute` に合わせて ProtoFlux が駆動する
+- 距離の決め方（計算値。聞いて確かめていない）: ビジョンの中心から、ステージの床の中心まで 25 m、辺の中点まで約 45 m、角まで約 58.6 m。`MinDistance` 25 で床の中心は最大の音量、`MaxDistance` 60 でステージの角まで届く。Linear なので 60 m より遠くは聞こえない（南のアリーナの `rig-view-arena-s` の位置は約 66.9 m）
+
+### カメラ
+
+5 台とも同じ RenderTexture（`vision-live-texture`）に描く。`Enabled` が true のカメラだけが描く。
+
+| key | 位置 | 狙い | `FieldOfView` | `Enabled`（`initialFields`） |
+|---|---|---|---|---|
+| `cam-north` | (5.0, 3.3, 32.1) | (0, 3.3, 0) | 30 | true |
+| `cam-east` | (32.1, 3.3, −5.0) | (0, 3.3, 0) | 30 | false |
+| `cam-south` | (−5.0, 3.3, −32.1) | (0, 3.3, 0) | 30 | false |
+| `cam-west` | (−32.1, 3.3, 5.0) | (0, 3.3, 0) | 30 | false |
+| `cam-top` | (0, 21.0, 0) | 真下。画像の上が北 | 70 | false |
+
+- 回転（Slot の +Z を狙いへ向け、上を +Y にした値）: `cam-north` [0, −0.99701687, 0, 0.07718393]、`cam-east` [0, −0.65042011, 0, 0.75957467]、`cam-south` [0, 0.07718393, 0, 0.99701687]、`cam-west` [0, 0.75957467, 0, 0.65042011]、`cam-top` [0.70710678, 0, 0, 0.70710678]（X 軸まわり 90°。Slot の +Z が下、+Y が北、+X が東）
+- 共通の `fields`: `Projection` Perspective、`NearClipping` 0.3、`FarClipping` 1000（外景の層 r 600 m まで入る）、`Clear` Skybox、`RenderTexture` は `vision-live-texture`、`Postprocessing`・`ScreenSpaceReflections`・`MotionBlur`・`RenderShadows` は false。カメラは各ユーザーの手元で描くので、描く量を減らす設定にした
+- 横の 4 台の決め方: 中継カメラの機材（`broadcast-camera-<n・e・s・w>`、[配置の表](#配置の表)）の位置から、会場の中心の側へ 0.9 m 出した所に置いた。機材のレンズは −Z の端（中心から 0.675 m）にあるので、カメラはレンズの約 0.2 m 先で、機材の中に入らない。高さは床から 1.5 m（y = 3.3）で、狙いはステージの中心の同じ高さ（演者の高さ 1〜2 m の中ほど）なので、画面の中心は水平になり、演者の高さが画面の中心に写る。計算では、ステージの中心で横に約 ±15 m が入り、スポーンの円（中心、半径 4 m）とマイク（z = 6）が画面の中に入る。向こう側のステージの外の観客席と看板が、画面の上半分の奥に写る（撮影で確かめた）
+- 横の 4 台の画角: `FieldOfView` 30。縦の画角とみなして計算すると、ステージの中心（距離 約 32.5 m）で画面の上端は y ≈ 12 m で、ビジョン（y = 23.2 以上）は写らない（画面の中に画面が写り込まない）。撮影でも、ライブ映像にビジョンは写っていなかった
+- `cam-top` の決め方: ステージの中心の真上で、ビジョンの枠の下面（y = 23.2）より 2.2 m 下。トラスはステージの縁の上（±35 m）にあり、中心の上には無い。`FieldOfView` 70 を縦の画角とみなすと、床で南北 約 ±13 m・東西 約 ±24 m が写る（計算値）。この高さからステージの外の観客まで入れるには、横の画角が 120° を超えるので、`cam-top` には観客を入れていない
+- `show-camera` の番号との対応は、0 `cam-north`・1 `cam-east`・2 `cam-south`・3 `cam-west`・4 `cam-top`（[演出の設定値と操作パネル（show-panel）](#演出の設定値と操作パネルshow-panel)の「設定値」）
+
+### 駆動の受け口
+
+ProtoFlux（`Screens.pg`）と後の子が使う。すべて `initialFields` に置いた値か、宣言に書いていない値で、宣言はこれらを管理しない（駆動しても diff に更新が出ない）。初期値のままでは、描くカメラは `cam-north` の 1 台だけで、ライブ映像（`Index` 0）が映り、音は消音になる。
+
+| 受け口（駆動先） | 型 | 初期値 | 動かすもの | 何から駆動するか |
+|---|---|---|---|---|
+| `$member:vision-texture-select.Index` | int | 0 | 4 面に映すもの（上の「材質と映すもの」の表） | `show-screen-source`（0〜3 がそのまま `Index`） |
+| `$member:cam-north-camera.Enabled`・`cam-east-camera`・`cam-south-camera`・`cam-west-camera`・`cam-top-camera` の `.Enabled` | bool | `cam-north` だけ true、ほかは false | 描くカメラ | `show-camera` と `show-screen-source`。`show-screen-source` が 0 のときだけ `show-camera` の 1 台を true、0 以外では 5 台とも false |
+| `$member:vision-video.URL` | Uri | 空（null） | 動画の URL | `show-url`（string から Uri へ直す） |
+| `$member:vision-image.URL` | Uri | 空（null） | 画像の URL | `show-url`（同上） |
+| `$member:vision-audio.Volume` | float | 0 | 動画の音量 | `show-mute`（true で 0） |
+| `$member:vision-material.TintColor` | colorX | (1, 1, 1, 1) | 4 面の色（テクスチャに掛かる） | 模様（3）のときは `show-preset` の代表の色（[照明の演出（show-lighting）](#照明の演出show-lighting)の「プリセット」の「番号ごとの代表の色」）とゆっくりした変化、ほかのときは白 |
+| `$member:vision-video.Playback` | `SyncPlayback`（同期する値） | play false・loop false | 動画の再生とループ | 宣言では決められない。同期する値なので、ホストだけ（`OnlyHost`）が URL の変化のときに 1 回書く |
+
+- `vision-material.Texture` は `vision-texture-select`（native の driver）が駆動するので、ProtoFlux から駆動しない
+- 宣言が `fields` で管理する member（カメラの位置・画角、AudioOutput の距離、材質の `BlendMode` など）は駆動しない
+
+### 撮影用のカメラ
+
+`content/main.json` の `cameras` に足した 2 つ（`fieldOfView` 30、1280 × 720。位置、狙い）。既存のカメラは変えていない。
+
+- `screens-view-stage-ne`: (24, 3.4, 24)、(0, 26.8, 0)。ステージの北東から、ビジョンの北の面と東の面（距離 約 41 m、仰角 約 35°）
+- `screens-view-stage-sw`: (−24, 3.4, −24)、(0, 26.8, 0)。ステージの南西から、南の面と西の面
+
+### 反映と撮影
+
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`。`--summary`・`--deletes-only`・`--changes-only`）は、作成 31（Slot 14・Component 17）、更新 0、削除 0、変更なし 1830、警告なし。すべて `Root/KisarazuMegaStage/Screens` の下で、asset は無い。apply は Slot 14・Component 17 を作り、apply の後の diff は 0 件（変更なし 1861）
+- 撮影は `resoloop capture content/main.json --camera <カメラ> --output artifacts/show-screens-<名前>.jpg`（画像は Git の追跡外）。夜の環境光のままで、一時的な照明は置いていない（画面は Unlit で光る）
+- 既定の状態（`cam-north` だけが描く、`Index` 0）: `screens-view-stage-ne`・`screens-view-stage-sw` で、4 面に `cam-north` の映像（南の観客席と看板「木更津メガステージ／KISARAZU MEGA STAGE」、手前に明るいステージの床）が写る。看板の文字は左から右へ読め、日本語が上で、空と観客席が上・床が下にある（左右・上下とも反転していない）。`rig-view-arena-s` では、南の面に同じ映像が小さく写る
+- 反転の確かめ: 台帳の裁定のとおり、`vision-image` の `URL` を、ワールドにすでにある看板のテクスチャ（`sign-megastage-tex` の `URL`。observe で読んだ `local://` の URL）にし、`vision-texture-select` の `Index` を 2 にして撮った（`artifacts/show-screens-tmp-image-sign-screens-view-stage-ne.jpg`・`-sw.jpg`）。4 面とも「木更津メガステージ」が上の段、「KISARAZU MEGA STAGE」が下の段で、左から右へ読める
+- `Index` 1（動画、URL 空）・2（画像、URL 空）では、画面は細かい暗い市松の模様（ほぼ黒）になった。`Index` 3 では、白と灰色の柔らかい斑の模様が写った
+- カメラの切り替え: `Enabled` を一時的に書き換えて撮った。`cam-top` だけのとき（`artifacts/show-screens-tmp-cam-top-ne.jpg`）は、真上からのステージの床、中央のスポーンの円、その上（北）にマイク、下（南）の端にホログラム投影機が写り、画像の上が北になる。`cam-east` だけのときは西の看板「N◎VA」と観客席、`cam-south` だけのときは北の看板「KISARAZU MEGA STAGE」と観客席、`cam-west` だけのときは東の看板「N◎VA」と観客席が写り、どれも文字は反転していない
+- 一時的に書いた値（`vision-image` の `URL`、`vision-texture-select` の `Index`、カメラ 5 台の `Enabled`）は、撮った後に初期値（`URL` 空、`Index` 0、`cam-north` だけ true）へ戻し、observe で初期値を確かめた。`show-*` の設定値には書いていない（observe で既定値のまま）。戻した後の diff は 0 件
+
+### 確かめていないこと
+
+- 動画の再生と音。`vision-video` に URL を入れて再生したこと、`vision-audio` から音が出ること、距離による音量の変わり方は確かめていない（外部の URL を読み込ませていない）。`Playback` の play が false のままで URL を入れたときに、再生が始まるかも確かめていない
+- 長い URL・日本語を含む URL・読み込めない URL を入れたときの見え方。URL が空のときの見え方（暗い市松の模様）だけを撮った
+- `URL` の空の値の表し方: observe では `URL` が `null` と表示される。宣言の `initialFields` の null と、撮影の後に `component set` で戻した値は、observe で同じ表示になった
+- `FieldOfView` が縦の画角か横の画角か。上の画角の計算は縦の画角とみなした値
+- 負荷: 描くカメラは 1 台だが、各ユーザーの手元で 1920 × 1080 に描く。描く量の負荷は測っていない
+- 2 人以上での見え方、保存して開き直したとき（`initialFields` の値と駆動された値の扱い）
+- `cam-top` の東西の向きは、写った範囲に東西を見分ける目印が無く、画像では確かめていない。上下（北が上）は、マイクとホログラム投影機の位置で確かめた。同じ RenderTexture・材質・板を使う横のカメラの映像が反転していないので、回転の計算（X 軸まわり 90°）と合わせて、左右も反転しない見込み

@@ -2,6 +2,36 @@
   "include": [
     "bundles/vision-frame-v1/fragment.json"
   ],
+  "prototypes": {
+    "vision-screen": {
+      "slot": {"key": "${key}", "name": "${name}", "position": "${position}", "rotation": "${rotation}"},
+      "components": [
+        {"key": "${key}-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-screen-mesh", "Materials": ["$component:vision-material"], "ShadowCastMode": "Off"}}
+      ]
+    },
+    "live-camera": {
+      "slot": {"key": "${key}", "name": "${name}", "position": "${position}", "rotation": "${rotation}"},
+      "components": [
+        {
+          "key": "${key}-camera",
+          "type": "FrooxEngine.Camera",
+          "fields": {
+            "Projection": "Perspective",
+            "FieldOfView": "${fov}",
+            "NearClipping": 0.3,
+            "FarClipping": 1000.0,
+            "Clear": "Skybox",
+            "RenderTexture": "$component:vision-live-texture",
+            "Postprocessing": false,
+            "ScreenSpaceReflections": false,
+            "MotionBlur": false,
+            "RenderShadows": false
+          },
+          "initialFields": {"Enabled": "${enabled}"}
+        }
+      ]
+    }
+  },
   "children": [
     {
       "slot": {
@@ -15,7 +45,86 @@
         }
       ],
       "children": [
-        {"$prototype": "vision-frame", "$with": {"key": "vision", "name": "Center hung vision", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+        {"$prototype": "vision-frame", "$with": {"key": "vision", "name": "Center hung vision", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}},
+        {
+          "slot": {"key": "vision-display", "name": "Vision display"},
+          "children": [
+            {
+              "slot": {"key": "vision-assets", "name": "Vision assets"},
+              "components": [
+                {"key": "vision-screen-mesh", "type": "FrooxEngine.QuadMesh", "fields": {"Size": [11.2, 6.3]}},
+                {"key": "vision-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Opaque", "Sidedness": "Front"}, "initialFields": {"TintColor": [1, 1, 1, 1]}},
+                {
+                  "key": "vision-texture-select",
+                  "type": "[FrooxEngine]FrooxEngine.AssetMultiplexer<[FrooxEngine]FrooxEngine.ITexture2D>",
+                  "fields": {
+                    "Target": "$member:vision-material.Texture",
+                    "Assets": ["$component:vision-live-texture", "$component:vision-video", "$component:vision-image", "$component:vision-pattern-texture"]
+                  },
+                  "initialFields": {"Index": 0}
+                }
+              ]
+            },
+            {
+              "slot": {"key": "vision-sources", "name": "Vision sources"},
+              "components": [
+                {"key": "vision-live-texture", "type": "FrooxEngine.RenderTextureProvider", "fields": {"Size": [1920, 1080], "Depth": 24, "FilterMode": "Bilinear", "WrapModeU": "Clamp", "WrapModeV": "Clamp"}},
+                {"key": "vision-image", "type": "FrooxEngine.StaticTexture2D", "fields": {"MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}, "initialFields": {"URL": null}},
+                {
+                  "key": "vision-pattern-texture",
+                  "type": "FrooxEngine.NoiseTexture",
+                  "fields": {
+                    "Size": [16, 9],
+                    "Seed": 15,
+                    "Monochrome": true,
+                    "MonochromeMin": [0.6, 0.6, 0.6, 1],
+                    "MonochromeMax": [1, 1, 1, 1],
+                    "FilterMode": "Bilinear",
+                    "Mipmaps": false,
+                    "WrapModeU": "Clamp",
+                    "WrapModeV": "Clamp"
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {"key": "vision-video-slot", "name": "Vision video", "position": [0, 26.8, 0]},
+              "components": [
+                {"key": "vision-video", "type": "FrooxEngine.VideoTextureProvider", "fields": {"FilterMode": "Bilinear", "WrapModeU": "Clamp", "WrapModeV": "Clamp"}, "initialFields": {"URL": null}},
+                {
+                  "key": "vision-audio",
+                  "type": "FrooxEngine.AudioOutput",
+                  "fields": {
+                    "Source": "$component:vision-video",
+                    "Spatialize": true,
+                    "SpatialBlend": 1.0,
+                    "Global": false,
+                    "RolloffMode": "Linear",
+                    "MinDistance": 25.0,
+                    "MaxDistance": 60.0,
+                    "DopplerLevel": 0.0,
+                    "AudioTypeGroup": "Multimedia"
+                  },
+                  "initialFields": {"Volume": 0.0}
+                }
+              ]
+            },
+            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-n", "name": "Screen N", "position": [0, 26.8, 5.8], "rotation": [0, 1, 0, 0]}},
+            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-e", "name": "Screen E", "position": [5.8, 26.8, 0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-s", "name": "Screen S", "position": [0, 26.8, -5.8], "rotation": [0, 0, 0, 1]}},
+            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-w", "name": "Screen W", "position": [-5.8, 26.8, 0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+            {
+              "slot": {"key": "vision-cameras", "name": "Live cameras"},
+              "children": [
+                {"$prototype": "live-camera", "$with": {"key": "cam-north", "name": "Camera N", "position": [5.0, 3.3, 32.1], "rotation": [0, -0.99701687, 0, 0.07718393], "fov": 30.0, "enabled": true}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-east", "name": "Camera E", "position": [32.1, 3.3, -5.0], "rotation": [0, -0.65042011, 0, 0.75957467], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-south", "name": "Camera S", "position": [-5.0, 3.3, -32.1], "rotation": [0, 0.07718393, 0, 0.99701687], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-west", "name": "Camera W", "position": [-32.1, 3.3, 5.0], "rotation": [0, 0.75957467, 0, 0.65042011], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-top", "name": "Camera top", "position": [0, 21.0, 0], "rotation": [0.70710678, 0, 0, 0.70710678], "fov": 70.0, "enabled": false}}
+              ]
+            }
+          ]
+        }
       ]
     }
   ]
