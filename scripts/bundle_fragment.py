@@ -87,9 +87,11 @@ def build(doc: dict[str, Any], prefix: str, prototype: bool, source_dir: str) ->
     inst_keys: set[str] = set()
     for c in inst:
         walk_keys(c, inst_keys)
+    # Root Components follow the ${key}-... parameter only inside a prototype instance.
+    root_keys = shared_keys if not prototype else inst_keys
     for c in root_components:
         if c.get("key"):
-            inst_keys.add(c["key"])
+            root_keys.add(c["key"])
     clash = shared_keys & inst_keys
     if clash:
         raise SystemExit(f"keys shared between provider and instance parts: {sorted(clash)}")
