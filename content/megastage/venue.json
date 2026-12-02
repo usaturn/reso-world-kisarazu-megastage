@@ -1,4 +1,13 @@
 {
+  "include": [
+    "bundles/crowd-proto-v1/fragment.json",
+    "bundles/panorama-proto-v1/fragment.json"
+  ],
+  "assets": {
+    "crowd-atlas-proto": {"kind": "texture", "source": "megastage/images/proto/crowd-atlas-proto.png"},
+    "pano-stand-proto": {"kind": "texture", "source": "megastage/images/proto/pano-stand-proto.png"},
+    "pano-city-proto": {"kind": "texture", "source": "megastage/images/proto/pano-city-proto.png"}
+  },
   "children": [
     {
       "slot": {
@@ -30,7 +39,30 @@
           },
           "children": [
             {"$prototype": "box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
-            {"$prototype": "ring", "$with": {"key": "arena-ring", "name": "Crowd range", "material": "crowd-mat", "y": 0.85, "height": 1.7, "mid": 56.0, "negMid": -56.0, "width": 28, "lengthOut": 140, "lengthIn": 84}}
+            {
+              "slot": {"key": "arena-ring", "name": "Crowd range"},
+              "children": [
+                {"$prototype": "box", "$with": {"key": "arena-ring-s", "name": "South", "material": "crowd-mat", "position": [0, 0.85, -56.0], "size": [140, 1.7, 28]}},
+                {"$prototype": "box", "$with": {"key": "arena-ring-e", "name": "East", "material": "crowd-mat", "position": [56.0, 0.85, 0], "size": [28, 1.7, 84]}},
+                {"$prototype": "box", "$with": {"key": "arena-ring-w", "name": "West", "material": "crowd-mat", "position": [-56.0, 0.85, 0], "size": [28, 1.7, 84]}}
+              ]
+            },
+            {
+              "slot": {"key": "crowd-proto-materials", "name": "Crowd prototype materials"},
+              "components": [
+            {
+              "key": "crowd-atlas-proto-tex",
+              "type": "FrooxEngine.StaticTexture2D",
+              "fields": {"URL": "$asset:crowd-atlas-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+            },
+            {
+              "key": "crowd-proto-unlit",
+              "type": "FrooxEngine.UnlitMaterial",
+              "fields": {"Texture": "$component:crowd-atlas-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+            }
+              ]
+            },
+            {"$prototype": "crowd-proto", "$with": {"key": "crowd-proto-n", "name": "Crowd prototype (north)", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {
@@ -72,7 +104,33 @@
             {"$prototype": "board", "$with": {"key": "marker-600-180", "name": "Marker r600 180", "material": "marker-600-mat", "position": [0.0, 75, -600.0], "size": [250, 150, 2], "rotation": [0, 1.0, 0, 0.0]}},
             {"$prototype": "board", "$with": {"key": "marker-600-225", "name": "Marker r600 225", "material": "marker-600-mat", "position": [-424.2641, 75, -424.2641], "size": [250, 150, 2], "rotation": [0, 0.92388, 0, -0.382683]}},
             {"$prototype": "board", "$with": {"key": "marker-600-270", "name": "Marker r600 270", "material": "marker-600-mat", "position": [-600.0, 75, -0.0], "size": [250, 150, 2], "rotation": [0, 0.707107, 0, -0.707107]}},
-            {"$prototype": "board", "$with": {"key": "marker-600-315", "name": "Marker r600 315", "material": "marker-600-mat", "position": [-424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, -0.92388]}}
+            {"$prototype": "board", "$with": {"key": "marker-600-315", "name": "Marker r600 315", "material": "marker-600-mat", "position": [-424.2641, 75, 424.2641], "size": [250, 150, 2], "rotation": [0, 0.382683, 0, -0.92388]}},
+            {
+              "slot": {"key": "pano-proto-materials", "name": "Panorama prototype materials"},
+              "components": [
+            {
+              "key": "pano-stand-proto-tex",
+              "type": "FrooxEngine.StaticTexture2D",
+              "fields": {"URL": "$asset:pano-stand-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+            },
+            {
+              "key": "pano-city-proto-tex",
+              "type": "FrooxEngine.StaticTexture2D",
+              "fields": {"URL": "$asset:pano-city-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+            },
+            {
+              "key": "pano-stand-unlit",
+              "type": "FrooxEngine.UnlitMaterial",
+              "fields": {"Texture": "$component:pano-stand-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+            },
+            {
+              "key": "pano-city-unlit",
+              "type": "FrooxEngine.UnlitMaterial",
+              "fields": {"Texture": "$component:pano-city-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+            }
+              ]
+            },
+            {"$prototype": "pano-proto", "$with": {"key": "pano-proto-n", "name": "Panorama prototype (north)", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {
