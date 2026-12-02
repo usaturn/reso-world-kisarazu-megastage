@@ -1,5 +1,4 @@
 {
-  "limits": {"expandedNodes": 20000},
   "children": [
     {
       "slot": {"key": "show", "name": "Show", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]},
