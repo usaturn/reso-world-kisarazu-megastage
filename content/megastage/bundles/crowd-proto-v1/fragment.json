@@ -1,0 +1,60 @@
+{
+  "assets": {
+    "crowd-proto-mesh_CrowdProtoN_6a6294ac": {
+      "kind": "mesh",
+      "source": "megastage/bundles/crowd-proto-v1/mesh_CrowdProtoN_6a6294ac.mesh.json"
+    }
+  },
+  "prototypes": {
+    "crowd-proto": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_CrowdProtoN_6a6294ac",
+            "name": "CrowdProtoN"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_CrowdProtoN_6a6294ac",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:crowd-proto-mesh_CrowdProtoN_6a6294ac"
+              }
+            },
+            {
+              "key": "${key}-renderer_CrowdProtoN_6a6294ac",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_CrowdProtoN_6a6294ac",
+                "Materials": [
+                  "$component:crowd-proto-unlit"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "crowd-proto-providers",
+        "name": "crowd-proto-providers"
+      },
+      "children": []
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "assets": {
+    "pano-proto-mesh_PanoCityProto_663528ba": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-proto-v1/mesh_PanoCityProto_663528ba.mesh.json"
+    },
+    "pano-proto-mesh_PanoStandProto_c5d9ca96": {
+      "kind": "mesh",
+      "source": "megastage/bundles/panorama-proto-v1/mesh_PanoStandProto_c5d9ca96.mesh.json"
+    }
+  },
+  "prototypes": {
+    "pano-proto": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_PanoCityProto_663528ba",
+            "name": "PanoCityProto"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoCityProto_663528ba",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-proto-mesh_PanoCityProto_663528ba"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoCityProto_663528ba",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoCityProto_663528ba",
+                "Materials": [
+                  "$component:pano-city-unlit"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_PanoStandProto_c5d9ca96",
+            "name": "PanoStandProto"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_PanoStandProto_c5d9ca96",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:pano-proto-mesh_PanoStandProto_c5d9ca96"
+              }
+            },
+            {
+              "key": "${key}-renderer_PanoStandProto_c5d9ca96",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_PanoStandProto_c5d9ca96",
+                "Materials": [
+                  "$component:pano-stand-unlit"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "pano-proto-providers",
+        "name": "pano-proto-providers"
+      },
+      "children": []
+    }
+  ]
+}
