@@ -388,7 +388,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 ### 後の子が使う名前
 
-照明（子キー `show-lighting`）と、機材を並べる子（`props-rig` など）が使う。`show-lighting` が回転を駆動する設計で、駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わりうる（下の「後の子に持ち越すこと」の「回転は宣言で持つ」）。
+照明（子キー `show-lighting`）と、機材を並べる子（`props-rig` など）が使う。`show-lighting` は駆動用の Slot を挟まず、`Yoke`・`Head` の回転を apply の管理から外して受け口の driver で駆動する形にした。prototype の形は変わらず、`$with` の引数に `head-children` を足した（[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」）。
 
 | もの | 内容 |
 |---|---|
@@ -473,7 +473,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 ### 後の子に持ち越すこと
 
 - **レンズを真下に向けられない**: 傾きの範囲はレンズの仰角で −41°〜+94°。下向きの演出や、トラスへ逆さに吊る配置では、root の `rotation` で器具ごと逆さにして使う。そのとき φ の上下の意味が入れ替わる。範囲は `props-rig`・`show-lighting` で決める
-- **回転は宣言で持つ**（`show-lighting` で、回転を apply の管理から外し、受け口の driver で駆動する形にした。[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」。以下は決める前の記録）: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` は、駆動用の Slot を挟まずに `$with` の形のまま 32 台を置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「後の子が使う名前」）。`show-lighting` が駆動用の Slot を挟むときは、`rig.json` の 32 行を書き直す
+- **回転は宣言で持つ**（`show-lighting` で、回転を apply の管理から外し、受け口の driver で駆動する形にした。[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」。以下は決める前の記録）: `Yoke`・`Head` の `rotation` は `$with` の値で宣言されるので、apply のたびにその値に戻る。`show-lighting` が実行時に回転を動かす設計では、宣言の値と動かす値の関係（動かす Slot を分ける、宣言から外す など）を決める。同梱スキル `.agents/skills/resonite-blender/SKILL.md` は、`--preserve-hierarchy` の段落で、native driver で駆動する Slot の transform を apply のたびに管理せず、必要なら固定の配置用の Slot を駆動する Slot の上に置くよう勧め、次の段落で、駆動先の参照を `$slot-member:<駆動する Slot の key>.Rotation` で書くとしている。駆動用の Slot を挟むと、prototype の形と `$with` の引数が変わり、`props-rig` が書く `$prototype` の行も直すことになる。`props-rig` は、駆動用の Slot を挟まずに `$with` の形のまま 32 台を置いた（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「後の子が使う名前」）。`show-lighting` も駆動用の Slot を挟まなかったので、`rig.json` の 32 行は、`$with` に `head-children` を足しただけで、位置と向きの値は変えていない
 - **32 台の負荷**: 1 台 20,751 三角形・draw section 3。32 台で約 66 万三角形・96 の描画単位になる。`props-rig` で負荷を測る
 - **ヘッドの後ろの開いた部分**: `props-rig` の撮影（トラスの上空約 20 m）で目立てば、Meshy で作り直す（`movinghead` の作り直しの残り 2 回）
 
@@ -892,7 +892,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 
 ### 後の子に持ち越すこと
 
-- **`beam-<i>`（`show-lighting`）**: 光の筋とライトの回転の駆動。`movinghead-<i>` の下の `Head` に付ける。`yoke-rotation`・`head-rotation` は宣言で持つ値なので、apply のたびに戻る。駆動する回転との関係は、上の「ムービングライトの部品（movinghead-v2）」の「回転は宣言で持つ」
+- **`beam-<i>`（`show-lighting`）**: 光の筋とライトの回転の駆動。`movinghead-<i>` の下の `Head` に付ける（`show-lighting` で対応済み。`yoke-rotation`・`head-rotation` は作るときの初期値になり、apply は回転を書かない形にした。[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」。以下は決める前の記録）。`yoke-rotation`・`head-rotation` は宣言で持つ値なので、apply のたびに戻る。駆動する回転との関係は、上の「ムービングライトの部品（movinghead-v2）」の「回転は宣言で持つ」
 - **画面の板（`show-screens`）**: 上の「ビジョンの枠の寸法」の表の中心と法線に、11.2 × 6.3 m の板を置く。枠だけを置いたので、画面は無い
 - **操作パネル（`show-panel`）**: key `console` の上の操作面か画面の面（上の「操作卓」の表）
 - **機材の見た目**: `stage-monitor` の網は、撮影でも粗い凹凸のまま（平らに見えない）。`holo-projector` は直径約 2.1 m で、`size_m` の約 2 倍。`rig-view-stage` では足元に大きく写るが、形は崩れていない。ムービングライトのヘッドの後ろの開いた部分は、画像の大きさでは見えなかった
@@ -1025,6 +1025,8 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 ムービングライト 32 台に光の筋を付け、ステージの床を照らす実際のライトを 6 灯置き、ProtoFlux（`Lighting.pg`）が駆動する受け口を宣言に作った。宣言は `content/megastage/rig.json`（光の筋の prototype `beam`、受け口、光の筋の材質、実際のライト）。ムービングライトの回転とペンライトの色は、駆動できるように apply の管理から外した（`scripts/bundle_fragment.py` の引数 2 つ、`bundles/movinghead-v2/fragment.json` の作り直し、`venue.json` の 4 行）。LED の床は作っていない。
 
+ProtoFlux は 2 つのモジュール（`flux/Init.pg`・`flux/Lighting.pg`。manifest は `flux/resoloop.flux.json`）。`Lighting.pg` が `show-preset`・`show-brightness` を読み、6 つのプリセットで受け口 29 個を駆動する。`Init.pg` は、ワールドを開いたときにホストだけが範囲から外れた設定値を既定値に直す。下の「プリセット」「ProtoFlux」「反映と撮影（ProtoFlux）」。
+
 ### 駆動と宣言の管理
 
 resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動しているときの扱いを、実機で確かめた（`movinghead-3-Yoke` の回転と `penlight-material-0` の `TintColor` に、一時的な `ValueCopy<T>` を付けて試し、元に戻した）。
@@ -1059,7 +1061,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 - 位相 `p` は `i mod 8`（辺の中の位置）。`beam-<i>` は位相 `i mod 8` の材質を使う。同じ位相の 4 本は、4 つの辺で同じ位置にある（北 `p`、東 `p+8`、南 `p+16`、西 `p+24`）
 - 円錐の向き: ConeMesh は Slot の原点を中心に、局所の Y 軸に沿って作られ、`RadiusBase` の端が −Y の側にある。撮影で、細い端（半径 0.09 m）がレンズに付き、太い端が床の側にあることを確かめた（下の撮影）。このため円錐の Slot を、長さの半分（13.25 m）だけ +Y にずらした
 - 長さの決め方: 回転 0（β = 0、φ = +31°）のとき、レンズの中心は y = 20.468 m（下の弦の下面 21.42 m から 0.95 m 下）、向きは水平から 44.86° 下で、床（y = 1.8 m）まで 26.46 m（計算値。32 台とも同じ）。長さを 26.5 m にした。太さは、レンズの側の半径 0.09 m、床の側の半径 1.2 m（広がりの半角は約 2.4°）
-- 光の筋は床より下には描かれない（床に隠れる）。ヘッドを上げると、光の筋は 26.5 m の長さのまま空中で終わる
+- 床までの距離が 26.5 m より短い向き（ヘッドを下げたとき）では、光の筋の床より下の部分は床に隠れる見込みで、ステージの上と南のアリーナの目の高さからの撮影では、床の上で切れて写った（下の「反映と撮影（ProtoFlux）」のプリセット 4。床の下から見た様子は確かめていない）。ヘッドを上げると、光の筋は 26.5 m の長さのまま空中で終わる（同じくプリセット 2）
 
 実際のライト（`stage-lights`、名前 `Stage lights` の子）:
 
@@ -1105,11 +1107,119 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 - 受け口を確かめた方法: `resoloop component set` で `light-yoke-3` の `Value` を yaw 30°、`light-head-3` を φ = +10° にした。`movinghead-3`・`-11`・`-19`・`-27` の `Yoke`・`Head` の回転が同じ値になり（inspect）、ほかの台（`movinghead-2`）は変わらなかった。`overhead` の撮影（`artifacts/show-lighting-overhead-set.jpg`）では、4 辺の 4 本の光の筋だけが向きを変えて長く写る。確かめた後に元の値に戻し、observe で既定値を確かめた（受け口は宣言が管理しないので、diff は変わらない）
 - 受け口の数: 回転 16（位相 8 × ヨーク・ヘッド）、光の筋の色 8、実際のライトの色 1、ペンライトの色 4 の計 29。32 台を 1 台ずつ動かさず、位相の組で動かす。光の筋の明るさの追いかけは材質の色で行えるので、`beam-<i>` の `Scale`・`Active` は駆動しない（光の筋の Slot の transform は宣言が管理する）
 
+### プリセット
+
+`show-preset`（0〜5）の 6 つ。値は `flux/Lighting.pg` の `ValueMultiplex` の表にある。位相 `p`（0〜7）は辺の中の位置で、同じ `p` の 4 台（各辺 1 台）は同じ値で動く（上の「駆動の受け口」）。角度は度で、β・φ の向きは上の「駆動の受け口」の「回転の値」（逆さに吊ってあるので、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる）。レンズの俯角は 13.9° + φ（水平から下向きの角度。負なら上向き）。
+
+| 番号 | 名前 | ムービングライトの向きと動き | 光の筋の色と明るさ | 実際のライトの色 | ペンライトの 4 組の色（組 0〜3） |
+|---|---|---|---|---|---|
+| 0 | 客電 | β = 180°（外向き、観客の側）、φ = +40°（俯角 53.9°）。止まっている | (1.0, 0.95, 0.85)、明るさ 0.3 で控えめ | (1.0, 0.95, 0.85) | 4 組とも (0.85, 0.85, 0.8)（白） |
+| 1 | 暖色 | β = +25°（`p` が偶数）・−25°（奇数）で、隣どうしが交差する扇形。φ = +31°（俯角 44.9°、床へ）。止まっている | (1.0, 0.45, 0.08)（琥珀）、明るさ 1 | (1.0, 0.55, 0.2) | (1.0, 0.35, 0.05)・(1.0, 0.75, 0.05)・(1.0, 0.1, 0.05)・(1.0, 0.55, 0.25)（橙・黄・赤・薄橙） |
+| 2 | 寒色 | φ = −30°（水平から 16.1° 上、内側の空へ）。β = 20° × sin(2π t / 12 + p π/4)（12 秒で 1 往復、位相をずらした波） | (0.1, 0.4, 1.0)（青）、明るさ 1 | (0.2, 0.45, 1.0) | (0.1, 0.4, 1.0)・(0.1, 0.9, 1.0)・(0.4, 0.2, 1.0)・(0.6, 0.85, 1.0)（青・水色・藍・薄青） |
+| 3 | 虹色の追いかけ | β = 30° × sin(m)、φ = 45° + 15° × cos(m)（φ は 30°〜60°、俯角 43.9°〜73.9°）、m = 2π t / 6 + p π/4（6 秒で 1 周の円を描く動き） | 色相が 8 秒で 1 周し、`p` ごとに 1/8 周ずれる虹色。明るさは 0.15〜1.0 の波で、2 秒ごとに 1 回上がって下がり、山が `p` の順（上から見て時計回り）に 0.25 秒ずつ進む | (0.7, 0.35, 1.0) | (1.0, 0.1, 0.1)・(0.1, 1.0, 0.2)・(0.1, 0.3, 1.0)・(1.0, 0.9, 0.1)（赤・緑・青・黄） |
+| 4 | ゆっくりした明滅 | β = 0°、φ = +70°（俯角 83.9°、ほぼ真下の幕）。止まっている | (0.75, 0.15, 1.0)（紫）。明るさは 0.1〜1.0 の波で、32 本そろって 4 秒ごとに 1 回上がって下がる | (0.45, 0.1, 0.7) | (0.75, 0.15, 1.0)・(1.0, 0.3, 0.8)・(0.5, 0.2, 1.0)・(1.0, 0.5, 0.9)（紫・桃・菫・薄桃） |
+| 5 | 暗転 | β = 0°、φ = +31°（既定の向き）。止まっている | 0（光の筋は見えない） | 0（消灯） | 4 組とも (0.3, 0.1, 0.24)（既定の桃色を暗くした色） |
+
+- `t` は各ユーザーの手元で読むワールドの時刻（`WorldTimeFloat`、秒）。φ はどのプリセットでも −55°〜+80° の中にある
+- 点滅・追いかけの周期（明るさや色が切り替わること全般）: 時間で変わる値はどれもなめらかな波で、急に切り替わる値は無い。いちばん速いのはプリセット 3 の明るさの追いかけで、1 本の光の筋が明るくなって暗くなるのが 2 秒に 1 回（毎秒 0.5 回）。プリセット 4 の明滅は 4 秒に 1 回（毎秒 0.25 回）、プリセット 3 の色相は 8 秒で 1 周、首振りはプリセット 3 が 6 秒・プリセット 2 が 12 秒で 1 周期。どれも 1 秒に 3 回以下。プリセットの切り替えは、操作した時に 1 回だけ変わる。床や視点を動かす演出はしない
+- 明るさの掛け方: 光の筋の `TintColor` は、色 × 明るさ（上の表の波）× `show-brightness` × 0.55。0.55 は加算の光の筋が白く飛ばないように抑える係数。実際のライトは `stage-light-color` の色に `show-brightness` を掛ける（`Intensity` 3 は宣言が管理するので駆動しない）。ペンライトには掛けない（観客の持ち物で、照明の明るさとは別にした）。`show-brightness` は 0〜1 に丸めてから掛ける
+- 色の値は Linear の colorX（`Pack_ColorX` の既定。observe で `profile` が `Linear`）
+- 範囲外の `show-preset`（0〜5 の外）は、プリセット 0 として表示する（`Init.pg` が直す既定値と同じ）。実機では範囲外の値を書いて試していない
+
+番号ごとの代表の色（スクリーンの「照明と連動する模様」、子キー `show-screens` が使う。Linear の RGB）:
+
+| 番号 | 代表の色 | 決め方 |
+|---|---|---|
+| 0 | (1.0, 0.95, 0.85) | 光の筋の色（白に近い暖かい色） |
+| 1 | (1.0, 0.45, 0.08) | 光の筋の色（琥珀） |
+| 2 | (0.1, 0.4, 1.0) | 光の筋の色（青） |
+| 3 | (0.2, 1.0, 0.3) | 光の筋は色相が回り 1 色に決まらないので、ほかの 5 つと重ならない緑にした。模様の色相を回すなら、`Lighting.pg` と同じ式（色相の角 h = t × π/4、R・G・B = Clamp01(0.5 + 0.75 × cos(h − k × 2π/3))、k は 0・1・2）を使える |
+| 4 | (0.75, 0.15, 1.0) | 光の筋の色（紫） |
+| 5 | (0, 0, 0) | 暗転 |
+
+### ProtoFlux
+
+manifest `flux/resoloop.flux.json` のモジュールは 2 つ。どちらも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、モジュールと同じ名前の Slot（`Init`・`Lighting`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
+
+| name | source | 入口 | 処理するユーザー | 値の種類 |
+|---|---|---|---|---|
+| `init` | `Init.pg`（module `Init`） | `OnStart`（`OnlyHost` = true） | ホストだけ。グラフが始まるとき 1 回 | 入力 5 つは `mutable`（同期される設定値の `Value`）。範囲外のときだけ書く。Local・Store は無い |
+| `lighting` | `Lighting.pg`（module `Lighting`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力 2 つは読むだけ。出力 29 個は Drive。Local・Store は無く、同期する値には書かない |
+
+`Init.pg` が直す値（`content/megastage/show.json` の範囲と既定値。範囲内の値は書かない）:
+
+| 設定値 | 範囲から外れたとみなす値 | 書く値 |
+|---|---|---|
+| `show-preset` | 0 未満・5 より大きい | 0 |
+| `show-brightness` | 0〜1 の外。NaN も外とする | 1.0 |
+| `show-screen-source` | 0 未満・3 より大きい | 0 |
+| `show-camera` | 0 未満・4 より大きい | 0 |
+| `show-bpm` | 60〜180 の外。NaN も外とする | 120.0 |
+
+- `show-url`・`show-mute`・`show-crowd-motion` は範囲が無いので対象にしない（`show-url` の null は `show-screens` が扱う）
+- 5 つの確かめは互いに依存しない（前の値を書いたかどうか、書けたかどうかに関係なく、次の値を確かめる）。このため、同梱スキル `resonite-flux` の「Success-dependent flow」の区別に従い、依存する書き込みを `OnWritten` でつなぐ形ではなく、`Sequence` で順に試す形にした（実機のグラフで `_fillMissing` が `Sequence`、その後に `If` と `ValueWrite` が 5 組）。どの書き込みにも、後に続く処理は無い
+- `OnStart` は、deploy でホストがグラフを作る・置き換えるときにも走る。これは意図した境界で、範囲内の値は書かないので、今の値は変わらない
+- `Lighting.pg` は時刻（`WorldTimeFloat`）とプリセットの表から値を計算し、出力の Drive で受け口を駆動する。`LocalUpdate` などの更新の node は使っていない（データフローの Drive だけで、時刻に合わせて値が変わることを observe で確かめた。プリセット 3・4 で、続けて 2 回読んだ光の筋の `TintColor` と、プリセット 3 の `light-yoke-3` の `Value` が違った）。ノードは `flux build` で 787、`Init.pg` は 50
+- `ValueClamp<int>(Preset, 0, 5)` で番号を丸めた最初の版は、実機で `show-preset` = 5 のときにプリセット 4 の値を出した（Flux-SDK 1.9.0、Resonite 2026.11.30.1384）。丸めを外すとプリセット 5 の値になったので、`if Preset < 0 or Preset > 5 then 0 else Preset` で範囲を確かめる形にした。原因は調べていない
+
+`bindings` の書き方:
+
+- key はモジュールの `in`・`out` の名前。`in` は `mode` が `source` で、`target` は設定値の `$member:<key>.Value`。`out` は `mode` が `drive` で、`target` は受け口の `$member:<key>.<member>`（上の「駆動の受け口」の表）
+- 1 つの binding を 1 行に書く。セッションの ID は書かない
+- `dependsOn` は書いていない。`lighting` は `init` の出力を使わず、どちらも設定値を直接読む
+
+後の子（`show-screens`・`show-crowd`）が manifest に自分のモジュールを足すときの決まり:
+
+- `modules` に自分の行（`name`・`source`・`module`・`bindings`）だけを足す。`parent`・`worldState`・`deployState`・ほかのモジュールの行は変えない
+- 設定値は `mode: source` で読む。設定値に書くのは操作したユーザーか、`Init.pg` のようにホストに絞った入口だけにする
+- 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 29 個）と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
+- `dependsOn` は、別のモジュールの出力を使うときだけ書く
+- `deployState` は `../.resoloop/flux-state/world-kisarazu-megastage.json`（最初の `main.json` から名前を変えた）。この manifest のすべてのモジュール（`Init`・`Lighting` と後の子のモジュール）の deploy の記録を 1 つのファイルに持つので、消した `Main` の名前ではなく、world の state と同じ所有キーの名前にした。前の名前で deploy したことは無く、移す記録は無かった。手で書き換えない
+- 反映の手順は、studio worktree の root で次の 3 つ。`deploy-manifest` は、ソースと binding が変わったモジュールだけを置き換え、変わっていないモジュールは `no-op` にする（2 回目の deploy で `init` が `no-op` になった）
+
+```bash
+resoloop flux validate-manifest flux/resoloop.flux.json --json
+resoloop flux check flux/<Module>.pg --project flux --json
+resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
+```
+
+### 反映と撮影（ProtoFlux）
+
+- `flux validate-manifest` は ok（`init` の port 5・binding 5、`lighting` の port 31・binding 31）。`flux check` は 2 つとも診断 0
+- `flux deploy-manifest`（1 回目）: 2 つとも `create`。`parentSlotId` は `KisarazuMegaStage` の Slot。binding 36 個は、すべて宣言の key の member（`show-*`・受け口・材質）に解決された。`ValueClamp<int>` を外した版（上の「ProtoFlux」）を deploy し直したときは、`init` が `no-op`、`lighting` が `update`。`KisarazuMegaStage` の直下のモジュールの Slot は `Init`・`Lighting` の 1 つずつで、置き換えた古い `Lighting` は残っていない
+- deploy の後の inspect: モジュールの子（`moduleSlotIdAfter`）を調べ、入力 7 個の参照先（`GlobalReference` の `Reference`）がそれぞれの設定値の `Value`、出力 29 個の Drive の先（`ValueFieldDrive` の proxy の `Drive`）がそれぞれの受け口の member で、deploy の結果の binding と全部一致した。`Init` の `OnStart` の `OnlyHost` は true の定数につながる
+- 駆動の確かめ（observe・inspect）: プリセット 0 で `light-yoke-0` の `Value` が [0, 1, 0, 0]（β = 180°）、`movinghead-0-Yoke` の回転も同じ値になった（受け口の `ValueMultiDriver<floatQ>` が従う）。プリセット 4 では光の筋の `TintColor` が、プリセット 3 では `TintColor` と `light-yoke-3` の `Value` が observe のたびに変わった（時刻による明滅・色相・首振り）。`show-brightness` を 0.3 にすると、光の筋の `TintColor` と `stage-light-color` が 0.3 倍になり、ペンライトの色は変わらなかった（撮った後に 1 に戻した）
+- 宣言の diff（`studio_worktree.py run` の `--mode diff`）は、deploy の後も、撮影の後も、作成・更新・削除 0（変更なし 1822）。モジュールの Slot と、駆動された受け口・材質の値は diff に出ない
+- 撮影は、台帳の裁定のとおり `show-preset` の `Value` を `resoloop component set` で 0〜5 に書き換えて撮った（パネルの操作の代わり）。撮った後に `show-preset` を 0、`show-brightness` を 1 に戻し、observe で 8 個の設定値が既定値であることを確かめた。画像は `artifacts/show-lighting-preset-<n>-<カメラ>.jpg`（Git の追跡外）
+
+撮影の所見（カメラ `rig-view-stage`・`rig-view-arena-s`・`overhead`）:
+
+| 番号 | `rig-view-stage`（北の辺） | `rig-view-arena-s`（南のアリーナから、ペンライト） | `overhead` |
+|---|---|---|---|
+| 0 | 白く控えめな光の筋が、トラスから外側（観客の側）の下へ伸びる。床は白く照らされる | 光の筋がカメラの側（外）へ向かって伸びる。ペンライトは白 | 32 本が 4 辺から外向きに短く写る |
+| 1 | 琥珀の光の筋が隣どうしで交差し、X の形が並ぶ。床は橙色 | 同じ交差が南の辺に見える。ペンライトは赤・橙・黄 | 4 辺の内側に、交差した X の形が並ぶ |
+| 2 | 青い光の筋が、トラスから内側の上（空）へ伸び、空中で終わる。波のずれで向きが少しずつ違う | 青い光の筋が空へ向かって交差する。ペンライトは青・水色・紫がかった藍 | 内向きに長く写る（カメラの側の上へ伸びるため） |
+| 3 | 光の筋が 1 本ずつ違う色（赤・黄・緑・水色・青・紫・桃）で、明るさと向きも 1 本ずつ違う | 虹色の光の筋が内側の下へ伸びる。ペンライトは赤・緑・青・黄 | 色の並びが辺に沿って回る |
+| 4 | 紫の光の筋が、ほぼ真下へ幕のように並び、床の上で切れる。床は紫 | 紫の光の筋が縦に並ぶ。ペンライトは紫・桃 | 辺の真下に短く写る |
+| 5 | 光の筋もライトも消え、ステージは暗い | 光の筋は見えない。ペンライトだけが暗い桃色で残る | 光の筋は写らない |
+
+- 6 つは、ムービングライトの向き（外向き・交差・上向き・円の動き・真下）、光の筋の色、ペンライトの色が互いに違って写った（画像を見て確かめた）
+- `TintColor` を 0 にした光の筋（プリセット 5）は見えなくなった
+- 光の筋が床より長い向き（プリセット 4）でも、ステージの上と南のアリーナからの撮影では、床の下の部分は写らなかった
+- ムービングライトを近くから撮り直した: 一時的なカメラ 3 つ（`tmp-mh-front`・`tmp-mh-side`・`tmp-mh-below`。`movinghead-3` の手前・横・下から。作業ツリーの `content/main.json` に足して撮り、撮った後に `git restore` で戻した。宣言には残していない）で、プリセット 1 と 0 を撮った（`artifacts/show-lighting-preset-<n>-tmp-mh-<向き>.jpg`）。逆さに吊られ、台座が上でトラスの下の弦の下に付き、光の筋の細い端がレンズに付いて伸びる。プリセット 1 ではレンズが内側の下、プリセット 0 では外側を向く。器具は照明を入れた後もほとんど黒く、ORM の金属の見え方（反射・凹凸・側面の文字）は読み取れない。実際のライトは床を照らす向きで、トラスの高さの器具には当たらず、光の筋は周りを照らさない（加算の材質）ため。器具を見せる照明は持ち越しにした（下の「後の子に持ち越すこと」）
+
 ### 確かめていないこと
 
-- Flux（`Lighting.pg`）からの駆動。受け口が Flux の manifest の `mode: drive` の binding で駆動できること（`flux validate-manifest`・deploy）は、まだ確かめていない。確かめたのは `component set` で値を書いたときに従うことだけ
-- 光の筋の材質の `TintColor` を黒にしたときに、光の筋が見えなくなること（加算なので見えなくなるはず）
-- 2 人以上での見え方。受け口の値が各ユーザーの手元の駆動でだけ変わること（駆動された値が同期されないこと）は、Flux を入れた後に 2 人で確かめる
-- 保存して開き直したときの `managedFields`・`initialFields` の扱い（開き直した後の diff が 0 件か）
-- 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない
-- 駆動を外したときの戻し方: Flux を外したり作り直したりすると、受け口の `Value`、光の筋とペンライトの材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る
+- 2 人以上での見え方。駆動された値が同期されず、各ユーザーの手元の駆動でだけ変わること、途中で入ったユーザーにも同じプリセットが写ることは、`show-sync` で 2 人で確かめる。確かめたのは 1 人（このセッションのホスト）での構造と値だけ
+- 保存して開き直したとき: `Init.pg` が範囲内の保存した値を書かないこと、モジュールが残って駆動が続くこと、開き直した後の宣言の diff が 0 件か（`managedFields`・`initialFields` の扱いを含む）。`show-sync` で確かめる
+- `Init.pg` が範囲外の値を直すこと。deploy の時の `OnStart` では、対象の 5 つの設定値はどれも範囲内で、書き込みが起きない場合だけを通った（書かなかったことは、既定値のままの値からは見分けられない）。範囲外の値を書いて試すことは、台帳の裁定（撮影のための `show-preset`・`show-brightness` の切り替え）の外なので、していない
+- パネルで操作したとき（スライダーのドラッグで `show-brightness` が連続して変わるとき）の見え方。撮影は `component set` で値を書いて行った
+- 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない。`Lighting` のグラフは 787 ノードで、各ユーザーが毎フレーム 29 個の Drive を評価する。この負荷も測っていない
+- 駆動を外したときの戻し方: `Lighting` のモジュールを消したり作り直したりすると、受け口の `Value`、光の筋とペンライトの材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の「駆動の受け口」の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る
+
+### 後の子に持ち越すこと
+
+- **`show-screens`**: 番号ごとの代表の色は上の「プリセット」の表。manifest に自分のモジュールを足す決まりは上の「ProtoFlux」
+- **`show-crowd`**: 同じく manifest の決まり。ペンライトの材質 `penlight-material-<g>` の `TintColor` は `Lighting` が駆動するので、観客の動きでペンライトの色を変えない
+- **`show-sync`**: 上の「確かめていないこと」の 2 人での見え方と、保存して開き直したとき。`Init.pg` が範囲外の値を直すことも、そこで確かめる
+- **器具を見せる照明（`finish` など）**: ムービングライトの器具は、実際のライトが当たらず黒く写る。器具の金属の見え方を見せるなら、トラスの高さの器具を照らす弱いライトを足すか、材質を調整する

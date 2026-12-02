@@ -1,0 +1,239 @@
+module Lighting
+
+// Lighting presets (docs/production.md, "照明の演出（show-lighting）").
+// Reads the shared settings show-preset and show-brightness and drives the
+// receivers of content/megastage/rig.json and the penlight materials of
+// venue.json. Every output is a Drive evaluated locally by each user from
+// the world time; nothing here writes synchronized state.
+//
+// Phase p (0-7) is the position along an edge; the 4 moving heads with the
+// same p (one per edge) share the receivers light-yoke-<p> / light-head-<p>
+// and the beam material of phase p.
+//
+// Angles are in degrees. Yoke: [0, sin(b/2), 0, cos(b/2)], Head:
+// [sin(f/2), 0, 0, cos(f/2)]. The heads hang upside down, so b > 0 turns
+// counterclockwise seen from above and f > 0 lowers the lens. f stays inside
+// -55..+80 in every preset.
+//
+// Time-varying values are smooth waves (no hard switching). The fastest
+// change is the chase of preset 3: each beam rises and falls once every 2 s.
+in Preset: int
+in Brightness: float
+
+out Yoke0: floatQ
+out Yoke1: floatQ
+out Yoke2: floatQ
+out Yoke3: floatQ
+out Yoke4: floatQ
+out Yoke5: floatQ
+out Yoke6: floatQ
+out Yoke7: floatQ
+out Head0: floatQ
+out Head1: floatQ
+out Head2: floatQ
+out Head3: floatQ
+out Head4: floatQ
+out Head5: floatQ
+out Head6: floatQ
+out Head7: floatQ
+out Beam0: colorX
+out Beam1: colorX
+out Beam2: colorX
+out Beam3: colorX
+out Beam4: colorX
+out Beam5: colorX
+out Beam6: colorX
+out Beam7: colorX
+out StageLightColor: colorX
+out Penlight0: colorX
+out Penlight1: colorX
+out Penlight2: colorX
+out Penlight3: colorX
+
+where {
+    // An out-of-range preset shows preset 0 (the default that Init writes).
+    // ValueClamp<int>(Preset, 0, 5) was tried first: on the live world it
+    // made preset 5 show preset 4, so the range is checked explicitly.
+    _k = if Preset < 0 or Preset > 5 then 0 else Preset;
+    _t = WorldTimeFloat;
+
+    // Per-preset values, listed for presets 0..5:
+    // 0 house lights, 1 warm, 2 cool, 3 rainbow chase, 4 slow pulse, 5 blackout.
+
+    // Movement. b = BetaCentre + BetaFan * (+1 even p, -1 odd p) + BetaSway * sin(m)
+    //           f = PhiCentre + PhiSway * cos(m),  m = MoveSpeed * t + p * pi/4
+    _betaCentre = ValueMultiplex<float>(Index=_k, Inputs=[180.0, 0.0, 0.0, 0.0, 0.0, 0.0]).Output;
+    _betaFan = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 25.0, 0.0, 0.0, 0.0, 0.0]).Output;
+    _betaSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 20.0, 30.0, 0.0, 0.0]).Output;
+    _phiCentre = ValueMultiplex<float>(Index=_k, Inputs=[40.0, 31.0, -30.0, 45.0, 70.0, 31.0]).Output;
+    _phiSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 15.0, 0.0, 0.0]).Output;
+    // rad/s: preset 2 one cycle per 12 s, preset 3 one cycle per 6 s.
+    _moveSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.5235988, 1.0471976, 0.0, 0.0]).Output;
+
+    // Beam level. level = LevelBase + LevelWave * (0.5 + 0.5 * cos(LevelSpeed * t - p * LevelStep))
+    _levelBase = ValueMultiplex<float>(Index=_k, Inputs=[0.3, 1.0, 1.0, 0.15, 0.1, 0.0]).Output;
+    _levelWave = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.85, 0.9, 0.0]).Output;
+    // rad/s: preset 3 one cycle per 2 s (chase), preset 4 one cycle per 4 s (pulse).
+    _levelSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 3.1415927, 1.5707963, 0.0]).Output;
+    // Preset 3 shifts the wave by pi/4 per phase, so the peak runs clockwise along each edge.
+    _levelStep = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.7853982, 0.0, 0.0]).Output;
+
+    // Beam colour. colour = Base + Rainbow * rainbow(hue), hue = t * pi/4 + p * pi/4 (8 s per turn).
+    _beamR = ValueMultiplex<float>(Index=_k, Inputs=[1.0, 1.0, 0.1, 0.0, 0.75, 0.0]).Output;
+    _beamG = ValueMultiplex<float>(Index=_k, Inputs=[0.95, 0.45, 0.4, 0.0, 0.15, 0.0]).Output;
+    _beamB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.08, 1.0, 0.0, 1.0, 0.0]).Output;
+    _rainbow = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 1.0, 0.0, 0.0]).Output;
+
+    // show-brightness scales the beams and the stage lights (not the penlights).
+    _brightness = Clamp01_Float(Brightness);
+    _beamGain = _brightness * 0.55;
+    _hueTime = _t * 0.7853982;
+
+    // Stage lights (6 spot lights, one colour), scaled by show-brightness.
+    _stageR = ValueMultiplex<float>(Index=_k, Inputs=[1.0, 1.0, 0.2, 0.7, 0.45, 0.0]).Output;
+    _stageG = ValueMultiplex<float>(Index=_k, Inputs=[0.95, 0.55, 0.45, 0.35, 0.1, 0.0]).Output;
+    _stageB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.2, 1.0, 1.0, 0.7, 0.0]).Output;
+    StageLightColor = Pack_ColorX(R=_stageR * _brightness, G=_stageG * _brightness, B=_stageB * _brightness, A=1.0);
+
+    // Penlights (4 groups). Not scaled by show-brightness; blackout keeps them dim.
+    Penlight0 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.05, A=1.0),
+        Pack_ColorX(R=0.1, G=0.4, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.1, B=0.1, A=1.0),
+        Pack_ColorX(R=0.75, G=0.15, B=1.0, A=1.0),
+        Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
+    Penlight1 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.75, B=0.05, A=1.0),
+        Pack_ColorX(R=0.1, G=0.9, B=1.0, A=1.0),
+        Pack_ColorX(R=0.1, G=1.0, B=0.2, A=1.0),
+        Pack_ColorX(R=1.0, G=0.3, B=0.8, A=1.0),
+        Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
+    Penlight2 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.1, B=0.05, A=1.0),
+        Pack_ColorX(R=0.4, G=0.2, B=1.0, A=1.0),
+        Pack_ColorX(R=0.1, G=0.3, B=1.0, A=1.0),
+        Pack_ColorX(R=0.5, G=0.2, B=1.0, A=1.0),
+        Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
+    Penlight3 = ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.55, B=0.25, A=1.0),
+        Pack_ColorX(R=0.6, G=0.85, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.9, B=0.1, A=1.0),
+        Pack_ColorX(R=1.0, G=0.5, B=0.9, A=1.0),
+        Pack_ColorX(R=0.3, G=0.1, B=0.24, A=1.0)]).Output;
+
+    // Phase 0 (even)
+    _m0 = _moveSpeed * _t;
+    _b0 = _betaCentre + _betaFan + _betaSway * Sin_Float(_m0);
+    _f0 = _phiCentre + _phiSway * Cos_Float(_m0);
+    Yoke0 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b0 * 0.008726646), Z=0.0, W=Cos_Float(_b0 * 0.008726646));
+    Head0 = Pack_FloatQ(X=Sin_Float(_f0 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f0 * 0.008726646));
+    _l0 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t))) * _beamGain;
+    _h0 = _hueTime;
+    Beam0 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h0))) * _l0,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h0 - 2.0943951))) * _l0,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h0 - 4.1887902))) * _l0,
+        A=1.0);
+
+    // Phase 1 (odd)
+    _m1 = _moveSpeed * _t + 0.7853982;
+    _b1 = _betaCentre - _betaFan + _betaSway * Sin_Float(_m1);
+    _f1 = _phiCentre + _phiSway * Cos_Float(_m1);
+    Yoke1 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b1 * 0.008726646), Z=0.0, W=Cos_Float(_b1 * 0.008726646));
+    Head1 = Pack_FloatQ(X=Sin_Float(_f1 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f1 * 0.008726646));
+    _l1 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep))) * _beamGain;
+    _h1 = _hueTime + 0.7853982;
+    Beam1 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h1))) * _l1,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h1 - 2.0943951))) * _l1,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h1 - 4.1887902))) * _l1,
+        A=1.0);
+
+    // Phase 2 (even)
+    _m2 = _moveSpeed * _t + 1.5707963;
+    _b2 = _betaCentre + _betaFan + _betaSway * Sin_Float(_m2);
+    _f2 = _phiCentre + _phiSway * Cos_Float(_m2);
+    Yoke2 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b2 * 0.008726646), Z=0.0, W=Cos_Float(_b2 * 0.008726646));
+    Head2 = Pack_FloatQ(X=Sin_Float(_f2 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f2 * 0.008726646));
+    _l2 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 2.0))) * _beamGain;
+    _h2 = _hueTime + 1.5707963;
+    Beam2 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h2))) * _l2,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h2 - 2.0943951))) * _l2,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h2 - 4.1887902))) * _l2,
+        A=1.0);
+
+    // Phase 3 (odd)
+    _m3 = _moveSpeed * _t + 2.3561945;
+    _b3 = _betaCentre - _betaFan + _betaSway * Sin_Float(_m3);
+    _f3 = _phiCentre + _phiSway * Cos_Float(_m3);
+    Yoke3 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b3 * 0.008726646), Z=0.0, W=Cos_Float(_b3 * 0.008726646));
+    Head3 = Pack_FloatQ(X=Sin_Float(_f3 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f3 * 0.008726646));
+    _l3 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 3.0))) * _beamGain;
+    _h3 = _hueTime + 2.3561945;
+    Beam3 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h3))) * _l3,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h3 - 2.0943951))) * _l3,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h3 - 4.1887902))) * _l3,
+        A=1.0);
+
+    // Phase 4 (even)
+    _m4 = _moveSpeed * _t + 3.1415927;
+    _b4 = _betaCentre + _betaFan + _betaSway * Sin_Float(_m4);
+    _f4 = _phiCentre + _phiSway * Cos_Float(_m4);
+    Yoke4 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b4 * 0.008726646), Z=0.0, W=Cos_Float(_b4 * 0.008726646));
+    Head4 = Pack_FloatQ(X=Sin_Float(_f4 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f4 * 0.008726646));
+    _l4 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 4.0))) * _beamGain;
+    _h4 = _hueTime + 3.1415927;
+    Beam4 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h4))) * _l4,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h4 - 2.0943951))) * _l4,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h4 - 4.1887902))) * _l4,
+        A=1.0);
+
+    // Phase 5 (odd)
+    _m5 = _moveSpeed * _t + 3.9269908;
+    _b5 = _betaCentre - _betaFan + _betaSway * Sin_Float(_m5);
+    _f5 = _phiCentre + _phiSway * Cos_Float(_m5);
+    Yoke5 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b5 * 0.008726646), Z=0.0, W=Cos_Float(_b5 * 0.008726646));
+    Head5 = Pack_FloatQ(X=Sin_Float(_f5 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f5 * 0.008726646));
+    _l5 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 5.0))) * _beamGain;
+    _h5 = _hueTime + 3.9269908;
+    Beam5 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h5))) * _l5,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h5 - 2.0943951))) * _l5,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h5 - 4.1887902))) * _l5,
+        A=1.0);
+
+    // Phase 6 (even)
+    _m6 = _moveSpeed * _t + 4.712389;
+    _b6 = _betaCentre + _betaFan + _betaSway * Sin_Float(_m6);
+    _f6 = _phiCentre + _phiSway * Cos_Float(_m6);
+    Yoke6 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b6 * 0.008726646), Z=0.0, W=Cos_Float(_b6 * 0.008726646));
+    Head6 = Pack_FloatQ(X=Sin_Float(_f6 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f6 * 0.008726646));
+    _l6 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 6.0))) * _beamGain;
+    _h6 = _hueTime + 4.712389;
+    Beam6 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h6))) * _l6,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h6 - 2.0943951))) * _l6,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h6 - 4.1887902))) * _l6,
+        A=1.0);
+
+    // Phase 7 (odd)
+    _m7 = _moveSpeed * _t + 5.497787;
+    _b7 = _betaCentre - _betaFan + _betaSway * Sin_Float(_m7);
+    _f7 = _phiCentre + _phiSway * Cos_Float(_m7);
+    Yoke7 = Pack_FloatQ(X=0.0, Y=Sin_Float(_b7 * 0.008726646), Z=0.0, W=Cos_Float(_b7 * 0.008726646));
+    Head7 = Pack_FloatQ(X=Sin_Float(_f7 * 0.008726646), Y=0.0, Z=0.0, W=Cos_Float(_f7 * 0.008726646));
+    _l7 = (_levelBase + _levelWave * (0.5 + 0.5 * Cos_Float(_levelSpeed * _t - _levelStep * 7.0))) * _beamGain;
+    _h7 = _hueTime + 5.497787;
+    Beam7 = Pack_ColorX(
+        R=(_beamR + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h7))) * _l7,
+        G=(_beamG + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h7 - 2.0943951))) * _l7,
+        B=(_beamB + _rainbow * Clamp01_Float(0.5 + 0.75 * Cos_Float(_h7 - 4.1887902))) * _l7,
+        A=1.0);
+}
