@@ -1,4 +1,4 @@
-# resonite-acceptance-world
+# reso-world-kisarazu-megastage
 
 Resonite の `world` 制作用リポジトリ。いまは「木更津メガステージ」（ライブ会場のワールド）を作っている。宣言の入口は `content/main.json`（ステージと会場は `content/megastage/` に分けている）、ProtoFlux のソースと manifest は `flux/` にある。
 
