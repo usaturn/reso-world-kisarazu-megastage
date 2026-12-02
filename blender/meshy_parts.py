@@ -25,7 +25,11 @@ mesh objects with identity rotation (the generated pose is rotation 0):
 
 With --texture-size N every image is scaled to N x N and packed again. The script also searches
 the tilt range in 1 degree steps for which the head does not intersect the yoke or the base
-(faces within 3 mm of a cut are left out of the test). A JSON summary goes to stdout.
+(faces within 3 mm of a cut are left out of the test). A JSON summary goes to stdout. Besides
+the cuts, pivots and lens direction it gives the lens centre in Head's local coordinates (the
+middle of the front rim's extent in the rim plane), the head's lowest point over the free tilt
+range, and for each part the largest horizontal distance from the pan axis (for Head, over the
+free tilt range).
 
 The script stops with an exception, before it writes the .blend, when the input or the result
 does not fit these assumptions:
@@ -41,8 +45,9 @@ does not fit these assumptions:
   largest group is Head;
 - each cap closes its cut (no open edge left on the cut plane);
 - the head does not intersect the yoke or the base at rotation 0 and tilts at least 45 degrees
-  each way before it does (the pan needs no test: Base lies below the pan cut and Yoke and Head
-  above it, and panning keeps heights);
+  each way before it does, and at every angle of that free tilt range the head stays above the
+  pan cut (the pan needs no test: Base lies below the pan cut, Yoke above it, Head above it at
+  every free tilt, and panning keeps heights);
 - the head's long axis is within 45 degrees of the front (-y).
 
 After saving, the script opens the file again and stops if the hierarchy, the packing or the
@@ -428,20 +433,57 @@ def collision_checks(
         tree = rotated_tree(hv, hp, m)
         return len(tree.overlap(yoke_tree)) + len(tree.overlap(base_tree))
 
+    head_co = np.array([v[:] for v in hv])
+    pivot = np.array(tilt_axis[:])
+
+    def head_at(deg: float) -> np.ndarray:
+        """All head vertices tilted by deg about the tilt axis (the rotation head_hits uses)."""
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        d = head_co - pivot
+        out = head_co.copy()
+        out[:, 1] = pivot[1] + d[:, 1] * c - d[:, 2] * s
+        out[:, 2] = pivot[2] + d[:, 1] * s + d[:, 2] * c
+        return out
+
+    def reach(co: np.ndarray) -> float:
+        """Largest horizontal distance from the pan axis (it passes through the origin)."""
+        return float(np.hypot(co[:, 0], co[:, 1]).max())
+
     rest = head_hits(0.0)
     if rest:
         raise RuntimeError(f"the head intersects the yoke or the base at rotation 0 ({rest} triangle pairs)")
+    lowest = (float(head_co[:, 2].min()), 0)
+    head_reach = (reach(head_co), 0)
     limits = {}
     for sign, label in ((1, "positive_blender_deg"), (-1, "negative_blender_deg")):
         deg = 0
         while deg < 180 and head_hits(sign * (deg + TILT_STEP_DEG)) == 0:
             deg += TILT_STEP_DEG
+            tilted = head_at(sign * deg)
+            low = float(tilted[:, 2].min())
+            if low <= pan_z:
+                raise RuntimeError(
+                    f"the head reaches below the pan cut ({low:.4f} m <= {pan_z} m) when tilted {sign * deg} degrees (Blender) "
+                    "without hitting anything, so panning could make it hit the base"
+                )
+            lowest = min(lowest, (low, sign * deg))
+            head_reach = max(head_reach, (reach(tilted), sign * deg))
         limits[label] = sign * deg
     # Blender +deg about X is Resonite -deg about X (the axis mapping is a mirror).
     limits["resonite_head_x_deg"] = [-limits["positive_blender_deg"], -limits["negative_blender_deg"]]
     if min(limits["positive_blender_deg"], -limits["negative_blender_deg"]) < MIN_TILT_DEG:
         raise RuntimeError(f"the head tilts less than {MIN_TILT_DEG} degrees before it hits the yoke or the base: {limits}")
-    return {"head_hits_at_rest": rest, "tilt_free_range": limits}
+    return {
+        "head_hits_at_rest": rest,
+        "tilt_free_range": limits,
+        "head_lowest_in_free_range": {"z_m": round(lowest[0], 5), "blender_deg": lowest[1], "resonite_deg": -lowest[1]},
+        "pan_reach_radius_m": {
+            "Base": round(reach(np.array([v[:] for v in bv])), 5),
+            "Yoke": round(reach(np.array([v[:] for v in yv])), 5),
+            "Head": round(head_reach[0], 5),
+            "Head_at_resonite_deg": -head_reach[1],
+        },
+    }
 
 
 def main() -> None:
@@ -566,11 +608,17 @@ def main() -> None:
     front = centred[proj > proj.max() - 0.015]
     if len(front) < 3:
         raise RuntimeError(f"only {len(front)} head vertices lie at the front rim")
-    lens_normal = np.linalg.svd(front - front.mean(0), full_matrices=False)[2][2]
+    rim_axes = np.linalg.svd(front - front.mean(0), full_matrices=False)[2]
+    lens_normal = rim_axes[2]
     if lens_normal @ axis < 0.0:
         lens_normal = -lens_normal
+    # Lens centre: the middle of the front rim's extent in the rim plane, then relative to Head's origin.
+    in_plane = (front - front.mean(0)) @ rim_axes[:2].T
+    lens_centre = head_co.mean(0) + front.mean(0) + rim_axes[:2].T @ ((in_plane.min(0) + in_plane.max(0)) / 2.0)
+    lens_centre_local = lens_centre - np.array(pivots_world[2][:])
 
     collisions = collision_checks(parts[0], parts[1], parts[2], z_p, x_t, shift.x, pivots_world[2])
+    pan_reach = collisions.pop("pan_reach_radius_m")
 
     textures = scale_images(args.texture_size) if args.texture_size else [{"name": i.name, "size": list(i.size)} for i in bpy.data.images]
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
@@ -604,6 +652,9 @@ def main() -> None:
         "local_positions_resonite_m": {o.name: to_resonite(o.location) for o in bpy.data.objects},
         "lens_direction_blender": {"head_long_axis": rounded(axis), "front_rim_normal": rounded(lens_normal)},
         "lens_direction_resonite": {"head_long_axis": to_resonite(axis), "front_rim_normal": to_resonite(lens_normal)},
+        "lens_centre_in_head_blender_m": rounded(lens_centre_local),
+        "lens_centre_in_head_resonite_m": to_resonite(lens_centre_local),
+        "pan_reach_radius_m": pan_reach,
         "components": components,
         "parts": part_info,
         "collisions": collisions,
