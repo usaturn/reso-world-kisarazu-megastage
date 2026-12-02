@@ -2,7 +2,7 @@
 
 Usage:
     uv run --no-project python scripts/bundle_fragment.py <bundle_dir> --prefix <p> [--prototype]
-        [--material NAME=KEY ...] [--relative-report]
+        [--material NAME=KEY ...] [--relative-report] [--name-key REGEX]
 
 Writes <bundle_dir>/fragment.json. The ownership, schemaVersion and root slot
 are dropped; every Slot, Component and asset key gets the prefix "<p>-".
@@ -26,6 +26,15 @@ paths relative to the repository root (the parent of the directory that holds
 main.json), keeping the one-line JSON form. An absolute path outside the root
 makes the script exit non-zero without writing fragment.json or report.json.
 Without this option report.json is neither read nor written.
+
+--name-key REGEX (at most one) keeps frozen Slot keys. Every Slot whose name
+fully matches REGEX (re.fullmatch, nested Slots included) gets its name as its
+key, without "<p>-" or "${key}-", and the "$slot:" and "$slot-member:"
+references to it follow. Component and asset keys are unchanged. The script
+exits non-zero and writes nothing when REGEX is invalid, matches no Slot,
+matches two Slots with the same name, or a matched name equals another key of
+the fragment. With --prototype such a Slot has no "${key}-" part, so the
+prototype can be placed only once.
 """
 
 from __future__ import annotations
@@ -91,7 +100,18 @@ def find_content_root(bundle_dir: Path) -> Path:
     raise SystemExit("no main.json found above the bundle directory")
 
 
-def build(doc: dict[str, Any], prefix: str, prototype: bool, source_dir: str) -> dict[str, Any]:
+def collect_slots(node: dict[str, Any], out: list[tuple[str, str]]) -> None:
+    """Collect (key, name) of every Slot in the tree."""
+    slot = node.get("slot", {})
+    if slot.get("key"):
+        out.append((slot["key"], slot.get("name", "")))
+    for child in node.get("children", []):
+        collect_slots(child, out)
+
+
+def build(
+    doc: dict[str, Any], prefix: str, prototype: bool, source_dir: str, name_key: re.Pattern[str] | None = None
+) -> dict[str, Any]:
     children: list[dict[str, Any]] = doc.get("children", [])
     root_components = doc.get("components", [])
     asset_keys = set(doc.get("assets", {}))
@@ -116,6 +136,26 @@ def build(doc: dict[str, Any], prefix: str, prototype: bool, source_dir: str) ->
     key_map = {k: f"{prefix}-{k}" for k in shared_keys}
     key_map.update({k: f"${{key}}-{k}" for k in inst_keys})
     asset_map = {k: f"{prefix}-{k}" for k in asset_keys}
+
+    if name_key is not None:
+        slots: list[tuple[str, str]] = []
+        for c in children:
+            collect_slots(c, slots)
+        matched = [(k, n) for k, n in slots if name_key.fullmatch(n)]
+        if not matched:
+            raise SystemExit(f"--name-key {name_key.pattern!r} matches no Slot name")
+        names = [n for _, n in matched]
+        duplicated = sorted({n for n in names if names.count(n) > 1})
+        if duplicated:
+            raise SystemExit(f"--name-key {name_key.pattern!r} matches several Slots with the same name: {duplicated}")
+        matched_keys = {k for k, _ in matched}
+        others = {v for k, v in key_map.items() if k not in matched_keys}
+        others |= {f"{prefix}-root", f"{prefix}-providers", prefix, "${key}", "${key}-root"}
+        clash_names = sorted(set(names) & others)
+        if clash_names:
+            raise SystemExit(f"--name-key names collide with other keys: {clash_names}")
+        for k, n in matched:
+            key_map[k] = n
 
     assets = {
         f"{prefix}-{k}": {**v, "source": f"{source_dir}/{v['source']}"} for k, v in doc.get("assets", {}).items()
@@ -278,6 +318,7 @@ def main() -> int:
     parser.add_argument("--prototype", action="store_true")
     parser.add_argument("--material", action="append", default=[], metavar="NAME=KEY")
     parser.add_argument("--relative-report", action="store_true")
+    parser.add_argument("--name-key", action="append", metavar="REGEX")
     args = parser.parse_args()
 
     source = args.bundle_dir / "model.apply.json"
@@ -289,10 +330,18 @@ def main() -> int:
         if not sep or not name or not key:
             raise SystemExit(f"--material expects NAME=KEY, got {spec!r}")
         doc = swap_material(doc, name, key)
+    name_key = None
+    if args.name_key is not None:
+        if len(args.name_key) > 1:
+            raise SystemExit("--name-key may be given only once; join the patterns with |")
+        try:
+            name_key = re.compile(args.name_key[0])
+        except re.error as e:
+            raise SystemExit(f"--name-key is not a valid regular expression: {e}") from e
     report_text = None
     if args.relative_report:
         report_text = relativize_report(args.bundle_dir / "report.json", content_root.parent)
-    fragment = build(doc, args.prefix, args.prototype, source_dir)
+    fragment = build(doc, args.prefix, args.prototype, source_dir, name_key)
     target = args.bundle_dir / "fragment.json"
     target.write_text(json.dumps(fragment, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if report_text is not None:

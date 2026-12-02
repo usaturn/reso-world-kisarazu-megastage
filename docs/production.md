@@ -66,6 +66,8 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 
 観客と会場の外の見た目（画風・服装・色）を決めるため、北のアリーナ 1 区画の観客のカード、西 → 北 → 東の半周のパノラマ 2 層、夜空の skybox を低い解像度で置いた。全周と高い解像度は後の本制作で作る。
 
+観客のカードの試作（`crowd-proto-v1`・`crowd-mat`・南・東・西の灰色の箱）と下段スタンドの仮の箱は、本制作の版に置き換えて消した（[近景の観客と下段スタンド](#近景の観客と下段スタンド)）。この節の観客の記述は試作の記録として残す。
+
 - 観客のカード: bundle `content/megastage/bundles/crowd-proto-v1/`（`blender/crowd_cards.py` が作る）。カードの中心を x ±69 m・z 42.5〜69.5 m に収めて、2.0 m 四方（0.92〜1.08 倍）のカード 2,422 枚を千鳥に並べ、すべて会場の中心を向ける。傾いたカードの端と倍率のため、mesh の範囲は x ±69.7 m・z 41.6〜70.24 m、上端は最大 2.16 m。アトラスは 4 × 2 のセル（1 セル = 1 枚のカード、1 m = 256 px）。`venue.json` の `arena-crowd` が prototype `crowd-proto` を `$prototype` で置く。北の灰色の箱（`arena-ring-n`）は外し、仮の箱は南・東・西の 3 つ（`arena-ring-s`・`-e`・`-w`）にした
 - パノラマ: bundle `content/megastage/bundles/panorama-proto-v1/`（`blender/panorama.py` が作る）。内向きの円筒 2 つで、上段スタンドと屋根の縁の層（r 114.5 m、高さ 0〜44.96 m）と外景の層（r 600 m、高さ 0〜471.24 m）。画像の左端 = 真西、中央 = 真北、右端 = 真東。スタンドの層は高さ 34 m より下を不透明にして、後ろの仮の灰色の箱（上段スタンド・屋根の縁・目印）を隠す。外景の層は屋根の縁より上（ステージの中心からは高さ約 165〜200 m より上）だけが見える
 - 夜空: `night-sky-proto.png`（正距円筒図法 2048 × 1024）を `Projection360Material`（`Projection` = `View`）に貼り、`Skybox` の Component を `panorama` の下の Slot `sky-proto` に置いた。**有効にはしていない**（下の「skybox」）
@@ -89,6 +91,8 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 ### 材質
 
 書き出しの bundle の材質は定数色の仮のもの（`CrowdCardsProto`・`PanoStandProto`・`PanoCityProto`）。断片に変えるときに、宣言の側で定義した材質に差し替える。
+
+試作のときのコマンド（`crowd-proto-v1` は消したので、1 行目は今は動かない。今の観客のコマンドは[断片への変換](#断片への変換)）:
 
 ```bash
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/crowd-proto-v1 --prefix crowd-proto --prototype --material CrowdCardsProto=crowd-proto-unlit --relative-report
@@ -147,3 +151,76 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | `pano-city-proto` | 4096 × 1024、約 21.3 MiB |
 | `night-sky-proto` | 2048 × 1024、約 10.7 MiB（RGBA8 として、ミップ込み） |
 | テクスチャの合計 | 約 53 MiB |
+
+## 近景の観客と下段スタンド
+
+ステージのどこから見ても近くの観客が奥行きのある群衆に見えるよう、アリーナと下段スタンドの全周に観客のカードとペンライトを置き、下段スタンドを段々の客席にした。担当の分け方は試作と同じ（[画像とメッシュの担当](#画像とメッシュの担当)）。
+
+- 観客とペンライト: bundle `content/megastage/bundles/arena-crowd-v1/`（`blender/crowd_cards.py` が作る。乱数の種 20261203）
+  - カードは 20,270 枚（アリーナ 4,771、下段スタンド 15,499）。2.0 m 四方を 0.92〜1.08 倍にし、会場の中心に向けてから ±6° 揺らし、半数を左右反転する
+  - アリーナの行はバリケードの正方形に沿い（最前列は中心から約 43 m）、外側の縁は円 r 69 m。下段スタンドは各段に 1 列
+  - カードの下の辺は立つ面より 0.08 m 下に沈める。アトラスの足の線はセルの行 490 で、その下の透明な余白（約 0.08 m）を床の下に入れるため、静止時の足の裏は立つ面の高さに来る
+  - ペンライトは 13,346 個。`crowd-atlas.json` に記録した上げた手の位置（27 セルに 28 か所）に、確率 0.75 で 0.12 m × 0.48 m（カードの倍率をかける）の板を、カードの 0.04 m 手前に置く。手の角度に合わせて傾ける
+- 下段スタンド: bundle `content/megastage/bundles/lower-tiers-v1/`（`blender/tiers.py` が作る）
+  - 会場の中心を中心とする円形。前の壁は r 70 m・高さ 2.4 m、段は 48（奥行き 0.9 m・高さ 0.4 m、最上段の床 21.2 m）、背の壁は r 113.2 m・高さ 22.4 m
+  - 通路は 22.5° ごとに 16 本（幅 1.4 m）。通路の中心線から 1.8 m 以内にはカードを置かない
+  - 上段スタンドのパノラマの円筒（r 114.5 m）と同心なので、段の上端とパノラマの継ぎ目の高さがどの方位でも同じになる
+  - 衝突判定は付けない。材質は `venue-palette` の `tier-mat`（`PBS_Metallic`、色を `[0.05, 0.06, 0.09, 1]` に暗くした）
+- 画像: `content/megastage/images/crowd/`（作り方は同じ場所の `README.md`）
+  - `crowd-atlas.png`: 4096 × 2048、横 8 × 縦 4 のセル（1 セル = 512 px = 2.0 m）。上の 2 段が案 A、下の 2 段が案 B。試作の 8 セルを残し、新しい 24 セルを足した
+  - `crowd-atlas.json`: セルごとの案・人数・足の行・上げた手の位置（セルの中の画素）と角度
+  - `penlight-sprite.png`: 128 × 512、白で RGB = アルファ。下端の中央が手の位置
+
+### 後の子が使う名前
+
+照明（子キー `show-lighting`）と観客の動き（子キー `show-crowd`）が使う。名前の形は変えない。
+
+| もの | key | 内容 |
+|---|---|---|
+| 観客の Slot | `crowd-<sector>-<g>` | `sector` は `n`・`e`・`s`・`w`、`g` は 0〜3。16 個。Slot `crowd-cards` の下にある |
+| ペンライトの Slot | `penlight-<sector>-<g>` | 同じ区画と組の `crowd-<sector>-<g>` の子。観客の Slot を動かすと一緒に動く |
+| ペンライトの材質 | `penlight-material-<g>` | `FrooxEngine.UnlitMaterial`（`BlendMode` = `Additive`、`Sidedness` = `Double`、`ZWrite` = `Off`、`TintColor` = `[1.0, 0.35, 0.8, 1]`）。4 つの区画で共有する。1 つずつ Slot `penlight-material-<g>-slot` に置いた |
+| 観客のカードの材質 | `crowd-unlit` | `FrooxEngine.UnlitMaterial`（`Cutout`、`AlphaCutoff` 0.5、`Double`）。全区画で 1 つ |
+| 組の数 | 4 | 区画ごとに 4 つ |
+
+- 方位は上から見て時計回りに測り、北（+Z）を 0°、東（+X）を 90° とする。区画 `n` は −45°〜45°、`e` は 45°〜135°、`s` は 135°〜225°、`w` は 225°〜315°
+- 組 `g` は、区画の始まりから 22.5° ずつ時計回りに 0〜3 と数える（`n-0` は −45°〜−22.5°）。組の境目は下段スタンドの通路の位置に合わせた。組の番号の順に光らせると、区画の中を時計回りに波が進む
+- 1 つの `crowd-<sector>-<g>` に、その方位の範囲のアリーナと下段スタンドのカードをまとめた
+- Slot の原点はすべて会場の中心（0, 0, 0）で、回転は無い。回すと会場の中心のまわりに回る
+- 上下に揺らすときは、静止時の位置から下向き（0〜−0.06 m）にだけ動かす。静止時の足の裏はすでに立つ面の高さにあるので、上げるとその分だけ足が浮いて見える。下げた足は、不透明のアリーナの床と段の床・蹴上げに隠れる。0.06 m より深く下げると、足首から上が床に沈んで見える
+- prototype `crowd` は 1 回しか置けない。名前をそのまま key にした Slot には prototype の `${key}-` が付かないので、2 回置くと key がぶつかる
+
+### 断片への変換
+
+```bash
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/arena-crowd-v1 --prefix crowd --prototype --material CrowdCards=crowd-unlit --material Penlight0=penlight-material-0 --material Penlight1=penlight-material-1 --material Penlight2=penlight-material-2 --material Penlight3=penlight-material-3 --name-key 'crowd-[nesw]-[0-3]|penlight-[nesw]-[0-3]' --relative-report
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/lower-tiers-v1 --prefix tiers --prototype --material TierSeat=tier-mat --relative-report
+```
+
+- `--name-key REGEX`: 名前（Blender の object 名）が REGEX に完全に一致する Slot の key を、その名前にする。書き出しの key は `object_<名前>_<8 桁の 16 進数>` で、書き出し直すと変わることがあるため、後の子が使う key は名前から作る。その Slot への `$slot:`・`$slot-member:` の参照も向け直す。Component と asset の key は変えない
+- 一致する Slot が無い、一致した名前が重なる、ほかの key とぶつかる、正規表現が不正のときは、何も書かずに終了コード 1。`--name-key` を付けないときの出力は今までと同じ
+- `venue.json` の `arena-crowd` が prototype `crowd` を `crowd-cards` として、`lower-tiers` が prototype `tiers` を `tier-steps` として 1 回ずつ置く
+
+### 反映と撮影
+
+- 反映前の diff は、作成 167（asset 38・Component 83・Slot 46）、更新 1（`tier-mat` の `AlbedoColor`）、削除 10（試作のカード・灰色の箱・材質・下段スタンドの仮の箱の Slot。中の Slot 34 と Component 53 を含む）。apply（`--prune --yes`）の後の diff は 0 件
+- `--prune` は、state にある asset の記録を消さない。試作の `crowd-atlas-proto` と `crowd-proto-mesh_CrowdProtoN_6a6294ac` の記録が state に残る。これを参照していた Component は Slot ごと消え、apply の後の diff は 0 件
+- 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/layers-near-<名前>.jpg`（10 個のカメラ）。ステージの外は、追跡外の撮影用の文書（`artifacts/` の下、カメラだけを書いたもの）で、アリーナの中（`[0, 1.7, 56]` から内向きと外向き）と北東の上空（`[75, 45, 75]`）から撮った
+- `corner-*`・`edge-*` からは、近くの観客の大きさの違う人が前後に重なって見え、平らな看板には見えない。カードの四角い縁・すき間・足元の浮きは見えない。ペンライトはピンクの柔らかい棒に見え、四角い縁は見えない
+- `center` からは、アリーナの観客が今もステージの縁の柵（`stage.json` の `fence-n`）に隠れて見えない（[撮影と所見](#撮影と所見)の試作のときと同じ）。下段スタンドの観客は柵の上に見え、通路は黒い縦の筋に見える。段の上端とパノラマの継ぎ目はほとんど目立たない。最上段の観客の頭は背の壁の上端より約 0.9 m 上に出るが、パノラマの層に重なって見える
+- 東・南・西の段の上には、上段スタンドの灰色の仮の箱と r 600 m の目印が見える。パノラマの層が北の半周の試作だけのためで、全周は子キー `layers-far` で作る
+- ステージの外（飛行で出たとき）: 会場の欠けや崩れは無い。数 m まで近づくと、アトラスの画素の粗さと切り抜きの縁のぎざぎざが見える。観客の中からステージの方を見るとカードの裏が見え、両面表示のため正面の絵が左右反転して見える。ペンライトはカードの手前（会場の中心の側）にあるので、裏から見ると反転した手と位置がずれる。上空からは、カードが放射状の細い筋に見える
+
+### 資源
+
+| 項目 | 値 |
+|---|---|
+| 観客とペンライト（`arena-crowd-v1`） | 三角形 67,232（カード 40,540・ペンライト 26,692）、頂点 134,464、mesh 32、draw sections 32、材質 5（`crowd-unlit`・`penlight-material-0`〜`3`） |
+| 下段スタンド（`lower-tiers-v1`） | 三角形 37,632、頂点 66,192、mesh 4、材質 1（`tier-mat`） |
+| 合計 | 三角形 104,864、頂点 200,656、mesh 36 |
+| `crowd-atlas` | 4096 × 2048、約 42.7 MiB（RGBA8、ミップ込み） |
+| `penlight-sprite` | 128 × 512、約 0.33 MiB |
+| 近景のテクスチャの合計 | 約 43.0 MiB（試作のアトラス 約 10.7 MiB は使わなくなった） |
+| 会場のテクスチャの合計 | 約 85.7 MiB（近景の 43.0 と、パノラマ・夜空の試作の 42.7） |
+
+- `resoloop blender export` は `arena-crowd-v1` に目安の警告を 2 つ出す（三角形が 5 万を超える、draw sections が 16 を超える）。区画と組ごとにメッシュを分け、ペンライトを別の材質にしたためで、受け入れた。後の子で負荷を測って多すぎれば、組の数を減らすか、遠い段のカードを減らす
