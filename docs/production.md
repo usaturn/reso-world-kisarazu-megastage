@@ -901,7 +901,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 
 ### 設定値
 
-Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]・回転 [0, 0, 0, 1]）に、Component を 8 個直接置いた。型は Reflection（`type query`）で確かめた。値はどれも `Value` のメンバーに入る（後の子は `$member:<key>.Value` で読む）。
+Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]・回転 [0, 0, 0, 1]）の下に、設定値ごとの子 Slot を 8 つ作り、それぞれに Component を 1 個置いた（子 Slot の key は下の箇条書きの表）。型は Reflection（`type query`）で確かめた。値はどれも `Value` のメンバーに入る（後の子は `$member:<key>.Value` で読む）。
 
 | key | Component の型 | 既定値 | 値の範囲と意味 |
 |---|---|---|---|
@@ -914,22 +914,35 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 | `show-crowd-motion` | `[FrooxEngine]FrooxEngine.ValueField<bool>` | true | 観客の揺れの有無 |
 | `show-bpm` | `[FrooxEngine]FrooxEngine.ValueField<float>` | 120 | 60〜180。観客の揺れの速さ |
 
-- 既定値は `initialFields` に書いた（recipe `value-state` と同じ書き方）。Component を作るときだけ値を入れ、apply し直しても今の値を既定値へ戻さない。value-state の recipe 自体は key に `-state` が付くので使わず、key は上の名前のまま
+- 既定値は `initialFields` に書いた（recipe `value-state` と同じ書き方）。Component を作るときだけ値を入れ、apply し直しても今の値を既定値へ戻さない書き方にした（resoloop の文書にある挙動。パネルで値を変えた後の再 apply では確かめていない。下の「確かめていないこと」）。value-state の recipe 自体は key に `-state` が付くので使わず、key は上の名前のまま
 - 値の範囲は、パネルの選択肢の値とスライダーの `Min`・`Max` で決まる範囲で、Component 自体は範囲外の値も持てる。`show-bpm` は小数になる（recipe のスライダーは `Integers` を設定しない）。パネルの数字は整数に丸めて表示する
-- validate・diff は、同じ型の Component が 1 つの Slot に並ぶことに `APPLY_COMPONENT_IDENTITY_RISK` の警告を出す（int 3 個・float 2 個・bool 2 個）。`ValueField<T>` には見分けに使える不変のメンバーが無いので、警告のまま受け入れた。パネルの操作が 8 個すべてを参照しているので、再接続のときは参照の構造でも見分けられる。ただし、state が失われて再接続したときは並び順で対応づけるので、同じ型の Component が増えたり並びが変わったりすると、値が別の key に入れ替わる恐れがある。8 個の並びを変えない。後の子は `show` に Component を足さず、足すときは同じ型が増えないことを、diff の `APPLY_COMPONENT_IDENTITY_RISK` の警告の件数（今は 3 件）が増えないことで確かめる
-- 宣言の JSON のノード数が既定の上限（10000）を超えたので（この節を足して 11992）、`content/main.json` に `limits.expandedNodes` 20000 を置いた。`limits` は include をまとめた後の文書全体に 1 つだけ効く設定なので、入口の `main.json` に置く。include したファイルに書くと、ほかのファイルの `limits` と後に読んだ方の値で上書きされ、気付きにくい。このため、この子の `main.json` の変更は `include` の 1 行のほかに `limits` の 1 項目になった。上げるときは `main.json` のこの値を変え、include するファイルには `limits` を書かない
+- プロジェクトの規則（同じ型の Component を 1 つの Slot に 2 つ以上置かない。[材質](#材質)の節）に従い、設定値は 1 つの Slot に 1 個にした。最初の版は `show` に 8 個を直接並べ、`APPLY_COMPONENT_IDENTITY_RISK` の警告が 3 件（int 3 個・float 2 個・bool 2 個）出ていた。子 Slot へ移した後の validate・diff では、この警告は出ない。後の子が読むのは Component の key（`$member:<key>.Value`）で、子 Slot の key は使わなくてよい。後の子が設定値を足すときも、1 つの Slot に 1 個にする
+
+  | 設定値の key | 子 Slot の key | 子 Slot の名前 |
+  |---|---|---|
+  | `show-preset` | `show-preset-field` | `Preset` |
+  | `show-brightness` | `show-brightness-field` | `Brightness` |
+  | `show-screen-source` | `show-screen-source-field` | `Screen source` |
+  | `show-camera` | `show-camera-field` | `Camera` |
+  | `show-url` | `show-url-field` | `URL` |
+  | `show-mute` | `show-mute-field` | `Mute` |
+  | `show-crowd-motion` | `show-crowd-motion-field` | `Crowd motion` |
+  | `show-bpm` | `show-bpm-field` | `BPM` |
+
+- 宣言の JSON のノード数が既定の上限（10000）を超えたので（`show.json` を足して 11992。設定値を子 Slot へ移した後は 12039）、`content/main.json` に `limits.expandedNodes` 20000 を置いた。`limits` は include をまとめた後の文書全体に 1 つだけ効く設定なので、入口の `main.json` に置く。include したファイルに書いたときの扱い（複数のファイルに書いたときにどの値が効くか）は確かめていない。このため、この子の `main.json` の変更は `include` の 1 行のほかに `limits` の 1 項目になった。上げるときは `main.json` のこの値を変え、include するファイルには `limits` を書かない
 
 ### パネル
 
 宣言の形は `content/megastage/show.json` にある。Slot の木の要点（key と名前）:
 
+- `show`（`Show`）: Component は持たない。子は設定値の Slot 8 つ（上の「設定値」の表）と `panel`
 - `panel`（名前 `Panel`）: `show` の子で、パネルの root。RectTransform `panel-rect`・Canvas `panel-canvas`（`Size` 1200 × 800、`UnitScale` 1、`PixelScale` 1）・ObjectRoot `panel-root`。Slot の scale は 0.001 で、1 単位が 1 mm、大きさは 1.2 × 0.8 m。resoloop が `AI_GeneratedContent` を付けた
 - `panel-assets`（`Assets`）: 背景の材質 2 つ。`panel-front-material`（`[FrooxEngine]FrooxEngine.UI_UnlitMaterial`、`Sidedness` Front）と `panel-rear-material`（`Sidedness` Back）。どちらも `ZWrite` On・`ZTest` LessOrEqual・`OffsetFactor` 1・`OffsetUnits` 100
 - `panel-backdrop`（`Backdrop`）: 背景の Image（材質は front）。子の `panel-backdrop-rear`（`Backdrop rear`）が、裏から見たときの背面（材質は rear）。どちらも `InteractionTarget` false
 - `panel-content`（`Content`）: VerticalLayout（間隔 10、余白は左右 32・上下 24）。上から、見出し「演出パネル」、照明 → スクリーン → 観客の 3 つのまとまり（見出しと行）。行（`row-<名前>`）は HorizontalLayout で、左に項目の名前（幅 150）、右に操作
 - `panel-logic`（`Logic`）: 設定値とつなぐ Component と表示の driver。操作ごとに子の Slot を分けた（`panel-logic-preset`・`-brightness`・`-source`・`-camera`・`-url`・`-mute`・`-crowd-motion`・`-bpm`）。同じ型の Component を 1 つの Slot に並べないため
 
-8 項目と recipe・設定値の対応。recipe の key は `$with` の key で、生成される key は `uix-<recipe>--<key>`（例: `uix-choice--preset-0`、`uix-slider--brightness-slider`）。
+8 項目と recipe・設定値の対応。表の recipe の key は `$with` の key。生成される Slot の key は `uix-<recipe>--<key>`（例: `uix-choice--preset-0`）、Component の key は `uix-<recipe>--<key>-<役割>`（例: `uix-choice--preset-0-choice`・`uix-slider--brightness-slider`）。
 
 | まとまり | 項目の名前 | recipe（`$with` の key） | 設定値とのつなぎ方 | 選択肢・表示 |
 |---|---|---|---|---|
@@ -946,7 +959,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 - 選ばれている選択肢の表示: choice の `<key>-selected.Value`（ValueRadio の `CheckVisual` が駆動する）を、recipe `boolean-state`（`panel-logic-preset` などの下。key は選択肢と同じ）で、選択肢の面の Image（`<key>-face`）の `Tint` に写す。選ばれていると青 (0.10, 0.45, 0.85)、ほかは灰色 (0.16, 0.18, 0.24)
 - 消音・揺れの表示: 設定値を `ValueCopy<bool>` で `ValueMultiDriver<bool>` に写し、`BooleanValueDriver<colorX>`（面の色、オンで青）と `BooleanValueDriver<string>`（「オン」「オフ」）へ配る
 - スライダーのつまみは黄色の 28 × 40 の矩形で、細い線（高さ 8）の上を動く。スライダーの面は透明の Image で、操作を受ける
-- URL の入力欄の値が、長い URL・日本語を含む URL でも欠けないことを、Reflection のメンバーで確かめた。`TextEditor` のメンバーは、共通の 3 つ（`persistent`・`UpdateOrder`・`Enabled`）のほかは `Text`・`Undo`・`UndoDescription`・`FinishHandling` と、キャレットと選択の色の 3 つ（`AutoCaretColorField`・`CaretColorField`・`SelectionColorField`）で、文字数の上限は無い。`FinishHandling` は実機で `LeaveAsIs`（入力を終えたときに、空や空白だけの文字列を null に変えない）。`UIX.Text` にも文字数の上限や切り捨てのメンバーは無く（`Content` は string）、`MaskPattern` は未設定（null）、`ParseRichText` は false（URL の `<` などを書式として読まない）。`ValueCopy<string>` と `ValueField<string>` も string をそのまま持つ。表示は入力欄の `Mask` で枠の中に切り、Text を下に寄せて最後の行（入力の終わり）を見せる。表示が切れても値は切れない
+- URL の入力欄の値が、長い URL・日本語を含む URL でも欠けないことを、Reflection のメンバーで確かめた。`TextEditor` のメンバーは、共通の 3 つ（`persistent`・`UpdateOrder`・`Enabled`）のほかは `Text`・`Undo`・`UndoDescription`・`FinishHandling` と、キャレットと選択の色の 3 つ（`AutoCaretColorField`・`CaretColorField`・`SelectionColorField`）で、文字数の上限は無い。`FinishHandling` は実機で `LeaveAsIs`（入力を終えたときに、空や空白だけの文字列を null に変えない）。`UIX.Text` にも文字数の上限や切り捨てのメンバーは無く（`Content` は string）、`MaskPattern` は未設定（null）、`ParseRichText` は false（URL の `<` などを書式として読まない）。`ValueCopy<string>` と `ValueField<string>` も string をそのまま持つ。表示は入力欄の `Mask` で枠の中に切る。Text を下に寄せたのは、長い URL が複数行に折り返したときに、最後の行（入力の終わり）が見えるようにするため（意図。空白の無い URL が折り返すかは確かめていない）。表示が切れても値は切れない
 - 文字: フォントは指定していない（Resonite の既定のフォント）。日本語は撮影で欠けずに描けたので、英語には切り替えていない
 - 文字の大きさ（Canvas の単位 = mm）: 見出し「演出パネル」40、まとまりの見出し 26（水色）、項目の名前 26、選択肢 22、オン・オフ 24、数字 26（黄色）、URL 20。選択肢の「虹色の追いかけ」「ゆっくりした明滅」は、`Content` に改行を入れて 2 行にした（「虹色の／追いかけ」「ゆっくりした／明滅」）
 - ボタンの押した・触れたときの色の変化は付けていない（recipe の Button は `ColorDrivers` が空）。選ばれた選択肢とトグルの状態だけが色で分かる
@@ -971,6 +984,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 - 1 回目の diff（`studio_worktree.py run` の `--mode diff`）は、作成 384（Slot 96・Component 288。resoloop が足す `AI_GeneratedContent` 1 を含む）、更新 0、削除 0、変更なし 1269。すべて `KisarazuMegaStage/Show` の下で、asset は無い。`Root`・ユーザー・システムの Slot、ほかの Slot は出なかった。apply は Slot 96・Component 288 を作り、apply の後の diff は 0 件
 - 作り直しは 1 回: 消音・揺れの行が中央に寄っていたので、行の HorizontalLayout の `HorizontalAlign` を Left にし、`Content` の間隔を 8 から 10 にした。diff は更新 9（Component 9）だけで、削除 0。apply の後は 0 件
 - 一時的な照明を使った: パネルは UI_Unlit の材質で照明が無くても読めるが、夜の環境光では操作卓がほぼ黒く、画面を隠していないかを判断しにくかった。`show` の下に Slot `show-capture-light`（`FrooxEngine.Light`、`LightType` Directional、`ShadowType` None、`Intensity` 1、白。回転は yaw 45° と下向き 55°）を一時的に置き（diff は作成 2、apply の後 0 件）、撮った後に取り除いた（diff は削除 1 = Slot 1 つ、apply の後 0 件）。型とメンバーは Reflection で確かめた。宣言には残していない
+- 設定値を子 Slot へ移した（最後のレビューの指摘による）: diff は作成 8（子 Slot）、移動 8（Component `show-*` が子 Slot へ移る。resoloop は Component の移動を、移動先での作成と元の Component の削除として行う）、更新 24（パネルの参照の張り替え。ValueRadio 15・ButtonToggle 2・`ValueCopy<T>` 5・`ValueTextFormatDriver<float>` 2）、削除 0。すべて `KisarazuMegaStage/Show` の下で、`APPLY_COMPONENT_IDENTITY_RISK` の警告は出なくなった。apply は Slot 8・Component 8 を作り、元の置き場所の Component 8 を消し、Component 24 を更新した。作り直した 8 個には `initialFields` の既定値が入るが、移す前の値も既定値だったので変わらない。apply の後の diff は 0 件。移した後に observe・uix audit・撮影をやり直し、結果は下の項目と変わらなかった（observe では 8 個が既定値で、パネルの参照 24 か所がすべて移した後の Component を指す。uix audit の報告は `artifacts/show-panel-audit-fix.json`。撮影の `artifacts/show-panel-panel-fix.jpg` には、8 項目と選ばれた選択肢の青が前と同じに写る）
 - uix audit: `resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 6 --max-slots 256` が成功した（指摘 0、観測した Slot 95、`truncated` false）。結果は `structuralOnly` true・`verification` partial（操作は確かめていない）。報告は `artifacts/show-panel-audit.json`
 - observe（apply の後）: 8 個の値は既定値どおり（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空の文字列・`show-mute` true・`show-crowd-motion` true・`show-bpm` 120）。スライダーの `Value` は 1 と 120、数字の表示は「100%」と「120」、消音・揺れの表示は「オン」、選ばれている選択肢は客電・ライブ映像・北。参照は、ValueRadio 15 個と ButtonToggle 2 個の `TargetValue` が対応する設定値の `Value`（ValueRadio の `OptionValue` は上の表の値）、`ValueCopy<T>` と `ValueTextFormatDriver<float>` の `Source` が設定値の `Value`、TextField の `Editor`・`__text` と TextEditor の `Text` が入力欄の Editor と Text、背景の 2 つの Image の `Material` がそれぞれ front と rear の材質を指す。rear の材質は `Sidedness` Back・`ZWrite` On・`ZTest` LessOrEqual・`OffsetFactor` 1・`OffsetUnits` 100
 
@@ -985,15 +999,20 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 - ボタン・スライダー・入力欄の実際の操作（押す・ドラッグする・文字を打つ）。ResoniteLink では確かめず、`component set` などで実機の値を直接変えて試してもいない。スライダーと入力欄から設定値への書き戻し（WriteBack）も、実際の操作では確かめていない
 - 複数の人が同時に操作したとき（後に書いた方が残る挙動のはず）。確かめたのは 1 人での構造だけ
-- 長い URL・日本語を含む URL の実際の入力。値が欠けない設定であることは、上の Reflection で確かめた範囲。入力中の表示（Mask と下寄せ）も撮影していない
+- 長い URL・日本語を含む URL の実際の入力。値が欠けない設定であることは、上の Reflection で確かめた範囲。入力中の表示（Mask と下寄せ）も撮影していない。空白の無い長い URL で、入力の終わりが見えるか（折り返さなければ、左寄せの 1 行のまま、入力の終わりが右へはみ出して隠れる）も確かめていない
+- パネルで値を変えた後に apply し直して、diff が 0 件になり、値が残ること（実機で見たのは、既定値のままの再 apply だけで、これでは値が戻ったかを見分けられない）
 - 保存して開き直したときに値が残ること
 - VR で操作卓の前に立ったときの読みやすさ（撮影の画像で判断した）
+- レーザーで操作できること。操作する人の目の位置（局所の (0, 1.65, −0.75) あたり）から、パネルの下の縁までは水平に約 1.05 m、中心までは約 1.15 m あり、手は届かない。レーザーで操作する前提になる
+- 操作しながらステージを見通せるか。パネルの上の縁（局所の高さ 1.89）は目の高さ（1.65）より上にあり、幅 1.2 m のパネルが、操作卓からステージの中心（北東）を見る正面の視線をふさぐ（`show-panel-tmp-operator.jpg`）。照明・スクリーンは上の方にあるので見える見込みだが、正面のステージの床と向こうの観客の一部はパネルの陰になる（同じ画像）
 
 ### 後の子に持ち越すこと
 
-- **`show-lighting`**: `show-preset`（プリセット 0〜5 の中身）と `show-brightness`（明るさ）を読んで照明を動かす。`Init.pg` での欠けの補い（値が無いとき・範囲外のとき）
-- **`show-screens`**: `show-screen-source`（表示の 4 つ）、`show-camera`（カメラ 5 つ、`cam-*`）、`show-url`、`show-mute`。パネルからは空の文字列になるが、ほかの手段で書かれると null もありうる。長い URL・日本語の URL の実際の入力と読み込み
-- **`show-crowd`**: `show-crowd-motion`（揺れの有無）と `show-bpm`（小数のまま来る）
-- **`show-sync`**: パネルの実機の操作（選択肢・スライダー・入力欄・トグル、WriteBack）と、2 人での同期
+- **`show-lighting`**: `show-preset`（プリセット 0〜5 の中身）と `show-brightness`（明るさ）を読んで照明を動かす。`show-brightness` はスライダーをドラッグしている間、連続して変わる見込み（未確認）。`Init.pg` での欠けの補い（値が無いとき・範囲外のとき）
+- **`show-screens`**: `show-screen-source`（表示の 4 つ）、`show-camera`（カメラ 5 つ、`cam-*`）、`show-url`、`show-mute`。パネルからは空の文字列になるが、ほかの手段で書かれると null もありうる。長い URL・日本語の URL の実際の入力と読み込み。WriteBack の形なので、`show-url` は入力中に 1 文字ごとに書き戻る見込みが高い（TextEditor は打つたびに Text の `Content` を書き換えると考えられる。未確認）。そのまま provider の URL に渡すと途中までの URL を読み込もうとするので、確定の操作か、変化が落ち着くのを待つ処理を考える
+- **`show-crowd`**: `show-crowd-motion`（揺れの有無）と `show-bpm`（小数のまま来る）。`show-bpm` はスライダーをドラッグしている間、連続して変わる見込み（未確認）。BPM と時刻の積で位相を出すと、BPM を変えるたびに揺れが跳ぶので、変化が落ち着くのを待つか、位相をつなぐ処理を考える
+- **`show-sync`**: パネルの実機の操作と、2 人での同期。確かめる項目: レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、WriteBack で設定値へ書き戻ること、パネルで値を変えた後の再 apply の diff が 0 件で値が残ること、保存して開き直した後の diff が 0 件で `STABLE_COMPONENT_AMBIGUOUS` が出ないこと
 - **宣言のノード数**: `content/main.json` の `limits.expandedNodes`（20000）。後の子の宣言で超えたら、`main.json` のこの値を上げる（自分のファイルに `limits` を書かない）
 - **`show` の ObjectRoot**: `show` には ObjectRoot を付けていない（設定値を持つ Slot で、アイテムの境界ではない。パネルの root `panel` には `panel-root` がある）。`rig`・`screens`・`props` と揃えて付けるかは、後の子で判断する
+- **`console` を動かすとき**: `panel` は世界の座標で置いたので、`console` を動かしても付いてこない。動かすときは、上の「パネルの位置」の式で `panel` の位置と回転を直す
+- **resoloop を上げるとき**: パネルは、入っている CLI（resoloop 0.2.0）の recipe から作られる（`$recipe` を直接使い、書き出した写しを持たない）。CLI を上げたら、パネルの diff に作り直し（`recreate`）が出ないかを確かめる

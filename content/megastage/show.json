@@ -2,17 +2,55 @@
   "children": [
     {
       "slot": {"key": "show", "name": "Show", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]},
-      "components": [
-        {"key": "show-preset", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}},
-        {"key": "show-brightness", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 1.0}},
-        {"key": "show-screen-source", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}},
-        {"key": "show-camera", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}},
-        {"key": "show-url", "type": "[FrooxEngine]FrooxEngine.ValueField<string>", "initialFields": {"Value": ""}},
-        {"key": "show-mute", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}},
-        {"key": "show-crowd-motion", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}},
-        {"key": "show-bpm", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 120.0}}
-      ],
       "children": [
+        {
+          "slot": {"key": "show-preset-field", "name": "Preset"},
+          "components": [
+            {"key": "show-preset", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-brightness-field", "name": "Brightness"},
+          "components": [
+            {"key": "show-brightness", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 1.0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-screen-source-field", "name": "Screen source"},
+          "components": [
+            {"key": "show-screen-source", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-camera-field", "name": "Camera"},
+          "components": [
+            {"key": "show-camera", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}}
+          ]
+        },
+        {
+          "slot": {"key": "show-url-field", "name": "URL"},
+          "components": [
+            {"key": "show-url", "type": "[FrooxEngine]FrooxEngine.ValueField<string>", "initialFields": {"Value": ""}}
+          ]
+        },
+        {
+          "slot": {"key": "show-mute-field", "name": "Mute"},
+          "components": [
+            {"key": "show-mute", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}}
+          ]
+        },
+        {
+          "slot": {"key": "show-crowd-motion-field", "name": "Crowd motion"},
+          "components": [
+            {"key": "show-crowd-motion", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "initialFields": {"Value": true}}
+          ]
+        },
+        {
+          "slot": {"key": "show-bpm-field", "name": "BPM"},
+          "components": [
+            {"key": "show-bpm", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 120.0}}
+          ]
+        },
         {
           "slot": {"key": "panel", "name": "Panel", "position": [-30.71466, 3.30637, -30.71466], "rotation": [0.12059048, 0.37940952, -0.04995021, 0.91597562], "scale": [0.001, 0.001, 0.001]},
           "components": [
