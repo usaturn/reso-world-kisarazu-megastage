@@ -237,7 +237,7 @@
                 {
                   "key": "night-sky-mat",
                   "type": "FrooxEngine.Projection360Material",
-                  "fields": {"Texture": "$component:night-sky-tex", "Projection": "View"}
+                  "fields": {"Texture": "$component:night-sky-tex", "Projection": "View", "Sidedness": "Double"}
                 },
                 {
                   "key": "night-sky-skybox",

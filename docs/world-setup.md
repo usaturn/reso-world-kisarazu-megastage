@@ -4,12 +4,12 @@
 
 `resoloop` のコマンドには、すべて `--url` で接続先を明示する（セッションごとに URL が変わる）。ID（`Reso_...`）はこのセッションのもので、作り直すと変わる。作り直したときは、次のように引き直す。
 
-- Slot の ID: `resoloop hierarchy --depth 1 --summary --json --url <URL>` で名前と親から引く。この出力に Component の ID は出ない。
-- Slot の ID と、その Slot の Component の ID と型: `resoloop find --component FrooxEngine.Skybox --url <URL> --json`（型で探す）か、`resoloop find --name Skybox --exact --url <URL> --json`（名前で探す）。出力に Slot の `id`・`path` と、`components` の `id`・`type` が出る。
-- Slot の Component のメンバーと、その ID・値: `resoloop component list <SLOT の ID> --url <URL> --json`。
-- 複数の Slot の Component の ID をまとめて見る: `resoloop hierarchy --depth 2 --include-components --json --url <URL>`（出力は大きい）。
+- Slot の ID: `resoloop hierarchy --depth 1 --summary --json --url <URL>` で名前と親から引く。出力は Slot ごとの `id`・`name` と、子の Slot を入れた `children`。親は入れ子の位置で分かる。`components` は空の配列で、Component の ID は出ない。
+- Slot の ID と、その Slot の Component の ID と型: `resoloop find --component FrooxEngine.Skybox --url <URL> --json`（型で探す）か、`resoloop find --name Skybox --exact --url <URL> --json`（名前で探す）。出力は見つかった Slot の配列で、Slot ごとに `id`・`name`・`path` と、`components` の配列（Component ごとの `id`・`type`）が出る。夜空を置いた後は、型で探すと `Root/Skybox` と `Root/KisarazuMegaStage/Venue/Panorama/Night sky` の 2 つが出るので、`path` で見分ける。
+- Slot の Component のメンバーと、その ID・値: `resoloop component list <SLOT の ID> --url <URL> --json`。出力は Component の配列で、Component ごとに `id`・`type` と `members`（メンバーごとの `kind`・`id` と、`value` または参照先の `targetId`）が出る。
+- 複数の Slot の Component の ID をまとめて見る: `resoloop hierarchy --depth 2 --include-components --json --url <URL>`（出力は大きい。2026-12-03 に約 0.6 MB）。Slot ごとの `id`・`name`・`parentId` と、`components` の配列（`component list` と同じ `id`・`type`・`members`）が出る。
 
-ここに書いたコマンドは、2026-12-02 に実機で実行し、出力に Component の ID と型が出ることを確かめた。
+ここに書いた 5 つのコマンドは、2026-12-03 に実機で 1 回ずつ実行し、出力の上のどこに ID と型が出るかを確かめた（2026-12-02 にも実行している）。
 
 `resoloop slot delete` は変更を元に戻せないので、消す前に名前と親が下の表と同じことを確かめる。
 
@@ -59,18 +59,20 @@ resoloop component set Reso_424 GroundColor '{"r":0.02,"g":0.02,"b":0.04,"a":0.2
 |---|---|---|
 | `Skybox` | `Reso_420` | `Material` が `ProceduralSkyMaterial`（`Reso_424`） |
 | `ReferenceCopy` | `Reso_463` | `Skybox` の `Material` を、`ReferenceCast` の `Source` へ写す |
-| `ReferenceCast`（`IAssetProvider<Material>` から `IChangeable`） | `Reso_45C` | 材質を `IChangeable` にして、`ReflectionProbe` の `ChangesSources` の 2 つ目へ渡す |
+| `ReferenceCast`（`IAssetProvider<Material>` から `IChangeable`） | `Reso_45C` | 材質を `IChangeable` にして、`ReflectionProbe` の `ChangesSources` の 2 つ目（`Reso_44F`）へ渡す。`Reso_44F` の先は `ProceduralSkyMaterial`（`Reso_424`）自身（`IChangeable` として） |
 | `ReflectionProbe` | `Reso_43E` | `ProbeType` = `OnChanges`、`SkyboxOnly` = true、`ClearFlags` = `Skybox`、`Resolution` 64。`ChangesSources` は `Skybox`（`Reso_420`）と、`ReferenceCast` の `Target` |
 | `ReflectionProbeSH2` | `Reso_43A` | `Probe` が `ReflectionProbe`。自身の `AmbientLight` に、プローブから作った球面調和関数を出す（Order0Scale 1.5、Order1Scale 0.5、Order2Scale 0.5） |
 | `ValueCopy` | `Reso_46A` | `Source` が `ReflectionProbeSH2` の `AmbientLight`、`Target` が `AmbientLightSH2`（`Reso_434`）の `AmbientLight` |
 
-つまり、有効な skybox の見た目からプローブが描き直され、その球面調和関数が環境光になる。プローブが描き直すのは `ChangesSources` が変わったときなので、skybox の材質やその値を変えると環境光も変わる。`ReflectionProbeSH2` の 3 つのスケールは変えていない。
+プローブが描き直した球面調和関数が環境光になる。`ProbeType` は `OnChanges`。2026-12-03 の観測では、`ProceduralSkyMaterial`（`Reso_424`）の値を別の値にすると描き直され、同じ値の書き直しでは描き直されなかった。描き直した値は、その時点で有効な skybox から作られた（`SkyboxOnly` = true。夜空を有効にした後は夜空の色になった。下の「夜空の有効化」）。`ReflectionProbeSH2` の 3 つのスケールは変えていない。
 
-| メンバー | 前 | 後（skybox の変更に追従） |
-|---|---|---|
-| AmbientLight の sh0 | r 0.478, g 0.636, b 0.838, a 1.5（Linear） | r 0.112, g 0.164, b 0.277, a 1.5（Linear） |
+| 時点 | AmbientLight の sh0（Linear） |
+|---|---|
+| 前（テンプレートの値） | r 0.478, g 0.636, b 0.838, a 1.5 |
+| 上の 3 つの値を変えた後（Exposure 0.4） | r 0.112, g 0.164, b 0.277, a 1.5 |
+| ブロックアウト後に Exposure を 1.2 にした後（2026-12-02 14:30Z の観測） | r 0.337, g 0.492, b 0.830, a 1.5 |
 
-ブロックアウト後に Exposure を 1.2 にした後の `sh0` は、r 0.337, g 0.492, b 0.830, a 1.5（Linear。2026-12-02 14:30Z の観測）。
+夜空を有効にした後の値は、下の「夜空の有効化（2026-12-03）」に書く。
 
 ### スポーン（Slot `Root/SpawnArea`、`Reso_354`）
 
@@ -99,6 +101,72 @@ resoloop component set Reso_424 Exposure 1.2 --url <URL>
 ```
 
 SkyTint・GroundColor は変えていない。照明を入れる段階で、夜らしい暗さに戻すかどうかを決める。
+
+## 夜空の有効化（2026-12-03）
+
+宣言の夜空（`content/megastage/venue.json` の Slot `night-sky`。実機では `Root/KisarazuMegaStage/Venue/Panorama/Night sky`）の `Skybox`（key `night-sky-skybox`）を、ワールドの空として有効にした記録。宣言の作り方は [production.md の「遠景のパノラマ・看板・夜空」](production.md#遠景のパノラマ看板夜空)。
+
+### 有効にする
+
+`Skybox` の `IsActive` は ResoniteLink では書けない（[production.md の「skybox」](production.md#skybox)）。インスペクターを出して、利用者が `Skybox` の `SetActive()` を押して有効にした。
+
+1. インスペクターを置く一時的な Slot を、`Root` の下の利用者の前に作る（このセッションでは利用者の 1.5 m 前の `8.58,3.3,-0.24`。作った Slot は `Reso_FC83`）
+
+   ```
+   resoloop slot create --name "Inspector (temporary, #9 night sky)" --parent Root --position <x,y,z> --rotation 0,0,0,1 --url <URL>
+   ```
+
+2. その Slot に `SceneInspector` を足し、`Root` と `ComponentView` を夜空の Slot に向ける（このセッションでは夜空の Slot が `Reso_F183`）。インスペクターの UI が組み上がり、夜空の Slot を選んだ状態で出る
+
+   ```
+   resoloop component add <一時的な Slot の ID> '[FrooxEngine]FrooxEngine.SceneInspector' --set Root=<夜空の Slot の ID> --set ComponentView=<夜空の Slot の ID> --url <URL>
+   ```
+
+3. 利用者がインスペクターの `Skybox`（このセッションでは `Reso_F19B`）の `SetActive()` を押した後、一時的な Slot を消す
+
+   ```
+   resoloop slot delete <一時的な Slot の ID> --yes --url <URL>
+   ```
+
+`SceneInspector` は category が `Hidden` で、`resoloop type search SceneInspector` では見つからない（結果は空）。完全な名前 `[FrooxEngine]FrooxEngine.SceneInspector` を指定すると、`type describe` と `component add` が通る。
+
+### 夜空の材質の `Sidedness`
+
+有効にした直後は、空が何も描かれなかった。撮影では空が真っ黒で、その上に前の描画が消えずに二重に残った（利用者には「空が輝いて」見えた）。
+
+夜空の `Projection360Material`（このセッションでは `Reso_F19A`）は、既定で `Sidedness` = `Back` だった（ほかは `BlendMode` = `Alpha`、`ZWrite` = `On`、`OutsideMode` = `Clip`、`Projection` = `View`、`Exposure` = 1）。`Sidedness` を `Double` にすると夜空が描かれ、残像も消えた。
+
+```
+resoloop component set <夜空の材質の ID> Sidedness Double --url <URL>
+```
+
+この値は宣言（`content/megastage/venue.json` の `night-sky-mat` の `Sidedness` = `Double`）にも書いた。宣言に書いたので、apply は `Sidedness` を `Double` に合わせる。宣言に書いた後の diff は 0 件だった（実機はすでに `Double`）。
+
+### 環境光の描き直し
+
+環境光のプローブ（`ReflectionProbe`、`Reso_43E`）の `ChangesSources` は、夜空を有効にした後も `Root/Skybox` の `Skybox`（`Reso_420`）と `ProceduralSkyMaterial`（`Reso_424`）の 2 つのまま。夜空の材質を変えても、プローブは描き直されない。
+
+- 同じ値の書き直し（`Exposure` に今と同じ 1.2 を書く）では描き直されなかった
+- 別の値にしてから戻すと描き直された。次の 2 つを続けて実行する
+
+  ```
+  resoloop component set <ProceduralSkyMaterial の ID> Exposure 1.21 --url <URL>
+  resoloop component set <ProceduralSkyMaterial の ID> Exposure 1.2 --url <URL>
+  ```
+
+`Reso_424` は有効な空ではなくなったので、値を変えても見た目は変わらない。`Reso_424` の Exposure は 1.21 にしてから 1.2 に戻したので、`Root/Skybox` の Component の値は変わっていない。
+
+| 時点 | AmbientLight の sh0（`Reso_434`、Linear） |
+|---|---|
+| 有効化の前（`ProceduralSkyMaterial` の Exposure 1.2） | r 0.337, g 0.492, b 0.830, a 1.5 |
+| 有効化の直後（夜空の `Sidedness` = `Back`） | r 0, g 0, b 0, a 1.5（sh1〜sh8 も r・g・b はすべて 0） |
+| `Double` に直して描き直した後 | r 0.129, g 0.022, b 0.070, a 1.5（夜空から作られた、暗いマゼンタ寄りの環境光） |
+
+描き直した後の値は、2026-12-03 に `resoloop component inspect` で読み直した値と同じ。
+
+### 利用者の確認
+
+利用者が実機の各角で夜空を確かめ、「問題なし」と答えた（2026-12-03、`Double` に直して環境光を描き直した後）。夜空ありの撮影は `artifacts/layers-far-night-<カメラ>.jpg`（10 個のカメラ。Git に入れない）。
 
 ## 確認
 

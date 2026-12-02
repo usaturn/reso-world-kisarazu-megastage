@@ -242,7 +242,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
   - 東・西（`SignE`・`SignW`）は「N◎VA」（幅 32 m、`sign-nova.png` 1024 × 256）。`◎` はフォントのグリフではなく、同心の 2 つの輪の形で描いた
   - 画像は `blender/signage.py` が Blender で描く。フォント（IPA P ゴシック、Liberation Sans Bold）はコンテナのファイルを参照するだけで、リポジトリに入れていない
   - 板の u は会場の中心から見て左から右へ増えるので、中から見て左右反転せずに読める
-- 夜空: `content/megastage/sky/night-sky.png`（4096 × 2048、正距円筒図法、RGB）を `Projection360Material`（`Projection` = `View`）に貼り、Slot `night-sky` の `Skybox`（`night-sky-skybox`）に付けた。宣言に `IsActive` を書かない（理由は [skybox](#skybox)）。有効にする手順と環境光の記録は [world-setup.md](world-setup.md)
+- 夜空: `content/megastage/sky/night-sky.png`（4096 × 2048、正距円筒図法、RGB）を `Projection360Material`（`Projection` = `View`、`Sidedness` = `Double`）に貼り、Slot `night-sky` の `Skybox`（`night-sky-skybox`）に付けた。宣言に `IsActive` を書かない（理由は [skybox](#skybox)）。有効にする手順と環境光の記録は [world-setup.md の「夜空の有効化（2026-12-03）」](world-setup.md#夜空の有効化2026-12-03)
 - 画像: `content/megastage/images/panorama/`・`content/megastage/images/signage/`・`content/megastage/sky/`（作り方はそれぞれの `README.md`）
 
 ### 画像とメッシュの担当
@@ -260,7 +260,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 - パノラマの 4 枚: `FrooxEngine.UnlitMaterial`（`BlendMode` = `Cutout`、`AlphaCutoff` = 0.5、`Sidedness` = `Double`）。屋根の上とトラスの隙間を切り抜く
 - 看板の 2 種: `UnlitMaterial`（`BlendMode` = `Opaque`、`Sidedness` = `Double`）。画像のアルファは全面 255 で、文字の発光のにじみは画像に描いてある
-- 夜空: `FrooxEngine.Projection360Material`（`Projection` = `View`）
+- 夜空: `FrooxEngine.Projection360Material`（`Projection` = `View`、`Sidedness` = `Double`）。既定の `Sidedness` = `Back` では skybox が描かれない（[world-setup.md の「夜空の材質の `Sidedness`」](world-setup.md#夜空の材質の-sidedness)）
 - テクスチャ: `FrooxEngine.StaticTexture2D`。パノラマと看板は `WrapModeU/V` = `Clamp`、`MipMaps` = true。夜空は `WrapModeU` = `Repeat`（左右の端が一周してつながる）、`WrapModeV` = `Clamp`
 - 光と影は画像の中に描き、照明は受けない（試作と同じ）
 - 1 つの Slot に同じ型の Component を 2 つ置かない（`APPLY_COMPONENT_IDENTITY_RISK`。試作の[材質](#材質)）。パノラマは層と半周ごと、看板は画像ごとに Slot を分け、それぞれにテクスチャと材質を 1 つずつ置いた。夜空はテクスチャ・材質・`Skybox` の型が違うので、1 つの Slot `night-sky` にまとめた
@@ -297,7 +297,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - `--prune` で消したもの: 上段スタンドの段（`upper-1`〜`upper-4`）と屋根の縁（`roof-edge`）の灰色の箱、目印の板 16 枚（`marker-170-*`・`marker-600-*`）、その材質の Slot 4 つ（`stand-mat-slot`・`roof-mat-slot`・`marker-170-mat-slot`・`marker-600-mat-slot`）、試作の材質の Slot（`pano-stand-materials`・`pano-city-materials`）、夜空の Slot（`sky-proto`）、試作のパノラマの実体（`pano-proto-n`）、試作の断片の `pano-proto-providers`。消した Slot 30 の中に、Slot 52・Component 89（それぞれ 30 の Slot 自身を含む）があった
 - state に残った asset の記録は 7 件: 試作のパノラマと夜空の `pano-stand-proto`・`pano-city-proto`・`night-sky-proto`・`pano-proto-mesh_PanoCityProto_663528ba`・`pano-proto-mesh_PanoStandProto_c5d9ca96` と、近景のときから残る `crowd-atlas-proto`・`crowd-proto-mesh_CrowdProtoN_6a6294ac`。`--prune` は asset の記録を消さない（近景の[反映と撮影](#反映と撮影)と同じ）。これを参照していた Component は Slot ごと消え、apply の後の diff は 0 件
 - 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/layers-far-<名前>.jpg`（10 個のカメラ）。ステージの外は、追跡外の撮影用の文書（`artifacts/flyout-cameras-far.json`、カメラだけを書いたもの）で、南の外の上空（`[0, 150, -250]`）と、北のスタンドの層の外側（`[0, 30, 130]`、北の外景を向く）から撮った
-- 撮影の時点では夜空の `Skybox` は有効でなく、空はワールドの既定の空（`ProceduralSkyMaterial`。青灰色で、北の地平線に太陽の光がある）だった。夜の会場に対して空だけが明るい
+- 撮影の時点では夜空の `Skybox` は有効でなく、空はワールドの既定の空（`ProceduralSkyMaterial`。青灰色で、北の地平線に太陽の光がある）だった。夜の会場に対して空だけが明るい。夜空を有効にした後の記録は [world-setup.md の「夜空の有効化（2026-12-03）」](world-setup.md#夜空の有効化2026-12-03)
 - 灰色の箱と目印は、どのカメラからも見えない。パノラマは 2 層とも貼られ、屋根の上とトラスの隙間はきれいに切り抜かれる。白・無地・四角い縁・背景の色は見えない
 - 看板は 4 枚とも、中から見て左右反転せずに読め、`◎` も欠けない。看板は下段スタンドの背の壁の上に収まり、浮いては見えない。`edge-*` からは、看板の下の端が下段スタンドの最後列の観客の頭にわずかに隠れる
 - `center` からは、北の中央に上段スタンドの正面と看板があり、北西の屋根越しにモスクのドームと尖塔が見える。北の半周は試作と同じ見た目
