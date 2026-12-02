@@ -1,10 +1,12 @@
 {
   "include": [
-    "bundles/crowd-proto-v1/fragment.json",
+    "bundles/arena-crowd-v1/fragment.json",
+    "bundles/lower-tiers-v1/fragment.json",
     "bundles/panorama-proto-v1/fragment.json"
   ],
   "assets": {
-    "crowd-atlas-proto": {"kind": "texture", "source": "megastage/images/proto/crowd-atlas-proto.png"},
+    "crowd-atlas": {"kind": "texture", "source": "megastage/images/crowd/crowd-atlas.png"},
+    "penlight-sprite": {"kind": "texture", "source": "megastage/images/crowd/penlight-sprite.png"},
     "pano-stand-proto": {"kind": "texture", "source": "megastage/images/proto/pano-stand-proto.png"},
     "pano-city-proto": {"kind": "texture", "source": "megastage/images/proto/pano-city-proto.png"},
     "night-sky-proto": {"kind": "texture", "source": "megastage/images/proto/night-sky-proto.png"}
@@ -23,8 +25,7 @@
           },
           "children": [
             {"$prototype": "material", "$with": {"key": "ground-mat", "name": "Ground", "color": [0.04, 0.04, 0.05, 1]}},
-            {"$prototype": "material", "$with": {"key": "crowd-mat", "name": "Crowd", "color": [0.22, 0.22, 0.25, 1]}},
-            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.3, 0.3, 0.33, 1]}},
+            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.05, 0.06, 0.09, 1]}},
             {"$prototype": "material", "$with": {"key": "stand-mat", "name": "Upper stand", "color": [0.38, 0.38, 0.4, 1]}},
             {"$prototype": "material", "$with": {"key": "roof-mat", "name": "Roof edge", "color": [0.5, 0.5, 0.52, 1]}},
             {"$prototype": "material", "$with": {"key": "truss-mat", "name": "Truss", "color": [0.6, 0.6, 0.62, 1]}},
@@ -41,29 +42,73 @@
           "children": [
             {"$prototype": "box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
             {
-              "slot": {"key": "arena-ring", "name": "Crowd range"},
-              "children": [
-                {"$prototype": "box", "$with": {"key": "arena-ring-s", "name": "South", "material": "crowd-mat", "position": [0, 0.85, -56.0], "size": [140, 1.7, 28]}},
-                {"$prototype": "box", "$with": {"key": "arena-ring-e", "name": "East", "material": "crowd-mat", "position": [56.0, 0.85, 0], "size": [28, 1.7, 84]}},
-                {"$prototype": "box", "$with": {"key": "arena-ring-w", "name": "West", "material": "crowd-mat", "position": [-56.0, 0.85, 0], "size": [28, 1.7, 84]}}
-              ]
-            },
-            {
-              "slot": {"key": "crowd-proto-materials", "name": "Crowd prototype materials"},
+              "slot": {"key": "crowd-materials", "name": "Crowd materials"},
               "components": [
-            {
-              "key": "crowd-atlas-proto-tex",
-              "type": "FrooxEngine.StaticTexture2D",
-              "fields": {"URL": "$asset:crowd-atlas-proto", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
-            },
-            {
-              "key": "crowd-proto-unlit",
-              "type": "FrooxEngine.UnlitMaterial",
-              "fields": {"Texture": "$component:crowd-atlas-proto-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
-            }
+                {
+                  "key": "crowd-atlas-tex",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {"URL": "$asset:crowd-atlas", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                },
+                {
+                  "key": "crowd-unlit",
+                  "type": "FrooxEngine.UnlitMaterial",
+                  "fields": {"Texture": "$component:crowd-atlas-tex", "BlendMode": "Cutout", "AlphaCutoff": 0.5, "Sidedness": "Double"}
+                }
               ]
             },
-            {"$prototype": "crowd-proto", "$with": {"key": "crowd-proto-n", "name": "Crowd prototype (north)", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+            {
+              "slot": {"key": "penlight-materials", "name": "Penlight materials"},
+              "components": [
+                {
+                  "key": "penlight-sprite-tex",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {"URL": "$asset:penlight-sprite", "MipMaps": true, "WrapModeU": "Clamp", "WrapModeV": "Clamp"}
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "penlight-material-0-slot", "name": "Penlight group 0"},
+                  "components": [
+                    {
+                      "key": "penlight-material-0",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "penlight-material-1-slot", "name": "Penlight group 1"},
+                  "components": [
+                    {
+                      "key": "penlight-material-1",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "penlight-material-2-slot", "name": "Penlight group 2"},
+                  "components": [
+                    {
+                      "key": "penlight-material-2",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "penlight-material-3-slot", "name": "Penlight group 3"},
+                  "components": [
+                    {
+                      "key": "penlight-material-3",
+                      "type": "FrooxEngine.UnlitMaterial",
+                      "fields": {"Texture": "$component:penlight-sprite-tex", "BlendMode": "Additive", "Sidedness": "Double", "ZWrite": "Off", "TintColor": [1.0, 0.35, 0.8, 1]}
+                    }
+                  ]
+                }
+              ]
+            },
+            {"$prototype": "crowd", "$with": {"key": "crowd-cards", "name": "Crowd cards", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {
@@ -72,11 +117,7 @@
             "name": "Lower tiers"
           },
           "children": [
-            {"$prototype": "ring", "$with": {"key": "lower-1", "name": "Step 1", "material": "tier-mat", "y": 1.5, "height": 3.0, "mid": 74.5, "negMid": -74.5, "width": 9, "lengthOut": 158, "lengthIn": 140}},
-            {"$prototype": "ring", "$with": {"key": "lower-2", "name": "Step 2", "material": "tier-mat", "y": 3.0, "height": 6.0, "mid": 83.5, "negMid": -83.5, "width": 9, "lengthOut": 176, "lengthIn": 158}},
-            {"$prototype": "ring", "$with": {"key": "lower-3", "name": "Step 3", "material": "tier-mat", "y": 4.5, "height": 9.0, "mid": 92.5, "negMid": -92.5, "width": 9, "lengthOut": 194, "lengthIn": 176}},
-            {"$prototype": "ring", "$with": {"key": "lower-4", "name": "Step 4", "material": "tier-mat", "y": 6.0, "height": 12.0, "mid": 101.5, "negMid": -101.5, "width": 9, "lengthOut": 212, "lengthIn": 194}},
-            {"$prototype": "ring", "$with": {"key": "lower-5", "name": "Step 5", "material": "tier-mat", "y": 7.5, "height": 15.0, "mid": 110.5, "negMid": -110.5, "width": 9, "lengthOut": 230, "lengthIn": 212}}
+            {"$prototype": "tiers", "$with": {"key": "tier-steps", "name": "Lower tier steps", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {
