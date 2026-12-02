@@ -8,5 +8,125 @@
     "texture_resolution": "2k",
     "target_polycount": 20000,
     "size_m": [0.6, 0.9, 0.6]
+  },
+  {
+    "id": "line-array",
+    "purpose": "Concert line array speaker cluster hung beside the stage",
+    "in_world": true,
+    "prompt": "A professional concert line array loudspeaker cluster, eight curved black speaker cabinets stacked vertically and hanging from a metal rigging frame, realistic touring audio equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 20000,
+    "size_m": [1.3, 3.6, 0.9]
+  },
+  {
+    "id": "subwoofer",
+    "purpose": "Subwoofer cabinet placed in rows along the stage front",
+    "in_world": true,
+    "prompt": "A large black professional subwoofer speaker cabinet with two big woofer cones behind a metal grille, realistic concert audio equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 8000,
+    "size_m": [1.2, 0.6, 0.8]
+  },
+  {
+    "id": "stage-monitor",
+    "purpose": "Floor wedge monitor speaker on the stage",
+    "in_world": true,
+    "prompt": "A black stage floor monitor wedge speaker with an angled front and a metal grille, realistic concert audio equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 6000,
+    "size_m": [0.65, 0.4, 0.5]
+  },
+  {
+    "id": "mixing-console",
+    "purpose": "Operation console at a stage corner that carries the UIX control panel",
+    "in_world": true,
+    "prompt": "A large professional digital audio mixing console with many faders, knobs and touch screens on a sturdy black stand, realistic concert front of house equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 30000,
+    "size_m": [1.8, 1.1, 0.9]
+  },
+  {
+    "id": "mic-stand",
+    "purpose": "Vocal microphone stand at the stage centre",
+    "in_world": true,
+    "prompt": "A chrome microphone stand with a round heavy base, a straight vertical pole and a handheld vocal microphone on top, realistic stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 6000,
+    "size_m": [0.35, 1.6, 0.35]
+  },
+  {
+    "id": "co2-jet",
+    "purpose": "CO2 cryo jet effect unit along the stage edge",
+    "in_world": true,
+    "prompt": "A stage CO2 cryo jet effect machine, a compact black metal box with a short upward nozzle, realistic concert special effects equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 6000,
+    "size_m": [0.35, 0.5, 0.35]
+  },
+  {
+    "id": "flame-unit",
+    "purpose": "Flame projector effect unit along the stage edge",
+    "in_world": true,
+    "prompt": "A stage flame projector effect machine, a black metal box with a round nozzle on top, realistic concert special effects equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 6000,
+    "size_m": [0.5, 0.55, 0.5]
+  },
+  {
+    "id": "spark-machine",
+    "purpose": "Cold spark fountain machine along the stage edge",
+    "in_world": true,
+    "prompt": "A cold spark fountain machine for stage effects, a small black metal box with a vent grille on top, realistic concert special effects equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 5000,
+    "size_m": [0.4, 0.3, 0.4]
+  },
+  {
+    "id": "fog-machine",
+    "purpose": "Haze machine on the stage floor",
+    "in_world": true,
+    "prompt": "A professional stage haze fog machine, a black metal box with a front nozzle and a carry handle, realistic concert special effects equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 5000,
+    "size_m": [0.6, 0.3, 0.35]
+  },
+  {
+    "id": "security-drone",
+    "purpose": "Security drone hovering above the arena",
+    "in_world": true,
+    "prompt": "A futuristic security drone with four rotors, a sleek white and dark grey body, a camera dome underneath and small blue status lights, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 15000,
+    "size_m": [0.9, 0.3, 0.9]
+  },
+  {
+    "id": "holo-projector",
+    "purpose": "Hologram projector pedestal on the stage",
+    "in_world": true,
+    "prompt": "A futuristic hologram projector pedestal, a round metallic base with a glowing lens ring on top, sleek sci-fi stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 12000,
+    "size_m": [1.0, 0.8, 1.0]
+  },
+  {
+    "id": "broadcast-camera",
+    "purpose": "Television broadcast camera on a tripod at the stage edge",
+    "in_world": true,
+    "prompt": "A professional television broadcast camera on a tripod with a large zoom lens and a viewfinder, realistic concert video equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 15000,
+    "size_m": [0.8, 1.6, 1.0]
   }
 ]
