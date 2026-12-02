@@ -22,7 +22,7 @@
 1. `uv run --no-project python scripts/meshy.py plan`: 消費・上限・spec ごとの試行回数を表示する（API に接続しない）。`balance` は残りのクレジットを表示する。
 2. `generate <spec_id>`: preview と refine を続けて作る。上限・試行回数・残高の確認は最初の request の前に行う。
 3. `fetch <spec_id> <attempt>`: 成功した refine の glb とテクスチャを `assets/local/meshy/<spec_id>/a<attempt>/` に保存する（Git に入れない）。
-4. 取り込み: `resoloop blender run blender/meshy_import.py --arg=--glb --arg=... --arg=--textures --arg=... --arg=--size --arg=... --arg=--output --arg=... --arg=--name --arg=... --json`（引数は `blender/meshy_import.py` の docstring）→ `resoloop blender export --pack-pbr`（bundle を `content/megastage/bundles/<name>/` に書く）→ `scripts/bundle_fragment.py`（上の「変換」）。
+4. 取り込み: `resoloop blender run blender/meshy_import.py --arg=--glb --arg=... --arg=--textures --arg=... --arg=--size --arg=... --arg=--output --arg=... --arg=--name --arg=... --json`（引数は `blender/meshy_import.py` の docstring）→ `resoloop blender export --pack-pbr`（bundle を `content/megastage/bundles/<name>/` に書く）→ `scripts/bundle_fragment.py ... --relative-report`（下の「変換」。`report.json` の絶対パスを相対パスに直す。「2D の層の試作」の「`report.json` の絶対パス」）。
 
 台帳のルール（台帳は上限のガードの入力）:
 
@@ -34,7 +34,7 @@
 
 Meshy で作って Resonite 用に書き出した bundle `content/megastage/bundles/movinghead-v1/` を、断片にしてステージの北東の角に 1 台置いた。
 
-- 変換: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/movinghead-v1 --prefix movinghead --prototype` が `fragment.json` を書く。mesh・材質・テクスチャの provider は 1 組だけ（`movinghead-providers`）、Slot と Component は prototype `movinghead` にして、`content/megastage/props.json` が `$prototype` で置く。同じ機材を増やすときは `props.json` に `$prototype` の行を足すだけでよい。asset の `source` は `main.json` からの相対パスで書く（include 先のファイルからの相対ではない）。
+- 変換: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/movinghead-v1 --prefix movinghead --prototype --relative-report` が `fragment.json` を書き、`report.json` の絶対パスを相対パスに直す。mesh・材質・テクスチャの provider は 1 組だけ（`movinghead-providers`）、Slot と Component は prototype `movinghead` にして、`content/megastage/props.json` が `$prototype` で置く。同じ機材を増やすときは `props.json` に `$prototype` の行を足すだけでよい。asset の `source` は `main.json` からの相対パスで書く（include 先のファイルからの相対ではない）。
 - 置き場所: 位置 (34.5, 1.8, 34.5)。壁の内側の面（x・z = 37.2）から 2.7 m 内側で、底面が床の上面に合う。回転は付けていない。
 - 実機の反映: diff は作成だけ（asset 4・Slot 9・Component 8）、apply の後の diff は 0 件。
 - 撮影: `closeup-movinghead-front`・`-diag`・`-top`（`main.json` の `cameras`）。画像は Git に入れない。
@@ -66,7 +66,7 @@ Meshy で作って Resonite 用に書き出した bundle `content/megastage/bund
 
 観客と会場の外の見た目（画風・服装・色）を決めるため、北のアリーナ 1 区画の観客のカード、西 → 北 → 東の半周のパノラマ 2 層、夜空の skybox を低い解像度で置いた。全周と高い解像度は後の本制作で作る。
 
-- 観客のカード: bundle `content/megastage/bundles/crowd-proto-v1/`（`blender/crowd_cards.py` が作る）。x ±69 m・z 42.5〜69.5 m に 2.0 m 四方のカード 2,422 枚を千鳥に並べ、すべて会場の中心を向ける。アトラスは 4 × 2 のセル（1 セル = 1 枚のカード、1 m = 256 px）。`venue.json` の `arena-crowd` が prototype `crowd-proto` を `$prototype` で置く。北の灰色の箱（`arena-ring-n`）は外し、仮の箱は南・東・西の 3 つ（`arena-ring-s`・`-e`・`-w`）にした
+- 観客のカード: bundle `content/megastage/bundles/crowd-proto-v1/`（`blender/crowd_cards.py` が作る）。カードの中心を x ±69 m・z 42.5〜69.5 m に収めて、2.0 m 四方（0.92〜1.08 倍）のカード 2,422 枚を千鳥に並べ、すべて会場の中心を向ける。傾いたカードの端と倍率のため、mesh の範囲は x ±69.7 m・z 41.6〜70.24 m、上端は最大 2.16 m。アトラスは 4 × 2 のセル（1 セル = 1 枚のカード、1 m = 256 px）。`venue.json` の `arena-crowd` が prototype `crowd-proto` を `$prototype` で置く。北の灰色の箱（`arena-ring-n`）は外し、仮の箱は南・東・西の 3 つ（`arena-ring-s`・`-e`・`-w`）にした
 - パノラマ: bundle `content/megastage/bundles/panorama-proto-v1/`（`blender/panorama.py` が作る）。内向きの円筒 2 つで、上段スタンドと屋根の縁の層（r 114.5 m、高さ 0〜44.96 m）と外景の層（r 600 m、高さ 0〜471.24 m）。画像の左端 = 真西、中央 = 真北、右端 = 真東。スタンドの層は高さ 34 m より下を不透明にして、後ろの仮の灰色の箱（上段スタンド・屋根の縁・目印）を隠す。外景の層は屋根の縁より上（ステージの中心からは高さ約 165〜200 m より上）だけが見える
 - 夜空: `night-sky-proto.png`（正距円筒図法 2048 × 1024）を `Projection360Material`（`Projection` = `View`）に貼り、`Skybox` の Component を `panorama` の下の Slot `sky-proto` に置いた。**有効にはしていない**（下の「skybox」）
 - 画像: `content/megastage/images/proto/`。作り方と生成の指示の要点は同じ場所の `README.md`
@@ -95,7 +95,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/panorama-proto-v1 --prefix pano-proto --prototype --material PanoStandProto=pano-stand-unlit --material PanoCityProto=pano-city-unlit --relative-report
 ```
 
-- `--material NAME=KEY`: Blender の材質名 `NAME` の Component（書き出しの名前は `mat_material_<NAME>_<8 桁の 16 進数>`）への参照を、`$component:KEY` に向け直す。その材質と、その材質だけが使っていた texture の provider と asset は断片から落とす。一致する材質がちょうど 1 つでなければ、何も書かずに終了コード 1
+- `--material NAME=KEY`: Blender の材質名 `NAME` の Component（書き出しの名前は `mat_material_<NAME>_<8 桁の 16 進数>`）への参照を、`$component:KEY` に向け直す。その材質と、その材質だけが使っていた texture の provider と asset は断片から落とす。中身が無くなった provider のまとめの Slot（`Blender_Providers` など）も落とす。`--prototype` のときは、中身の無い `<prefix>-providers` の Slot が 1 つ残る（何も参照しない空の Slot で、害は無い）。一致する材質がちょうど 1 つでなければ、何も書かずに終了コード 1
 - 宣言の側の材質（`venue.json`）: `FrooxEngine.UnlitMaterial`（`BlendMode` = `Cutout`、`AlphaCutoff` = 0.5、`Sidedness` = `Double`）と `FrooxEngine.StaticTexture2D`（`WrapModeU/V` = `Clamp`、`MipMaps` = true）。光と影は画像の中に描き、照明は受けない
 - 両面（`Double`）にするのは、ステージの縁・角のカメラから見ると、区画の端のカードの裏側が見えることがあるため
 - 同じ型の Component を 1 つの Slot に 2 つ以上置かない。`validate` が `APPLY_COMPONENT_IDENTITY_RISK` を出す（再接続や並べ替えの後に、key だけで Component を特定できなくなる）。パノラマの材質は Slot `pano-stand-materials`・`pano-city-materials` に分けている
@@ -128,9 +128,10 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 ### 撮影と所見
 
 - 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/layers-proto-<名前>.jpg`（`center`・`edge-n`・`corner-ne`）。画像は Git に入れない
-- 実機の反映: 最初の diff は作成 31・削除 1（`arena-ring-n` だけ）。apply（`--prune --yes`）の後の diff は 0 件
+- 実機の反映: 最初の diff の集計は作成 31・更新 0・削除 1（`arena-ring-n` だけ）。apply の結果は Slot 9・Component 16・asset 6 の作成と Slot 1 の削除。apply（`--prune --yes`）の後の diff は 0 件
 - 修正の反映: skybox の追加と材質の Slot の分割は作成 7・更新 6・削除 1（`pano-proto-materials` だけ）。外景の描き直しは asset 1 つの取り込みだけ。どちらも apply の後の diff は 0 件
-- `center` からは北のアリーナの観客が見えない。ステージの縁の柵（`stage.json` の `fence-n`、上端 2.8 m）が、カード（上端 2.0 m）を視線から隠すため。`edge-n`・`corner-ne` からは見える
+- `center` からは北のアリーナの観客が見えない。ステージの縁の柵（`stage.json` の `fence-n`、上端 2.8 m）が、カード（上端は最大 2.16 m）を視線から隠すため。目の高さ 3.4 m から柵の上端を通る視線は、いちばん奥（z 70.24 m）でも高さ 2.27 m にある。`edge-n`・`corner-ne` からは見える
+- 外景の層のうちステージから見えるのは、屋根の縁より上に出るモスク（ドームと尖塔）だけ。湖・低い街並み・見本市会場と観覧車（上端 約 80 m）は絵に描いてあるが、今のカメラの位置からは上段スタンドの層に隠れる
 - カードとスタンドの層の間に、下段スタンドの仮の灰色の箱（`lower-tiers`）が帯になって見える。下段スタンドのカードは後の本制作で置く
 - カードはスタンドの層より明るく見える
 
