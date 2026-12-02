@@ -1,0 +1,12 @@
+[
+  {
+    "id": "movinghead",
+    "purpose": "Moving head stage light for the truss, placed in large numbers",
+    "in_world": true,
+    "prompt": "A professional moving head stage light fixture, matte black metal body with a round yoke arm and a large front lens, realistic concert lighting equipment, game asset, clean surfaces",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 20000,
+    "size_m": [0.6, 0.9, 0.6]
+  }
+]
