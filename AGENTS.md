@@ -1,4 +1,4 @@
-# usaturn/resonite-acceptance-world の制作ルール
+# usaturn/reso-world-kisarazu-megastage の制作ルール
 
 - このリポジトリは 1 作品（`world`）の制作ソースを管理する。用途別の手順は [制作ガイド](docs/production.md) を参照する。Git・Issue・PR の操作は agent-workspace（AW）の規則に従い、Spec・Plan は AW の親 main worktree の `docs_draft/superpowers/` に置く。作品リポジトリに commit しない。
 - 制作は AW の登録後、このリポジトリ専用の常設 studio worktree で行う。clone や別の worktree、別セッションの state を使わない。live 作業の前に対象の接続先・セッションと親 Slot を確認する。共有の `Root` 自体を変更・削除せず、対象作品用の Slot だけを管理する。曖昧なら live 作業を始めない。

@@ -1,4 +1,4 @@
-# resonite-acceptance-world
+# reso-world-kisarazu-megastage
 
 Resonite の `world` 制作用リポジトリ。宣言の入口は `content/main.json`、ProtoFlux のソースと manifest は `flux/` にある。
 
