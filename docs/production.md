@@ -432,7 +432,12 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - 反映前の diff は、作成 42（asset 6・Slot 12・Component 24）、更新 0、削除 1（`Props/MovingHead`（`movinghead-0`）の Slot 1 つ。管理下の Slot 2 つと Component 4 つを含む）。すべて `KisarazuMegaStage/Props` の下で、`Root`・`Venue`・`Stage`・`Root/Skybox` は出なかった。試作のときの `movinghead-providers` の Slot と材質・テクスチャの provider は、`movinghead-v2` と key が同じなので消えずにそのまま使われた。apply（`--prune --yes`）は Slot 12・Component 24・asset 6 を作り、Slot 1 を消し、Component 3 を更新した。apply の後の diff は 0 件
 - `--prune` は、state にある asset の記録を消さない。試作の mesh の記録 `movinghead-mesh_MovingHead_4c6e4fb7` が state に残る（これを参照していた Component は Slot ごと消えた）。テクスチャの asset の key は `movinghead-v2` と同じなので、取り込み直した
 - 撮影: `resoloop capture content/main.json --camera <名前> --output artifacts/props-movinghead-<名前>.jpg`（9 つのカメラと `corner-ne`）。画像は Git に入れない
-- 所見（撮影の確認は夜の会場の照明が無い状態で、全体がとても暗い。試作のときと同じ）:
+- 照明付きの撮影: 夜の環境光だけの撮影は全体がほぼ黒だったので、宣言の外に一時的な点光源を置いて 9 つのカメラを撮り直し、`artifacts/props-movinghead-lit-<名前>.jpg` に保存した。光源は `Root` の直下の Slot（位置 (33, 4, 32.5)）に `FrooxEngine.Light`（`LightType` = `Point`、白、`Intensity` = 2、`Range` = 8）を 1 つ付けたもの。撮影の後に Slot ごと消し、apply の後と同じく diff は 0 件のまま
+  - 首とハブ: 9 枚のどれでも、切り口の面・すき間・めり込みは見えない。ハブの円板は腕の側とヘッドの側壁が連続して見え、首は台座からヨークまで境目の線だけが見える。ヨークを ±45°、ヘッドを ±45° 回した `up`・`down` でも同じ
+  - ヘッドの後ろの開いた部分: `back` で見える。`up` の `back` の左の試作と `down` の `back` の中央の試作では、ヘッドの後ろが空洞になり、中に平らな部品の面が見える。回転 0 の `back` では、暗い凹みが見える程度。気になる大きさだが、切り分けの不具合ではなく Meshy の元の形
+  - ヨークの細い割れ目: 照明付きでも見えなかった
+  - 材質: 本体は暗い灰色の金属で、レンズは同心円の反射面として写る。側面の文字と通風口、台座の表示窓とボタンが読める。白飛びは無く、1024 に縮小した影響によるぼやけも見えない
+- 所見（環境光だけの撮影。全体がとても暗い。試作のときと同じ）:
   - 首とハブ: 9 枚のどれでも、切り口の面・すき間・めり込みは見えない。ヨークを ±45°、ヘッドを ±45° 回した試作でも、台座・ヨーク・ヘッドは離れず、境目で面が欠けない
   - ヘッドの後ろの開いた部分とヨークの細い割れ目（Meshy の元の形）: `back` で、ヘッドの後ろに格子状の凹凸と内側の部品が見える。暗いので目立たない。`up`・`down` の `back` でも、回した姿勢で後ろの形が見えるが、暗い影に埋もれる。ヨークの割れ目は、この暗さと距離では見えなかった
   - テクスチャと ORM: 1024 に縮小しても、レンズの同心円・本体の凹凸・側面の文字が読め、ぼやけは見えない。ORM（G = 1、B = 0）の見え方は試作と同じで、金属の反射がほとんど出ず、全体が暗い灰色から黒。照明を入れた後に、暗すぎないか撮り直して確かめる（試作の所見から持ち越し）
