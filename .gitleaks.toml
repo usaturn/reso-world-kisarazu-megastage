@@ -1,0 +1,20 @@
+# push 前の秘密検査（AW の secret_scan.py）と同じ gitleaks の設定。
+# 既定の規則をそのまま使い、ResoLoop の宣言の key による誤検出だけを外す。
+
+[extend]
+useDefault = true
+
+# 宣言（content/ の JSON）の "key" は Slot・Component・asset の識別子である。
+# `resoloop blender export` は key の末尾に内容のハッシュを付ける
+# （例: mesh_MovingHead_4c6e4fb7）ので、generic-api-key が秘密と誤認する。
+# generic-api-key だけを対象にし、パスと一致した部分の形の両方に合うときだけ外す。
+# 一致した部分が、名前がちょうど "key" のフィールドで始まるときに限る
+# （api_key・secret_key などは外さない）。書き出しの JSON は 1 行なので、行ではなく一致した部分を見る。
+# ほかの規則（各サービスのトークンの形）は、この値にも働く。
+[[allowlists]]
+description = "ResoLoop の宣言の key（content/ の JSON の識別子）"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^content/.*\.json$''']
+regexTarget = "match"
+regexes = ['''^key"\s*:\s*"[A-Za-z0-9_.-]+"$''']
