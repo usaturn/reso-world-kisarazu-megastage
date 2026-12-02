@@ -1,6 +1,17 @@
 {
   "include": [
-    "bundles/movinghead-v2/fragment.json"
+    "bundles/broadcast-camera-v1/fragment.json",
+    "bundles/co2-jet-v1/fragment.json",
+    "bundles/flame-unit-v1/fragment.json",
+    "bundles/fog-machine-v1/fragment.json",
+    "bundles/holo-projector-v1/fragment.json",
+    "bundles/line-array-v1/fragment.json",
+    "bundles/mic-stand-v1/fragment.json",
+    "bundles/mixing-console-v1/fragment.json",
+    "bundles/security-drone-v1/fragment.json",
+    "bundles/spark-machine-v1/fragment.json",
+    "bundles/stage-monitor-v1/fragment.json",
+    "bundles/subwoofer-v1/fragment.json"
   ],
   "children": [
     {
@@ -8,10 +19,74 @@
         "key": "props",
         "name": "Props"
       },
+      "components": [
+        {
+          "key": "props-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
       "children": [
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-sample-rest", "name": "MovingHead (sample, rest)", "position": [34.5, 1.8, 34.5], "rotation": [0, 0, 0, 1], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0, 0, 0, 1]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-sample-up", "name": "MovingHead (sample, up)", "position": [33.0, 1.8, 34.5], "rotation": [0, 0, 0, 1], "yoke-rotation": [0, 0.38268343, 0, 0.92387953], "head-rotation": [0.38268343, 0, 0, 0.92387953]}},
-        {"$prototype": "movinghead", "$with": {"key": "movinghead-sample-down", "name": "MovingHead (sample, down)", "position": [31.5, 1.8, 34.5], "rotation": [0, 0, 0, 1], "yoke-rotation": [0, -0.38268343, 0, 0.92387953], "head-rotation": [-0.38268343, 0, 0, 0.92387953]}}
+        {"$prototype": "line-array", "$with": {"key": "line-array-n", "name": "Line array N", "position": [0, 17.82, 35.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "line-array", "$with": {"key": "line-array-e", "name": "Line array E", "position": [35.0, 17.82, 0], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "line-array", "$with": {"key": "line-array-s", "name": "Line array S", "position": [0, 17.82, -35.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "line-array", "$with": {"key": "line-array-w", "name": "Line array W", "position": [-35.0, 17.82, 0], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-n-0", "name": "Subwoofer N0", "position": [-15.0, 0, 37.9], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-n-1", "name": "Subwoofer N1", "position": [-5.0, 0, 37.9], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-n-2", "name": "Subwoofer N2", "position": [5.0, 0, 37.9], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-n-3", "name": "Subwoofer N3", "position": [15.0, 0, 37.9], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-e-0", "name": "Subwoofer E0", "position": [37.9, 0, 15.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-e-1", "name": "Subwoofer E1", "position": [37.9, 0, 5.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-e-2", "name": "Subwoofer E2", "position": [37.9, 0, -5.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-e-3", "name": "Subwoofer E3", "position": [37.9, 0, -15.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-s-0", "name": "Subwoofer S0", "position": [15.0, 0, -37.9], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-s-1", "name": "Subwoofer S1", "position": [5.0, 0, -37.9], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-s-2", "name": "Subwoofer S2", "position": [-5.0, 0, -37.9], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-s-3", "name": "Subwoofer S3", "position": [-15.0, 0, -37.9], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-w-0", "name": "Subwoofer W0", "position": [-37.9, 0, -15.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-w-1", "name": "Subwoofer W1", "position": [-37.9, 0, -5.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-w-2", "name": "Subwoofer W2", "position": [-37.9, 0, 5.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "subwoofer", "$with": {"key": "subwoofer-w-3", "name": "Subwoofer W3", "position": [-37.9, 0, 15.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-n-0", "name": "Flame unit N0", "position": [-24.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-n-1", "name": "Flame unit N1", "position": [24.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-e-0", "name": "Flame unit E0", "position": [36.8, 1.8, 24.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-e-1", "name": "Flame unit E1", "position": [36.8, 1.8, -24.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-s-0", "name": "Flame unit S0", "position": [24.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-s-1", "name": "Flame unit S1", "position": [-24.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-w-0", "name": "Flame unit W0", "position": [-36.8, 1.8, -24.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "flame-unit", "$with": {"key": "flame-unit-w-1", "name": "Flame unit W1", "position": [-36.8, 1.8, 24.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-n-0", "name": "CO2 jet N0", "position": [-16.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-n-1", "name": "CO2 jet N1", "position": [16.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-e-0", "name": "CO2 jet E0", "position": [36.8, 1.8, 16.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-e-1", "name": "CO2 jet E1", "position": [36.8, 1.8, -16.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-s-0", "name": "CO2 jet S0", "position": [16.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-s-1", "name": "CO2 jet S1", "position": [-16.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-w-0", "name": "CO2 jet W0", "position": [-36.8, 1.8, -16.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "co2-jet", "$with": {"key": "co2-jet-w-1", "name": "CO2 jet W1", "position": [-36.8, 1.8, 16.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-n-0", "name": "Spark machine N0", "position": [-8.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-n-1", "name": "Spark machine N1", "position": [8.0, 1.8, 36.8], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-e-0", "name": "Spark machine E0", "position": [36.8, 1.8, 8.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-e-1", "name": "Spark machine E1", "position": [36.8, 1.8, -8.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-s-0", "name": "Spark machine S0", "position": [8.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-s-1", "name": "Spark machine S1", "position": [-8.0, 1.8, -36.8], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-w-0", "name": "Spark machine W0", "position": [-36.8, 1.8, -8.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "spark-machine", "$with": {"key": "spark-machine-w-1", "name": "Spark machine W1", "position": [-36.8, 1.8, 8.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "fog-machine", "$with": {"key": "fog-machine-ne", "name": "Fog machine NE", "position": [33.0, 1.8, 33.0], "rotation": [0, -0.38268343, 0, 0.92387953]}},
+        {"$prototype": "fog-machine", "$with": {"key": "fog-machine-se", "name": "Fog machine SE", "position": [33.0, 1.8, -33.0], "rotation": [0, 0.38268343, 0, 0.92387953]}},
+        {"$prototype": "fog-machine", "$with": {"key": "fog-machine-sw", "name": "Fog machine SW", "position": [-33.0, 1.8, -33.0], "rotation": [0, 0.92387953, 0, 0.38268343]}},
+        {"$prototype": "fog-machine", "$with": {"key": "fog-machine-nw", "name": "Fog machine NW", "position": [-33.0, 1.8, 33.0], "rotation": [0, -0.92387953, 0, 0.38268343]}},
+        {"$prototype": "security-drone", "$with": {"key": "security-drone-ne", "name": "Security drone NE", "position": [40.0, 14.0, 40.0], "rotation": [0, 0.38268343, 0, 0.92387953]}},
+        {"$prototype": "security-drone", "$with": {"key": "security-drone-se", "name": "Security drone SE", "position": [40.0, 14.0, -40.0], "rotation": [0, 0.92387953, 0, 0.38268343]}},
+        {"$prototype": "security-drone", "$with": {"key": "security-drone-sw", "name": "Security drone SW", "position": [-40.0, 14.0, -40.0], "rotation": [0, -0.92387953, 0, 0.38268343]}},
+        {"$prototype": "security-drone", "$with": {"key": "security-drone-nw", "name": "Security drone NW", "position": [-40.0, 14.0, 40.0], "rotation": [0, -0.38268343, 0, 0.92387953]}},
+        {"$prototype": "broadcast-camera", "$with": {"key": "broadcast-camera-n", "name": "Broadcast camera N", "position": [5.0, 1.8, 33.0], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "broadcast-camera", "$with": {"key": "broadcast-camera-e", "name": "Broadcast camera E", "position": [33.0, 1.8, -5.0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
+        {"$prototype": "broadcast-camera", "$with": {"key": "broadcast-camera-s", "name": "Broadcast camera S", "position": [-5.0, 1.8, -33.0], "rotation": [0, 1.0, 0, 0]}},
+        {"$prototype": "broadcast-camera", "$with": {"key": "broadcast-camera-w", "name": "Broadcast camera W", "position": [-33.0, 1.8, 5.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "mixing-console", "$with": {"key": "console", "name": "Mixing console", "position": [-31.0, 1.8, -31.0], "rotation": [0, 0.38268343, 0, 0.92387953]}},
+        {"$prototype": "mic-stand", "$with": {"key": "mic-stand", "name": "Mic stand", "position": [0, 1.8, 6.0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
+        {"$prototype": "stage-monitor", "$with": {"key": "stage-monitor-w", "name": "Stage monitor W", "position": [-0.9, 1.8, 7.3], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "stage-monitor", "$with": {"key": "stage-monitor-e", "name": "Stage monitor E", "position": [0.9, 1.8, 7.3], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "holo-projector", "$with": {"key": "holo-projector", "name": "Holo projector", "position": [0, 1.8, -12.0], "rotation": [0, 0, 0, 1.0]}}
       ]
     }
   ]

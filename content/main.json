@@ -6,7 +6,9 @@
   "include": [
     "megastage/stage.json",
     "megastage/venue.json",
-    "megastage/props.json"
+    "megastage/props.json",
+    "megastage/rig.json",
+    "megastage/screens.json"
   ],
   "prototypes": {
     "material": {
@@ -440,138 +442,63 @@
       "width": 1280,
       "height": 720
     },
-    "closeup-sample-rest-front": {
+    "rig-view-arena-s": {
       "position": [
-        34.5,
-        2.7,
-        32.5
+        0,
+        1.6,
+        -62
       ],
       "target": [
-        34.5,
-        2.25,
-        34.5
+        0,
+        16,
+        0
       ],
-      "fieldOfView": 60,
+      "fieldOfView": 75,
       "width": 1280,
       "height": 720
     },
-    "closeup-sample-rest-diag": {
+    "rig-view-stage": {
       "position": [
-        35.7,
-        3.0,
-        33.3
+        0,
+        3.4,
+        -20
       ],
       "target": [
-        34.5,
-        2.25,
-        34.5
+        0,
+        21,
+        20
       ],
-      "fieldOfView": 60,
+      "fieldOfView": 75,
       "width": 1280,
       "height": 720
     },
-    "closeup-sample-rest-back": {
+    "rig-view-console": {
       "position": [
-        34.5,
-        2.9,
-        36.5
+        -33.2,
+        3.3,
+        -33.2
       ],
       "target": [
-        34.5,
-        2.25,
-        34.5
+        -31.0,
+        2.5,
+        -31.0
       ],
-      "fieldOfView": 60,
+      "fieldOfView": 75,
       "width": 1280,
       "height": 720
     },
-    "closeup-sample-up-front": {
+    "rig-view-corner-sw": {
       "position": [
-        33.0,
-        2.7,
-        32.5
+        -20,
+        3.4,
+        -20
       ],
       "target": [
-        33.0,
-        2.25,
-        34.5
+        -35,
+        12,
+        -35
       ],
-      "fieldOfView": 60,
-      "width": 1280,
-      "height": 720
-    },
-    "closeup-sample-up-diag": {
-      "position": [
-        34.2,
-        3.0,
-        33.3
-      ],
-      "target": [
-        33.0,
-        2.25,
-        34.5
-      ],
-      "fieldOfView": 60,
-      "width": 1280,
-      "height": 720
-    },
-    "closeup-sample-up-back": {
-      "position": [
-        33.0,
-        2.9,
-        36.5
-      ],
-      "target": [
-        33.0,
-        2.25,
-        34.5
-      ],
-      "fieldOfView": 60,
-      "width": 1280,
-      "height": 720
-    },
-    "closeup-sample-down-front": {
-      "position": [
-        31.5,
-        2.7,
-        32.5
-      ],
-      "target": [
-        31.5,
-        2.25,
-        34.5
-      ],
-      "fieldOfView": 60,
-      "width": 1280,
-      "height": 720
-    },
-    "closeup-sample-down-diag": {
-      "position": [
-        32.7,
-        3.0,
-        33.3
-      ],
-      "target": [
-        31.5,
-        2.25,
-        34.5
-      ],
-      "fieldOfView": 60,
-      "width": 1280,
-      "height": 720
-    },
-    "closeup-sample-down-back": {
-      "position": [
-        31.5,
-        2.9,
-        36.5
-      ],
-      "target": [
-        31.5,
-        2.25,
-        34.5
-      ],
-      "fieldOfView": 60,
+      "fieldOfView": 75,
       "width": 1280,
       "height": 720
     }
