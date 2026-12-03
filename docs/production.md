@@ -181,11 +181,13 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 | もの | key | 内容 |
 |---|---|---|
-| 観客の Slot | `crowd-<sector>-<g>` | `sector` は `n`・`e`・`s`・`w`、`g` は 0〜3。16 個。Slot `crowd-cards` の下にある |
+| 観客の Slot | `crowd-<sector>-<g>` | `sector` は `n`・`e`・`s`・`w`、`g` は 0〜3。16 個。Slot `crowd-cards` の下にある。位置と回転は apply の管理から外した（`managedFields` は `scale` だけ。`show-crowd` で変えた） |
 | ペンライトの Slot | `penlight-<sector>-<g>` | 同じ区画と組の `crowd-<sector>-<g>` の子。観客の Slot を動かすと一緒に動く |
 | ペンライトの材質 | `penlight-material-<g>` | `FrooxEngine.UnlitMaterial`（`BlendMode` = `Additive`、`Sidedness` = `Double`、`ZWrite` = `Off`、`TintColor` = `[1.0, 0.35, 0.8, 1]`）。4 つの区画で共有する。1 つずつ Slot `penlight-material-<g>-slot` に置いた |
 | 観客のカードの材質 | `crowd-unlit` | `FrooxEngine.UnlitMaterial`（`Cutout`、`AlphaCutoff` 0.5、`Double`）。全区画で 1 つ |
 | 組の数 | 4 | 区画ごとに 4 つ |
+| 上下の受け口 | `crowd-bob-<g>` | `[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>`。4 区画の組 `g` の観客の Slot の位置を駆動する。Slot `crowd-bob-<g>-slot`（`crowd-drives` の下）。`show-crowd` で足した |
+| 左右の受け口 | `crowd-sway-<g>` | `[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`。同じ 4 つの Slot の回転を駆動する。Slot `crowd-sway-<g>-slot`（同じ）。`show-crowd` で足した |
 
 - 方位は上から見て時計回りに測り、北（+Z）を 0°、東（+X）を 90° とする。区画 `n` は −45°〜45°、`e` は 45°〜135°、`s` は 135°〜225°、`w` は 225°〜315°
 - 組 `g` は、区画の始まりから 22.5° ずつ時計回りに 0〜3 と数える（`n-0` は −45°〜−22.5°）。組の境目は下段スタンドの通路の位置に合わせた。組の番号の順に光らせると、区画の中を時計回りに波が進む
@@ -193,16 +195,31 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - Slot の原点はすべて会場の中心（0, 0, 0）で、回転は無い。回すと会場の中心のまわりに回る
 - 上下に揺らすときは、静止時の位置から下向き（0〜−0.06 m）にだけ動かす。静止時の足の裏はすでに立つ面の高さにあるので、上げるとその分だけ足が浮いて見える。下げた足は、不透明のアリーナの床と段の床・蹴上げに隠れる。0.06 m より深く下げると、足首から上が床に沈んで見える
 - prototype `crowd` は 1 回しか置けない。名前をそのまま key にした Slot には prototype の `${key}-` が付かないので、2 回置くと key がぶつかる
+- `show-crowd` で、16 個の観客の Slot の位置と回転を apply の管理から外し、受け口 8 個（`crowd-bob-<g>`・`crowd-sway-<g>`）が駆動する形にした。宣言の位置 (0, 0, 0) と回転 [0, 0, 0, 1] は断片に残る（新しいワールドで作るときにこの値が入ることは、回転では照明の節で確かめたが、位置では試していない）。apply は以後、この 2 つを書かない。受け口の既定値は静止時の位置と回転なので、駆動していないときの見た目は変わらない（[観客の動き（show-crowd）](#観客の動きshow-crowd)）
 
 ### 断片への変換
 
 ```bash
-uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/arena-crowd-v1 --prefix crowd --prototype --material CrowdCards=crowd-unlit --material Penlight0=penlight-material-0 --material Penlight1=penlight-material-1 --material Penlight2=penlight-material-2 --material Penlight3=penlight-material-3 --name-key 'crowd-[nesw]-[0-3]|penlight-[nesw]-[0-3]' --relative-report
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/arena-crowd-v1 --prefix crowd --prototype \
+    --material CrowdCards=crowd-unlit --material Penlight0=penlight-material-0 --material Penlight1=penlight-material-1 \
+    --material Penlight2=penlight-material-2 --material Penlight3=penlight-material-3 \
+    --name-key 'crowd-[nesw]-[0-3]|penlight-[nesw]-[0-3]' \
+    --unmanaged-position crowd-n-0 --unmanaged-position crowd-n-1 --unmanaged-position crowd-n-2 --unmanaged-position crowd-n-3 \
+    --unmanaged-position crowd-e-0 --unmanaged-position crowd-e-1 --unmanaged-position crowd-e-2 --unmanaged-position crowd-e-3 \
+    --unmanaged-position crowd-s-0 --unmanaged-position crowd-s-1 --unmanaged-position crowd-s-2 --unmanaged-position crowd-s-3 \
+    --unmanaged-position crowd-w-0 --unmanaged-position crowd-w-1 --unmanaged-position crowd-w-2 --unmanaged-position crowd-w-3 \
+    --unmanaged-rotation crowd-n-0 --unmanaged-rotation crowd-n-1 --unmanaged-rotation crowd-n-2 --unmanaged-rotation crowd-n-3 \
+    --unmanaged-rotation crowd-e-0 --unmanaged-rotation crowd-e-1 --unmanaged-rotation crowd-e-2 --unmanaged-rotation crowd-e-3 \
+    --unmanaged-rotation crowd-s-0 --unmanaged-rotation crowd-s-1 --unmanaged-rotation crowd-s-2 --unmanaged-rotation crowd-s-3 \
+    --unmanaged-rotation crowd-w-0 --unmanaged-rotation crowd-w-1 --unmanaged-rotation crowd-w-2 --unmanaged-rotation crowd-w-3 \
+    --relative-report
 uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/lower-tiers-v1 --prefix tiers --prototype --material TierSeat=tier-mat --relative-report
 ```
 
 - `--name-key REGEX`: 名前（Blender の object 名）が REGEX に完全に一致する Slot の key を、その名前にする。書き出しの key は `object_<名前>_<8 桁の 16 進数>` で、書き出し直すと変わることがあるため、後の子が使う key は名前から作る。その Slot への `$slot:`・`$slot-member:` の参照も向け直す。Component と asset の key は変えない
 - 一致する Slot が無い、一致した名前が重なる、ほかの key とぶつかる、正規表現が不正のときは、何も書かずに終了コード 1。`--name-key` を付けないときの出力は今までと同じ
+- `--unmanaged-position NAME`（繰り返し可）: `show-crowd` で `scripts/bundle_fragment.py` に足した引数。その名前の Slot に、位置以外の宣言した transform（`rotation`・`scale`）を `managedFields` として付ける。宣言の位置は断片に残る。apply は以後その位置を書かないので、受け口の driver が位置を駆動しても diff に出ない。同じ Slot に `--unmanaged-rotation`（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の手順 4）も付けると、位置と回転の両方を外し、`managedFields` は `scale` だけになる。上のコマンドは 16 個の `crowd-<sector>-<g>` に両方を付ける
+- 同じ引数の中で名前が重なる、その名前の Slot が 1 つでない、外した後に管理する transform が残らないときは、何も書かずに終了コード 1（`--unmanaged-rotation` と同じ形）。`--unmanaged-position` を付けないときの出力は今までと同じ（足した後の script で、`movinghead-v2` の手順 4 と、この 2 つの引数を除いた上の `arena-crowd-v1` のコマンドを実行し、どちらの `fragment.json` も変わらないことを `git diff` で確かめた）
 - `venue.json` の `arena-crowd` が prototype `crowd` を `crowd-cards` として、`lower-tiers` が prototype `tiers` を `tier-steps` として 1 回ずつ置く
 
 ### 反映と撮影
@@ -1481,3 +1498,70 @@ URL の扱い:
 - **`finish`**: 照明（`Lighting.pg`）のプリセットの切り替えに、この子の「選択の待ち」と同じ待ちが無い。1 人の操作者が `show-preset` を速く切り替えると、照明の明るさと色も同じ速さで変わる（ビジョンの模様は 0.4 秒の待ちで抑えた）。同じ形で直す。負荷（カメラの描画、毎フレームの URL の評価）。`Playback` は宣言で決められず、動画を一度選ぶと play true・loop true のまま残る（ほかの表示では動画の URL が null なので、再生されるものは無い）。パネルの `URL input` の Slot に `TextEditor` が 2 つあり、1 つは `Text` が空で使われていない（`show-panel` の構造の観察。変えていない）
 - **`show-crowd`**: モジュールの名前は、照明の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の子の Slot の名前と重ねない
 - **Component を足す後の子**: 作った直後に inspect で `Enabled` を確かめる（`vision-video` は宣言に書かないと false で作られた）。動かすものなら、宣言の `fields` に `Enabled` true を書く
+
+## 観客の動き（show-crowd）
+
+観客の Slot 16 個（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」の `crowd-<sector>-<g>`）を組ごとに上下と左右に小さく揺らせるよう、位置と回転を apply の管理から外し、駆動の受け口を 8 個足した。変えたのは `scripts/bundle_fragment.py`（引数 `--unmanaged-position`）、`content/megastage/bundles/arena-crowd-v1/fragment.json`（その script で作り直した）、`content/megastage/venue.json`（`arena-crowd` の下の受け口）。受け口を駆動する ProtoFlux（`flux/Crowd.pg`）は、この宣言の後に足す。
+
+### 宣言の構成
+
+`venue.json` の `arena-crowd`（`Arena crowd`）の下に足した。`KisarazuMegaStage` の直下には Slot を足していない（照明の「ProtoFlux」の、モジュールの名前と直下の Slot の名前を重ねない決まり）。
+
+| Slot の key（名前） | 位置・回転 | Component（key と型） |
+|---|---|---|
+| `crowd-drives`（`Crowd drives`） | 原点・回転なし（宣言に書いていない。inspect で確かめた） | なし。下の 8 つをまとめる |
+| `crowd-bob-<g>-slot`（`Crowd bob <g>`、`g` は 0〜3） | 同じ | `crowd-bob-<g>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>`） |
+| `crowd-sway-<g>-slot`（`Crowd sway <g>`） | 同じ | `crowd-sway-<g>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`） |
+
+- 1 つの Slot に受け口を 1 つ置いた（同じ型の Component を 1 つの Slot に置かない決まり）。書き方は `rig.json` の `light-yoke-<p>` と同じ形
+- 受け口は観客の Slot を `$slot-member:` で参照するだけで、観客の Slot の場所（`crowd-cards` の下）と prototype `crowd` の形は変えていない
+
+### 駆動の受け口
+
+| 受け口（駆動先） | 型 | 既定値（`initialFields`） | 動かすもの | つなぎ方 |
+|---|---|---|---|---|
+| `$member:crowd-bob-<g>.Value`（`g` は 0〜3。Slot `crowd-bob-<g>-slot`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>` | [0, 0, 0]（静止時の位置） | 組 `g` の 4 区画の観客の Slot `crowd-n-<g>`・`crowd-e-<g>`・`crowd-s-<g>`・`crowd-w-<g>` の位置。子のペンライト `penlight-<sector>-<g>` も一緒に動く | `Drives` に 4 つの `$slot-member:crowd-<sector>-<g>.Position` |
+| `$member:crowd-sway-<g>.Value`（Slot `crowd-sway-<g>-slot`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>` | [0, 0, 0, 1]（回転なし） | 同じ 4 つの Slot の回転。Slot の原点は会場の中心なので、会場の中心のまわりに回る | `Drives` に 4 つの `$slot-member:crowd-<sector>-<g>.Rotation` |
+
+- `Drives` は `fields`、`Value` は `initialFields` に置いた。宣言が比べるのは `Drives` だけで、`Value` を駆動しても diff に出ない（照明の「駆動と宣言の管理」と同じ）。drive の binding は Component の member だけを対象にできるので、Flux は Slot の transform ではなく、受け口の `Value` を駆動する
+- 4 区画の同じ組は同じ値で動く（上から見て 4 回対称）。組ごとの位相のずらし方は Flux が決める
+- 上下の値: `Value` = (0, y, 0)。y は 0〜−0.06（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」の決まり。上げると足が浮き、0.06 m より下げると足首から上が沈む）
+- 左右の値: Y 軸まわりの角 θ で [0, sin(θ/2), 0, cos(θ/2)]。会場の中心から r m の観客は、横に約 r × θ（θ は rad）ずれる。計算値で、θ = 0.02° のとき、アリーナの最前列（約 43 m）で 1.5 cm、外側の縁（69 m）で 2.4 cm、下段スタンドの背の壁（113.2 m）で 4.0 cm。θ = 1° では 43 m で 75 cm になり、数 cm の揺れには大きすぎる
+- 受け口の数: 上下 4・左右 4 の計 8。16 個の Slot を 1 つずつ動かさず、組で動かす
+
+### 駆動と宣言の管理
+
+- `arena-crowd-v1/fragment.json` を、上の「断片への変換」のコマンドで作り直した。変わったのは、16 個の `crowd-<sector>-<g>` に `managedFields`（`scale` だけ）が付いたことだけ（`git diff --stat` で、`arena-crowd-v1` の中で変わったのは `fragment.json` の 48 行の追加だけ）。ペンライトの Slot と、ほかの bundle は変えていない
+- 宣言の位置 (0, 0, 0) と回転 [0, 0, 0, 1] は断片に残る。apply は以後、16 個の Slot の位置と回転を書かず、`scale` だけを書く
+- 管理を外した直後の diff（受け口を足す変更と一緒に測った）に、観客の Slot の更新は出なかった（下の「反映と確かめ」の更新 0）。今の実機の位置と回転は、宣言の値と同じ静止時の値のまま
+- 受け口を既定値以外にした状態（組 0 の位置を (0, −0.05, 0)、回転を Y 軸まわり 0.02°）でも、宣言の diff は 0 件だった。管理下の transform を駆動したときに毎回出る更新（照明の「駆動と宣言の管理」）は出ない
+- 駆動を外したときに残る値: 受け口の `ValueMultiDriver<T>` は常に 4 つの Slot を駆動するので、受け口を駆動する Flux を外すと、受け口の `Value` の最後の値が残り、観客はその位置と回転のままになる。宣言は `Value` を管理しないので、apply しても戻らない。この Task では Flux が無い状態で、`resoloop component set <ID> Value <値>` で `Value` を既定値に書くと、16 個の Slot が静止時の値に戻ることを確かめた（下の「受け口の確かめ」）
+
+### 反映と確かめ
+
+- 反映の前に、studio worktree の root で `resoloop hierarchy --under '$slot:root' --state .resoloop/state/world-kisarazu-megastage.json --depth 1 --url ws://localhost:56225/` を実行した。`KisarazuMegaStage` の直下は 27（`Stage`・`Venue`・`Props`・`Rig`・`Show`・`Screens`・各 `*-providers`・`Init`・`Lighting`・`ScreenDrive`）で、`Crowd` は無い
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`、`--summary`）は、作成 17（Slot 9・Component 8。すべて `Root/KisarazuMegaStage/Venue/Arena crowd/Crowd drives` の下）、更新 0、削除 0、変更なし 1861、警告なし。asset は無い。apply は Slot 9・Component 8 を作り、更新・削除 0。apply の後の diff は 0 件（変更なし 1878）
+- inspect: 8 個の受け口は、どれも `Enabled` true で、`Value` は既定値（[0, 0, 0]・[0, 0, 0, 1]）。`Drives` の 4 つの参照先は、4 つの観客の Slot の `Position`（`crowd-bob-<g>`）と `Rotation`（`crowd-sway-<g>`）の member の ID と一致した。Slot の inspect には、member が駆動されているかの印が無いので、駆動されていることは、この ID の一致と下の「受け口の確かめ」の値の変化で確かめた
+- 宣言の上限（`content/main.json` の `limits.expandedNodes`）は変えていない。`resoloop validate content/main.json` は上限を上げずに通った
+
+受け口の確かめ（台帳の裁定のとおり、この Task の受け口の `Value` だけを `resoloop component set` で一時的に書いた。Flux はまだ無い）:
+
+- `crowd-bob-0` の `Value` を (0, −0.05, 0) にすると、`crowd-n-0`・`crowd-e-0`・`crowd-s-0`・`crowd-w-0` の位置が (0, −0.05, 0) になり、組 1 の `crowd-n-1` などは (0, 0, 0) のままだった（inspect）
+- 続けて `crowd-sway-0` の `Value` を Y 軸まわり 0.02°（[0, 0.00017453, 0, 1]）にすると、組 0 の 4 つの回転が同じ値になり、組 1 は回転なしのままだった
+- その状態で宣言の diff は 0 件（変更なし 1878）
+- 2 つの `Value` を既定値に戻すと、16 個の Slot はどれも位置 (0, 0, 0)・回転なしに戻り（inspect）、diff は 0 件（変更なし 1878）
+
+撮影（`resoloop capture content/main.json --camera <カメラ> --output artifacts/show-crowd-<カメラ>.jpg`。画像は Git の追跡外）:
+
+- `edge-s`: 観客のカードは、前の撮影（`artifacts/layers-near-edge-s.jpg`、近景の制作のとき）と同じ位置に写り、手前の列の人の並びも同じ。ペンライトは、今のプリセット 0（客電）の色で白く写る（observe で `show-preset` 0、`penlight-material-0` の `TintColor` (0.85, 0.85, 0.8)、`penlight-level-0` 1.0）
+- `rig-view-arena-s`: 手前の観客のカードと白いペンライトが写り、カードの欠けやずれは見えない
+- どちらも受け口が既定値の状態で撮った。揺らした状態の撮影は、Flux を足した後に行う
+
+### 確かめていないこと
+
+- 揺らしたときの見え方（足元の沈み、カードの重なり、ペンライトの見え方）。受け口を書き換えた状態では撮影していない
+- 2 人以上での見え方。Flux が受け口の `Value` を駆動したとき、観客の位置と回転が同期されず、各ユーザーの手元で計算されること。確かめたのは 1 人（このセッションのホスト）での構造と値だけで、`component set` で書いた値は同期する値への一時的な書き込みだった
+- 保存して開き直したとき: `managedFields` から外した位置と回転、受け口の値、開き直した後の宣言の diff が 0 件か
+- 新しいワールドで初めて作るとき、位置を `managedFields` から外した Slot に宣言の位置が入るか。回転は照明の「駆動と宣言の管理」で確かめたが、位置では試していない
+- Flux のモジュールを消したとき（または deploy が途中で失敗したとき）の残る値と戻し方。上の「駆動と宣言の管理」の戻し方は、Flux が無い状態で `Value` を書いて確かめたもので、Flux を外した後には試していない
+- 負荷: 受け口 8 個が 16 個の Slot を駆動する。測っていない

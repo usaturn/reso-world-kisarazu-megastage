@@ -106,7 +106,20 @@
                 }
               ]
             },
-            {"$prototype": "crowd", "$with": {"key": "crowd-cards", "name": "Crowd cards", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+            {"$prototype": "crowd", "$with": {"key": "crowd-cards", "name": "Crowd cards", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}},
+            {
+              "slot": {"key": "crowd-drives", "name": "Crowd drives"},
+              "children": [
+                {"slot": {"key": "crowd-bob-0-slot", "name": "Crowd bob 0"}, "components": [{"key": "crowd-bob-0", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>", "initialFields": {"Value": [0, 0, 0]}, "fields": {"Drives": ["$slot-member:crowd-n-0.Position", "$slot-member:crowd-e-0.Position", "$slot-member:crowd-s-0.Position", "$slot-member:crowd-w-0.Position"]}}]},
+                {"slot": {"key": "crowd-bob-1-slot", "name": "Crowd bob 1"}, "components": [{"key": "crowd-bob-1", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>", "initialFields": {"Value": [0, 0, 0]}, "fields": {"Drives": ["$slot-member:crowd-n-1.Position", "$slot-member:crowd-e-1.Position", "$slot-member:crowd-s-1.Position", "$slot-member:crowd-w-1.Position"]}}]},
+                {"slot": {"key": "crowd-bob-2-slot", "name": "Crowd bob 2"}, "components": [{"key": "crowd-bob-2", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>", "initialFields": {"Value": [0, 0, 0]}, "fields": {"Drives": ["$slot-member:crowd-n-2.Position", "$slot-member:crowd-e-2.Position", "$slot-member:crowd-s-2.Position", "$slot-member:crowd-w-2.Position"]}}]},
+                {"slot": {"key": "crowd-bob-3-slot", "name": "Crowd bob 3"}, "components": [{"key": "crowd-bob-3", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>", "initialFields": {"Value": [0, 0, 0]}, "fields": {"Drives": ["$slot-member:crowd-n-3.Position", "$slot-member:crowd-e-3.Position", "$slot-member:crowd-s-3.Position", "$slot-member:crowd-w-3.Position"]}}]},
+                {"slot": {"key": "crowd-sway-0-slot", "name": "Crowd sway 0"}, "components": [{"key": "crowd-sway-0", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:crowd-n-0.Rotation", "$slot-member:crowd-e-0.Rotation", "$slot-member:crowd-s-0.Rotation", "$slot-member:crowd-w-0.Rotation"]}}]},
+                {"slot": {"key": "crowd-sway-1-slot", "name": "Crowd sway 1"}, "components": [{"key": "crowd-sway-1", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:crowd-n-1.Rotation", "$slot-member:crowd-e-1.Rotation", "$slot-member:crowd-s-1.Rotation", "$slot-member:crowd-w-1.Rotation"]}}]},
+                {"slot": {"key": "crowd-sway-2-slot", "name": "Crowd sway 2"}, "components": [{"key": "crowd-sway-2", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:crowd-n-2.Rotation", "$slot-member:crowd-e-2.Rotation", "$slot-member:crowd-s-2.Rotation", "$slot-member:crowd-w-2.Rotation"]}}]},
+                {"slot": {"key": "crowd-sway-3-slot", "name": "Crowd sway 3"}, "components": [{"key": "crowd-sway-3", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:crowd-n-3.Rotation", "$slot-member:crowd-e-3.Rotation", "$slot-member:crowd-s-3.Rotation", "$slot-member:crowd-w-3.Rotation"]}}]}
+              ]
+            }
           ]
         },
         {
