@@ -14,8 +14,10 @@ module Drones
 //
 // Who runs what: there is no input, no Store, no impulse and no write to a
 // synchronized value. Every output is a Drive that each user evaluates
-// locally from the world time (WorldTimeFloat, as in Lighting.pg), so the
-// users see the same positions without sending them over the network.
+// locally from the world time (WorldTimeFloat, as in Lighting.pg), so every
+// user should see the same positions as long as the world time is the same
+// for all users (not checked with two users; docs/production.md,
+// "確かめていないこと（drones）").
 //
 // Path of drone n (docs/production.md, "経路（drones）"; t is the world time
 // in seconds, angles in rad).
@@ -52,11 +54,16 @@ module Drones
 // were computed for these values (docs/production.md, "数値の確かめ（drones）");
 // recompute them before changing a value.
 //
-// The 16 blocks below are copies of one block written out by hand. They
-// differ only in the index n and in the constants of the table above. To
-// change how a drone is computed, edit all 16 blocks the same way. To change
-// a drone's path, edit only its constants and the table. Keep the block
-// count at 16 (one per drone).
+// The 16 blocks below are copies of one block, written out in full (no loop;
+// there is no generator in the repository). They differ only in the index n
+// and in the constants of the table above. To change how a drone is
+// computed, edit all 16 blocks the same way. To change a drone's path, edit
+// its constants and the table above, and with the same formulas also the
+// t = 0 values in content/megastage/props.json (the drone's position and
+// rotation in $with, and the Value in initialFields of drone-pos-<n> and
+// drone-rot-<n>; the two hold the same values) and the tables, speeds and
+// periods in docs/production.md, "経路（drones）". Keep the block count at 16
+// (one per drone).
 out Pos0: float3
 out Pos1: float3
 out Pos2: float3

@@ -3409,8 +3409,8 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | ドローンの Slot | key `security-drone-<n>`（`n` は 0〜15）、名前 `Security drone <n>`。`Props` の下。prototype `security-drone`（含める断片は `bundles/security-drone-v1/fragment.json`）で、root に `FrooxEngine.ObjectRoot`（`security-drone-<n>-root`）、その下に mesh の Slot（名前 `SecurityDrone`）が 1 つ |
 | 管理の外の値 | root の位置と回転。root の `managedFields` は `scale` だけで、apply は位置と回転を書かない。`$with` の `position`・`rotation` は経路の t = 0 の値で、新しく作るときの値になる |
 | 受け口をまとめる Slot | key `drone-drivers`（名前 `Drone drivers`）。`Props` の最後の子 |
-| 位置の受け口 | `$member:drone-pos-<n>.Value`。Component `drone-pos-<n>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>`）を、`drone-drivers` の子の Slot `drone-pos-<n>-slot`（名前 `Drone pos <n>`）に 1 つずつ置いた。`Drives`（`fields`）は `$slot-member:security-drone-<n>.Position` の 1 つ。`Value` は `initialFields`（t = 0 の位置） |
-| 向きの受け口 | `$member:drone-rot-<n>.Value`。Component `drone-rot-<n>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`）を、`drone-drivers` の子の Slot `drone-rot-<n>-slot`（名前 `Drone rot <n>`）に 1 つずつ置いた。`Drives` は `$slot-member:security-drone-<n>.Rotation` の 1 つ。`Value` は `initialFields`（t = 0 の向き） |
+| 位置の受け口 | `$member:drone-pos-<n>.Value`。Component `drone-pos-<n>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<float3>`）を、`drone-drivers` の子の Slot `drone-pos-<n>-slot`（名前 `Drone pos <n>`）に 1 つずつ置いた。`Drives`（`fields`）は `$slot-member:security-drone-<n>.Position` の 1 つ。`Value` は `initialFields`（t = 0 の位置）。子の Slot に分けた理由は下の「決めたこと（drones）」 |
+| 向きの受け口 | `$member:drone-rot-<n>.Value`。Component `drone-rot-<n>`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`）を、`drone-drivers` の子の Slot `drone-rot-<n>-slot`（名前 `Drone rot <n>`）に 1 つずつ置いた。`Drives` は `$slot-member:security-drone-<n>.Rotation` の 1 つ。`Value` は `initialFields`（t = 0 の向き）。子の Slot に分けた理由は位置の受け口と同じ |
 | モジュール | manifest の行 `drones`（`source` `Drones.pg`、`module` `Drones`）。入力は無い。出力は `Pos0`〜`Pos15`（float3）と `Rot0`〜`Rot15`（floatQ）。bindings は 32 個で、`Pos<n>` が `$member:drone-pos-<n>.Value` を、`Rot<n>` が `$member:drone-rot-<n>.Value` を、`mode` `drive` で駆動する。この 32 個の `Value` は `Drones` だけが駆動する |
 | 飛ぶ範囲 | 下の表。16 台をまとめると、中心から 38〜58 m、y 11.5〜23.5（アリーナの床は y 0） |
 | カメラ | `drones-view`（下の「反映と撮影（drones）」） |
@@ -3478,13 +3478,13 @@ manifest `flux/resoloop.flux.json` の行 `drones`（`source` `Drones.pg`、`mod
 | `drones` | `Drones.pg`（module `Drones`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力は無い。出力 32 個は Drive。Local・Store・impulse は無く、同期する値には書かない |
 
 - 時刻は `WorldTimeFloat`（秒。`Lighting.pg` と同じ）。`LocalUpdate` などの更新の node は使っていない
-- 16 のブロック: 1 台に 1 つ、同じ形のブロックを 16 個並べた。違うのは台の番号と上の表の定数だけ。外周と内周は A・B・Ω が 0 でも、同じ形のまま `0.0 * Sin_Float(…)` などのノードを残した。計算の仕方を変えるときは 16 個とも同じように直し、経路を変えるときはその台の定数と冒頭のコメントの表を直す（`Drones.pg` の冒頭のコメント）。ブロックの数は 16 から変えない
+- 16 のブロック: 1 台に 1 つ、同じ形のブロックを 16 個並べた。違うのは台の番号と上の表の定数だけ。外周と内周は A・B・Ω が 0 でも、同じ形のまま `0.0 * Sin_Float(…)` などのノードを残した。計算の仕方を変えるときは 16 個とも同じように直し、経路を変えるときはその台の定数と冒頭のコメントの表を直す（`Drones.pg` の冒頭のコメント）。経路の値を変えたときは、`props.json` の t = 0 の値（ドローンの `$with` の `position`・`rotation` と、受け口の `initialFields` の `Value`。2 つは同じ値）と、この節の「経路（drones）」の表・速さ・周期も同じ式で直す。`initialFields` と管理の外の値は diff が比べないので、直し忘れても validate・diff・`flux check` はエラーを出さず、Flux が動く前（開いた直後や、`Drones` のモジュールが無いとき）のドローンは古い経路の t = 0 の位置に止まる。ブロックの数は 16 から変えない
 - モジュールの名前: [照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の直下に `Drones` という名前の Slot を宣言で足さない（`deploy-manifest` は、deploy の記録が無いモジュールのとき、同じ名前の直下の子を置き換えて消す）。Flux-SDK はファイル名とモジュールの名前が同じことを求めるので、ファイル名も `Drones.pg` にした。最初の deploy の前に、直下の子が 29 個で、`Drones` という名前の子が無いことを hierarchy で確かめた
 - 1 つの member を駆動するモジュールは 1 つだけ。`drone-pos-<n>`・`drone-rot-<n>` の `Value` は `Drones` だけが駆動し、`Drones` はほかのモジュールの受け口を駆動しない
 - `flux validate-manifest` は ok（`init` port 5・binding 5、`lighting` 29・29、`screens` 17・17、`crowd` 15・15、`drones` 32・32）。`flux check flux/Drones.pg --project flux` は診断 0
 - 最初の deploy（宣言の apply の後）: `drones` が `create`（理由「module has no deploy state」。`moduleSlotIdBefore` は無い）、`init`・`lighting`・`screens`・`crowd` は `no-op`（理由「source and transitive dependency hashes match deploy state」。モジュールの Slot の ID は前と後で同じ）。bindings 32 個は、すべて drive・member に解決され、型は float3 が 16 個、floatQ が 16 個
 - 最初の deploy の後: `KisarazuMegaStage` の直下は 30 個になり、増えたのは `Drones` だけで、消えた子は無い（hierarchy）。`Drones` の Slot の直下は 1075 個（ノード 1073 と `Assets: Heap`・`Assets: Templates`）。モジュールの下の Component 1209 個は、すべて `Enabled` true。Slot 1078 個のうち、非アクティブなのは `Assets: Templates` の 1 つだけで、`Crowd` のモジュールと同じ形。Drive の参照 32 個の先は、deploy の結果の binding の `targetId` 32 個と全部一致した（inspect）
-- コメントだけを直した後の deploy（この節の見出しを指すように、`Drones.pg` の冒頭のコメントの参照先を直したとき）: `drones` だけが `update`（理由「source or transitive dependency changed」）で、ほかの 4 つは `no-op`。ノード数は 1073 のまま。変えた行がコメントだけであることは `git diff` で確かめた
+- コメントだけを直した後の deploy（2 回。この節の見出しを指すように `Drones.pg` の冒頭のコメントの参照先を直したときと、最後の全体レビューの指摘で冒頭のコメントを直したとき）: 2 回とも `drones` だけが `update`（理由「source or transitive dependency changed」）で、ほかの 4 つは `no-op`。ノード数は 1073 のまま。変えた行がコメントだけであることは `git diff` で確かめた
 
 ### 断片の作り直し方（drones）
 
@@ -3521,6 +3521,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | ステージの上の目の位置（y 3.4、1 m 間隔の格子の 1961 点）から見た角速度 | 最大 9.3517°/s | 台 4、t 2698.0、目の点 (−25, 3.4, 0) | 15°/s 以下 |
 
 - すべての基準を満たした。上の「経路（drones）」の値は、設計のまま変えていない
+- 計算した t は 0〜3600 秒で、撮影のときのワールドの時刻（約 125,300 秒）より短い。台どうし（8 の字と波は上下に 2.7 m 以上）・目の円板・ビジョンの枠・角速度は、高さの帯と半径の範囲から t に依らない下限が出るので、3600 秒より後でも基準を満たす（計算値。台どうしは、ほかの群の組が水平に 5 m 以上、同じ群の中が約 48 m 以上離れる。目の円板からは、中心から 38 m 以上・y 11.5 以上から 15.317 m 以上。ビジョンの枠からは、いちばん近い波の群（中心から 43 m 以上・y 23.5 以下）から 13.946 m 以上。角速度は、群ごとの速さの最大を目の円板からの距離の最小で割った値で、最大は内周（水平と上下を合わせて 2.53 m/s 以下、15.317 m 以上）の 9.47°/s 以下）。光の筋・ムービングライト・機材などのほかの項目の最小は、0〜3600 秒の標本の値
 - 「ほかの機材」は、`props.json` の機材のうち、ラインアレイとドローンを除いたもの（近距離用のスピーカー・演出機・操作卓など）
 
 光の筋の模型:
@@ -3594,7 +3595,7 @@ Flux の deploy は上の「ProtoFlux（drones）」。
 deploy の後の宣言の diff:
 
 - 最初の deploy から約 7 分 40 秒後: 作成・更新・名前の変更・削除 0（変更なし 2113）
-- コメントだけを直した後の deploy の後: 作成・更新・名前の変更・削除 0（変更なし 2113）
+- コメントだけを直した後の deploy の後（2 回とも）: 作成・更新・名前の変更・削除 0（変更なし 2113）
 - モジュールの Slot と、駆動される受け口の `Value`・ドローンの位置と回転は、diff に出ない
 
 ### 資源（drones）
@@ -3617,7 +3618,7 @@ deploy の後の宣言の diff:
 - **ローターを回さない:** mesh が 1 つで、ローターだけを動かせない。分けるには Blender で mesh を作り直す必要があり、観察できる結果（時間をおいた 2 回の撮影で位置が違うこと）に要らない
 - **飛ぶ範囲はアリーナの上:** 設計では中心から 33〜63 m の内とし、経路は 38〜58 m にした。外向きの光の筋はプリセット 0 だけで、53.9° 下へ向かい、アリーナの床の中心から 38.65 m に当たる。プリセット 1〜7 の円錐は、会場の中心から水平に約 23.57 m より内側にある（計算値。ドローンのいちばん内側の 38 m から、上の「数値の確かめ（drones）」の水平の下限 14.43 m を引いた値）。スクリーンの枠（r 28.70〜29.50、y 27.00〜53.20）・トラス・ラインアレイ（中心から 24.243 m 以内）より外を飛び、下段スタンド（前の壁は r 70 m）の上は飛ばない。光の筋と物からの距離は、上の「数値の確かめ（drones）」で確かめた
 - **観客から見て画像の手前に写ること:** 観客から画像を見る線にかかる所を飛ぶので、観客からはドローンが画像の手前に写ることがある（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子に持ち越すこと（round-screens）」）。ドローンは 0.9 m で、画像は高さ 25.2 m なので、避けるために飛ぶ範囲を狭めない。`rig-view-arena-s` の撮影でも、台 10 がスクリーンの輪の画面の手前に写った
-- **時刻の精度:** `Lighting.pg` と同じ `WorldTimeFloat`（float）を使う。今のワールドの時刻（約 125,300 秒）では、float の刻みは約 0.0078 秒で、外周の 3 m/s で約 0.023 m に当たる。数十時間開いたままのワールドでは刻みが粗くなり（1,000,000 秒で 0.0625 秒、約 0.19 m）、動きが段になって見える見込み。照明と同じ扱いで、直さない。直すなら double の時刻に替える（`finish`（#18）の候補）
+- **時刻の精度:** `Lighting.pg` と同じ `WorldTimeFloat`（float）を使う。今のワールドの時刻（約 125,300 秒）では、float の刻みは約 0.0078 秒で、外周の 3 m/s で約 0.023 m に当たる。刻みは、131,072 秒（約 36.4 時間）から 0.0156 秒（60 fps の約 1 フレーム）、262,144 秒（約 72.8 時間）から 0.031 秒（約 2 フレーム）、524,288 秒（約 145.6 時間）から 0.0625 秒になる（1,000,000 秒で 0.0625 秒、約 0.19 m）。`Drones.pg` の float の計算を写して外周の台を 60 fps で 2 秒（120 フレーム）計算すると（計算値）、125,300 秒・131,072 秒では動かないフレームは無く、262,144 秒では 56 フレーム、360,000 秒（100 時間）では 67 フレーム、1,000,000 秒では 94 フレームで動かない。1 回の動きは最大 0.085 m（125,300 秒）、0.113 m（131,072〜360,000 秒）、0.227 m（1,000,000 秒）で、角度の計算の float の丸めも加わる。約 72.8 時間より長く開いたままのワールドでは、動きが段になって見える見込み。照明と同じ扱いで、直さない。直すなら double の時刻に替える（`finish`（#18）の候補）
 - **受け口を子の Slot に 1 つずつ置いた:** 設計では `drone-drivers` の 1 つの Slot に 32 個を並べる形だったが、validate が `APPLY_COMPONENT_IDENTITY_RISK` の警告を 2 件出した（同じ型の 16 個が 1 つの Slot にあり、再接続や並べ替えの後に key だけでは Component を特定できない）。この文書の決まり（同じ型の Component を 1 つの Slot に 2 つ以上置かない。[材質](#材質)）に合わせ、`venue.json` の `crowd-drives`（[観客の動き（show-crowd）](#観客の動きshow-crowd)）と同じ形で、子の Slot `drone-pos-<n>-slot`・`drone-rot-<n>-slot` に 1 つずつ置いた（司令塔の裁定）。Component の key・型・`Drives`・`initialFields` は設計のままで、bindings に影響しない。分けた後の validate・`--strict`・diff に警告は出ない
 - **`overhead` で見分けられないこと:** `overhead` ではドローンが約 4 px で、目では見分けられない。観察できる結果は `rig-view-arena-s`・`center`・`drones-view` で満たし、`overhead` では差の検出で予想の軌跡の上に点がある。既存のカメラは変えない（司令塔の裁定）
 - **`drones-view` で 4 台以上が写るのは時間の 70.6%:** 撮影の 2 回とも、予想では枠に 4 台入っていた（目ではっきり見分けられたのは 2 台と 3 台。ほかの台は観客席・看板の前や光の筋に重なる）。配置の形から、いつも 4 台以上にはできない（司令塔の裁定。回す角を 75° にすると約 80%）
@@ -3628,7 +3629,7 @@ deploy の後の宣言の diff:
 - **負荷:** 16 台の描画（三角形 237,072、draw section 16）と、`Drones` のグラフ（1073 ノード・Drive 32 個）の負荷は測っていない
 - **光の筋のプリセット 1〜7:** 水平の下限（14.43 m 以上）だけで判定し、正確な距離は求めていない（上の「数値の確かめ（drones）」）
 - **実機の形:** 物からの距離は、宣言と bundle の mesh から計算した。実機の物の形は読んでいない
-- **長い時間開いたときの動き:** 上の「決めたこと（drones）」の時刻の精度。数十時間開いたままにして見てはいない
+- **長い時間開いたときの動き:** 上の「決めたこと（drones）」の時刻の精度。撮影と読み取りは、ワールドの時刻が約 125,300 秒（約 34.8 時間）のときに行った。刻みが 0.0156 秒以上になる 131,072 秒（約 36.4 時間）より後の動きは、実機で見ていない
 - **見た人の感じ方:** 速さと見かけの角速度は計算の基準の内だが、VR で人が見て、酔いやすさなどを確かめてはいない（利用者の任意の確認）
 - **ライブ映像:** ドローンがライブ映像のカメラ 4 台の視野に入って写るかは、確かめていない
 - **この子の対象外:** パネルからドローンを止める・速さを変える操作と、ドローンの音・ライトは作っていない（Issue の対象外）
@@ -3640,8 +3641,8 @@ deploy の後の宣言の diff:
 - **`show-sync`（#17）:** 2 人での見え方の一致（ドローンが同じ位置に見えるか）、途中で入ったユーザーの見え方、保存して開き直した後に `Drones` が残って駆動が続くことと、宣言の diff が 0 件であること（上の「確かめていないこと（drones）」）
 - **`finish`（#18）:**
   - 描画の負荷（三角形 237,072。ムービングライト 32 台の約 36%）と、`Drones` のグラフの負荷（1073 ノード・Drive 32 個）。三角形を減らすなら、減らした mesh の bundle（v2）を作る
-  - 時刻の精度: 数十時間開いたままのワールドで動きが段になって見えるなら、double の時刻に替える
-- **会場の上に物を置く・飛ばす子:** 上の「後の子が使う値（drones）」の飛ぶ範囲（中心から 38〜58 m、y 11.5〜23.5）に物を置かない。物を足したときや経路の値を変えたときは、上の「数値の確かめ（drones）」と同じ基準で計算し直す（`Drones.pg` の冒頭のコメント）
+  - 時刻の精度: 目安は、262,144 秒（約 72.8 時間）から、60 fps で約半分のフレームでドローンが動かなくなること（上の「決めたこと（drones）」の計算値）。その長さで開いたままにするワールドで、動きが段になって見えるなら、double の時刻に替える
+- **会場の上に物を置く・飛ばす子:** 上の「後の子が使う値（drones）」の飛ぶ範囲（中心から 38〜58 m、y 11.5〜23.5）に物を置かない。物を足したときや経路の値を変えたときは、上の「数値の確かめ（drones）」と同じ基準で計算し直す（`Drones.pg` の冒頭のコメント）。経路の値を変えたときは、`props.json` の t = 0 の値（ドローンの `$with` の `position`・`rotation` と、受け口の `initialFields` の `Value`。2 つは同じ値）と、上の「経路（drones）」の表・速さ・周期も同じ式で直す（上の「ProtoFlux（drones）」の 16 のブロック）
 - **直す子が決まっていないもの:**
   - `overhead` ではドローンが見分けられない。要るなら、近くから撮るカメラを足す（上の「決めたこと（drones）」）
   - `drones-view` で 4 台以上が写るのは時間の 70.6%。増やすなら、回す角を 75° にする（約 80%）
