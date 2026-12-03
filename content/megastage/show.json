@@ -111,6 +111,16 @@
                       "$recipe": "boolean-state",
                       "$with": {"key": "preset-5", "valueType": "colorX", "source": "$member:uix-choice--preset-5-selected.Value", "target": "$member:preset-5-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
                       "slot": {"name": "Preset option 5 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-6", "valueType": "colorX", "source": "$member:uix-choice--preset-6-selected.Value", "target": "$member:preset-6-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 6 highlight"}
+                    },
+                    {
+                      "$recipe": "boolean-state",
+                      "$with": {"key": "preset-7", "valueType": "colorX", "source": "$member:uix-choice--preset-7-selected.Value", "target": "$member:preset-7-face.Tint", "off": [0.16, 0.18, 0.24, 1], "on": [0.1, 0.45, 0.85, 1]},
+                      "slot": {"name": "Preset option 7 highlight"}
                     }
                   ]
                 },
@@ -368,6 +378,42 @@
                           "components": [
                             {"key": "preset-5-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
                             {"key": "preset-5-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "暗転", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-6", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 6},
+                      "slot": {"name": "Preset option 6"},
+                      "components": [
+                        {"key": "preset-6-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-6-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-6-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-6-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-6-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "全体照明", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$recipe": "choice",
+                      "$with": {"key": "preset-7", "rect": {}, "valueType": "int", "state": "$member:show-preset.Value", "option": 7},
+                      "slot": {"name": "Preset option 7"},
+                      "components": [
+                        {"key": "preset-7-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"InteractionTarget": true}},
+                        {"key": "preset-7-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "preset-7-label", "name": "Label"},
+                          "components": [
+                            {"key": "preset-7-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                            {"key": "preset-7-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "マイク\nスポット", "Size": 22, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
                           ]
                         }
                       ]
