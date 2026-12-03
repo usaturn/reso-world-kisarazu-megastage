@@ -721,6 +721,51 @@
       "fieldOfView": 60,
       "width": 1280,
       "height": 720
+    },
+    "surfaces-stage": {
+      "position": [
+        28.5,
+        5.0,
+        9.5
+      ],
+      "target": [
+        19.0,
+        1.8,
+        4.0
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "surfaces-ramp": {
+      "position": [
+        2.4,
+        2.4,
+        -35.0
+      ],
+      "target": [
+        0,
+        0.6,
+        -30.0
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "surfaces-aisle": {
+      "position": [
+        44.5477,
+        5.0,
+        44.5477
+      ],
+      "target": [
+        52.3259,
+        5.5,
+        52.3259
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
     }
   }
 }

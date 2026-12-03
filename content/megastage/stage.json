@@ -1,4 +1,13 @@
 {
+  "include": [
+    "bundles/stage-surfaces-v1/fragment.json"
+  ],
+  "assets": {
+    "stage-floor-albedo": {"kind": "texture", "source": "megastage/images/surfaces/stage-floor-albedo.png"},
+    "stage-floor-normal": {"kind": "texture", "source": "megastage/images/surfaces/stage-floor-normal.png"},
+    "stage-base-albedo": {"kind": "texture", "source": "megastage/images/surfaces/stage-base-albedo.png"},
+    "stage-base-normal": {"kind": "texture", "source": "megastage/images/surfaces/stage-base-normal.png"}
+  },
   "children": [
     {
       "slot": {
@@ -18,8 +27,86 @@
             "name": "Palette"
           },
           "children": [
-            {"$prototype": "material", "$with": {"key": "stage-floor-mat", "name": "Stage floor", "color": [0.06, 0.06, 0.07, 1]}},
-            {"$prototype": "material", "$with": {"key": "stage-base-mat", "name": "Stage base", "color": [0.12, 0.12, 0.13, 1]}}
+            {
+              "slot": {"key": "stage-floor-mat-slot", "name": "Stage floor"},
+              "components": [
+                {
+                  "key": "stage-floor-mat",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [1, 1, 1, 1],
+                    "AlbedoTexture": "$component:stage-floor-albedo-tex",
+                    "NormalMap": "$component:stage-floor-normal-tex",
+                    "NormalScale": 1.0,
+                    "TextureScale": [0.25, 0.25],
+                    "Metallic": 0.0,
+                    "Smoothness": 0.1
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "stage-floor-albedo-tex-slot", "name": "Stage floor albedo"},
+                  "components": [
+                    {
+                      "key": "stage-floor-albedo-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:stage-floor-albedo", "IsNormalMap": false, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "stage-floor-normal-tex-slot", "name": "Stage floor normal"},
+                  "components": [
+                    {
+                      "key": "stage-floor-normal-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:stage-floor-normal", "IsNormalMap": true, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "stage-base-mat-slot", "name": "Stage base"},
+              "components": [
+                {
+                  "key": "stage-base-mat",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [2.5, 2.5, 2.5, 1],
+                    "AlbedoTexture": "$component:stage-base-albedo-tex",
+                    "NormalMap": "$component:stage-base-normal-tex",
+                    "NormalScale": 1.0,
+                    "TextureScale": [0.5, 0.5],
+                    "Metallic": 0.6,
+                    "Smoothness": 0.5
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "stage-base-albedo-tex-slot", "name": "Stage base albedo"},
+                  "components": [
+                    {
+                      "key": "stage-base-albedo-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:stage-base-albedo", "IsNormalMap": false, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "stage-base-normal-tex-slot", "name": "Stage base normal"},
+                  "components": [
+                    {
+                      "key": "stage-base-normal-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:stage-base-normal", "IsNormalMap": true, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -28,8 +115,19 @@
             "name": "Stage floor"
           },
           "children": [
-            {"$prototype": "solid-cylinder", "$with": {"key": "floor", "name": "Floor", "material": "stage-floor-mat", "position": [0, 1.65, 0], "radius": 25, "height": 0.3, "sides": 128}},
-            {"$prototype": "solid-cylinder", "$with": {"key": "stage-base", "name": "Base", "material": "stage-base-mat", "position": [0, 0.75, 0], "radius": 25, "height": 1.5, "sides": 128}}
+            {
+              "slot": {"key": "floor", "name": "Floor", "position": [0, 1.65, 0]},
+              "components": [
+                {"key": "floor-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 0.3, "CharacterCollider": true}}
+              ]
+            },
+            {
+              "slot": {"key": "stage-base", "name": "Base", "position": [0, 0.75, 0]},
+              "components": [
+                {"key": "stage-base-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 1.5, "CharacterCollider": true}}
+              ]
+            },
+            {"$prototype": "stage-surfaces", "$with": {"key": "stage-surfaces", "name": "Stage surfaces", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         }
       ]
