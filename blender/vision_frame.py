@@ -679,7 +679,6 @@ def verify_vision_screen(
     if len(panels) != 8:
         raise RuntimeError(f"Expected 8 VisionScreen panels, found {len(panels)}.")
 
-    cardinal_deg_map = dict(CARDINALS)
     panel_reports: list[dict[str, object]] = []
     uv_out_of_range = 0
 
@@ -806,7 +805,6 @@ def verify_vision_screen(
     if uv_out_of_range > 0:
         raise RuntimeError(f"VisionScreen has {uv_out_of_range} UVs outside [0, 1].")
 
-    del cardinal_deg_map
     return {
         "object": obj.name,
         "vertices": len(mesh.vertices),
