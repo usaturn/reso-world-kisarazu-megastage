@@ -1250,7 +1250,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 - `Init.pg` が範囲外の値を直すこと。deploy の時には、対象の 5 つの設定値はどれも範囲内だった。deploy の時に `OnStart` が走ったか、走って範囲内のため書かなかったかは、値からは見分けられない（どちらでも値は既定値のまま）。範囲外の値を書いて試すことは、台帳の裁定（撮影のための `show-preset`・`show-brightness` の切り替え）の外なので、していない
 - パネルで操作したとき（スライダーのドラッグで `show-brightness` が連続して変わるとき）の見え方。撮影は `component set` で値を書いて行った
 - 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない。`Lighting` のグラフは 755 ノード（ペンライトを切り離す前は 819）で、各ユーザーが毎フレーム 25 個の Drive を評価する。この負荷も測っていない
-- 駆動を外したときの戻し方: `Lighting` のモジュールを消したとき（または deploy が途中で失敗したとき）は、受け口の `Value`、光の筋の材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。作り直し（deploy し直し）の後は、新しいグラフがすぐに駆動を戻す（`ValueClamp<int>` を外した deploy の後に、observe で値が新しいグラフに従った）。モジュールが残っている間に `component set` で書いても Drive が上書きする見込みなので（試していない）、`component set` で戻すのはモジュールを消した後に限る。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の「駆動の受け口」の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る。`show-crowd` のモジュールを消したときは、`penlight-level-<g>` に最後の値が残る（宣言は `initialFields` の値を管理しない）ので、同じ方法で 1.0 に戻す
+- 駆動を外したときの戻し方: `Lighting` のモジュールを消したとき（または deploy が途中で失敗したとき）は、受け口の `Value`、光の筋の材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。作り直し（deploy し直し）の後は、新しいグラフがすぐに駆動を戻す（`ValueClamp<int>` を外した deploy の後に、observe で値が新しいグラフに従った）。モジュールが残っている間に `component set` で書いても Drive が上書きする見込みなので（試していない）、`component set` で戻すのはモジュールを消した後に限る。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の「駆動の受け口」の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る。`show-crowd` のモジュールを消したときの戻し方は、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「駆動を外したときに残る値」
 
 ### 後の子に持ち越すこと
 
@@ -1389,7 +1389,7 @@ manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`�
 | `AudioVolume` | drive | `$member:vision-audio.Volume` |
 | `ScreenTint` | drive | `$member:vision-material.TintColor` |
 
-- 駆動するのは上の「駆動の受け口」の member だけ。`Lighting` が駆動する member（照明の「駆動の受け口」の 29 個）と、宣言が `fields` で管理する member は駆動しない。`vision-material.Texture` は `vision-texture-select` が駆動する
+- 駆動するのは上の「駆動の受け口」の member だけ。`Lighting` が駆動する member（照明の「駆動の受け口」の 25 個。ペンライトの材質は `Crowd` が駆動する。[観客の動き（show-crowd）](#観客の動きshow-crowd)）と、宣言が `fields` で管理する member は駆動しない。`vision-material.Texture` は `vision-texture-select` が駆動する
 - 駆動を外したときに残る値: `ScreenDrive` のモジュールを消したとき（または deploy が途中で失敗したとき。deploy の出力は `atomic: false`）は、駆動していた 10 個（`vision-texture-select.Index`、カメラ 5 台の `Enabled`、`vision-video.URL`・`vision-image.URL`、`vision-audio.Volume`、`vision-material.TintColor`）に最後の値が残り、apply しても戻らない（宣言は `initialFields` の値を管理しない）。とくに、消音を外していたときは `Volume` 1 のまま残り、既定の消音が崩れる。deploy し直せば、新しいグラフが駆動を戻す（この子の deploy のたびに observe で確かめた）。モジュールを消したまま戻すときは、照明の節の「駆動を外したときの戻し方」と同じく、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <値>` で初期値（`Index` 0、`cam-north-camera` だけ `Enabled` true でほかの 4 台は false、`Volume` 0、`TintColor` (1, 1, 1, 1)、URL 2 つは空）を書く。上の「反映と撮影」では、モジュールが無かったときに `URL`・`Index`・`Enabled` を書き換えて初期値に戻した。`Volume`・`TintColor` を書いて戻すことは試していない。`vision-video.Playback` は宣言で決められず、play true・loop true が残る
 - 範囲外: `show-screen-source` の 0〜3 の外、`show-camera` の 0〜4 の外、`show-preset` の 0〜5 の外は、どれも 0 として扱う（`Init.pg` が直す既定値と同じ）。`ValueClamp<int>` は使わず、`if X < 0 or X > N then 0 else X` で確かめる（照明の「ProtoFlux」の件）。範囲外の値を書いて試してはいない
 - カメラ: `show-screen-source` が 0 のときだけ、`show-camera` の 1 台の `Enabled` が true。ほかの表示では 5 台とも false
@@ -1689,6 +1689,13 @@ manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`modul
 - `overhead` でも 2 回撮ったが、上から見るとペンライトの棒が細い点になり、波は見分けられなかった（根拠にしていない）
 - 揺れを切ったとき（プリセット 5、`artifacts/show-crowd-penlight-still-edge-s-1.jpg`・`-2.jpg`）: 書いてから 1.5 秒後の 2 回の observe で、4 つの材質はどれも (4.0, 1.4, 3.2)、`crowd-bob-0` は (0, 0, 0)、`crowd-sway-2` は [0, 0, 0, 1]（`C47`）。約 3 秒あけた 2 枚の画素の差は 1,292（最大の差 24。描画と JPEG の揺らぎの大きさ）で、波は止まった（`C49`）。左右のペンライトの光の比は 2 枚とも 1.000 倍
 
+利用者の確認（2026-12-03、切り離した後の版を実機でパネルを操作して見た）: 次の 3 点を確かめ、「すべて問題なし」と答えた。
+
+- プリセット 0〜5（暗転を含む）のどれでも、ペンライトが光って見える
+- 揺れが ON のとき、ペンライトの明るさの波が分かる
+- 揺れが OFF のとき、波が止まる
+- 確かめたのはこの 3 点だけ。揺れの見え方の細部（足元の沈み、カードの重なり、ペンライトの棒と手のずれ）は、利用者の答えに含まれていない。どの画面（VR かデスクトップか）と描画の設定で見たかは記録していない（下の「確かめていないこと」）
+
 切り離す前の反映（明るさの受け口 `penlight-level-<g>` を駆動した版。後で上のとおり置き換えた。ペンライトの値は今の版と違う）:
 
 - 反映の前: `KisarazuMegaStage` の直下は 27 で、`Crowd` という名前の子は無かった（`B05`。上の「反映と確かめ」と同じ hierarchy のコマンド）。宣言の diff は 0 件（変更なし 1878）
@@ -1740,8 +1747,8 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 
 ### 確かめていないこと
 
-- ペンライトが利用者の実機で光って見えるか、波が見て分かるか。撮影の画像ではにじみ（ブルーム）が写り、光って見えたが、VR とデスクトップの画面の見え方、利用者ごとの描画の設定での見え方は確かめていない。利用者の実機の確認で見る
-- 揺らしたときの見え方の細部（足元の沈み、カードの重なり、ペンライトの棒と手のずれ）。揺れは数 cm で、撮影の画像では目で見分けられない。利用者の実機の確認で見る
+- ペンライトの見え方の違い: VR とデスクトップの画面の違いと、利用者ごとの描画の設定（にじみの強さなど）での見え方。光って見えることと波が分かることは、利用者の確認（上の「反映と撮影（show-crowd の ProtoFlux）」）で 1 人の画面について確かめたが、どの画面と設定で見たかは記録していない。2 人以上での見え方は下の箇条
+- 揺らしたときの見え方の細部（足元の沈み、カードの重なり、ペンライトの棒と手のずれ）。揺れは数 cm で、撮影の画像では目で見分けられない。利用者の確認の 3 点には含まれていない
 - 2 人以上での見え方。各ユーザーの手元で拍の数が積み上がり、位相がユーザーごとにそろわないこと、観客の位置と回転とペンライトの色と明るさが同期されないこと、途中で入ったユーザーの手元でも動くこと。確かめたのは 1 人（このセッションのホスト）での構造と値だけで、`component set` で書いた値は同期する値への一時的な書き込みだった
 - パネルの BPM のスライダーをドラッグしたとき（BPM が連続して変わるとき）に、揺れが跳ばないこと。BPM を変えた瞬間の値は、observe と inspect が遅いので見ていない（グラフを読んだ結論だけ）
 - 長いフレーム（4 拍より長い間止まった後）の戻り方（グラフを読んだ結論だけ）。`show-bpm` が NaN・180 より大きいとき（0 だけを試した）。`show-preset` が範囲外のとき
