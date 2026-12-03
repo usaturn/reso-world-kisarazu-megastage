@@ -143,10 +143,10 @@
     "id": "subwoofer-large",
     "purpose": "Subwoofer block placed in a ring around the round stage",
     "in_world": true,
-    "prompt": "A wide low block of six black professional concert subwoofer cabinets, three cabinets side by side in each of two stacked rows, each cabinet with one large woofer cone behind a perforated metal grille, rugged touring audio equipment with side handles, flat bottom, realistic, game asset, clean surfaces, single object",
+    "prompt": "A wide low block of six black professional concert subwoofer cabinets, three cabinets side by side in each of two stacked rows, each cabinet with one large smooth round woofer cone and dust cap behind a flat perforated metal grille, simple clean geometry, rugged touring audio equipment with side handles, flat bottom, realistic, game asset, clean surfaces, single object",
     "ai_model": "meshy-7.1",
     "texture_resolution": "2k",
-    "target_polycount": 4000,
-    "size_m": [2.0, 1.3, 0.76]
+    "target_polycount": 6000,
+    "size_m": [2.0, 1.32, 0.69]
   }
 ]

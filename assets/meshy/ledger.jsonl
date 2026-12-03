@@ -100,3 +100,9 @@
 {"spec_id":"subwoofer-large","attempt":2,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T13:08:13+00:00"}
 {"spec_id":"subwoofer-large","attempt":2,"request":"refine","task_id":"01a23c05-0f3f-70ea-85f5-4c6fd00b4ead","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T13:08:13+00:00"}
 {"spec_id":"subwoofer-large","attempt":2,"request":"refine","task_id":"01a23c05-0f3f-70ea-85f5-4c6fd00b4ead","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T13:09:05+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T13:20:31+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"preview","task_id":"01a23c10-5251-7490-87a0-a3006f61dbc9","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T13:20:33+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"preview","task_id":"01a23c10-5251-7490-87a0-a3006f61dbc9","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-03T13:21:37+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T13:21:37+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"refine","task_id":"01a23c11-5245-71dc-8939-984610e2cc77","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T13:21:37+00:00"}
+{"spec_id":"subwoofer-large","attempt":3,"request":"refine","task_id":"01a23c11-5245-71dc-8939-984610e2cc77","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T13:22:08+00:00"}
