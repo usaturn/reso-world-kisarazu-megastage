@@ -98,6 +98,45 @@
         "Penlight2": { "target": "$member:penlight-material-2.TintColor", "mode": "drive" },
         "Penlight3": { "target": "$member:penlight-material-3.TintColor", "mode": "drive" }
       }
+    },
+    {
+      "name": "drones",
+      "source": "Drones.pg",
+      "module": "Drones",
+      "bindings": {
+        "Pos0": { "target": "$member:drone-pos-0.Value", "mode": "drive" },
+        "Pos1": { "target": "$member:drone-pos-1.Value", "mode": "drive" },
+        "Pos2": { "target": "$member:drone-pos-2.Value", "mode": "drive" },
+        "Pos3": { "target": "$member:drone-pos-3.Value", "mode": "drive" },
+        "Pos4": { "target": "$member:drone-pos-4.Value", "mode": "drive" },
+        "Pos5": { "target": "$member:drone-pos-5.Value", "mode": "drive" },
+        "Pos6": { "target": "$member:drone-pos-6.Value", "mode": "drive" },
+        "Pos7": { "target": "$member:drone-pos-7.Value", "mode": "drive" },
+        "Pos8": { "target": "$member:drone-pos-8.Value", "mode": "drive" },
+        "Pos9": { "target": "$member:drone-pos-9.Value", "mode": "drive" },
+        "Pos10": { "target": "$member:drone-pos-10.Value", "mode": "drive" },
+        "Pos11": { "target": "$member:drone-pos-11.Value", "mode": "drive" },
+        "Pos12": { "target": "$member:drone-pos-12.Value", "mode": "drive" },
+        "Pos13": { "target": "$member:drone-pos-13.Value", "mode": "drive" },
+        "Pos14": { "target": "$member:drone-pos-14.Value", "mode": "drive" },
+        "Pos15": { "target": "$member:drone-pos-15.Value", "mode": "drive" },
+        "Rot0": { "target": "$member:drone-rot-0.Value", "mode": "drive" },
+        "Rot1": { "target": "$member:drone-rot-1.Value", "mode": "drive" },
+        "Rot2": { "target": "$member:drone-rot-2.Value", "mode": "drive" },
+        "Rot3": { "target": "$member:drone-rot-3.Value", "mode": "drive" },
+        "Rot4": { "target": "$member:drone-rot-4.Value", "mode": "drive" },
+        "Rot5": { "target": "$member:drone-rot-5.Value", "mode": "drive" },
+        "Rot6": { "target": "$member:drone-rot-6.Value", "mode": "drive" },
+        "Rot7": { "target": "$member:drone-rot-7.Value", "mode": "drive" },
+        "Rot8": { "target": "$member:drone-rot-8.Value", "mode": "drive" },
+        "Rot9": { "target": "$member:drone-rot-9.Value", "mode": "drive" },
+        "Rot10": { "target": "$member:drone-rot-10.Value", "mode": "drive" },
+        "Rot11": { "target": "$member:drone-rot-11.Value", "mode": "drive" },
+        "Rot12": { "target": "$member:drone-rot-12.Value", "mode": "drive" },
+        "Rot13": { "target": "$member:drone-rot-13.Value", "mode": "drive" },
+        "Rot14": { "target": "$member:drone-rot-14.Value", "mode": "drive" },
+        "Rot15": { "target": "$member:drone-rot-15.Value", "mode": "drive" }
+      }
     }
   ]
 }

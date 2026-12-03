@@ -706,6 +706,21 @@
       "fieldOfView": 60,
       "width": 1280,
       "height": 720
+    },
+    "drones-view": {
+      "position": [
+        16.9706,
+        3.4,
+        16.9706
+      ],
+      "target": [
+        48.366,
+        23.4,
+        2.3306
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
     }
   }
 }
