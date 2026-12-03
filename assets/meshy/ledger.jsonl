@@ -154,3 +154,15 @@
 {"spec_id":"equipment-rack","attempt":1,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T21:24:11+00:00"}
 {"spec_id":"equipment-rack","attempt":1,"request":"refine","task_id":"01a23dcb-200b-74ea-af02-716166b5fc03","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T21:24:11+00:00"}
 {"spec_id":"equipment-rack","attempt":1,"request":"refine","task_id":"01a23dcb-200b-74ea-af02-716166b5fc03","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T21:24:42+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T22:01:27+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"preview","task_id":"01a23ded-4043-74e6-9cb7-1fcd2a1b99b3","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T22:01:29+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"preview","task_id":"01a23ded-4043-74e6-9cb7-1fcd2a1b99b3","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-03T22:02:06+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T22:02:06+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"refine","task_id":"01a23ded-d6ec-735e-8dda-2019655a30ef","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T22:02:06+00:00"}
+{"spec_id":"bass-amp-stack","attempt":2,"request":"refine","task_id":"01a23ded-d6ec-735e-8dda-2019655a30ef","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T22:02:42+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T22:02:50+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"preview","task_id":"01a23dee-81cc-77b9-94c1-b2111734e81b","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T22:02:51+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"preview","task_id":"01a23dee-81cc-77b9-94c1-b2111734e81b","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-03T22:04:04+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T22:04:04+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"refine","task_id":"01a23def-a4e1-7309-a56a-38af415591f8","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T22:04:04+00:00"}
+{"spec_id":"equipment-rack","attempt":2,"request":"refine","task_id":"01a23def-a4e1-7309-a56a-38af415591f8","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T22:04:41+00:00"}
