@@ -1,14 +1,8 @@
 {
   "include": [
-    "bundles/vision-frame-v1/fragment.json"
+    "bundles/vision-frame-v2/fragment.json"
   ],
   "prototypes": {
-    "vision-screen": {
-      "slot": {"key": "${key}", "name": "${name}", "position": "${position}", "rotation": "${rotation}"},
-      "components": [
-        {"key": "${key}-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-screen-mesh", "Materials": ["$component:vision-material"], "ShadowCastMode": "Off"}}
-      ]
-    },
     "live-camera": {
       "slot": {"key": "${key}", "name": "${name}", "position": "${position}", "rotation": "${rotation}"},
       "components": [
@@ -52,7 +46,6 @@
             {
               "slot": {"key": "vision-assets", "name": "Vision assets"},
               "components": [
-                {"key": "vision-screen-mesh", "type": "FrooxEngine.QuadMesh", "fields": {"Size": [11.2, 6.3]}},
                 {"key": "vision-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"BlendMode": "Opaque", "Sidedness": "Front"}, "initialFields": {"TintColor": [1, 1, 1, 1]}},
                 {
                   "key": "vision-texture-select",
@@ -109,17 +102,13 @@
                 }
               ]
             },
-            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-n", "name": "Screen N", "position": [0, 26.8, 5.8], "rotation": [0, 1, 0, 0]}},
-            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-e", "name": "Screen E", "position": [5.8, 26.8, 0], "rotation": [0, -0.70710678, 0, 0.70710678]}},
-            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-s", "name": "Screen S", "position": [0, 26.8, -5.8], "rotation": [0, 0, 0, 1]}},
-            {"$prototype": "vision-screen", "$with": {"key": "vision-screen-w", "name": "Screen W", "position": [-5.8, 26.8, 0], "rotation": [0, 0.70710678, 0, 0.70710678]}},
             {
               "slot": {"key": "vision-cameras", "name": "Live cameras"},
               "children": [
-                {"$prototype": "live-camera", "$with": {"key": "cam-north", "name": "Camera N", "position": [5.0, 3.3, 32.1], "rotation": [0, -0.99701687, 0, 0.07718393], "fov": 30.0, "enabled": true}},
-                {"$prototype": "live-camera", "$with": {"key": "cam-east", "name": "Camera E", "position": [32.1, 3.3, -5.0], "rotation": [0, -0.65042011, 0, 0.75957467], "fov": 30.0, "enabled": false}},
-                {"$prototype": "live-camera", "$with": {"key": "cam-south", "name": "Camera S", "position": [-5.0, 3.3, -32.1], "rotation": [0, 0.07718393, 0, 0.99701687], "fov": 30.0, "enabled": false}},
-                {"$prototype": "live-camera", "$with": {"key": "cam-west", "name": "Camera W", "position": [-32.1, 3.3, 5.0], "rotation": [0, 0.75957467, 0, 0.65042011], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-north", "name": "Camera N", "position": [5.3317, 3.3, 19.8981], "rotation": [0, 0.99144486, 0, -0.13052619], "fov": 30.0, "enabled": true}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-east", "name": "Camera E", "position": [19.8981, 3.3, -5.3317], "rotation": [0, 0.60876143, 0, -0.79335334], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-south", "name": "Camera S", "position": [-5.3317, 3.3, -19.8981], "rotation": [0, -0.13052619, 0, -0.99144486], "fov": 30.0, "enabled": false}},
+                {"$prototype": "live-camera", "$with": {"key": "cam-west", "name": "Camera W", "position": [-19.8981, 3.3, 5.3317], "rotation": [0, -0.79335334, 0, -0.60876143], "fov": 30.0, "enabled": false}},
                 {"$prototype": "live-camera", "$with": {"key": "cam-top", "name": "Camera top", "position": [0, 21.0, 0], "rotation": [0.70710678, 0, 0, 0.70710678], "fov": 70.0, "enabled": false}}
               ]
             }

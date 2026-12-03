@@ -2,7 +2,11 @@
   "assets": {
     "vision-frame-mesh_VisionFrame_efa80967": {
       "kind": "mesh",
-      "source": "megastage/bundles/vision-frame-v1/mesh_VisionFrame_efa80967.mesh.json"
+      "source": "megastage/bundles/vision-frame-v2/mesh_VisionFrame_efa80967.mesh.json"
+    },
+    "vision-frame-mesh_VisionScreen_56ceba20": {
+      "kind": "mesh",
+      "source": "megastage/bundles/vision-frame-v2/mesh_VisionScreen_56ceba20.mesh.json"
     }
   },
   "prototypes": {
@@ -39,8 +43,32 @@
               "fields": {
                 "Mesh": "$component:${key}-mesh_VisionFrame_efa80967",
                 "Materials": [
-                  "$component:vision-frame-mat_material_VisionFrame_d6152624",
-                  "$component:vision-frame-mat_material_VisionBack_de76517d"
+                  "$component:vision-frame-mat_material_VisionFrame_d6152624"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_VisionScreen_56ceba20",
+            "name": "VisionScreen"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_VisionScreen_56ceba20",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:vision-frame-mesh_VisionScreen_56ceba20"
+              }
+            },
+            {
+              "key": "${key}-renderer_VisionScreen_56ceba20",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_VisionScreen_56ceba20",
+                "Materials": [
+                  "$component:vision-material"
                 ]
               }
             }
@@ -80,34 +108,6 @@
                     ],
                     "Metallic": 0.5,
                     "Smoothness": 0.550000011920929,
-                    "EmissiveColor": [
-                      0.0,
-                      0.0,
-                      0.0,
-                      1
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "slot": {
-                "key": "vision-frame-provider_mat_material_VisionBack_de76517d",
-                "name": "mat_material_VisionBack_de76517d"
-              },
-              "components": [
-                {
-                  "key": "vision-frame-mat_material_VisionBack_de76517d",
-                  "type": "FrooxEngine.PBS_Metallic",
-                  "fields": {
-                    "AlbedoColor": [
-                      0.09985282129194903,
-                      0.09985282129194903,
-                      0.11207493995948536,
-                      1.0
-                    ],
-                    "Metallic": 0.0,
-                    "Smoothness": 0.10000002384185791,
                     "EmissiveColor": [
                       0.0,
                       0.0,
