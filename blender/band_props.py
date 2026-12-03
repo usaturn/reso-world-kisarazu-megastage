@@ -809,6 +809,40 @@ def build_band_riser(scene: bpy.types.Scene) -> dict[str, object]:
 # ===========================================================================
 # Part 2: Music Stand (`music-stand`)
 # ===========================================================================
+def stand_plate_frame() -> tuple[Vector, Vector, Vector, Vector]:
+    """Return (axis_x, axis_front, axis_up, origin) of the tilted desk plate frame.
+
+    axis_front is the +Y local (reader side normal, tilted up), axis_up runs along the plate.
+    """
+    tilt_rad = math.radians(STAND_PLATE_TILT_DEG)
+    axis_x = Vector((1.0, 0.0, 0.0))
+    axis_front = Vector((0.0, math.cos(tilt_rad), math.sin(tilt_rad)))
+    axis_up = Vector((0.0, -math.sin(tilt_rad), math.cos(tilt_rad)))
+    origin = Vector((0.0, STAND_PLATE_PIVOT_Y, STAND_PLATE_PIVOT_Z))
+    return axis_x, axis_front, axis_up, origin
+
+
+def stand_box_bounds() -> list[tuple[tuple[float, float], tuple[float, float], tuple[float, float]]]:
+    """Local (x, y, z) bounds of the boxes in the plate frame: plate, ledge shelf, ledge lip, joint."""
+    half_w = 0.5 * STAND_PLATE_WIDTH
+    half_t = 0.5 * STAND_PLATE_THICKNESS
+    ledge_half_w = 0.5 * STAND_LEDGE_WIDTH
+    return [
+        ((-half_w, half_w), (-half_t, half_t), (0.0, STAND_PLATE_HEIGHT)),
+        ((-ledge_half_w, ledge_half_w), (half_t, half_t + STAND_LEDGE_DEPTH), (0.0, STAND_LEDGE_WALL)),
+        (
+            (-ledge_half_w, ledge_half_w),
+            (half_t + STAND_LEDGE_DEPTH - STAND_LEDGE_WALL, half_t + STAND_LEDGE_DEPTH),
+            (STAND_LEDGE_WALL, STAND_LEDGE_HEIGHT),
+        ),
+        (
+            (-0.5 * STAND_JOINT_WIDTH, 0.5 * STAND_JOINT_WIDTH),
+            (-half_t - STAND_JOINT_DEPTH, -half_t),
+            (0.0, STAND_JOINT_HEIGHT),
+        ),
+    ]
+
+
 def build_music_stand_mesh() -> bpy.types.Mesh:
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new(UV_LAYER_NAME)
@@ -878,74 +912,95 @@ def build_music_stand_mesh() -> bpy.types.Mesh:
         material_index=0,
     )
 
-    # 3. Tilted desk plate (tilted 20 deg back toward -Y; front faces +Y and slightly +Z).
-    tilt_rad = math.radians(STAND_PLATE_TILT_DEG)
-    axis_x = Vector((1.0, 0.0, 0.0))
-    axis_front = Vector((0.0, math.cos(tilt_rad), math.sin(tilt_rad)))  # +Y local (front normal)
-    axis_up = Vector((0.0, -math.sin(tilt_rad), math.cos(tilt_rad)))    # +Z local (up along plate)
-    plate_origin = Vector((0.0, STAND_PLATE_PIVOT_Y, STAND_PLATE_PIVOT_Z))
-
-    half_w = 0.5 * STAND_PLATE_WIDTH
-    half_t = 0.5 * STAND_PLATE_THICKNESS
-    add_oriented_box(
-        bm,
-        uv_layer,
-        plate_origin,
-        axis_x,
-        axis_front,
-        axis_up,
-        (-half_w, half_w),
-        (-half_t, half_t),
-        (0.0, STAND_PLATE_HEIGHT),
-        material_index=0,
-    )
-
-    # 4. Bottom ledge on the front (+axis_front) side of the plate:
-    # Outer envelope 0.50 m (width) x 0.04 m (depth) x 0.03 m (height), shaped as an L-lip tray.
-    ledge_half_w = 0.5 * STAND_LEDGE_WIDTH
-    # Horizontal shelf protruding 0.04 m forward from the front face of the plate.
-    add_oriented_box(
-        bm,
-        uv_layer,
-        plate_origin,
-        axis_x,
-        axis_front,
-        axis_up,
-        (-ledge_half_w, ledge_half_w),
-        (half_t, half_t + STAND_LEDGE_DEPTH),
-        (0.0, STAND_LEDGE_WALL),
-        material_index=0,
-    )
-    # Front retainer lip rising to total height 0.03 m.
-    add_oriented_box(
-        bm,
-        uv_layer,
-        plate_origin,
-        axis_x,
-        axis_front,
-        axis_up,
-        (-ledge_half_w, ledge_half_w),
-        (half_t + STAND_LEDGE_DEPTH - STAND_LEDGE_WALL, half_t + STAND_LEDGE_DEPTH),
-        (STAND_LEDGE_WALL, STAND_LEDGE_HEIGHT),
-        material_index=0,
-    )
-
-    # 5. Small rear joint box (0.04 x 0.04 x 0.06 m) mounted flush on the back of the plate,
-    # enclosing the top of the vertical pole at (0, 0, 1.0).
-    add_oriented_box(
-        bm,
-        uv_layer,
-        plate_origin,
-        axis_x,
-        axis_front,
-        axis_up,
-        (-0.5 * STAND_JOINT_WIDTH, 0.5 * STAND_JOINT_WIDTH),
-        (-half_t - STAND_JOINT_DEPTH, -half_t),
-        (0.0, STAND_JOINT_HEIGHT),
-        material_index=0,
-    )
+    # 3-5. Tilted desk plate, bottom ledge (shelf + front lip) and rear joint box.
+    axis_x, axis_front, axis_up, plate_origin = stand_plate_frame()
+    for x_bounds, y_bounds, z_bounds in stand_box_bounds():
+        add_oriented_box(
+            bm,
+            uv_layer,
+            plate_origin,
+            axis_x,
+            axis_front,
+            axis_up,
+            x_bounds,
+            y_bounds,
+            z_bounds,
+            material_index=0,
+        )
 
     return finalize_mesh("MusicStand_Mesh", bm)
+
+
+def verify_music_stand_normals_outward(mesh: bpy.types.Mesh) -> float:
+    """Confirm every music stand polygon normal points outward; return the minimum dot.
+
+    Face order follows the builder: 3 legs, the pole, then the 4 boxes. Tube sides are
+    checked against the outward direction from the tube axis, tube end caps against the
+    axis direction, box faces against the outward direction from the box center (and the
+    box's own local axis, so the desk plate front is +Y tilted up).
+    """
+    polys = mesh.polygons
+    cursor = 0
+    min_dot = float("inf")
+
+    def take(count: int) -> list[bpy.types.MeshPolygon]:
+        nonlocal cursor
+        chunk = [polys[i] for i in range(cursor, cursor + count)]
+        cursor += count
+        return chunk
+
+    def check(label: str, idx: int, dot_val: float, limit: float) -> None:
+        nonlocal min_dot
+        min_dot = min(min_dot, dot_val)
+        if dot_val <= limit:
+            raise RuntimeError(f"MusicStand {label} face #{idx} has inward/skewed normal (dot={dot_val:.4f}).")
+
+    def check_tube(label: str, p_start: Vector, p_end: Vector, sides: int) -> None:
+        axis = (p_end - p_start).normalized()
+        side_faces = take(sides)
+        cap_start, cap_end = take(1)[0], take(1)[0]
+        for poly in side_faces:
+            rel = poly.center - p_start
+            radial = rel - axis * float(rel.dot(axis))
+            check(label, poly.index, float(poly.normal.dot(radial.normalized())), 0.9)
+        # Caps are horizontal cuts of a tilted tube, so only require facing along the axis.
+        check(label + " start cap", cap_start.index, float(cap_start.normal.dot(-axis)), 0.5)
+        check(label + " end cap", cap_end.index, float(cap_end.normal.dot(axis)), 0.5)
+
+    for az_deg in STAND_LEG_AZIMUTHS_DEG:
+        fx, fy = polar_xy(STAND_LEG_FOOT_RADIUS, az_deg)
+        check_tube(
+            f"leg az={az_deg:g}",
+            Vector((fx, fy, 0.0)),
+            Vector((0.0, 0.0, STAND_LEG_HUB_Z)),
+            STAND_LEG_SIDES,
+        )
+    check_tube(
+        "pole",
+        Vector((0.0, 0.0, STAND_POLE_Z_MIN)),
+        Vector((0.0, 0.0, STAND_POLE_Z_MAX)),
+        STAND_POLE_SIDES,
+    )
+
+    axis_x, axis_front, axis_up, origin = stand_plate_frame()
+    # add_oriented_box face order: +Z, -Z, +Y, -Y, +X, -X (local).
+    local_dirs = (axis_up, -axis_up, axis_front, -axis_front, axis_x, -axis_x)
+    for box_idx, (xb, yb, zb) in enumerate(stand_box_bounds()):
+        label = ("plate", "ledge shelf", "ledge lip", "joint box")[box_idx]
+        center = (
+            origin
+            + axis_x * (0.5 * (xb[0] + xb[1]))
+            + axis_front * (0.5 * (yb[0] + yb[1]))
+            + axis_up * (0.5 * (zb[0] + zb[1]))
+        )
+        for poly, expected in zip(take(6), local_dirs):
+            outward = (poly.center - center).normalized()
+            check(label + " (from center)", poly.index, float(poly.normal.dot(outward)), 0.0)
+            check(label, poly.index, float(poly.normal.dot(expected)), 0.99)
+
+    if cursor != len(polys):
+        raise RuntimeError(f"MusicStand: expected {cursor} polygons, found {len(polys)}.")
+    return min_dot
 
 
 def build_music_stand(scene: bpy.types.Scene) -> dict[str, object]:
@@ -986,6 +1041,8 @@ def build_music_stand(scene: bpy.types.Scene) -> dict[str, object]:
     if not front_faces:
         raise RuntimeError(f"{obj.name}: expected main front desk face pointing toward +Y/+Z.")
 
+    normal_dot_min = verify_music_stand_normals_outward(mesh)
+
     faces_by_mat = mesh_material_face_counts(mesh)
     obj_metric = {
         "object": obj.name,
@@ -993,6 +1050,7 @@ def build_music_stand(scene: bpy.types.Scene) -> dict[str, object]:
         "polygons": len(mesh.polygons),
         "triangles": tris,
         "faces_by_material": faces_by_mat,
+        "outward_normal_dot_min": round(normal_dot_min, 6),
         "x_range": [round(min(xs), 6), round(max(xs), 6)],
         "y_range": [round(min(ys), 6), round(max(ys), 6)],
         "z_range": [round(min_z, 6), round(max_z, 6)],
