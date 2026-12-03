@@ -1,0 +1,131 @@
+module ScreenDrive
+
+// Vision screens (docs/production.md, "スクリーンの演出（show-screens）").
+// Reads the show settings of content/megastage/show.json and drives the
+// receivers that content/megastage/screens.json declares for the four
+// screens: the texture multiplexer, the five live cameras, the video and
+// image URLs, the video sound and the colour of vision-material.
+//
+// The module is named ScreenDrive, not Screens: deploy-manifest replaces the
+// child of KisarazuMegaStage that has the module's name, and the declared
+// Slot of screens.json is named Screens (docs/production.md, "ProtoFlux").
+// Flux-SDK requires the file name to match the module name.
+//
+// Who runs what:
+// - Every out is a Drive evaluated locally by each user. Nothing here writes
+//   the show settings.
+// - LocalUpdate runs once per user per frame and writes only per-user Stores
+//   (not synchronized). It passes show-url on only after it has stayed the
+//   same for 1.5 s, because the panel's text input most likely writes
+//   show-url back on every keystroke (read from the panel's structure,
+//   docs/production.md).
+// - Only the host writes the video playback (Playback is a synchronized
+//   SyncPlayback): once, each time the video URL that the host passes on
+//   changes to a non-null value. It never writes every frame.
+in ScreenSource: int
+in Camera: int
+in Url: string
+in Mute: bool
+in Preset: int
+in Brightness: float
+in Playback: SyncPlayback element
+
+out TextureIndex: int
+out CamNorth: bool
+out CamEast: bool
+out CamSouth: bool
+out CamWest: bool
+out CamTop: bool
+out VideoUrl: Uri
+out ImageUrl: Uri
+out AudioVolume: float
+out ScreenTint: colorX
+
+where {
+    // Out-of-range values show the defaults that Init writes (0). The range
+    // is checked explicitly: ValueClamp<int> gave a wrong result on the live
+    // world in Lighting.pg.
+    _src = if ScreenSource < 0 or ScreenSource > 3 then 0 else ScreenSource;
+    _cam = if Camera < 0 or Camera > 4 then 0 else Camera;
+    _k = if Preset < 0 or Preset > 5 then 0 else Preset;
+
+    // 0 live picture, 1 video, 2 image, 3 pattern (the order of the
+    // multiplexer's Assets in screens.json).
+    TextureIndex = _src;
+
+    // Only the selected camera renders, and only while the live picture is
+    // shown. 0 north, 1 east, 2 south, 3 west, 4 top.
+    _live = _src == 0;
+    CamNorth = _live and (_cam == 0);
+    CamEast = _live and (_cam == 1);
+    CamSouth = _live and (_cam == 2);
+    CamWest = _live and (_cam == 3);
+    CamTop = _live and (_cam == 4);
+
+    // URL settling. Per-user Stores only; nothing synchronized is written.
+    // A change restarts the 1.5 s wait, so a URL being typed is not loaded
+    // part by part, and a new URL reaches the providers at most once per
+    // 1.5 s.
+    store _seenUrl: string;
+    store _seenAt: double;
+    store _settledUrl: string;
+    _settle = impulse {
+        if not (Url == _seenUrl) then impulse {
+            _seenUrl <- Url;
+            _seenAt <- WorldTimeDouble;
+        } else if not (_settledUrl == _seenUrl) and WorldTimeDouble - _seenAt >= 1.5d then
+            _settledUrl <- _seenUrl;
+    };
+    LocalUpdate(OnUpdate=_settle);
+    // Store writes do not invalidate cached dataflow values on their own.
+    _url = ContinuouslyChangingObjectRelay<string>(_settledUrl);
+
+    // uri(...) is the StringToAbsoluteURI node. On the live world it gave null
+    // for an empty string and for a string that is not an absolute URI
+    // (docs/production.md; a null show-url was not tried). Only the provider
+    // of the selected source gets the URL; the other one gets null and loads
+    // nothing.
+    // Read-only default-null Store (never written).
+    store _noUri: Uri;
+    _uri = uri(_url);
+    _videoUri = if _src == 1 then _uri else _noUri;
+    _imageUri = if _src == 2 then _uri else _noUri;
+    VideoUrl = _videoUri;
+    ImageUrl = _imageUri;
+
+    // show-mute (default true) silences the video.
+    AudioVolume = if Mute then 0.0 else 1.0;
+
+    // Colour of the four screens (multiplied with the texture).
+    // 0 live picture: white. 1 video, 2 image: white, or black while the URL
+    // is null (empty or unreadable), so the dark placeholder of an empty
+    // provider is not shown.
+    // 3 pattern: the representative colour of show-preset (docs/production.md,
+    // "プリセット") times a slow, low-contrast wave (0.8-1.0, one cycle per
+    // 8 s) and show-brightness. Preset 5 is black. Do not make the wave
+    // faster or deeper: the four screens are large, and the change has to
+    // stay far below 3 per second.
+    _white = Pack_ColorX(R=1.0, G=1.0, B=1.0, A=1.0);
+    _black = Pack_ColorX(R=0.0, G=0.0, B=0.0, A=1.0);
+    _videoTint = if IsNull<Uri>(_videoUri) then _black else _white;
+    _imageTint = if IsNull<Uri>(_imageUri) then _black else _white;
+    _patternR = ValueMultiplex<float>(Index=_k, Inputs=[1.0, 1.0, 0.1, 0.2, 0.75, 0.0]).Output;
+    _patternG = ValueMultiplex<float>(Index=_k, Inputs=[0.95, 0.45, 0.4, 1.0, 0.15, 0.0]).Output;
+    _patternB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.08, 1.0, 0.3, 1.0, 0.0]).Output;
+    // 0.7853982 rad/s = one cycle per 8 s.
+    _patternGain = (0.9 + 0.1 * Cos_Float(WorldTimeFloat * 0.7853982)) * Clamp01_Float(Brightness);
+    _pattern = Pack_ColorX(R=_patternR * _patternGain, G=_patternG * _patternGain, B=_patternB * _patternGain, A=1.0);
+    ScreenTint = ValueMultiplex<colorX>(Index=_src, Inputs=[_white, _videoTint, _imageTint, _pattern]).Output;
+
+    // Video playback: the host only, once per change of the host's video URL
+    // to a non-null value (a new URL, or switching back to the video). It
+    // turns loop on and plays from the start.
+    _playable = ObjectCast<SyncPlayback,IPlayable>(Playback);
+    _startVideo = impulse {
+        if not IsNull<Uri>(_videoUri) then impulse {
+            SetLoop(Target=_playable, Loop=true);
+            Play(Target=_playable);
+        };
+    };
+    FireOnObjectValueChange<Uri>(OnlyForUser=HostUser, Value=_videoUri, OnChanged=_startVideo);
+}
