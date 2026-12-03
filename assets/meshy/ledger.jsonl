@@ -82,3 +82,15 @@
 {"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-02T18:28:36+00:00"}
 {"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":"01a23804-03cf-7266-aa52-c337cdd73d10","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-02T18:28:36+00:00"}
 {"spec_id":"stage-monitor","attempt":2,"request":"refine","task_id":"01a23804-03cf-7266-aa52-c337cdd73d10","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-02T18:29:08+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T12:42:58+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"preview","task_id":"01a23bed-f22c-73ab-b5df-4030a616ed30","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T12:43:00+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"preview","task_id":"01a23bed-f22c-73ab-b5df-4030a616ed30","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-03T12:43:47+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T12:43:48+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"refine","task_id":"01a23bee-b1ec-7027-b988-d5b5aac52b19","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T12:43:48+00:00"}
+{"spec_id":"line-array-large","attempt":1,"request":"refine","task_id":"01a23bee-b1ec-7027-b988-d5b5aac52b19","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T12:44:14+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"preview","task_id":null,"estimated_credits":20,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T12:44:38+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"preview","task_id":"01a23bef-7644-76dc-9c3d-c2f8c34f0353","estimated_credits":20,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T12:44:39+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"preview","task_id":"01a23bef-7644-76dc-9c3d-c2f8c34f0353","estimated_credits":20,"consumed_credits":20,"status":"SUCCEEDED","at":"2026-12-03T12:45:52+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"refine","task_id":null,"estimated_credits":10,"consumed_credits":null,"status":"REQUESTING","at":"2026-12-03T12:45:52+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"refine","task_id":"01a23bf0-9a09-711a-aa17-541f2112ffcb","estimated_credits":10,"consumed_credits":null,"status":"CREATED","at":"2026-12-03T12:45:53+00:00"}
+{"spec_id":"subwoofer-large","attempt":1,"request":"refine","task_id":"01a23bf0-9a09-711a-aa17-541f2112ffcb","estimated_credits":10,"consumed_credits":10,"status":"SUCCEEDED","at":"2026-12-03T12:46:29+00:00"}
