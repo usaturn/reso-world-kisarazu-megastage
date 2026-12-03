@@ -1881,7 +1881,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 | `flame-unit` | 8 | 24.3 m | 7.5° + 45°k | 1.8 | φ | 操作面（−Z）が中心へ |
 | `co2-jet` | 8 | 24.3 m | 22.5° + 45°k | 1.8 | φ | 操作面（−Z）が中心へ |
 | `spark-machine` | 8 | 24.3 m | 37.5° + 45°k | 1.8 | φ | 操作面（−Z）が中心へ |
-| `subwoofer` | 16 | 25.35 m | 11.25° + 22.5°k | 0 | φ + 180° | 前面（ウーファー、−Z）が外へ |
+| `subwoofer` | 16 | 25.35 m | 11.25° + 22.5°k | 0 | φ + 180° | 前面（ウーファー、−Z）が外へ（[スピーカー（speakers）](#スピーカーspeakers)で `subwoofer-large` の 24 台に替えた。この行は替える前の値で、今の値はその節の「配置（speakers）」） |
 | `fog-machine` | 4 | 21.5 m | 60° + 90°k | 1.8 | φ − 90° | 噴出口（−X）が中心へ |
 | `broadcast-camera` | 4 | 21.5 m | 15° + 90°k | 1.8 | φ | レンズ（−Z）が中心へ |
 | `mixing-console`（key `console`） | 1 | 21 m | 225° | 1.8 | φ + 180°（= 45°） | 操作面（−Z）が外。操作する人は外側に立ち、中心を向く |
@@ -1892,7 +1892,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 - **フォグマシンと中継カメラ:** 8 台を合わせて 45° 間隔にし、縁の演出機の間の角度（15° の倍数）に置いた。中継カメラ（高さ 1.6 m）が縁の演出機（高さ 0.3〜0.55 m）と同じ角度にあると、中心から見て演出機を隠すため。中継カメラは方角 + 15°、フォグマシンは斜めの方角 + 15° で、key の方角の文字に近い。操作卓（225°）とスロープの上端（180°）からは、どちらも 15° 以上離れる（いちばん近いのは `fog-machine-sw` の 240° と `broadcast-camera-s` の 195°。中心どうしの距離は操作卓と `fog-machine-sw` が 5.57 m）
 - **動かしていない行:** `mic-stand`・`stage-monitor-w/e`・`holo-projector` は、床の上でスポーンの円に重ならないことを数値で確かめ、動かしていない（下の「数値の確かめ」）。`line-array-*`・`security-drone-*` はこの子の範囲の外で、変えていない
 
-key と角度の対応: key の辺の文字（`n`・`e`・`s`・`w`）は、その方角を中心とする 90° の範囲（北は φ = 315°〜45°、東は 45°〜135°、南は 135°〜225°、西は 225°〜315°）を表す。範囲の中で時計回り（上から見て北 → 東）の順に、縁の演出機は `-0`・`-1`、サブウーファーは `-0`〜`-3` とした。
+key と角度の対応: key の辺の文字（`n`・`e`・`s`・`w`）は、その方角を中心とする 90° の範囲（北は φ = 315°〜45°、東は 45°〜135°、南は 135°〜225°、西は 225°〜315°）を表す。範囲の中で時計回り（上から見て北 → 東）の順に、縁の演出機は `-0`・`-1`、サブウーファーは `-0`〜`-3` とした。（変わったこと: `subwoofer-<辺>-<0〜3>` の 16 台は [スピーカー（speakers）](#スピーカーspeakers)で消した。下の表の `subwoofer` の列は消した key と角度で、今の key は `subwoofer-<0〜23>`（その節の「配置（speakers）」））
 
 | 辺 | `flame-unit-<辺>-0` / `-1` | `co2-jet-<辺>-0` / `-1` | `spark-machine-<辺>-0` / `-1` | `subwoofer-<辺>-0` / `-1` / `-2` / `-3` |
 |---|---|---|---|---|
@@ -3003,9 +3003,9 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 | `subwoofer-11` | (4.4095, 0, −25.0075)（0） | [0, −0.08715574, 0, 0.9961947]（0） | true | true | `subwoofer-large-providers` の `PBS_Metallic` |
 | `subwoofer-12` | (−4.4095, 0, −25.0075)（0） | [0, 0.08715574, 0, 0.9961947]（0） | true | true | 同じ |
 
-- 材質の Component の ID は、provider の inspect の全文から取って照らした。2 つの `PBS_Metallic` の `Enabled` は true。`MeshRenderer.Mesh` は同じ Slot の `StaticMesh` を指す。root の `ObjectRoot`・`AI_GeneratedContent` も `Enabled` true で、Slot は active。子の Slot（`LineArrayLarge`・`SubwooferLarge`）の位置は 0、回転は単位（近距離用は y に ±7.45e-9 の float の誤差があり、diff は 0）
+- 材質の Component の ID は、provider の inspect の全文から取って照らした。provider の `StaticTexture2D` 6 つと 2 つの `PBS_Metallic` の `Enabled` は true。`MeshRenderer.Mesh` は同じ Slot の `StaticMesh` を指す。root の `ObjectRoot`・`AI_GeneratedContent` も `Enabled` true で、Slot は active。子の Slot（`LineArrayLarge`・`SubwooferLarge`）の位置は 0、回転は単位（近距離用は y に ±7.45e-9 の float の誤差があり、diff は 0）
 - `KisarazuMegaStage` の直下の子は 29 個。同じ名前の子は無く、新しい provider の名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）と重ならない
-- **v1 の asset の記録:** diff・apply に asset の削除は出なかった（0 件）。ワールドの中の v1 の provider（`StaticTexture2D`・`PBS_Metallic`）と、v1 の mesh を使う `StaticMesh` は Slot ごと消えたが、state の `assets` には v1 の 8 件（`line-array-*`・`subwoofer-*`）の記録が残る。resoloop 0.2.0 は asset の記録を prune しない見込み（確かめていない）。規則どおり state は手で書き換えていない（下の「後の子に持ち越すこと（speakers）」）
+- **v1 の asset の記録:** diff・apply に asset の削除は出なかった（0 件）。ワールドの中の v1 の provider（`StaticTexture2D`・`PBS_Metallic`）と、v1 の mesh を使う `StaticMesh` は Slot ごと消えたが、state の `assets` には v1 の 8 件（`line-array-*`・`subwoofer-*`）の記録が残る。resoloop 0.2.0 は asset の記録を prune しない見込み（確かめていない）（確かめたこと: `--prune` は asset の記録を消さない。[近景の観客と下段スタンド](#近景の観客と下段スタンド)・[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)・[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の「反映と撮影」と同じで、この子の apply（`--prune --yes`）の後の state にも v1 の 8 件が残った。前の子の試作の記録 8 件も残っている）。規則どおり state は手で書き換えていない（下の「後の子に持ち越すこと（speakers）」）
 - 撮影: studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/speakers-<カメラ>.jpg`（反映の前は `speakers-before-<カメラ>.jpg`）。`overhead`・`rig-view-stage`・`rig-view-arena-s` と、足した 3 つのカメラ。画像は Git の追跡外。`show-preset` は 0 のままで、一時的な書き込みと一時的な照明は使っていない
 
 撮影の所見:
@@ -3057,6 +3057,6 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 - **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、吊り下げ式に入らないことを、上の「数値の確かめ（speakers）」の光の筋と同じ数え方（円錐の面から mesh まで 0.1 m 以上）で確かめる。今の最小は、プリセット 3 で 0.6143 m（`line-array-5` と `movinghead-23`）、ほかのプリセットは 1.0 m 以上。ムービングライトの部品は、どの向きでも吊り下げ式から 0.9636 m 以上離れる（計算値）
 - **観客の配置を変える子:** `speakers-view-subwoofers`（r 27.6）は、観客のカード（`crowd-e-0`）の mesh まで 0.80 m。観客の中ではないが、観客の配置を変えるときはカメラの位置を確かめ直す
 - **直す子が決まっていないもの:**
-  - v1 の asset の記録: state の `assets` に、消した v1 の 8 件の記録が残る（上の「反映と撮影（speakers）」）。司令塔の裁定で、直さずに記録して進めた（規則で state は手で書き換えない）。v1 の mesh とテクスチャを使う Component はワールドに無い。後の子の diff に v1 の asset が出たら、その時に報告する。state に残る記録を「未削除」のまま扱うか、resoloop の挙動として別の Issue にするかは決まっていない
+  - v1 の asset の記録: state の `assets` に、消した v1 の 8 件の記録が残る（上の「反映と撮影（speakers）」）。司令塔の裁定で、直さずに記録して進めた（規則で state は手で書き換えない）。v1 の mesh とテクスチャを使う Component はワールドに無い。後の子の diff に v1 の asset が出たら、その時に報告する。state に残る記録を「未削除」のまま扱うか、resoloop の挙動として別の Issue にするかは決まっていない（直したこと: 前の子と同じく、記録を残したまま扱う。前の子の試作の記録 8 件（`crowd-atlas-proto`・`crowd-proto-mesh_CrowdProtoN_6a6294ac`、試作のパノラマと夜空の 5 件、`movinghead-mesh_MovingHead_4c6e4fb7`）も state に残り、apply の後の diff は 0 件のまま。別の Issue にするのは、消した bundle の asset の記録を消すように resoloop の挙動を変えたいときの候補）
   - `line-array-3` と空ける範囲: 上から見て 0.720 m（高さは y 14.42〜21.42）。空ける範囲を上から見ても広く空けたいと決まったときは、候補 B（4.384 m）へ置き直す（上の「配置（speakers）」）
   - テクスチャの印と崩れた字の模様（上の「モデル（speakers）」）: 実機の照明の下で文字や名称と読めるものが見つかれば、テクスチャを描き直す（Meshy は使わない）
