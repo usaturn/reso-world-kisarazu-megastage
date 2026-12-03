@@ -4,7 +4,7 @@ Usage:
     uv run --no-project python scripts/bundle_fragment.py <bundle_dir> --prefix <p> [--prototype]
         [--material NAME=KEY ...] [--relative-report] [--name-key REGEX]
         [--part-key REGEX] [--rotation-param NAME=PARAM ...] [--unmanaged-rotation NAME ...]
-        [--children-param NAME=PARAM ...]
+        [--unmanaged-position NAME ...] [--children-param NAME=PARAM ...]
 
 Writes <bundle_dir>/fragment.json. The ownership, schemaVersion and root slot
 are dropped; every Slot, Component and asset key gets the prefix "<p>-".
@@ -64,6 +64,14 @@ value back. The declared rotation (a literal or a --rotation-param parameter)
 stays in the fragment. The Slot must be the only Slot with that name in the
 fragment and must declare position or scale; otherwise the script exits
 non-zero and writes nothing.
+
+--unmanaged-position NAME (repeatable) does the same for the position of the
+Slot named NAME: "managedFields" lists its other declared transforms
+("rotation" and "scale"), and the declared position stays in the fragment.
+Given together with --unmanaged-rotation for one Slot, both are taken out and
+"managedFields" keeps only "scale". The same rules apply: a name repeated within
+one option, a name that does not match exactly one Slot, or a Slot left with no
+managed transform makes the script exit non-zero and write nothing.
 
 --children-param NAME=PARAM (repeatable, needs --prototype) lets every
 "$prototype" row give the Slot named NAME its children: the Slot's "children"
@@ -215,19 +223,24 @@ def set_rotation_params(
         found[0]["rotation"] = f"${{{param}}}"
 
 
-def unmanage_rotations(trees: list[dict[str, Any]], names: list[str]) -> None:
-    """Keep the rotation of each named Slot out of the transforms that apply manages."""
-    repeated = sorted({n for n in names if names.count(n) > 1})
-    if repeated:
-        raise SystemExit(f"--unmanaged-rotation repeats Slot names: {repeated}")
-    for name in names:
+def unmanage_transforms(trees: list[dict[str, Any]], rotations: list[str], positions: list[str]) -> None:
+    """Keep the rotation and/or position of each named Slot out of the transforms that apply manages."""
+    options = (("--unmanaged-rotation", "rotation", rotations), ("--unmanaged-position", "position", positions))
+    for option, _, names in options:
+        repeated = sorted({n for n in names if names.count(n) > 1})
+        if repeated:
+            raise SystemExit(f"{option} repeats Slot names: {repeated}")
+    for name in dict.fromkeys([*rotations, *positions]):
+        given = [(option, field) for option, field, names in options if name in names]
+        label = " and ".join(option for option, _ in given)
         found: list[dict[str, Any]] = []
         find_slots(trees, name, found)
         if len(found) != 1:
-            raise SystemExit(f"--unmanaged-rotation: {len(found)} Slots are named {name!r}; expected 1")
-        managed = [f for f in ("position", "scale") if f in found[0]]
+            raise SystemExit(f"{label}: {len(found)} Slots are named {name!r}; expected 1")
+        unmanaged = {field for _, field in given}
+        managed = [f for f in ("position", "rotation", "scale") if f in found[0] and f not in unmanaged]
         if not managed:
-            raise SystemExit(f"--unmanaged-rotation: the Slot {name!r} declares neither position nor scale")
+            raise SystemExit(f"{label}: the Slot {name!r} keeps no declared transform to manage")
         found[0]["managedFields"] = managed
 
 
@@ -282,6 +295,7 @@ def build(
     rotation_params: list[tuple[str, str]] | None = None,
     unmanaged_rotations: list[str] | None = None,
     children_params: list[tuple[str, str]] | None = None,
+    unmanaged_positions: list[str] | None = None,
 ) -> dict[str, Any]:
     children: list[dict[str, Any]] = doc.get("children", [])
     root_components = doc.get("components", [])
@@ -360,8 +374,10 @@ def build(
         shared_children = [rename(c, key_map, asset_map) for c in shared]
         if rotation_params:
             set_rotation_params(template, shared_children, rotation_params)
-        if unmanaged_rotations:
-            unmanage_rotations([*template["children"], *shared_children], unmanaged_rotations)
+        if unmanaged_rotations or unmanaged_positions:
+            unmanage_transforms(
+                [*template["children"], *shared_children], unmanaged_rotations or [], unmanaged_positions or []
+            )
         if children_params:
             set_children_params(template, shared_children, children_params, rotation_params or [])
         fragment["prototypes"] = {prefix: template}
@@ -376,8 +392,10 @@ def build(
                 "children": [rename(c, key_map, asset_map) for c in children],
             }
         ]
-        if unmanaged_rotations:
-            unmanage_rotations(fragment["children"][0]["children"], unmanaged_rotations)
+        if unmanaged_rotations or unmanaged_positions:
+            unmanage_transforms(
+                fragment["children"][0]["children"], unmanaged_rotations or [], unmanaged_positions or []
+            )
     return fragment
 
 
@@ -511,6 +529,7 @@ def main() -> int:
     parser.add_argument("--part-key", action="append", metavar="REGEX")
     parser.add_argument("--rotation-param", action="append", default=[], metavar="NAME=PARAM")
     parser.add_argument("--unmanaged-rotation", action="append", default=[], metavar="NAME")
+    parser.add_argument("--unmanaged-position", action="append", default=[], metavar="NAME")
     parser.add_argument("--children-param", action="append", default=[], metavar="NAME=PARAM")
     args = parser.parse_args()
 
@@ -564,6 +583,7 @@ def main() -> int:
         rotation_params,
         args.unmanaged_rotation,
         children_params,
+        args.unmanaged_position,
     )
     target = args.bundle_dir / "fragment.json"
     target.write_text(json.dumps(fragment, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

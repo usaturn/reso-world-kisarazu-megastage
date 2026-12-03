@@ -1,0 +1,213 @@
+module Crowd
+
+// Crowd motion and penlights (docs/production.md, "観客の動き（show-crowd）").
+// Reads the shared settings show-bpm, show-crowd-motion and show-preset and
+// drives the receivers crowd-bob-<g> and crowd-sway-<g> of
+// content/megastage/venue.json (the position and rotation of the four crowd
+// Slots crowd-<sector>-<g>) and the TintColor of the penlight materials
+// penlight-material-<g>. Only this module drives the penlight materials; the
+// stage lighting (Lighting.pg) does not touch them. Group g (0-3) is the same
+// 22.5 degree fan in each of the four sectors, and groups 0..3 lie clockwise
+// inside a sector.
+//
+// The module is named Crowd: deploy-manifest replaces the child of
+// KisarazuMegaStage that has the module's name, and no child has this name
+// (docs/production.md, "ProtoFlux"). Flux-SDK requires the file name to match
+// the module name.
+//
+// Who runs what:
+// - LocalUpdate runs once per user per frame and writes only per-user Stores
+//   (not synchronized):
+//   - _beat: the beat count, advanced by DeltaTime * BPM / 60 and brought
+//     back into 0..4 (one bar of 4 beats), so the value stays small and a
+//     BPM change changes the speed without a jump. Each user's count starts
+//     at 0 when the graph starts for that user, so users do not see the same
+//     phase.
+//   - The selection (show-preset and show-crowd-motion), settled the same way
+//     as the selection in ScreenDrive.pg: a change of either restarts one
+//     0.4 s wait, and the values the outputs use change together, at most
+//     once per 0.4 s. Every step change of the penlights (colour or level)
+//     comes from this one place, so a quick operator cannot step them more
+//     than 3 times in any second (docs/production.md, "観客の動き（show-crowd）").
+// - Every out is a Drive evaluated locally by each user. Nothing here writes
+//   the show settings or any other synchronized value.
+//
+// Waves (b = beat count, g = group):
+// - Bob (crowd-bob-<g>): y = -0.06 * (0.5 - 0.5 * cos(2 pi (b - g/4))), one
+//   cycle per beat, between 0 and -0.06 m only (never up: the feet would
+//   float; deeper than 0.06 m the ankles sink into the floor). x = z = 0.
+// - Sway (crowd-sway-<g>): a turn about Y of 0.00044 * sin(pi (b - g/4)) rad,
+//   one cycle per 2 beats. The Slots' origin is the centre of the venue, so a
+//   card at r m moves r * angle sideways: 0.05 m at most at the back wall of
+//   the lower tiers (r 113.2 m).
+// - Penlight (penlight-material-<g>.TintColor): the colour of group g for the
+//   preset (table below) times the glow gain times a level of
+//   0.6 + 0.4 * cos(2 pi (b/4 - g/4)), a smooth wave between 0.2 and 1.0, one
+//   cycle per bar. The peak reaches group g one beat after group g-1, so the
+//   wave runs clockwise. At 180 BPM it is 0.75 cycles per second: 1.5 changes
+//   (brighter, darker) per second, half the limit of 3. Do not make it faster
+//   without recounting.
+// - show-crowd-motion false (after the wait above): resting position
+//   [0, 0, 0], no turn [0, 0, 0, 1] and penlight level 1.0 (the table colour
+//   times the glow gain).
+in Bpm: float
+in Motion: bool
+in Preset: int
+
+out Bob0: float3
+out Bob1: float3
+out Bob2: float3
+out Bob3: float3
+out Sway0: floatQ
+out Sway1: floatQ
+out Sway2: floatQ
+out Sway3: floatQ
+out Penlight0: colorX
+out Penlight1: colorX
+out Penlight2: colorX
+out Penlight3: colorX
+
+where {
+    // show-bpm outside 60..180 counts as 120. The comparisons fail for NaN,
+    // so NaN counts as 120 too. Init.pg fixes the setting only when the host
+    // starts the world, so the values in between have to be handled here.
+    _bpm = if Bpm >= 60.0 and Bpm <= 180.0 then Bpm else 120.0;
+    // An out-of-range preset counts as preset 0, as in Lighting.pg. The range
+    // is checked with comparisons: ValueClamp<int> made preset 5 show preset 4
+    // on the live world (docs/production.md, "ProtoFlux").
+    _kIn = if Preset < 0 or Preset > 5 then 0 else Preset;
+
+    // Beat count, per user (a Store: not synchronized). Floor brings the new
+    // value back into 0..4 even after a long frame; the waves below repeat
+    // every 1, 2 and 4 beats, so taking 4 off does not move them.
+    store _beat: float;
+    _next = _beat + DeltaTime * _bpm / 60.0;
+
+    // Selection, per user (Stores only; nothing synchronized is written).
+    // The Stores hold the preset and "switched off" (not Motion), so their
+    // starting values (0 and false) are the default settings (preset 0,
+    // motion on) and the graph does not wait or change anything when it
+    // starts with the defaults.
+    // - A change of show-preset or show-crowd-motion restarts one 0.4 s wait.
+    // - The values the outputs use change only after the wait and at least
+    //   0.4 s after their previous change, both together: at most 3 changes in
+    //   any second (2.5 per second on average), each one a single step of the
+    //   penlights (docs/production.md). Do not shorten the waits, and do not
+    //   give either setting a wait of its own.
+    _offIn = not Motion;
+    store _seenK: int;
+    store _seenOff: bool;
+    store _selAt: double;
+    store _shownK: int;
+    store _shownOff: bool;
+    store _shownAt: double;
+
+    // The beat count and the selection do not depend on each other: both run
+    // every frame, one after the other.
+    _update = impulse {
+        _beat <- _next - 4.0 * Floor_Float(_next * 0.25);
+        if not (_kIn == _seenK) or not (_offIn == _seenOff) then impulse {
+            _seenK <- _kIn;
+            _seenOff <- _offIn;
+            _selAt <- WorldTimeDouble;
+        } else if (not (_shownK == _seenK) or not (_shownOff == _seenOff)) and WorldTimeDouble - _selAt >= 0.4d and WorldTimeDouble - _shownAt >= 0.4d then impulse {
+            _shownK <- _seenK;
+            _shownOff <- _seenOff;
+            _shownAt <- WorldTimeDouble;
+        };
+    };
+    LocalUpdate(OnUpdate=_update);
+    // Store writes do not invalidate cached dataflow values on their own.
+    _b = ContinuouslyChangingValueRelay<float>(_beat);
+    _k = ContinuouslyChangingValueRelay<int>(_shownK);
+    _off = ContinuouslyChangingValueRelay<bool>(_shownOff);
+
+    // Angles (rad) of the three waves for group 0.
+    _bobAngle = _b * 6.2831855;
+    _swayAngle = _b * 3.1415927;
+    _waveAngle = _b * 1.5707963;
+
+    // Sizes of the motion, shared by the four groups. Change them here, not
+    // in the blocks below, and recheck docs/production.md before making the
+    // bob deeper, the sway wider or the wave deeper.
+    _bobDepth = 0.06;
+    _swayMax = 0.00044;
+    _waveMid = 0.6;
+    _waveHalf = 0.4;
+    // Penlight glow: the table colours (1 at most) times this gain, so the
+    // additive sprites look lit (docs/production.md, the penlight table).
+    _glow = 4.0;
+
+    // The settled motion switch, and the values used while it is off.
+    // Use _on, not Motion, in the blocks below.
+    _on = not _off;
+    _rest = Pack_Float3(X=0.0, Y=0.0, Z=0.0);
+    _noTurn = Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0);
+
+    // Groups 0..3. The four blocks below are copies of one block written out
+    // by hand. They differ only in the index g, in the phase offsets that come
+    // from it (g/4 beat for the bob: g * pi/2 = 1.5707963 * g; for the sway:
+    // g * pi/4 = 0.7853982 * g; g/4 bar for the penlight: g * pi/2) and in the
+    // penlight colour list. Each colour list has 6 entries, presets 0..5:
+    // 0 house lights, 1 warm, 2 cool, 3 rainbow chase, 4 slow pulse,
+    // 5 blackout (the default pink, lit). To change a preset's penlight
+    // colours, edit entry <preset> of all four lists and the table in
+    // docs/production.md. To change how a group is computed, edit all four
+    // blocks the same way. Keep the block count at 4 (one per group).
+    // _bobDepth * (0.5 * cos - 0.5) is -0.06 * (0.5 - 0.5 * cos).
+    // Group 0
+    _turn0 = _swayMax * Sin_Float(_swayAngle);
+    Bob0 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle) - 0.5), Z=0.0) else _rest;
+    Sway0 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn0 * 0.5), Z=0.0, W=Cos_Float(_turn0 * 0.5)) else _noTurn;
+    _pen0 = Unpack_ColorX(V=ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.05, A=1.0),
+        Pack_ColorX(R=0.1, G=0.4, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.1, B=0.1, A=1.0),
+        Pack_ColorX(R=0.75, G=0.15, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.8, A=1.0)]).Output);
+    _gain0 = _glow * (if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle) else 1.0);
+    Penlight0 = Pack_ColorX(R=_pen0.R * _gain0, G=_pen0.G * _gain0, B=_pen0.B * _gain0, A=1.0);
+
+    // Group 1
+    _turn1 = _swayMax * Sin_Float(_swayAngle - 0.7853982);
+    Bob1 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 1.5707963) - 0.5), Z=0.0) else _rest;
+    Sway1 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn1 * 0.5), Z=0.0, W=Cos_Float(_turn1 * 0.5)) else _noTurn;
+    _pen1 = Unpack_ColorX(V=ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.75, B=0.05, A=1.0),
+        Pack_ColorX(R=0.1, G=0.9, B=1.0, A=1.0),
+        Pack_ColorX(R=0.1, G=1.0, B=0.2, A=1.0),
+        Pack_ColorX(R=1.0, G=0.3, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.8, A=1.0)]).Output);
+    _gain1 = _glow * (if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 1.5707963) else 1.0);
+    Penlight1 = Pack_ColorX(R=_pen1.R * _gain1, G=_pen1.G * _gain1, B=_pen1.B * _gain1, A=1.0);
+
+    // Group 2
+    _turn2 = _swayMax * Sin_Float(_swayAngle - 1.5707963);
+    Bob2 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 3.1415927) - 0.5), Z=0.0) else _rest;
+    Sway2 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn2 * 0.5), Z=0.0, W=Cos_Float(_turn2 * 0.5)) else _noTurn;
+    _pen2 = Unpack_ColorX(V=ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.1, B=0.05, A=1.0),
+        Pack_ColorX(R=0.4, G=0.2, B=1.0, A=1.0),
+        Pack_ColorX(R=0.1, G=0.3, B=1.0, A=1.0),
+        Pack_ColorX(R=0.5, G=0.2, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.8, A=1.0)]).Output);
+    _gain2 = _glow * (if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 3.1415927) else 1.0);
+    Penlight2 = Pack_ColorX(R=_pen2.R * _gain2, G=_pen2.G * _gain2, B=_pen2.B * _gain2, A=1.0);
+
+    // Group 3
+    _turn3 = _swayMax * Sin_Float(_swayAngle - 2.3561945);
+    Bob3 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 4.712389) - 0.5), Z=0.0) else _rest;
+    Sway3 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn3 * 0.5), Z=0.0, W=Cos_Float(_turn3 * 0.5)) else _noTurn;
+    _pen3 = Unpack_ColorX(V=ValueMultiplex<colorX>(Index=_k, Inputs=[
+        Pack_ColorX(R=0.85, G=0.85, B=0.8, A=1.0),
+        Pack_ColorX(R=1.0, G=0.55, B=0.25, A=1.0),
+        Pack_ColorX(R=0.6, G=0.85, B=1.0, A=1.0),
+        Pack_ColorX(R=1.0, G=0.9, B=0.1, A=1.0),
+        Pack_ColorX(R=1.0, G=0.5, B=0.9, A=1.0),
+        Pack_ColorX(R=1.0, G=0.35, B=0.8, A=1.0)]).Output);
+    _gain3 = _glow * (if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 4.712389) else 1.0);
+    Penlight3 = Pack_ColorX(R=_pen3.R * _gain3, G=_pen3.G * _gain3, B=_pen3.B * _gain3, A=1.0);
+}
