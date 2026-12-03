@@ -52,7 +52,7 @@
           ]
         },
         {
-          "slot": {"key": "panel", "name": "Panel", "position": [-30.71466, 3.30637, -30.71466], "rotation": [0.12059048, 0.37940952, -0.04995021, 0.91597562], "scale": [0.001, 0.001, 0.001]},
+          "slot": {"key": "panel", "name": "Panel", "position": [-14.56386, 3.30637, -14.56386], "rotation": [0.12059048, 0.37940952, -0.04995021, 0.91597562], "scale": [0.001, 0.001, 0.001]},
           "components": [
             {"key": "panel-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
             {"key": "panel-canvas", "type": "[FrooxEngine]FrooxEngine.UIX.Canvas", "fields": {"Size": [1200, 800], "UnitScale": 1, "PixelScale": 1}},

@@ -185,11 +185,11 @@ resoloop component set <夜空の材質の ID> Sidedness Double --url <URL>
 
 ## 円形のステージと落ちたときの扱い（2026-12-03）
 
-ステージを直径 50 m の円形にしたとき（[production.md の「円形のステージ（round-stage）」](production.md#円形のステージround-stage)）、ステージの縁の見えない壁（`content/megastage/stage.json` の `stage-walls`）を取り除いた。縁から外へ歩くと、ステージから落ちる。変えたのは宣言（`KisarazuMegaStage` の下）だけで、`Root` の下のワールドの設定の Slot と Component は変えていない。
+ステージを直径 50 m の円形にしたとき（[production.md の「円形のステージ（round-stage）」](production.md#円形のステージround-stage)）、ステージの縁の見えない壁（`content/megastage/stage.json` の `stage-walls`）を取り除いた。壁が無いので、縁から外へ出られる作りになった（歩いて縁から落ちることは、まだ実機で確かめていない。下の「実機の確認」）。変えたのは宣言（`KisarazuMegaStage` の下）だけで、`Root` の下のワールドの設定の Slot と Component は変えていない。
 
 - **落ちたときに止まる床:** アリーナの床（`content/megastage/venue.json` の `arena-ground`。140 m 四方、上面 y = 0）に衝突判定（`BoxCollider`、`CharacterCollider` = true）を付けた。縁（y = 1.8）から落ちた人が、1.8 m 下のこの床で止まるようにした。台（y 0〜1.5）にも衝突判定を付け、落ちた後に台の中（ステージの床の下）へ入り込まないようにした
-- **ステージへ戻る手段:** 南の縁の外のスロープ（`venue.json` の `stage-ramp`）。中心から真南（φ = 180°）、幅 3 m、勾配約 12.7°。上端は南の縁（中心から南へ約 25 m）で床につながり、下端は中心から南へ約 33 m のアリーナの床。明るい灰色で少し光るので、夜でも見つけやすくした
-- **使い方:** アリーナに落ちたら、ステージの南へ回り、スロープを北へ上る
+- **ステージへ戻る手段:** 南の縁の外のスロープ（`venue.json` の `stage-ramp`）。中心から真南（φ = 180°）、幅 3 m、勾配約 12.7°。上端は南の縁（中心から南へ約 25 m）の床につながるように置き、下端は中心から南へ約 33 m のアリーナの床に置いた。明るい灰色で少し光るので、夜でも見つけやすくした
+- **使い方:** アリーナに落ちたら、ステージの南へ回り、スロープを北へ上る（スロープを歩いて上り、床に戻れることは、まだ実機で確かめていない。下の「実機の確認」）
 - **スポーン:** `Root/SpawnArea`（中心 (0, 1.81, 0)、半径 4 m）は変えていない。円形の床（半径 25 m）の中に収まる
 - **実機の確認:** 縁まで歩けること、落ちても止まること、スロープで戻れることは、まだ実機で確かめていない（利用者が確かめる）。衝突判定が付いたことは、`resoloop inspect` で確かめた（`Enabled` = true、`Type` = `Static`、`CharacterCollider` = true）
 
