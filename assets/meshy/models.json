@@ -128,5 +128,25 @@
     "texture_resolution": "2k",
     "target_polycount": 15000,
     "size_m": [0.8, 1.6, 1.0]
+  },
+  {
+    "id": "line-array-large",
+    "purpose": "Tall line array speaker hang suspended from the round truss",
+    "in_world": true,
+    "prompt": "A tall professional concert line array loudspeaker hang, fourteen black speaker cabinets stacked vertically in a gentle J-shaped curve, hanging from a black metal fly bar rigging frame at the top, perforated metal front grilles, realistic touring audio equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 10000,
+    "size_m": [2.0, 7.0, 1.4]
+  },
+  {
+    "id": "subwoofer-large",
+    "purpose": "Subwoofer block placed in a ring around the round stage",
+    "in_world": true,
+    "prompt": "A wide low block of six black professional concert subwoofer cabinets, three cabinets side by side in each of two stacked rows, each cabinet with one large smooth round woofer cone and dust cap behind a flat perforated metal grille, simple clean geometry, rugged touring audio equipment with side handles, flat bottom, realistic, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 6000,
+    "size_m": [2.0, 1.32, 0.69]
   }
 ]
