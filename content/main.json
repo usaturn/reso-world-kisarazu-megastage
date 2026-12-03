@@ -544,31 +544,76 @@
     },
     "screens-view-stage-ne": {
       "position": [
-        24,
+        16.971,
         3.4,
-        24
+        16.971
       ],
       "target": [
-        0,
-        26.8,
-        0
+        -20.36,
+        39.0,
+        -20.36
       ],
-      "fieldOfView": 30,
+      "fieldOfView": 60,
       "width": 1280,
       "height": 720
     },
     "screens-view-stage-sw": {
       "position": [
-        -24,
+        -16.971,
         3.4,
-        -24
+        -16.971
+      ],
+      "target": [
+        20.36,
+        39.0,
+        20.36
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-view-center-n": {
+      "position": [
+        0,
+        3.4,
+        0
       ],
       "target": [
         0,
-        26.8,
+        40.1,
+        28.8
+      ],
+      "fieldOfView": 90,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-view-arena-ne": {
+      "position": [
+        42.43,
+        8.0,
+        42.43
+      ],
+      "target": [
+        0,
+        40.1,
         0
       ],
-      "fieldOfView": 30,
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-view-arena-sw": {
+      "position": [
+        -42.43,
+        8.0,
+        -42.43
+      ],
+      "target": [
+        0,
+        40.1,
+        0
+      ],
+      "fieldOfView": 60,
       "width": 1280,
       "height": 720
     }
