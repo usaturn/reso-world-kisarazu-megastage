@@ -170,6 +170,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
   - 通路は 22.5° ごとに 16 本（幅 1.4 m）。通路の中心線から 1.8 m 以内にはカードを置かない
   - 上段スタンドのパノラマの円筒（r 114.5 m）と同心なので、段の上端とパノラマの継ぎ目の高さがどの方位でも同じになる
   - 衝突判定は付けない。材質は `venue-palette` の `tier-mat`（`PBS_Metallic`、色を `[0.05, 0.06, 0.09, 1]` に暗くした）
+  - 変わったこと: [床と段の質感（surfaces）](#床と段の質感surfaces)で `lower-tiers-v2` に替え、v1 は `git rm` で消した。客席の段・前の壁・背の壁の形と高さは同じで、通路 16 本を 1 段 0.45 m × 0.2 m の階段にし、材質を `tier-mat`（暗くした色の代わりに、コンクリートのテクスチャと弱い発光にした）・`tier-nosing-mat`・`tier-glow-mat` の 3 つにした
 - 画像: `content/megastage/images/crowd/`（作り方は同じ場所の `README.md`）
   - `crowd-atlas.png`: 4096 × 2048、横 8 × 縦 4 のセル（1 セル = 512 px = 2.0 m）。上の 2 段が案 A、下の 2 段が案 B。試作の 8 セルを残し、新しい 24 セルを足した
   - `crowd-atlas.json`: セルごとの案・人数・足の行・上げた手の位置（セルの中の画素）と角度
@@ -221,6 +222,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - `--unmanaged-position NAME`（繰り返し可）: `show-crowd` で `scripts/bundle_fragment.py` に足した引数。その名前の Slot に、位置以外の宣言した transform（`rotation`・`scale`）を `managedFields` として付ける。宣言の位置は断片に残る。apply は以後その位置を書かないので、受け口の driver が位置を駆動しても diff に出ない。同じ Slot に `--unmanaged-rotation`（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の手順 4）も付けると、位置と回転の両方を外し、`managedFields` は `scale` だけになる。上のコマンドは 16 個の `crowd-<sector>-<g>` に両方を付ける
 - 同じ引数の中で名前が重なる、その名前の Slot が 1 つでない、外した後に管理する transform が残らないときは、何も書かずに終了コード 1（`--unmanaged-rotation` と同じ形）。`--unmanaged-position` を付けないときの出力は今までと同じ（足した後の script で、`movinghead-v2` の手順 4 と、この 2 つの引数を除いた上の `arena-crowd-v1` のコマンドを実行し、どちらの `fragment.json` も変わらないことを `git diff` で確かめた）
 - `venue.json` の `arena-crowd` が prototype `crowd` を `crowd-cards` として、`lower-tiers` が prototype `tiers` を `tier-steps` として 1 回ずつ置く
+- 変わったこと: 上の `lower-tiers-v1` の行は、bundle を消し、Blender の材質 `TierSeat` も無くなったので、今は動かない。今の `lower-tiers-v2` のコマンドは[床と段の質感（surfaces）](#床と段の質感surfaces)の「下段スタンドの階段（surfaces）」
 
 ### 反映と撮影
 
@@ -245,6 +247,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | 会場のテクスチャの合計 | 約 85.7 MiB（近景の 43.0 と、パノラマ・夜空の試作の 42.7。近景の制作の時点の値で、今の合計は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)の「資源」） |
 
 - 子キー `round-arena` の後は、観客とペンライト（`arena-crowd-v2`）が三角形 76,984・頂点 153,968 で、上の表の合計は三角形 114,616・頂点 220,160 になる（計算値。[アリーナの観客とロープ（round-arena）](#アリーナの観客とロープround-arena)の「資源（round-arena）」）
+- 子キー `surfaces` の後は、下段スタンドが `lower-tiers-v2`（三角形 55,880・頂点 99,168・mesh 4・材質 3）になり、`arena-crowd-v2` と合わせた上の表の合計は三角形 132,864・頂点 253,136 になる（計算値。[床と段の質感（surfaces）](#床と段の質感surfaces)の「資源（surfaces）」）
 - `resoloop blender export` は `arena-crowd-v1` に目安の警告を 2 つ出す（三角形が 5 万を超える、draw sections が 16 を超える）。区画と組ごとにメッシュを分け、ペンライトを別の材質にしたためで、受け入れた。後の子で負荷を測って多すぎれば、組の数を減らすか、遠い段のカードを減らす
 
 ## 遠景のパノラマ・看板・夜空
@@ -1814,6 +1817,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 - 上下の範囲は、円柱が Slot の位置を中心に上下へ高さの半分ずつ広がるとして決めた（四角の床・台と同じ Slot の位置）。見た目は、スロープの正面と横から撮った画像で、床の縁とスロープの上端がそろい、台が床の上に出ていないことを見た。床の衝突判定の上を、利用者が実機で縁まで歩けた（下の「確かめたこと（利用者の確認）」）。上面の高さを値では測っていない（下の「確かめていないこと」）
 - 台にも衝突判定を付けた（四角のときは見た目だけだった）。見えない壁を取り除いたので、アリーナに落ちた人が台の中（床の下）へ入り込まないようにするため
 - Component の key を変えた理由: 同じ key のまま型を変えると、resoloop 0.2.0 の diff は、今ある Component の型（`BoxMesh`・`BoxCollider`）でメンバーを確かめ、`APPLY_VALIDATION_FAILED`（`COMPONENT_MEMBER_NOT_FOUND`。`Radius`・`Height`・`Sides` が無い）で止まった。`type check --manifest` は通るので、宣言だけを見る検査では分からない。Slot の key（`floor`・`stage-base`）は保ち、Component の key を `<key>-cylinder-mesh`・`<key>-cylinder-collider` にした。前の `floor-mesh`・`floor-collider`・`stage-base-mesh` は `--prune` で消えた。`MeshRenderer` は同じ Component のまま、`Mesh` の参照だけが新しい `CylinderMesh` に変わった
+- 変わったこと: [床と段の質感（surfaces）](#床と段の質感surfaces)で、`floor`・`stage-base` の `CylinderMesh` と `MeshRenderer` を外し、見た目を bundle `stage-surfaces-v1` の mesh（上面・ふち・台の側面。円周の分割は同じ 128）に替えた。`CylinderCollider` の key と値は変えていない。材質 `stage-floor-mat`・`stage-base-mat` と、下の「落ちたときの扱い」のアリーナの床・スロープの板の材質には、テクスチャを貼った（スロープの材質は明示の宣言に書き直し、色は画像の色になった）
 
 ### 取り除いたもの
 
@@ -3646,3 +3650,251 @@ deploy の後の宣言の diff:
 - **直す子が決まっていないもの:**
   - `overhead` ではドローンが見分けられない。要るなら、近くから撮るカメラを足す（上の「決めたこと（drones）」）
   - `drones-view` で 4 台以上が写るのは時間の 70.6%。増やすなら、回す角を 75° にする（約 80%）
+
+## 床と段の質感（surfaces）
+
+ステージの床と台・アリーナの床・スロープ・下段スタンドに、素材が分かる繰り返しのテクスチャを貼り、下段スタンドの通路 16 本を客席の段より細かい階段にした（Issue #40、子キー `surfaces`）。テクスチャは Codex、ステージの床と台の mesh と下段スタンドの bundle は Antigravity（Blender）、宣言・反映・撮影とこの節は Claude Code が担当した（担当の分け方は[画像とメッシュの担当](#画像とメッシュの担当)と同じ）。
+
+- **宣言で変えたもの:** `content/megastage/stage.json`（`include` に `stage-surfaces-v1` の断片、`assets` に texture 4 つを足した。材質 `stage-floor-mat`・`stage-base-mat` を明示の宣言に書き直してテクスチャを貼り、`floor`・`stage-base` の見た目を外し、`stage-floor` の下に prototype `stage-surfaces` を置いた）、`content/megastage/venue.json`（`include` の `lower-tiers-v1` を `lower-tiers-v2` に替え、`assets` に texture 6 つを足した。材質 `ground-mat`・`tier-mat`・`stage-ramp-mat` を明示の宣言に書き直してテクスチャを貼り、`tier-nosing-mat`・`tier-glow-mat` を足した。`arena-ground` を明示の宣言に書き直し、`arena-ground-mesh`・`stage-ramp-deck-mesh` に UV のメンバーを足した）、`content/main.json` の `cameras`（3 つ足した）
+- **作ったもの:** 画像 `content/megastage/images/surfaces/`（10 枚と `README.md`）、`blender/stage_surfaces.py` と bundle `stage-surfaces-v1`、`blender/tiers.py` の書き直しと bundle `lower-tiers-v2`。bundle `lower-tiers-v1` は `git rm` で消した
+- **変えていないもの:** 衝突判定（`floor-cylinder-collider`・`stage-base-cylinder-collider`・`arena-ground-collider`・`stage-ramp-deck-collider`）の key と値、Slot の key（`floor`・`stage-base`・`arena-ground`・`stage-ramp`・`stage-ramp-deck`・`lower-tiers`・`tier-steps`）、材質の key と型（`FrooxEngine.PBS_Metallic`）、`main.json` の `prototypes` と `limits`、`venue.json` の観客・ペンライト・パノラマ・看板・夜空・ロープの行、`blender/crowd_cards.py`、`scripts/bundle_fragment.py`、`props.json`・`rig.json`・`screens.json`・`show.json`・`flux/`、既存のカメラ
+- Meshy は使っていない（消費 0）。角度 φ は北（+Z）から東（+X）へ測り、位置は (r sin φ, y, r cos φ)
+
+### テクスチャ（surfaces）
+
+画像は `content/megastage/images/surfaces/` に置いた（作り方・乱数の種・検査の値は、同じ場所の `README.md`）。10 枚ともアルファなしの RGB 8 bit の PNG で、上下左右に継ぎ目なく繰り返せる。色の画像は sRGB、normal は線形で、緑が UV の +Y（上向き）。T は画像 1 枚が覆う面の一辺の長さで、材質の `TextureScale` は (1/T, 1/T)（下の「UV の決まり（surfaces）」）。
+
+| 貼る所 | 材質の key | ファイル（色・normal） | 解像度 | T | `TextureScale` | 作った担当 |
+|---|---|---|---|---|---|---|
+| ステージの床の上面 | `stage-floor-mat` | `stage-floor-albedo.png`・`stage-floor-normal.png` | 2048 × 2048 | 4 m | [0.25, 0.25] | Codex |
+| ステージの台の側面と床のふち | `stage-base-mat` | `stage-base-albedo.png`・`stage-base-normal.png` | 1024 × 1024 | 2 m | [0.5, 0.5] | Codex |
+| アリーナの床 | `ground-mat` | `arena-ground-albedo.png`・`arena-ground-normal.png` | 2048 × 2048 | 8 m | [0.125, 0.125] | Codex |
+| スロープの板 | `stage-ramp-mat` | `ramp-deck-albedo.png`・`ramp-deck-normal.png` | 1024 × 1024 | 1 m | [1.0, 1.0] | Codex |
+| 下段スタンドの段・前の壁・背の壁・通路の階段 | `tier-mat` | `tier-concrete-albedo.png`・`tier-concrete-normal.png` | 1024 × 1024 | 2 m | [0.5, 0.5] | Codex |
+
+- 模様（`README.md` から）: ステージの床は幅 0.25 m・長さ 2 m の黒い床板（板の継ぎ目と薄い擦り傷）。台の側面とふちは 1 × 0.5 m の黒い金属のパネル（四隅のボルトと細い凹み）。アリーナの床は、縦横 4 m ごとの伸縮目地と汚れのある暗いコンクリート。スロープは、約 30 mm の凸を 1 m 四方に 24 × 24 個、向きを交互に並べた灰色の縞鋼板。下段スタンドは、1 m ごとの薄い型枠の跡と細かい気泡のある、わずかに青みのある打ち放しのコンクリート
+- 画像の平均の明るさ（sRGB、0〜1）: 床板 0.120、パネル 0.159、アリーナの床 0.134、縞鋼板 0.448、コンクリート 0.135
+- 画像を作るスクリプトは Git に入れていない（studio worktree の `assets/local/codex/surfaces/`、追跡外）。作り直しのコマンドは `README.md` にある。Codex が、左右・上下の端の画素差の比（すべて 1.5 以下、最大 1.033）、normal の平坦部（(127.5, 127.5, 255)）と平均の長さ（1.000〜1.001）を確かめ、種 20261204 で作り直して 10 枚の SHA-256 が一致することを確かめた。司令塔も一覧の画像を見て、文字・ロゴと読めるものが無いことを確かめた
+- Resonite は取り込むときに画像を webp に変えた（取り込んだ texture の URL は `.webp` の `local://`）。記録だけで、変えていない
+
+**provider の置き方:**
+
+- 材質 1 つにつき、材質の Slot（key `<材質の key>-slot`。prototype `material` のときと同じ key と名前）の子に、provider の Slot を 2 つ置いた: `<名>-albedo-tex-slot`・`<名>-normal-tex-slot`（`<名>` は `stage-floor`・`stage-base`・`arena-ground`・`ramp-deck`・`tier-concrete`。Slot の名前は `Stage floor albedo` など）
+- それぞれの Slot に `FrooxEngine.StaticTexture2D` を 1 つ置いた（key `<名>-albedo-tex`・`<名>-normal-tex`）。`URL` は asset `<名>-albedo`・`<名>-normal`（`stage.json` に 4 つ、`venue.json` に 6 つ足した）
+- provider の値: `WrapModeU`・`WrapModeV` は `Repeat`、`MipMaps` は true、`IsNormalMap` は normal の 5 つだけ true（色の 5 つは false）
+- 材質の `AlbedoTexture` は色の provider、`NormalMap` は normal の provider を指す
+- 1 つの Slot に provider を 1 つにしたのは、同じ型の Component を 1 つの Slot に 2 つ以上置かない決まりのため（[材質](#材質)）。`validate` の issues は 0 件
+
+**材質の最終の値:**
+
+| 材質 | `AlbedoColor` | `NormalScale` | `Smoothness` | `Metallic` | 発光 |
+|---|---|---|---|---|---|
+| `stage-floor-mat` | [1, 1, 1, 1] | 1.0 | 0.1 | 0.0 | なし |
+| `stage-base-mat` | [2.5, 2.5, 2.5, 1] | 1.0 | 0.5 | 0.6 | なし |
+| `ground-mat` | [1, 1, 1, 1] | 1.0 | 0.1 | 0.0 | なし |
+| `stage-ramp-mat` | [1, 1, 1, 1] | 1.0 | 0.4 | 0.6 | `EmissiveColor` [0.08, 0.09, 0.12, 1]（前の値のまま） |
+| `tier-mat` | [1, 1, 1, 1] | 1.0 | 0.1 | 0.0 | `EmissiveMap` は色の provider `tier-concrete-albedo-tex`（`AlbedoTexture` と同じ）、`EmissiveColor` [0.8, 0.8, 0.8, 1] |
+| `tier-nosing-mat` | [0.32, 0.26, 0.06, 1]（暗い黄色） | — | 0.1 | — | `EmissiveColor` [0.18, 0.15, 0.035, 1] |
+| `tier-glow-mat` | [0.08, 0.10, 0.12, 1] | — | 0.1 | — | `EmissiveColor` [0.20, 0.38, 0.60, 1]（弱い青白） |
+
+- `tier-nosing-mat`・`tier-glow-mat` は prototype `material-emissive` で置いた（Slot `tier-nosing-mat-slot`・`tier-glow-mat-slot`、名前 `Lower tier nosing`・`Lower tier glow`）。テクスチャは貼っていない。「—」は宣言していない（既定値のまま）
+- テクスチャを貼った 5 つは、前の単色の代わりに画像の色を使う。`AlbedoColor` は台を除いて 1
+- **台（`stage-base-mat`）の `AlbedoColor` 2.5・Metallic 0.6・Smoothness 0.5:** 夜に台の側面のパネルを見せるための値で、1 を超える倍率（物理的には正しくない値）。宣言の値からは理由が読めないので、ここに書く（司令塔が受け入れた）
+  - 初めの値（色 1・Metallic 0・Smoothness 0.1）では、台の側面が客電（プリセット 0）でも全体照明（プリセット 6）でも、ほぼ黒の一色だった。画像の平均は sRGB 0.159（線形で約 0.022）と暗く、照明は上から当たるので、縦の面にはほとんど光が来ない
+  - 1 回目に Metallic 0.6・Smoothness 0.4 にしたが、側面の明るさは変わらなかった（側面の領域の平均の輝度 11.6 → 11.3）。画像の色が黒に近いと、金属の反射の色も黒に近くなるためと見ている
+  - 2 回目に `AlbedoColor` を 2.5、Smoothness を 0.5 にした。1 × 0.5 m のパネルの継ぎ目とボルトの列が、客電のままでも見分けられるようになった。側面は暗いままで、周りの赤紫の光を映して少し赤紫に見える
+  - 確かめたのは実機の撮影だけ。1 に戻すなら、画像を明るく作り直す
+- **スロープ（`stage-ramp-mat`）の Metallic 0.6・Smoothness 0.4:** 真上から写すと縞鋼板の凸がはっきりした（スロープの領域の画素の標準偏差 11.0 → 16.0、平均 55.4 → 58.4）。中くらいの距離では平均の明るさはほぼ変わらない（31.7 → 30.9）。発光は前の値のままにし、夜でも黒い地面・灰色の床と見分けられることを撮影で確かめた
+- **下段スタンドの弱い発光（`tier-mat`・`tier-nosing-mat`）:** 照明（`rig.json`・`flux/`）は下段スタンドに当たらない。テクスチャを貼っただけでは、コンクリートの模様と段鼻の黄色が、客電でも全体照明でも黒く、どの撮影にも写らなかった。照明はこの子の担当外なので、材質に一様な弱い発光を足し、明るさをスロープの発光と同じ程度までにした（司令塔の裁定。模様を見せるための弱い発光で、床を光らせる演出ではない）
+  - `tier-mat` は、色の画像の provider を `EmissiveMap` にした。発光の色は画像の色に `EmissiveColor` を掛けたものになるので、画像を作り直すと、発光の色と明るさも変わる
+  - 宣言の `EmissiveColor` は sRGB の色として入る（observe の `profile` が sRGB。スロープと発光の線の材質も同じ）。写る明るさは「`EmissiveColor` を線形に直した値 × 画像の線形の平均（約 0.016）」でほぼ合った。1 回目の 4.0 は線形で約 25 になり、見積もり 0.40 に対して測った値は 0.377 だった。このときは下段スタンドの全体が白く光り、LED の床のように見えたので採らなかった
+  - 同じ関係から、スロープと同じ程度になる値を約 0.85 と見積もり、少し暗い側の 0.8 にした。0.8 の `surfaces-aisle` では、スタンドの前の部分の画素の平均が 29.9（線形 0.0153）、通路の帯が 30.2 で、スロープの暗い部分（27.6）・スロープの近くの写り（32.5）と同じ程度。光って見える感じは無い
+  - 段鼻は prototype を `material` から `material-emissive` に替えた（key・Slot・名前は同じで、diff は材質の更新だけだった）。発光の値は、発光の線より暗く、踏み面より少し明るい暗い黄色になるように選んだ
+  - 発光の値を変えるときは、宣言の値が sRGB として入り、`EmissiveMap` の画像の線形の値に掛かることから見積もる
+
+### UV の決まり（surfaces）
+
+- **1 UV 単位 = 1 m:** Blender で作った mesh（`stage-surfaces-v1`・`lower-tiers-v2`）の UV は、面に沿った長さで測る。水平の面は世界の (x, z)、円筒の面は（弧の長さ, 高さ）、通路の段の横の面も面に沿った長さ。材質の `TextureScale` を (1/T, 1/T) にすると、画像 1 枚が T m 四方を覆う
+- **円筒の面:** ステージの台の側面と床のふち、下段スタンドの蹴上げ・前の壁・背の壁は、方位 0° の継ぎ目で模様が切れないよう、1 周の u を T の整数倍にそろえた。u = 方位 / 360° × N × T、N = round(2πr / T)（r は面の半径で、半径ごとに N を決める。`blender/stage_surfaces.py`・`blender/tiers.py` の計算）
+  - ステージの台の側面とふち（r 25 m、T 2 m）: N 79 で、u は 0〜158（1 周の長さは 157.08 m）。画像 1 枚が覆う弧の長さは 157.08 / 79 = 1.988 m で、T の 2 m より約 0.58% 短い（計算値。設計の目安の 0.5% を少し超えるが、`surfaces-stage` の撮影で伸び縮みは見えない）
+  - 下段スタンドの前の壁（r 70 m）は N 220（1 周 440、1 区画 110）、背の壁（r 113.2 m）は N 356（1 周 712、1 区画 178）。r 70 m 以上の面では、模様の大きさの違いは 0.23% 以下（計算値）
+  - 区画の境目の通路（方位 45° など）は 2 つの区画の mesh に半分ずつ分かれるが、模様は境目をまたいでつながる。ふちと台の側面の境目（y 1.5）と方位 0° の継ぎ目も同じ。Antigravity が Blender のチェッカーの画像で確かめた
+- **宣言の箱（アリーナの床・スロープの板）:** `BoxMesh` の `ScaleUVWithSize` を true、`UVScale` を [1, 1, 1] にし（`arena-ground-mesh`・`stage-ramp-deck-mesh`。型とメンバーは Reflection で確かめた）、材質の `TextureScale` を 1/T にした（アリーナの床 [0.125, 0.125]、スロープ [1.0, 1.0]）。`Size` と衝突判定は変えていない
+  - 根拠 1（アリーナの床）: 真上 14 m から撮ると（カメラ (0, 14, −30.5) から (0, 0, −30.4)）、目地の間隔は約 177 px だった。同じ画像のスロープ（幅 3 m）は約 134 px で、高さの差を補正すると、目地の間隔は約 3.97 m になる。画像の目地は 4 m ごと（T 8 m の 1 枚に 2 本）なので、`TextureScale` 0.125 で 1 枚が 8 m を覆っている
+  - 根拠 2（スロープ）: 真上 3.2 m から撮り、スロープを横切る線の明るさの周期を数えると（FFT）、3 m で 71.9 周期だった。1 m あたり 24 で、`README.md` の「1 m 四方に 24 × 24 個」と `TextureScale` 1 の組み合わせに合う
+  - `ScaleUVWithSize` が false だと、UV は面ごとに 0〜1 になる見込みで、上面（140 × 140 m）と側面（140 × 0.2 m）で模様の大きさが合わない（false では試していない）
+  - 側面の模様の伸びは受け入れた（設計のとおり。アリーナの床の側面は下段スタンドの前の壁の外で見えず、スロープの板の側面は高さ 0.2 m）
+
+### ステージの床と台（surfaces）
+
+宣言の `CylinderMesh` は UV が 1 組で、床の上面と 0.3 m のふちを同じ繰り返しにできない。そのため、見た目だけを Blender の mesh（bundle `stage-surfaces-v1`、`blender/stage_surfaces.py`）に替え、衝突判定は宣言の円柱に残した（司令塔の裁定）。
+
+| object | 形 | UV | Blender の材質 → 宣言の材質 | 三角形 |
+|---|---|---|---|---|
+| `StageFloorTop` | 半径 25 m の円板。上面 y 1.8 | 世界の (x, z) | `StageFloor` → `stage-floor-mat` | 128 |
+| `StageFloorRim` | 床のふち。半径 25 m、y 1.5〜1.8 | （弧の長さ, 高さ）。N 79 | `StageBase` → `stage-base-mat` | 256 |
+| `StageBaseSide` | 台の側面。半径 25 m、y 0〜1.5 | （弧の長さ, 高さ）。N 79 | `StageBase` → `stage-base-mat` | 256 |
+
+- 円周の分割は、前の `CylinderMesh` の `Sides` と同じ 128。頂点は半径 25 m の円の上にあり（ずれは 1.2e−6 m 以内）、辺の中点は約 7.5 mm 内側にある（計算値。前の円柱と同じ。[円形のステージ（round-stage）](#円形のステージround-stage)の「床と台」）。法線は、上面が上向き、ふちと台の側面が外向き
+- **宣言:** `stage.json` の `stage-floor` の下に、prototype `stage-surfaces` を key `stage-surfaces`（名前 `Stage surfaces`、位置 [0, 0, 0]、回転なし）で 1 回置いた。`Stage`・`stage-floor` には位置と回転の宣言が無いので、bundle の頂点（会場の中心が原点）はそのままの位置に置かれる
+- **置かれる名前:** root の ObjectRoot `stage-surfaces-root`。その下に mesh の Slot `stage-surfaces-object_<名前>_<8 桁の 16 進数>`（名前 `StageFloorTop` など）が 3 つあり、それぞれ `StaticMesh`（`stage-surfaces-mesh_…`）と `MeshRenderer`（`stage-surfaces-renderer_…`）を持つ。apply が root に `AI_GeneratedContent` を足す
+- **衝突判定は宣言の円柱のまま:** `floor`・`stage-base` の Slot の key・名前・位置と、`floor-cylinder-collider`（R 25・H 0.3）・`stage-base-cylinder-collider`（R 25・H 1.5）の key と値（`CharacterCollider` true）は変えていない。inspect で、2 つの ID と値が反映の前と同じことを確かめた。2 つの Slot の Component は `CylinderCollider` だけになった
+- **外したもの:** `floor-cylinder-mesh`・`stage-base-cylinder-mesh`（`CylinderMesh`）と、2 つの Slot の key の無い `MeshRenderer`。`--prune --yes` で実機から消えた
+- **後の子へ（ステージの大きさを変えるとき）:** 半径 25 m と高さ（台の上端 1.5 m・床の上面 1.8 m）は、見た目が `blender/stage_surfaces.py` の定数（`STAGE_RADIUS`・`STAGE_FLOOR_BOTTOM_Z`・`STAGE_FLOOR_TOP_Z`）、衝突判定が `stage.json` の `floor`・`stage-base` の `CylinderCollider` の値と Slot の `position` の 2 か所に分かれた。片方だけを直すと見た目と歩ける面がずれ、エラーは出ないので、`stage_surfaces.py` の定数を直して新しい bundle を作り、`floor`・`stage-base` の衝突判定と `position` も同じ値にする
+- **直下の Slot が 1 つ増えた:** `--material` で 2 つの材質を宣言の材質に差し替えたので、断片の `stage-surfaces-providers` は中身の無い Slot になる（[材質](#材質)の `--material` の説明のとおり、害は無い）。この Slot は `KisarazuMegaStage` の直下に新しく置かれ、diff に `Root/KisarazuMegaStage/stage-surfaces-providers` の作成が出た（同じ名前の既存の Slot に解決されていない）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）と重ならない。apply の前には、hierarchy で直下の子を見ていない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりでは、宣言で直下に Slot を足す子は apply の前に名前を見る）。apply の後に、司令塔が読み取りだけの `resoloop hierarchy` で、直下の子が 31 個（drones の後の 30 個から 1 つ増えた）で、増えたのは最後の `stage-surfaces-providers` だけであること、同じ名前の子が無く、5 つのモジュールの Slot と名前が重ならないことを確かめた
+
+**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡した資料から写したもので、実行して同じ出力になるかは確かめていない。今の bundle の root の名前（`StageSurfaces`）・親（`KisarazuMegaStage`）・prefix・材質の参照は、この引数の結果と合う（bundle の値を読んで比べた）。
+
+1. `resoloop blender run blender/stage_surfaces.py --arg=--output --arg=blender/local/stage_surfaces.blend --json`
+2. `resoloop blender export blender/local/stage_surfaces.blend --output content/megastage/bundles/stage-surfaces-v1 --name StageSurfaces --parent KisarazuMegaStage --collection StageSurfaces --json`
+3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/stage-surfaces-v1 --prefix stage-surfaces --prototype --material StageFloor=stage-floor-mat --material StageBase=stage-base-mat --relative-report`
+4. `resoloop validate content/megastage/bundles/stage-surfaces-v1/model.apply.json --json` が `ok: true`。絶対パスの grep（「2D の層の試作」の「`report.json` の絶対パス」）と、50 MB を超えるファイルが無いことの確認
+
+書き出し先の決まり（新しいディレクトリにする。書き出し直すときは古い bundle を `gomi` で消す）は、[作り直し方（truss-v2）](#作り直し方truss-v2)と同じ。
+
+### 下段スタンドの階段（surfaces）
+
+bundle `lower-tiers-v2`（`blender/tiers.py`）。v1 の客席の段・前の壁・背の壁はそのままにして、通路 16 本を階段にし、材質を 3 つに分けた（設計は司令塔の裁定）。
+
+| 項目 | 値 |
+|---|---|
+| 通路 | 22.5° ごとに 16 本（中心線は v1 と同じ）。幅 1.4 m（`AISLE_WIDTH`）のまっすぐな帯。bundle の mesh で測った幅は 1.399998〜1.400004 m |
+| 1 段 | 奥行き 0.45 m・高さ 0.2 m。客席の 1 段（奥行き 0.9 m・高さ 0.4 m）の中を 2 段にした |
+| 段の高さ | 客席の段（踏み面の高さ z_row、奥行き r_in〜r_in + 0.9）の中で、通路の前の段（r_in〜r_in + 0.45）は z_row、後ろの段（r_in + 0.45〜r_in + 0.9）は z_row + 0.2。前の段は客席と同じ高さなので、同じ高さの面から席に入れる。最初の段は前の壁の上端（2.4 m）とそろう |
+| 最後の段 | 48 段目（z 21.2）の通路は分けず、奥まで z_row のまま（上る先が無い） |
+| 通路の踏み面の高さ | 95 通り（2.4〜21.2 m）。0.2 m 刻みで、ずれの最大は 7.6e−7 |
+| 段鼻 | 通路の各踏み面の前の 0.05 m を別の面にした。Blender の材質 `TierNosing` → `tier-nosing-mat`（暗い黄色の滑り止め） |
+| 発光の線 | 通路の各蹴上げの上の 0.02 m を別の面にした。`TierGlow` → `tier-glow-mat`（弱い青白の発光） |
+| 段の横 | 一段高い後ろの段と、隣の客席の段の間の縦の面を閉じた |
+| ほかの面 | 客席の段・前の壁・背の壁・通路の階段の面は `TierConcrete` → `tier-mat` |
+| 衝突判定 | 付けない（v1 と同じ）。階段を歩けるようにすることは、この子の対象外 |
+
+- 段鼻と発光の線は、同じ平面の面を分けただけで、重なる面は作っていない。Antigravity が Blender の画像で、通路と客席の境目に穴や重なり（z-fighting）が無いことを確かめた
+- **客席の段と壁は v1 と同じ:** 前の壁は r 70 m・高さ 2.4 m、段は 48（奥行き 0.9 m・高さ 0.4 m、最上段の床 21.2 m）、背の壁は r 113.2 m・高さ 22.4 m。`blender/crowd_cards.py` が読む定数（`TIER_FRONT_R`・`TIER_FRONT_Z`・`ROW_DEPTH`・`ROW_RISE`・`ROW_COUNT`・`PARAPET_HEIGHT`・`PARAPET_CAP`・`AISLE_AZ_STEP`・`AISLE_WIDTH`・`SECTOR_SPAN_DEG`）の値は変えていない（Antigravity が `tiers.py` を import して確かめた）
+  - 確かめ方: v1（`git show` で読んだ `lower-tiers-v1` の mesh）と v2 の mesh の頂点から、踏み面（法線の y が 0.999 より大きい）の高さを、通路の帯（中心線から 0.7 m 以内）の外で集めた。背の壁の上端（r 113.201 m より外と y 21.3 m より上の頂点）は除いた。v1・v2 とも 48 通り（2.4〜21.2 m）で、差の最大は 0（1e−4 以内）。Antigravity の検査でも、帯の中の客席の頂点は 0 個だった
+  - 客席の段の高さが同じなので、観客のカード（`arena-crowd-v2`、変えていない）は v1 のときと同じ高さで段に立つ（高さの比べからの結論。カードの足元を近くから撮ってはいない）
+- **key は v1 と同じ:** prototype `tiers` と `$with` の引数、asset・Slot・Component の key（`tiers-mesh_tiers-<区画>_<8 桁の 16 進数>`、`${key}-object_…`・`${key}-mesh_…`・`${key}-renderer_…`）は v1 と同じ（object の名前から決まる）。`fragment.json` の v1 との違いは、asset の `source` のパス 4 行と、4 つの `MeshRenderer` の `Materials` が 1 つ（`tier-mat`）から 3 つ（`tier-mat`・`tier-nosing-mat`・`tier-glow-mat`）になった所だけ。`venue.json` の `lower-tiers` の行（prototype `tiers` を `tier-steps` として置く）は変えていない
+  - そのため、実機では Slot と Component が作り直されず、同じ key の mesh の asset の中身だけが v2 に替わった。diff と apply での見え方は、下の「反映と撮影（surfaces）」の「mesh の差し替えと更新の数」
+- UV は上の「UV の決まり（surfaces）」
+
+**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡した資料から写したもので、実行して同じ出力になるかは確かめていない。今の bundle の root の名前（`LowerTiers`）・親（`KisarazuMegaStage`）は v1 と同じで、prefix・材質の参照もこの引数の結果と合う（bundle の値を読んで比べた）。
+
+1. `resoloop blender run blender/tiers.py --arg=--output --arg=blender/local/lower-tiers-v2.blend --json`（作った後に、通路の幅・踏み面の高さ・法線・UV の検査の値を出力する）
+2. `resoloop blender export blender/local/lower-tiers-v2.blend --output content/megastage/bundles/lower-tiers-v2 --name LowerTiers --parent KisarazuMegaStage --collection LowerTiers --json`
+3. `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/lower-tiers-v2 --prefix tiers --prototype --material TierConcrete=tier-mat --material TierNosing=tier-nosing-mat --material TierGlow=tier-glow-mat --relative-report`
+4. `resoloop validate content/megastage/bundles/lower-tiers-v2/model.apply.json --json` が `ok: true`。絶対パスの grep と、50 MB を超えるファイルが無いことの確認
+
+- `lower-tiers-v1` の作り直しのコマンド（[断片への変換](#断片への変換)の `--material TierSeat=tier-mat` の行）は、今は動かない
+
+### カメラ（surfaces）
+
+`content/main.json` の `cameras` に 3 つ足した（`fieldOfView` 60、1280 × 720。`drones-view` と同じ形）。既存のカメラは変えていない。
+
+| key | 位置 | 狙い | 写すもの |
+|---|---|---|---|
+| `surfaces-stage` | (28.5, 5.0, 9.5) | (19.0, 1.8, 4.0) | ステージの東北東の縁の外の上（中心から約 30 m、高さ 5 m）から、縁の近くの床を見下ろす。床の板と、台の側面のパネルが同じ画角に写る |
+| `surfaces-ramp` | (2.4, 2.4, −35.0) | (0, 0.6, −30.0) | スロープの下端の南東から、スロープとアリーナの床 |
+| `surfaces-aisle` | (44.5477, 5.0, 44.5477) | (52.3259, 5.5, 52.3259) | 方位 45° の通路の中心線の上。中心から 63 m・高さ 5 m の所から、74 m・高さ 5.5 m を狙う。下段スタンドの通路の階段 |
+
+- `surfaces-ramp` の初めの案 (6, 3.5, −38) は、客電（プリセット 0）のムービングライトの光の筋（アリーナの床の (6.29, 0, −38.13) に当たる）の中にあり、画面が白く飛んだ。手前の観客のカードにもさえぎられたので、近くへ動かした。`surfaces-stage` は、床の板と台のパネルが大きく写るよう、初めの案より近くに寄せた
+- **物との位置（計算値）:** 宣言・prototype・include・bundle の頂点から、mesh・箱・円柱・衝突判定の外接する箱（AABB）を世界座標で求めた（光の筋は別に数えた）。3 台とも、下段スタンド・機材・トラス・衝突判定の AABB には入っていない
+  - 区画ごとにまとめた観客・ペンライトの mesh（`crowd-<sector>-<g>`・`penlight-<sector>-<g>`。アリーナと下段スタンドをまたぐ大きな mesh）と、パノラマの AABB には入る。この 2 種類の AABB は基準から除き、代わりに mesh の面までの距離と、上向きの光線が面を横切る回数で確かめた
+  - 面までの最小は `surfaces-stage` 2.90 m、`surfaces-ramp` 1.41 m（観客のカード `crowd-s-1`）、`surfaces-aisle` 2.90 m。光線が面を横切る回数は 3 台とも 0 で、物の中には無い
+  - `drones-view` がパノラマの AABB の中にあるのと同じ扱い（[警備ドローン（drones）](#警備ドローンdrones)の「反映と撮影（drones）」。司令塔の裁定）
+
+### 反映と撮影（surfaces）
+
+手順は前の子と同じ。`studio_worktree.py run` の `--mode diff` で期待どおりかを見て、`--mode apply` で反映し、もう一度 `--mode diff` で 0 件を確かめる。円柱の見た目を消すので、diff と apply に `--prune --yes` を付けた。
+
+| 変更 | apply の前の diff | apply | apply の後の diff |
+|---|---|---|---|
+| テクスチャ・bundle 2 つ・材質（`stage.json`・`venue.json`。`--prune --yes`） | 作成 54・更新 11・削除 4、変更なし 2094、警告 0 | Slot 17・Component 20 を作り、Component 15 を更新し（下の「mesh の差し替えと更新の数」）、prune で 4 つを消した。asset 17 を取り込んだ | 0 件（変更なし 2159） |
+| 下段スタンドの発光（`tier-mat`・`tier-nosing-mat`。2 回） | 2 回とも作成 0・更新 2・削除 0、変更なし 2157 | 2 回とも Component の更新 2 | 2 回目の後は 0 件（変更なし 2159） |
+
+- 作成 54 の内訳: asset 17（texture 10、`stage-surfaces-v1` の mesh 3、`lower-tiers-v2` の mesh 4）、Slot 17（provider の Slot 10、`tier-nosing-mat-slot`・`tier-glow-mat-slot`、`stage-surfaces` とその下の mesh の Slot 3、`stage-surfaces-providers`）、Component 20（provider 10、`stage-surfaces-root`・`StaticMesh` 3・`MeshRenderer` 3・自動で付く `AI_GeneratedContent`、`tier-nosing-mat`・`tier-glow-mat`）
+- 更新 11: 材質 5（`AlbedoTexture`・`NormalMap` など）、`BoxMesh` 2（`ScaleUVWithSize`）、`tier-steps` の `MeshRenderer` 4（`Materials` が 3 つに）。材質の Slot の key と名前は prototype のときと同じなので、材質は作り直されず、更新だった
+- 削除 4: `floor`・`stage-base` の key の無い `MeshRenderer` 2 つと、`floor-cylinder-mesh`・`stage-base-cylinder-mesh`
+- 変更のパスは、すべて `Root/KisarazuMegaStage/` の下か asset。衝突判定の Component（上の 4 つ）の作成・更新・削除は、どの diff にも出なかった。`show-url` の変更も無い。`main.json` のカメラは宣言の Slot ではないので、diff には出ない
+- 見た目の調整（上の「テクスチャ（surfaces）」の理由）: 台とスロープの材質の 1 回目は更新 2、台の 2 回目は更新 1 で、どちらも作成・削除 0。下段スタンドの発光で `tier-nosing-mat` の prototype を替えても、Slot・Component の作成・削除は出なかった
+- `resoloop validate content/main.json --json`: valid、issues 0 件（数は下の「資源（surfaces）」）
+
+**mesh の差し替えと更新の数:** `lower-tiers-v2` の mesh の asset は、key が v1 と同じでも、4 つとも diff に `create asset`（理由 "source is new or changed and must be imported"）として出た（state に記録した元のファイルのハッシュは v1 のもので、v2 のファイルとは違う）。一方、その asset を使う `tier-steps` の 4 つの `StaticMesh` の `URL` は、resoloop 0.2.0 の diff では変更なし（no-op）と出る。diff は state に記録した URL と比べるためである。apply は、asset を取り込んだ後に新しい URL で Component のフィールドを解き直し、違えば書く（resoloop 0.2.0 のソースを読んで確かめた）。そのため、apply の更新は 15（diff の 11 と `StaticMesh` 4）になり、diff の更新の数と合わない。apply の後の inspect で、4 つの `StaticMesh` の `URL` が state の v2 の asset の URL と一致することを確かめた。
+
+- **mesh を差し替えたかどうかは、diff の更新の数だけで判断しない。** asset が `create asset` と出ることと、apply の後の inspect の `URL` で確かめる。asset の key を変えずに中身だけを替えたときは、同じ形になる見込み（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の反映でも、diff の更新は 0 で、apply がテクスチャの provider の Component 3 つを更新した）
+
+**inspect（作った後）:**
+
+- 作った Component 20 個の `Enabled` は、すべて true
+- 材質 5 つの `AlbedoTexture`・`NormalMap` は、それぞれの provider を指す。provider 10 個は `WrapModeU`・`WrapModeV` が `Repeat`、`MipMaps` が true、`IsNormalMap` は normal の 5 個だけ true
+- `tier-steps` の 4 つの `MeshRenderer` の `Materials` は、`tier-mat`・`tier-nosing-mat`・`tier-glow-mat` の順
+- 衝突判定 4 つは ID が変わらず、値も元のまま（`Static`、`CharacterCollider` true。R 25・H 0.3、R 25・H 1.5、140 × 0.2 × 140、3 × 0.2 × 8.5075）
+- `BoxMesh` 2 つは `UVScale` [1, 1, 1]・`ScaleUVWithSize` true で、`Size` は元のまま
+- 発光を足した後の observe: `tier-mat` の `EmissiveColor` は (0.8, 0.8, 0.8, 1)、`EmissiveMap` は `AlbedoTexture` と同じ provider（`tier-concrete-albedo-tex`）、`tier-nosing-mat` の `EmissiveColor` は (0.18, 0.15, 0.035, 1)。どちらも `Enabled` true
+- 材質の値を変えた後は、diff 0 件で実機と宣言の一致を確かめた（provider と参照は変えていない）
+
+**照明と観客のモジュール（observe）:**
+
+- 作業の時点で `show-crowd-motion` は false だった（作業の前からの値で、変えていない）。客電（プリセット 0）は動かないプリセット（`Lighting.pg` のプリセット 0 は `_moveSpeed` 0・`_levelWave` 0）なので、客電のまま 31 秒あけた 2 回の observe では、`Crowd` の値も `Lighting` の値も変わらなかった（Flux の定義どおりの静止）
+- そこで、撮影のための一時的な書き込み（`show-preset` の切り替え）の間に observe し、2 つのモジュールが評価を続けていることを値の変化で確かめた
+  - `Lighting`: プリセットを 0 → 6 → 1 → 0 と替えると、`stage-light-color`・`beam-material.TintColor` が各プリセットの値に変わった。`light-head-0` の向きも変わった（6 と 1 は φ 31°、0 は φ 40°）
+  - `Crowd`: `penlight-material-0.TintColor` が、6 では (3.4, 3.4, 3.2)（客電と同じ白）、1 では (4, 1.4, 0.2)（橙 (1.0, 0.35, 0.05) × 光って見える倍率 4）になり、0 で白に戻った
+  - 観客の揺れ（`crowd-bob-<g>`・`crowd-sway-<g>`）は、`show-crowd-motion` が false なので静止のままで、動くことは確かめていない。`show-crowd-motion` は書いてよい値ではないので変えていない
+- 一時的な書き込みは `show-preset` の `Value` だけ（0 → 6 → 1 → 0。0 以外だったのは合計約 5 分）。0 に戻したことを observe と diff 0 件で確かめた
+
+**撮影:** studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/surfaces-<カメラ>.jpg`（`overhead`・`edge-n`・`edge-s`・`corner-ne` と、上の 3 つ）。最後の撮影は客電（プリセット 0）。発光を足した後は `artifacts/surfaces-fix1b-<カメラ>.jpg`（`surfaces-aisle`・`edge-n`・`overhead`）に撮った。確かめのための撮影は、追跡外の撮影用の文書（`artifacts/surfaces-cameras.json`、カメラだけを書いたもの）のカメラで撮った（`surfaces-tmp-<名前>.jpg`）。画像は Git の追跡外。発光を足す前の 43 回の撮影はすべて成功し、resoloop が `Root` の直下に作る一時的な撮影用の Slot は、すべて片付いた（最後に hierarchy で確かめた）。
+
+| 画像 | 写ったもの |
+|---|---|
+| `surfaces-surfaces-stage.jpg` | 床の板の継ぎ目（幅 0.25 m・長さ 2 m）が床の全体に写り、繰り返しの継ぎ目は目立たない。台の側面に、1 × 0.5 m のパネルの継ぎ目とボルトの列が写る（暗い赤紫）。円の上面・側面に伸びは見えない |
+| `surfaces-surfaces-ramp.jpg` | スロープ（青みのある暗い灰色）が、光の当たる灰色の地面とも、光の当たらない黒い地面とも見分けられる。台の側面のパネルも写る。縞鋼板の凸は、この距離では細かすぎてほぼ分からない（真上 3.2 m からの確かめの撮影では、向きが交互の凸が写る） |
+| `surfaces-fix1b-surfaces-aisle.jpg`（発光の後） | 下段スタンドの前の部分と通路の踏み面が、黒ではなく暗い灰色に写り、色むらがまだらな濃淡に見える。光って見える感じは無い。通路の階段は、段ごとの青白の発光の線として、手前から背の壁の上まで、客席の段より細かい間隔で写る。段鼻の暗い黄色は、いちばん下の段で細い黄色の線として分かり、上の段では発光の線のふちにわずかに黄みが見える程度。型枠の線（1 m ごと）は見分けられない |
+| `surfaces-overhead.jpg`・`surfaces-fix1b-overhead.jpg` | ステージの床の円、アリーナの床、16 本の通路が暗い放射状の線として写る（発光の後は少し明るい暗灰色）。この距離では模様は分からない |
+| `surfaces-edge-n.jpg`・`surfaces-edge-s.jpg`・`surfaces-corner-ne.jpg` | 奥の下段スタンドの通路に、細い青白の発光の線が段ごとに写る（`edge-s` では中央と左右の通路）。手前の観客と光の筋が前面を占める。`edge-s` ではスロープの先端が写る。発光の後の `edge-n` は前とほぼ同じ |
+
+- 全体照明（プリセット 6）と暖色（プリセット 1）でも撮った。全体照明では、床の板・地面の目地・スロープが明るく写る。台の側面は、2 回目の材質の値の前は黒く、後はパネルが写る。下段スタンドは全体照明でも暗く、発光を足す前は通路の発光の線だけが写った
+- 完了条件との照合:
+  - 単色ではない模様: 床の板の継ぎ目・台のパネル・地面の目地・スロープの縞鋼板は写った。縞鋼板は真上の近くからだけ分かり、地面の目地は光の当たる所だけで写る。下段スタンドは、暗い灰色の色むらと、通路の発光の線・段鼻で、単色ではない見た目になる
+  - 下段スタンドの型枠の線は、どの撮影でも見分けられない。司令塔が受け入れた。客席の段は観客のカードに覆われ、見える面（前の壁・通路）は色むらと発光の線・段鼻で単色ではない見た目になる。発光をこれ以上強めると LED の床のように見える。見せるなら、照明の子で下段スタンドを照らすか、画像の型枠の線を濃くする
+  - 通路の階段: 見える範囲の通路（`surfaces-aisle` の 1 本、`edge-*`・`corner-ne` の奥の 3 本ずつ、`overhead` の 16 本の暗い線）で、客席の段より細かい間隔の発光の線が写る。階段であることは、発光の線の間隔で分かる
+  - 繰り返しの継ぎ目と伸び: 床・台・地面・スロープの上面では目立たない
+- `./scripts/verify.sh </dev/null` は、反映の後と発光を足した後の 2 回とも終了コード 0
+
+### 資源（surfaces）
+
+| 項目 | 値 |
+|---|---|
+| ステージの床と台（`stage-surfaces-v1`） | 三角形 640（上面 128・ふち 256・台の側面 256）、頂点 1,331、mesh 3、材質 2、draw sections 3、警告 0 |
+| 下段スタンド（`lower-tiers-v2`） | 三角形 55,880（区画ごとに 13,970）、頂点 99,168、mesh 4、材質 3、draw sections 12。v1 は三角形 37,632・頂点 66,192・材質 1・draw sections 4 |
+| 三角形の増減 | 下段スタンドは +18,248（v1 の約 1.48 倍。設計の目安の v1 の 3 倍以内）。ステージは、宣言の円柱 2 つ（`CylinderMesh`、辺 128）を 640 の mesh に替えた。円柱の三角形は Resonite が作るので数えていない（側面を 2 × 128、上下の蓋を 128 ずつと数えると 2 つで 1,024 で、その場合は 384 減る。計算値） |
+| draw sections | 下段スタンドは 4 → 12。ステージは、円柱の `MeshRenderer` 2 つから 3 |
+| テクスチャ | 10 枚。2048 × 2048 が 4 枚（`stage-floor-*`・`arena-ground-*`）、1024 × 1024 が 6 枚。PNG の合計は 9,175,801 バイト（約 9.2 MB）、最大は `arena-ground-normal.png` の 3,838,609 バイト。RGBA8・ミップ込みとすると約 117.3 MiB（計算値。Resonite は取り込むときに webp に変えた。実機のメモリは測っていない） |
+| ファイル | どれも 50 MB 未満。`lower-tiers-v2` は合計 28,082,094 バイト（約 28.1 MB）で、最大は `mesh_tiers-s_5df7f285.mesh.json` の 7,127,835 バイト（約 7.1 MB）。`stage-surfaces-v1` は合計 370,341 バイト |
+| 宣言 | `resoloop validate content/main.json --json` の数は、Slot 768・Component 1135・参照 1169、issues 0。[警備ドローン（drones）](#警備ドローンdrones)の後（751・1120・1135）から +17・+15・+34。`limits.expandedNodes` は変えていない |
+| Meshy | 使っていない。消費 0 |
+
+- `resoloop blender export` は `lower-tiers-v2` に目安の警告を 1 つ出す（三角形が 5 万を超える）。設計の形（客席の段で 37,632、通路の階段・段鼻・発光の線・段の横で 18,248）のままにし、警告を消すために減らすことはしていない。`stage-surfaces-v1` の警告は 0
+
+### 使わなくなったもの（surfaces）
+
+- **bundle `lower-tiers-v1`:** `git rm` で消した（7 ファイル）。消したファイルは `main` の `9344933` までの履歴で辿れる。実機では、同じ key の mesh の asset の中身が v2 に替わった（Slot と Component は作り直されていない）
+- **Blender の材質 `TierSeat`:** v1 のただ 1 つの材質。v2 の `blender/tiers.py` には無く、`TierConcrete`・`TierNosing`・`TierGlow` の 3 つになった。[断片への変換](#断片への変換)の `--material TierSeat=tier-mat` の行は、今は動かない
+- **`floor`・`stage-base` の見た目:** `CylinderMesh`（`floor-cylinder-mesh`・`stage-base-cylinder-mesh`）と key の無い `MeshRenderer`。`--prune --yes` で実機から消えた
+- **材質の prototype の行:** `stage-floor-mat`・`stage-base-mat`・`ground-mat`・`tier-mat`（prototype `material`）と `stage-ramp-mat`（prototype `material-emissive`）の 5 行を、同じ key・型・Slot の key（`<材質の key>-slot`）と名前の明示の宣言に書き直した。prototype の色で決めていた前の単色（`stage-floor-mat` [0.06, 0.06, 0.07, 1]、`stage-base-mat` [0.12, 0.12, 0.13, 1]、`ground-mat` [0.04, 0.04, 0.05, 1]、`tier-mat` [0.05, 0.06, 0.09, 1]、`stage-ramp-mat` [0.45, 0.45, 0.48, 1]）は使わない
+- **形の prototype の行:** `floor`・`stage-base`（prototype `solid-cylinder`）と `arena-ground`（prototype `solid-box`）も、同じ key の明示の宣言に書き直した。`arena-ground` の Component の key と、key の無い `MeshRenderer` の形は prototype と同じ
+- **使われなくなった prototype:** この子の後は、`main.json` の prototype `material`・`solid-cylinder`・`solid-box` を使う行が無い（`git grep` で確かめた）。この子では prototype を足すだけにしたので、`main.json` に残した。`material-emissive` は `tier-nosing-mat`・`tier-glow-mat` が使う
+
+### 確かめていないこと（surfaces）
+
+- **負荷（`finish`、#18）:** テクスチャ 10 枚のメモリ（RGBA8・ミップ込みとした計算値で約 117.3 MiB。Resonite は webp で取り込んだが、描くときの形式は調べていない）と、三角形（下段スタンドの +18,248 など）・draw sections の増えた分の負荷は測っていない
+- **2 人以上での見え方（`show-sync`、#17）:** テクスチャと新しい mesh が、ほかのユーザーにも同じに見えるか。保存して開き直したとき（mesh と texture の URL は `local://`）と、開き直した後の宣言の diff。確かめたのは、1 人（このセッションのホスト）での撮影だけ
+- **実機での見た目の好み:** 床板・パネル・目地・縞鋼板・コンクリートの見た目、台の赤紫に寄った見え方、下段スタンドの発光の明るさは、撮影で確かめただけで、VR で人が見てはいない（利用者の任意の確認）
+- **見えにくかった所:**
+  - 下段スタンドの型枠の線（`tier-mat` の画像の 1 m ごとの線）は、`surfaces-aisle` を含むどの撮影でも見分けられない（司令塔が受け入れた。上の「反映と撮影（surfaces）」）。見せる子は決まっていない
+  - 段鼻の暗い黄色が分かるのは、いちばん下の段など一部だけ。段鼻は細く、すぐ隣に、より明るい発光の線がある
+  - スロープの縞鋼板の凸は、真上の近くからだけ分かり、`surfaces-ramp` の距離ではほぼ分からない
+  - アリーナの床の目地は、客電では光の筋の当たる所だけで写る
+- **観客の揺れ:** `show-crowd-motion` が false のまま（作業の前からの値）で、揺れが動くことは確かめていない。この子は `flux/` と観客の宣言を変えていない。`Crowd`・`Lighting` が評価を続けていることは、`show-preset` の切り替えへの追従で確かめた
+- **normal map の画質:** webp に変えたことで normal map の画質が変わるかは確かめていない（撮影では、目立つ崩れは見ていない）
+- **台の材質の値:** `AlbedoColor` 2.5 は撮影でだけ確かめた。照明を変える子は、台の側面の見え方も見る
+- **UV の伸び縮み:** ステージの台とふちで、画像 1 枚が覆う長さが約 0.58% 短いことは計算値で、撮影では見えない
+- **この子の対象外:** 下段スタンドと階段を歩けるようにすること（衝突判定は付けていない）、アリーナの床の衝突判定の範囲を広げること、床を光らせる演出、10 人を超える負荷

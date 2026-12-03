@@ -2,19 +2,19 @@
   "assets": {
     "tiers-mesh_tiers-e_68ea40ce": {
       "kind": "mesh",
-      "source": "megastage/bundles/lower-tiers-v1/mesh_tiers-e_68ea40ce.mesh.json"
+      "source": "megastage/bundles/lower-tiers-v2/mesh_tiers-e_68ea40ce.mesh.json"
     },
     "tiers-mesh_tiers-n_8f4b3d84": {
       "kind": "mesh",
-      "source": "megastage/bundles/lower-tiers-v1/mesh_tiers-n_8f4b3d84.mesh.json"
+      "source": "megastage/bundles/lower-tiers-v2/mesh_tiers-n_8f4b3d84.mesh.json"
     },
     "tiers-mesh_tiers-s_5df7f285": {
       "kind": "mesh",
-      "source": "megastage/bundles/lower-tiers-v1/mesh_tiers-s_5df7f285.mesh.json"
+      "source": "megastage/bundles/lower-tiers-v2/mesh_tiers-s_5df7f285.mesh.json"
     },
     "tiers-mesh_tiers-w_a7b13369": {
       "kind": "mesh",
-      "source": "megastage/bundles/lower-tiers-v1/mesh_tiers-w_a7b13369.mesh.json"
+      "source": "megastage/bundles/lower-tiers-v2/mesh_tiers-w_a7b13369.mesh.json"
     }
   },
   "prototypes": {
@@ -51,7 +51,9 @@
               "fields": {
                 "Mesh": "$component:${key}-mesh_tiers-e_68ea40ce",
                 "Materials": [
-                  "$component:tier-mat"
+                  "$component:tier-mat",
+                  "$component:tier-nosing-mat",
+                  "$component:tier-glow-mat"
                 ]
               }
             }
@@ -76,7 +78,9 @@
               "fields": {
                 "Mesh": "$component:${key}-mesh_tiers-n_8f4b3d84",
                 "Materials": [
-                  "$component:tier-mat"
+                  "$component:tier-mat",
+                  "$component:tier-nosing-mat",
+                  "$component:tier-glow-mat"
                 ]
               }
             }
@@ -101,7 +105,9 @@
               "fields": {
                 "Mesh": "$component:${key}-mesh_tiers-s_5df7f285",
                 "Materials": [
-                  "$component:tier-mat"
+                  "$component:tier-mat",
+                  "$component:tier-nosing-mat",
+                  "$component:tier-glow-mat"
                 ]
               }
             }
@@ -126,7 +132,9 @@
               "fields": {
                 "Mesh": "$component:${key}-mesh_tiers-w_a7b13369",
                 "Materials": [
-                  "$component:tier-mat"
+                  "$component:tier-mat",
+                  "$component:tier-nosing-mat",
+                  "$component:tier-glow-mat"
                 ]
               }
             }

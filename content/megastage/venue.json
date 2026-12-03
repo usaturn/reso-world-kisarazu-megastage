@@ -1,7 +1,7 @@
 {
   "include": [
     "bundles/arena-crowd-v2/fragment.json",
-    "bundles/lower-tiers-v1/fragment.json",
+    "bundles/lower-tiers-v2/fragment.json",
     "bundles/panorama-v1/fragment.json",
     "bundles/rope-barrier-v1/fragment.json"
   ],
@@ -14,7 +14,13 @@
     "pano-city-s": {"kind": "texture", "source": "megastage/images/panorama/pano-city-s.png"},
     "night-sky": {"kind": "texture", "source": "megastage/sky/night-sky.png"},
     "sign-megastage": {"kind": "texture", "source": "megastage/images/signage/sign-megastage.png"},
-    "sign-nova": {"kind": "texture", "source": "megastage/images/signage/sign-nova.png"}
+    "sign-nova": {"kind": "texture", "source": "megastage/images/signage/sign-nova.png"},
+    "arena-ground-albedo": {"kind": "texture", "source": "megastage/images/surfaces/arena-ground-albedo.png"},
+    "arena-ground-normal": {"kind": "texture", "source": "megastage/images/surfaces/arena-ground-normal.png"},
+    "tier-concrete-albedo": {"kind": "texture", "source": "megastage/images/surfaces/tier-concrete-albedo.png"},
+    "tier-concrete-normal": {"kind": "texture", "source": "megastage/images/surfaces/tier-concrete-normal.png"},
+    "ramp-deck-albedo": {"kind": "texture", "source": "megastage/images/surfaces/ramp-deck-albedo.png"},
+    "ramp-deck-normal": {"kind": "texture", "source": "megastage/images/surfaces/ramp-deck-normal.png"}
   },
   "children": [
     {
@@ -29,8 +35,90 @@
             "name": "Palette"
           },
           "children": [
-            {"$prototype": "material", "$with": {"key": "ground-mat", "name": "Ground", "color": [0.04, 0.04, 0.05, 1]}},
-            {"$prototype": "material", "$with": {"key": "tier-mat", "name": "Lower tier", "color": [0.05, 0.06, 0.09, 1]}}
+            {
+              "slot": {"key": "ground-mat-slot", "name": "Ground"},
+              "components": [
+                {
+                  "key": "ground-mat",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [1, 1, 1, 1],
+                    "AlbedoTexture": "$component:arena-ground-albedo-tex",
+                    "NormalMap": "$component:arena-ground-normal-tex",
+                    "NormalScale": 1.0,
+                    "TextureScale": [0.125, 0.125],
+                    "Metallic": 0.0,
+                    "Smoothness": 0.1
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "arena-ground-albedo-tex-slot", "name": "Arena ground albedo"},
+                  "components": [
+                    {
+                      "key": "arena-ground-albedo-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:arena-ground-albedo", "IsNormalMap": false, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "arena-ground-normal-tex-slot", "name": "Arena ground normal"},
+                  "components": [
+                    {
+                      "key": "arena-ground-normal-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:arena-ground-normal", "IsNormalMap": true, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "tier-mat-slot", "name": "Lower tier"},
+              "components": [
+                {
+                  "key": "tier-mat",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [1, 1, 1, 1],
+                    "AlbedoTexture": "$component:tier-concrete-albedo-tex",
+                    "NormalMap": "$component:tier-concrete-normal-tex",
+                    "NormalScale": 1.0,
+                    "TextureScale": [0.5, 0.5],
+                    "Metallic": 0.0,
+                    "Smoothness": 0.1,
+                    "EmissiveMap": "$component:tier-concrete-albedo-tex",
+                    "EmissiveColor": [0.8, 0.8, 0.8, 1]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "tier-concrete-albedo-tex-slot", "name": "Tier concrete albedo"},
+                  "components": [
+                    {
+                      "key": "tier-concrete-albedo-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:tier-concrete-albedo", "IsNormalMap": false, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "tier-concrete-normal-tex-slot", "name": "Tier concrete normal"},
+                  "components": [
+                    {
+                      "key": "tier-concrete-normal-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:tier-concrete-normal", "IsNormalMap": true, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                }
+              ]
+            },
+            {"$prototype": "material-emissive", "$with": {"key": "tier-nosing-mat", "name": "Lower tier nosing", "color": [0.32, 0.26, 0.06, 1], "emissive": [0.18, 0.15, 0.035, 1]}},
+            {"$prototype": "material-emissive", "$with": {"key": "tier-glow-mat", "name": "Lower tier glow", "color": [0.08, 0.10, 0.12, 1], "emissive": [0.20, 0.38, 0.60, 1]}}
           ]
         },
         {
@@ -39,7 +127,14 @@
             "name": "Arena crowd"
           },
           "children": [
-            {"$prototype": "solid-box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
+            {
+              "slot": {"key": "arena-ground", "name": "Ground", "position": [0, -0.1, 0]},
+              "components": [
+                {"key": "arena-ground-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [140, 0.2, 140], "UVScale": [1, 1, 1], "ScaleUVWithSize": true}},
+                {"type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:arena-ground-mesh", "Materials": ["$component:ground-mat"]}},
+                {"key": "arena-ground-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [140, 0.2, 140], "CharacterCollider": true}}
+              ]
+            },
             {
               "slot": {"key": "crowd-materials", "name": "Crowd materials"},
               "components": [
@@ -282,11 +377,51 @@
             }
           ],
           "children": [
-            {"$prototype": "material-emissive", "$with": {"key": "stage-ramp-mat", "name": "Stage ramp", "color": [0.45, 0.45, 0.48, 1], "emissive": [0.08, 0.09, 0.12, 1]}},
+            {
+              "slot": {"key": "stage-ramp-mat-slot", "name": "Stage ramp"},
+              "components": [
+                {
+                  "key": "stage-ramp-mat",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [1, 1, 1, 1],
+                    "AlbedoTexture": "$component:ramp-deck-albedo-tex",
+                    "NormalMap": "$component:ramp-deck-normal-tex",
+                    "NormalScale": 1.0,
+                    "TextureScale": [1.0, 1.0],
+                    "Metallic": 0.6,
+                    "Smoothness": 0.4,
+                    "EmissiveColor": [0.08, 0.09, 0.12, 1]
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {"key": "ramp-deck-albedo-tex-slot", "name": "Ramp deck albedo"},
+                  "components": [
+                    {
+                      "key": "ramp-deck-albedo-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:ramp-deck-albedo", "IsNormalMap": false, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                },
+                {
+                  "slot": {"key": "ramp-deck-normal-tex-slot", "name": "Ramp deck normal"},
+                  "components": [
+                    {
+                      "key": "ramp-deck-normal-tex",
+                      "type": "FrooxEngine.StaticTexture2D",
+                      "fields": {"URL": "$asset:ramp-deck-normal", "IsNormalMap": true, "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Repeat"}
+                    }
+                  ]
+                }
+              ]
+            },
             {
               "slot": {"key": "stage-ramp-deck", "name": "Deck", "position": [0, 0.768689, -29.078049], "rotation": [-0.11043153, 0, 0, 0.99388373]},
               "components": [
-                {"key": "stage-ramp-deck-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [3, 0.2, 8.5075]}},
+                {"key": "stage-ramp-deck-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [3, 0.2, 8.5075], "UVScale": [1, 1, 1], "ScaleUVWithSize": true}},
                 {"type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:stage-ramp-deck-mesh", "Materials": ["$component:stage-ramp-mat"]}},
                 {"key": "stage-ramp-deck-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [3, 0.2, 8.5075], "CharacterCollider": true}}
               ]
