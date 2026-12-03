@@ -505,6 +505,36 @@
       "fieldOfView": 75,
       "width": 1280,
       "height": 720
+    },
+    "screens-view-stage-ne": {
+      "position": [
+        24,
+        3.4,
+        24
+      ],
+      "target": [
+        0,
+        26.8,
+        0
+      ],
+      "fieldOfView": 30,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-view-stage-sw": {
+      "position": [
+        -24,
+        3.4,
+        -24
+      ],
+      "target": [
+        0,
+        26.8,
+        0
+      ],
+      "fieldOfView": 30,
+      "width": 1280,
+      "height": 720
     }
   }
 }

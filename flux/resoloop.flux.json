@@ -58,6 +58,30 @@
         "Penlight2": { "target": "$member:penlight-material-2.TintColor", "mode": "drive" },
         "Penlight3": { "target": "$member:penlight-material-3.TintColor", "mode": "drive" }
       }
+    },
+    {
+      "name": "screens",
+      "source": "ScreenDrive.pg",
+      "module": "ScreenDrive",
+      "bindings": {
+        "ScreenSource": { "target": "$member:show-screen-source.Value", "mode": "source" },
+        "Camera": { "target": "$member:show-camera.Value", "mode": "source" },
+        "Url": { "target": "$member:show-url.Value", "mode": "source" },
+        "Mute": { "target": "$member:show-mute.Value", "mode": "source" },
+        "Preset": { "target": "$member:show-preset.Value", "mode": "source" },
+        "Brightness": { "target": "$member:show-brightness.Value", "mode": "source" },
+        "Playback": { "target": "$member:vision-video.Playback", "mode": "source" },
+        "TextureIndex": { "target": "$member:vision-texture-select.Index", "mode": "drive" },
+        "CamNorth": { "target": "$member:cam-north-camera.Enabled", "mode": "drive" },
+        "CamEast": { "target": "$member:cam-east-camera.Enabled", "mode": "drive" },
+        "CamSouth": { "target": "$member:cam-south-camera.Enabled", "mode": "drive" },
+        "CamWest": { "target": "$member:cam-west-camera.Enabled", "mode": "drive" },
+        "CamTop": { "target": "$member:cam-top-camera.Enabled", "mode": "drive" },
+        "VideoUrl": { "target": "$member:vision-video.URL", "mode": "drive" },
+        "ImageUrl": { "target": "$member:vision-image.URL", "mode": "drive" },
+        "AudioVolume": { "target": "$member:vision-audio.Volume", "mode": "drive" },
+        "ScreenTint": { "target": "$member:vision-material.TintColor", "mode": "drive" }
+      }
     }
   ]
 }
