@@ -744,7 +744,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 
 ## トラス・ビジョンの枠と機材の配置（props-rig）
 
-ステージの外周の上空にトラスを組み、32 台のムービングライトを吊り、中央の上空にビジョンの枠を置き、機材 61 台を並べた。トラスとビジョンの枠は Blender で作り（`blender/truss.py`・`blender/vision_frame.py`）、bundle `truss-v1`・`vision-frame-v1` に書き出した（トラスは [円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)で、円形のリングの bundle `truss-v2` に替え、`truss-v1` は消した）。どちらも頂点が世界座標で、原点が会場の中心なので、`position` は [0, 0, 0]、`rotation` は [0, 0, 0, 1] を渡す。宣言は `content/megastage/rig.json`（トラスとムービングライト）・`screens.json`（ビジョンの枠）・`props.json`（機材）に置いた。`venue.json` の仮の箱（`truss`・`vision` と材質 2 つ）は取り除いた。方角は北 = +Z、東 = +X、ステージの床の上面は y = 1.8 m（Resonite の座標。Blender では y と z が入れ替わる）。
+ステージの外周の上空にトラスを組み、32 台のムービングライトを吊り、中央の上空にビジョンの枠を置き、機材 61 台を並べた。トラスとビジョンの枠は Blender で作り（`blender/truss.py`・`blender/vision_frame.py`）、bundle `truss-v1`・`vision-frame-v1` に書き出した（トラスは [円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)で、円形のリングの bundle `truss-v2` に替え、`truss-v1` は消した。ビジョンの枠は [円形のスクリーン（round-screens）](#円形のスクリーンround-screens)で、曲面のスクリーン 4 枚の bundle `vision-frame-v2` に替え、`vision-frame-v1` は消した）。どちらも頂点が世界座標で、原点が会場の中心なので、`position` は [0, 0, 0]、`rotation` は [0, 0, 0, 1] を渡す。宣言は `content/megastage/rig.json`（トラスとムービングライト）・`screens.json`（ビジョンの枠）・`props.json`（機材）に置いた。`venue.json` の仮の箱（`truss`・`vision` と材質 2 つ）は取り除いた。方角は北 = +Z、東 = +X、ステージの床の上面は y = 1.8 m（Resonite の座標。Blender では y と z が入れ替わる）。
 
 ### トラスの寸法
 
@@ -757,6 +757,8 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 - 台座板と角ブロックはタワーの外側に張り出すが、壁の内側の面（±37.2 m）の内側に収まる。ブロックアウトの 40 m 四方の仮の箱は使わなかった（ステージの外周に合わせた）
 
 ### ビジョンの枠の寸法
+
+この節は `vision-frame-v1`（正方形の箱）の寸法。今のビジョン（`vision-frame-v2`、曲面のスクリーン 4 枚の円）の寸法は、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」と「画像の面と枠（round-screens）」にある。下の表の画面の板は、子キー `round-screens` で取り除いた。
 
 - 中心 (0, 26.8, 0)。外形は平面 12.0 × 12.0 m、高さ 7.2 m（y = 23.2〜30.4）。上面に吊り金具が 4 つあり（(±4.5, ±4.5)、y = 30.4〜30.7）、吊りのケーブルは付けていない（宙に浮く）。トラス（y = 21.8）より高いので、トラスから吊れない
 - 4 面に 16:9 の開口 11.2 × 6.3 m（高さ y = 23.65〜29.95、横は中心から ±5.6 m）。ふちは上下 0.45 m・左右 0.4 m、開口の奥行きは 0.30 m。上下の面はふさいである
@@ -775,6 +777,8 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 ### 作り直し方（トラスとビジョンの枠の bundle）
 
 （トラスは `round-rig` で `truss-v2` に替えた。今のトラスの作り直し方は、[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「作り直し方（truss-v2）」。下の手順の `truss-v1` は、替える前の名前）
+
+（ビジョンの枠は `round-screens` で `vision-frame-v2` に替えた。今の作り直し方は、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「作り直し方（round-screens）」で、断片にするときに `--material VisionScreen=vision-material` が要る。下の手順の `vision-frame-v1` は、替える前の名前）
 
 どちらも `blender/<名前>.py` が `.blend` を作り、書き出して断片にする。studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。prefix で、後の子が見る key（`truss-providers`・`vision-frame-providers`・材質の key）が決まる。
 
@@ -913,6 +917,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 - テクスチャのメモリは、種類ごとに共有するので台数で増えない。ムービングライト 16.0 MiB と機材 12 種類 240.0 MiB（1024 × 1024 は 1 種類 16.0 MiB が 11 種類、`mixing-console` の 2048 × 2048 は 64.0 MiB）の合計で、約 256.0 MiB（RGBA8、ミップ込み。幅 × 高さ × 4 バイト × 4/3 で数えた）
 - 上の三角形はこの節で置いたものの合計。観客・パノラマ・スタンドなど、ほかの物は含まない
 - `truss` の行は `truss-v1` の値。[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)で替えた `truss-v2` は、三角形 32,160・頂点 31,748・材質 1・draw section 1（`report.json`）
+- `vision-frame` の行は `vision-frame-v1` の値。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)で替えた `vision-frame-v2` は、三角形 8,928・頂点 12,006・材質 2（断片では `VisionFrame` の材質 1 つと `vision-material`）・draw section 2（`report.json`）
 - 宣言の上限（`limits`）は変えていない。`resoloop validate` は上限を上げずに通った
 
 ### 後の子に持ち越すこと
@@ -1275,7 +1280,11 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 ビジョンの枠（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「ビジョンの枠の寸法」）の 4 面に画面の板を置き、ライブ映像のカメラ 5 台・RenderTexture・動画と画像の provider・模様のテクスチャ・動画の音の出口を宣言した。宣言は `content/megastage/screens.json` の `screens` の下（Slot `vision-display`、名前 `Vision display`）。4 面は 1 つの材質 `vision-material` を使い、同じ映像が 4 面に出る。表示（ライブ映像・動画・画像・模様）とカメラの切り替えは、ProtoFlux（`flux/ScreenDrive.pg`、module `ScreenDrive`）が下の「駆動の受け口」を駆動して行う（下の「ProtoFlux（show-screens）」）。型とメンバーは Reflection（`type search`・`type describe`・`type query`）で確かめた。
 
+（子キー `round-screens` で、画面の板 4 枚を取り除き、ビジョンを曲面のスクリーン 4 枚（画像の面は内向き 4・外向き 4 の 8 面）に作り直した。この節の「4 面」は板 4 枚のときの記述で、今は同じ映像が 8 面に出る。材質・映すもの・駆動の受け口・`ScreenDrive` は変えていない。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)）
+
 ### 宣言の構成
+
+この表は子キー `round-screens` の前の構成。`round-screens` で、`vision-assets` の `vision-screen-mesh` と、`vision-screen-n`・`-e`・`-s`・`-w`（と prototype `vision-screen`）を取り除き、画像の面を `vision` の下の bundle の object `VisionScreen` にした。今の構成とカメラの値は、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「宣言の構成（round-screens）」「カメラ（round-screens）」にある。
 
 | Slot の key（名前） | 位置 | Component（key と型） |
 |---|---|---|
@@ -1292,6 +1301,8 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 - 宣言の JSON のノード数は上限（`content/main.json` の `limits.expandedNodes` 20000）を超えなかった（`resoloop validate content/main.json` が上限を上げずに通った）
 
 ### 画面の板
+
+この節は子キー `round-screens` の前の平面の板 4 枚で、`round-screens` で取り除いた。今の画像の面（曲面の 8 面）の位置・右の向き・UV は、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「画像の面と枠（round-screens）」「右の向きと UV（round-screens）」にある。
 
 | 面 | Slot の key | 中心 | 回転 | 外から見て右（Slot の +X） |
 |---|---|---|---|---|
@@ -1323,7 +1334,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 ### 音の出口
 
-- `vision-audio`（`AudioOutput`）を、ビジョンの中心 (0, 26.8, 0) の Slot `vision-video-slot` に置いた。`Source` は `vision-video`（observe で、参照が `vision-video` に解決されることを確かめた）
+- `vision-audio`（`AudioOutput`）を、ビジョンの中心 (0, 26.8, 0) の Slot `vision-video-slot` に置いた。`Source` は `vision-video`（observe で、参照が `vision-video` に解決されることを確かめた）（子キー `round-screens` の後も、位置は変えていない。今の画像の面は y 27.50〜52.70 の円にあり、(0, 26.8, 0) はその円の中心の軸の上で、画像の下端より 0.7 m 下。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子に持ち越すこと（round-screens）」）
 - `fields`: `Spatialize` true、`SpatialBlend` 1、`Global` false（会場全体へ配信しない）、`RolloffMode` Linear、`MinDistance` 25、`MaxDistance` 60、`DopplerLevel` 0、`AudioTypeGroup` Multimedia
 - `Volume` は `initialFields` で 0（既定は消音）。`show-mute` に合わせて ProtoFlux が駆動する
 - 距離の決め方（計算値。聞いて確かめていない）: ビジョンの中心から、ステージの床の中心まで 25 m、辺の中点まで約 45 m、角まで約 58.6 m。`MinDistance` 25 で床の中心は最大の音量、`MaxDistance` 60 でステージの角まで届く。Linear なので 60 m より遠くは聞こえない（南のアリーナの `rig-view-arena-s` の位置は約 66.9 m）
@@ -1331,6 +1342,8 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 ### カメラ
 
 5 台とも同じ RenderTexture（`vision-live-texture`）に描く。`Enabled` が true のカメラだけが描く。
+
+（下の表と回転の `cam-north`・`cam-east`・`cam-south`・`cam-west` の位置と回転は、子キー `round-screens` の前の値。`round-screens` で直した今の値は、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」にある。`cam-top` と、5 台の狙い・`FieldOfView`・`Enabled` の初期値・共通の `fields` は変えていない）
 
 | key | 位置 | 狙い | `FieldOfView` | `Enabled`（`initialFields`） |
 |---|---|---|---|---|
@@ -1342,9 +1355,9 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 - 回転（Slot の +Z を狙いへ向け、上を +Y にした値）: `cam-north` [0, −0.99701687, 0, 0.07718393]、`cam-east` [0, −0.65042011, 0, 0.75957467]、`cam-south` [0, 0.07718393, 0, 0.99701687]、`cam-west` [0, 0.75957467, 0, 0.65042011]、`cam-top` [0.70710678, 0, 0, 0.70710678]（X 軸まわり 90°。Slot の +Z が下、+Y が北、+X が東）
 - 共通の `fields`: `Projection` Perspective、`NearClipping` 0.3、`FarClipping` 1000（外景の層 r 600 m まで入る）、`Clear` Skybox、`RenderTexture` は `vision-live-texture`、`Postprocessing`・`ScreenSpaceReflections`・`MotionBlur`・`RenderShadows` は false。カメラは各ユーザーの手元で描くので、描く量を減らす設定にした
-- 横の 4 台の決め方: 中継カメラの機材（`broadcast-camera-<n・e・s・w>`、[配置の表](#配置の表)）の位置から、会場の中心の側へ 0.9 m 出した所に置いた（[円形のステージ（round-stage）](#円形のステージround-stage)で機材を半径 21.5 m の円周へ動かしたので、今は機材の前に無い。カメラの位置は子キー `round-screens` で直す）。機材のレンズは −Z の端（中心から 0.675 m）にあるので、カメラはレンズの約 0.2 m 先で、機材の中に入らない。高さは床から 1.5 m（y = 3.3）で、狙いはステージの中心の同じ高さ（演者の高さ 1〜2 m の中ほど）なので、画面の中心は水平になり、演者の高さが画面の中心に写る。計算では、ステージの中心で横に約 ±15 m が入り、スポーンの円（中心、半径 4 m）とマイク（z = 6）が画面の中に入る。向こう側のステージの外の観客席と看板が、画面の上半分の奥に写る（撮影で確かめた）
-- 横の 4 台の画角: `FieldOfView` 30。縦の画角とみなして計算すると、ステージの中心（距離 約 32.5 m）で画面の上端は y ≈ 12 m で、ビジョン（y = 23.2 以上）は写らない（画面の中に画面が写り込まない）。撮影でも、ライブ映像にビジョンは写っていなかった
-- `cam-top` の決め方: ステージの中心の真上で、ビジョンの枠の下面（y = 23.2）より 2.2 m 下。トラスはステージの縁の上（±35 m）にあり、中心の上には無い（[円形のステージ（round-stage）](#円形のステージround-stage)の後は、トラスは円形の床の縁（半径 25 m）の約 10 m 外にある。トラスは子キー `round-rig` で作り直す。作り直した後は、リングの中心線が半径 23.5 m（床の縁の内側）で、中心の上にトラスが無いことは変わらない。[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)）。`FieldOfView` 70 を縦の画角とみなすと、床で南北 約 ±13 m・東西 約 ±24 m が写る（計算値）。この高さからステージの外の観客まで入れるには、横の画角が 120° を超えるので、`cam-top` には観客を入れていない
+- 横の 4 台の決め方: 中継カメラの機材（`broadcast-camera-<n・e・s・w>`、[配置の表](#配置の表)）の位置から、会場の中心の側へ 0.9 m 出した所に置いた（[円形のステージ（round-stage）](#円形のステージround-stage)で機材を半径 21.5 m の円周へ動かしたので、今は機材の前に無い。カメラの位置は子キー `round-screens` で直す）（直したこと: `round-screens` で、機材（r 21.5 m）から中心の側へ 0.9 m の r 20.6 m・同じ φ・y 3.3 に置き直した。機材の前に置き、狙いを (0, 3.3, 0) にする決め方は同じ）。機材のレンズは −Z の端（中心から 0.675 m）にあるので、カメラはレンズの約 0.2 m 先で、機材の中に入らない。高さは床から 1.5 m（y = 3.3）で、狙いはステージの中心の同じ高さ（演者の高さ 1〜2 m の中ほど）なので、画面の中心は水平になり、演者の高さが画面の中心に写る。計算では、ステージの中心で横に約 ±15 m が入り、スポーンの円（中心、半径 4 m）とマイク（z = 6）が画面の中に入る。向こう側のステージの外の観客席と看板が、画面の上半分の奥に写る（撮影で確かめた）
+- 横の 4 台の画角: `FieldOfView` 30。縦の画角とみなして計算すると、ステージの中心（距離 約 32.5 m）で画面の上端は y ≈ 12 m で、ビジョン（y = 23.2 以上）は写らない（画面の中に画面が写り込まない）。撮影でも、ライブ映像にビジョンは写っていなかった（子キー `round-screens` の後は、ステージの中心までの距離が 20.6 m になり、枠と画像の面（y 27.00 以上）の頂点は、4 台とも視野に入らない（計算値））
+- `cam-top` の決め方: ステージの中心の真上で、ビジョンの枠の下面（y = 23.2）より 2.2 m 下（子キー `round-screens` の後は、枠の下面は r 28.70〜29.50 の y 27.00 の円環で、中心の上には枠もスクリーンも無い。`cam-top` は変えていない）。トラスはステージの縁の上（±35 m）にあり、中心の上には無い（[円形のステージ（round-stage）](#円形のステージround-stage)の後は、トラスは円形の床の縁（半径 25 m）の約 10 m 外にある。トラスは子キー `round-rig` で作り直す。作り直した後は、リングの中心線が半径 23.5 m（床の縁の内側）で、中心の上にトラスが無いことは変わらない。[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)）。`FieldOfView` 70 を縦の画角とみなすと、床で南北 約 ±13 m・東西 約 ±24 m が写る（計算値）。この高さからステージの外の観客まで入れるには、横の画角が 120° を超えるので、`cam-top` には観客を入れていない
 - `show-camera` の番号との対応は、0 `cam-north`・1 `cam-east`・2 `cam-south`・3 `cam-west`・4 `cam-top`（[演出の設定値と操作パネル（show-panel）](#演出の設定値と操作パネルshow-panel)の「設定値」）
 
 ### 駆動の受け口
@@ -1368,8 +1381,9 @@ ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` �
 
 `content/main.json` の `cameras` に足した 2 つ（`fieldOfView` 30、1280 × 720。位置、狙い）。既存のカメラは変えていない。
 
-- `screens-view-stage-ne`: (24, 3.4, 24)、(0, 26.8, 0)。ステージの北東から、ビジョンの北の面と東の面（距離 約 41 m、仰角 約 35°）。[円形のステージ（round-stage）](#円形のステージround-stage)の後は、円形の床の外（中心から 33.9 m）で、アリーナの床から 3.4 m 上の宙にある。子キー `round-screens` で直す
-- `screens-view-stage-sw`: (−24, 3.4, −24)、(0, 26.8, 0)。ステージの南西から、南の面と西の面。round-stage の後は、`screens-view-stage-ne` と同じく円形の床の外の宙にある
+- `screens-view-stage-ne`: (24, 3.4, 24)、(0, 26.8, 0)。ステージの北東から、ビジョンの北の面と東の面（距離 約 41 m、仰角 約 35°）。[円形のステージ（round-stage）](#円形のステージround-stage)の後は、円形の床の外（中心から 33.9 m）で、アリーナの床から 3.4 m 上の宙にある。子キー `round-screens` で直す（直したこと: `round-screens` で、縁の (16.971, 3.4, 16.971)・狙い (−20.36, 39.0, −20.36)・`fieldOfView` 60 にした。向こう側の内向きの南と西の面が写る）
+- `screens-view-stage-sw`: (−24, 3.4, −24)、(0, 26.8, 0)。ステージの南西から、南の面と西の面。round-stage の後は、`screens-view-stage-ne` と同じく円形の床の外の宙にある（直したこと: `round-screens` で、縁の (−16.971, 3.4, −16.971)・狙い (20.36, 39.0, 20.36)・`fieldOfView` 60 にした。内向きの北と東の面が写る）
+- 子キー `round-screens` で、`screens-view-center-n`・`screens-view-arena-ne`・`screens-view-arena-sw` を足した（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）
 
 ### 反映と撮影
 
@@ -1467,7 +1481,7 @@ URL の扱い:
 | ライブ映像、`show-camera` 0〜4 | `live-camera-0`〜`4`（`screens-view-stage-ne`） | 0 は南の観客席と看板「木更津メガステージ」、1 は西の看板「N◎VA」、2 は北の看板「木更津メガステージ」と床の機材、3 は東の看板「N◎VA」、4 は真上からの床とスポーンの円。番号ごとに映像が変わる。observe で、`Enabled` が true のカメラは毎回 1 台だけ（番号のカメラ） |
 | 画像、看板のテクスチャの URL | `image-sign-ne`・`image-sign-sw` | 4 面に「木更津メガステージ／KISARAZU MEGA STAGE」が左から右へ読める。カメラは 5 台とも false、`vision-video.URL` は null |
 | 画像、`.invalid` の URL・パスに日本語を含む `.invalid` の URL | `image-invalid-ne`・`image-invalid-ja-ne` | 暗い市松の模様（ほぼ黒）。直前の看板は残らない。`TintColor` は白 |
-| 動画、同じ 2 つの URL | `video-invalid-ne`・`video-invalid-ja-ne` | 暗い市松の模様（ほぼ黒）。`vision-video.URL` だけに URL が入り、`vision-image.URL` は null。`Playback` は play true・loop true |
+| 動画、同じ 2 つの URL | `video-invalid-ne`・`video-invalid-ja-ne` | 暗い市松の模様（ほぼ黒）。`vision-video.URL` だけに URL が入り、`vision-image.URL` は null。`Playback` は play true・loop true（2026-12-03 に、子キー `round-screens` の撮影で同じ 2 つの URL を入れると、8 面が白一色になった。下の利用者の確認で実際の動画を読み込んだ後の状態で、原因は調べていない。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「確かめていないこと（round-screens）」） |
 | 動画、`show-mute` false → true | （observe だけ） | `vision-audio.Volume` が 1 → 0 |
 | 読み込めない URL の後にライブ映像・カメラ 2 | `live-after-invalid-camera-2` | 北の観客席のライブ映像に戻る。`cam-south` だけが true |
 | 読み込めない URL の後に `show-preset` 1 | `lighting-preset-1-after-invalid`（`rig-view-stage`） | 琥珀の光の筋が交差する（照明の表のプリセット 1）。`stage-light-color` は (1.0, 0.55, 0.2) |
@@ -1495,7 +1509,7 @@ URL の扱い:
 - 選択の 0.4 秒の待ちの実機での働き（押してから変わるまでの時間、続けて押したときの切り替わりの間隔）。グラフを読んだ結論と、切り替えが 1 回反映されたことだけを確かめた
 - `FireOnObjectValueChange<Uri>` が Uri をどう比べるか（実機で先頭に戻り続けないことだけを確かめた）。ワールドを開き直したときに `Play` が 1 回書かれるか
 - `vision-video` の `Enabled` が作った直後に false だった原因。ほかの Component を足す子でも同じことが起きるか
-- 読み込めた画像・動画から、読み込めない URL に変えたときの見え方は、画像で 1 回だけ見た（直前の表示は残らず、暗い市松の模様）。動画では見ていない
+- 読み込めた画像・動画から、読み込めない URL に変えたときの見え方は、画像で 1 回だけ見た（直前の表示は残らず、暗い市松の模様）。動画では見ていない（2026-12-03 に、子キー `round-screens` の撮影で、上の表と同じ `.invalid` の動画の URL を入れると、8 面が白一色になった。上の「反映と撮影（show-screens の ProtoFlux）」の利用者の確認で実際の動画を読み込んだ後の状態で、この経路での観測になる。画像の読み込めない URL は暗い市松の模様のまま。原因は調べていない。黒にするのは子キー `show-sync` に持ち越した。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「確かめていないこと（round-screens）」）
 - null の `show-url`。パネルの入力欄に実際に打ったときの書き戻りと、1.5 秒の待ちの実機での働き
 - 範囲外の `show-screen-source`・`show-camera`・`show-preset` の表示（グラフを読んだ結論だけ）。`AssetMultiplexer` 自体が範囲外の `Index` をどう扱うか（`ScreenDrive` は 0〜3 だけを渡すので、今の構成では範囲外の `Index` は入らない。モジュールを消したときに残る値は、上の「ProtoFlux（show-screens）」の「駆動を外したときに残る値」）
 - カメラを 5 台とも止めたときに、RenderTexture（`vision-live-texture`）が直前の映像を保つか。止めている間は `Index` が 0 以外で、RenderTexture は映らないので、見え方には出ない見込み。ライブ映像に戻した直後の 1 フレームに古い映像が出るかは見ていない
@@ -1831,7 +1845,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 - `rig-view-stage`: (0, 3.4, −20) は円の中（中心から 20 m）なので変えていない
 - `rig-view-arena-s`: (0, 1.6, −62) はアリーナの位置のままにした。アリーナの観客の中にあり、手前の観客のカードが視界の下半分をふさぐ。この子の前の撮影（`show-screens`）でも同じで、円形にしたことでは変わらない。観客の配置は `round-arena` の担当
 - `rig-view-console`: 操作卓に合わせて、同じ相対の位置（操作卓から x・z とも −2.2 m、高さ 3.3 m）と狙い（操作卓の 0.7 m 上）にした。(−33.2, 3.3, −33.2)・狙い (−31.0, 2.5, −31.0) を、(−17.0492, 3.3, −17.0492)・狙い (−14.8492, 2.5, −14.8492)（中心から 24.1 m で、円の中）へ動かした（下の「機材の置き直し」）
-- `overhead`・`center`・`screens-view-*` は変えていない。`screens-view-stage-ne/sw`（(±24, 3.4, ±24)、中心から 33.9 m）は、円形の床の外の宙になった（[撮影用のカメラ](#撮影用のカメラ)）。この子では `main.json` の `edge-*`・`corner-*`・`rig-view-*` だけを動かす範囲にしたので、直すのは子キー `round-screens`
+- `overhead`・`center`・`screens-view-*` は変えていない。`screens-view-stage-ne/sw`（(±24, 3.4, ±24)、中心から 33.9 m）は、円形の床の外の宙になった（[撮影用のカメラ](#撮影用のカメラ)）。この子では `main.json` の `edge-*`・`corner-*`・`rig-view-*` だけを動かす範囲にしたので、直すのは子キー `round-screens`（直したこと: `round-screens` で、縁の r 24 m・y 3.4 へ動かした。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）
 
 ### 反映と撮影
 
@@ -1952,10 +1966,10 @@ bundle の mesh（`*.mesh.json`）の頂点を、上から見た凸包にして�
   - 観客の最前列は、取り除いたバリケード帯の正方形（中心から約 43 m）に沿ったまま。そのままの `overhead` では、観客の内側の暗い正方形が円形の床より目立つ（上の「撮影の所見」）（直したこと: アリーナの行を円にし、最前列のカードの中心を r 28.5 m にした（`arena-crowd-v2`）。`overhead` で暗い正方形は見えなくなった）
   - スロープとその前を空ける範囲は、上の「後の子が使う場所」（空けたこと: この範囲に、観客のカード・ペンライト・ロープ・支柱の頂点は 1 つも無い）
   - `rig-view-arena-s` (0, 1.6, −62) は観客の中にあり、手前のカードが視界の下半分をふさぐ（上の「カメラ」）（直していない: `content/main.json` は Issue #30 の担当ファイルではない。観客を詰めた後は、手前のカードがさらに近く写る）
-- **`round-screens`（#31）:**
-  - ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west`（`screens.json`）は、正方形のときの中継カメラの前（中心から約 32.5 m）のまま残る。今はステージの縁の約 7 m 外の宙にあり、中継カメラの機材の前ではない（カメラに mesh は無いので、見た目には出ない）。追跡外のカメラ `live-cam-north`（`cam-north` と同じ位置・狙い・画角）で撮ると、手前に `broadcast-camera-n` と `flame-unit-n-1` が写り、その向こうにステージの中心と観客席が写る（観客を円形に詰める前の撮影。詰めた後は撮っておらず、カメラは観客の行の上にある。[アリーナの観客とロープ（round-arena）](#アリーナの観客とロープround-arena)の「後の子に持ち越すこと（round-arena）」）。中継カメラの新しい位置（上の表）に合わせて直すのは `round-screens` の担当（この子では `screens.json` を変えない）
-  - 撮影用のカメラ `screens-view-stage-ne/sw`（(±24, 3.4, ±24)）は、円形の床の外（中心から 33.9 m）の宙にある（[撮影用のカメラ](#撮影用のカメラ)）
-  - `cam-top` の決め方（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「カメラ」）の前提「トラスはステージの縁の上（±35 m）」は、今は成り立たない（トラスは円形の床の縁の約 10 m 外）。トラスを作り直す `round-rig` の後に見直す（`round-rig` の後は、トラスは半径 23.5 m のリングで床の縁の内側にあり、中心の上には無い。使う値は [円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「後の子に持ち越すこと（round-rig）」）
+- **`round-screens`（#31）:**（3 つとも `round-screens` で直した・見直した。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)）
+  - ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west`（`screens.json`）は、正方形のときの中継カメラの前（中心から約 32.5 m）のまま残る。今はステージの縁の約 7 m 外の宙にあり、中継カメラの機材の前ではない（カメラに mesh は無いので、見た目には出ない）。追跡外のカメラ `live-cam-north`（`cam-north` と同じ位置・狙い・画角）で撮ると、手前に `broadcast-camera-n` と `flame-unit-n-1` が写り、その向こうにステージの中心と観客席が写る（観客を円形に詰める前の撮影。詰めた後は撮っておらず、カメラは観客の行の上にある。[アリーナの観客とロープ（round-arena）](#アリーナの観客とロープround-arena)の「後の子に持ち越すこと（round-arena）」）。中継カメラの新しい位置（上の表）に合わせて直すのは `round-screens` の担当（この子では `screens.json` を変えない）（直したこと: 4 台を、中継カメラの機材の 0.9 m 内側の r 20.6 m・同じ φ・y 3.3 へ動かした。ライブ映像も撮った）
+  - 撮影用のカメラ `screens-view-stage-ne/sw`（(±24, 3.4, ±24)）は、円形の床の外（中心から 33.9 m）の宙にある（[撮影用のカメラ](#撮影用のカメラ)）（直したこと: 縁の (±16.971, 3.4, ±16.971)（r 24 m）へ動かした）
+  - `cam-top` の決め方（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「カメラ」）の前提「トラスはステージの縁の上（±35 m）」は、今は成り立たない（トラスは円形の床の縁の約 10 m 外）。トラスを作り直す `round-rig` の後に見直す（`round-rig` の後は、トラスは半径 23.5 m のリングで床の縁の内側にあり、中心の上には無い。使う値は [円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「後の子に持ち越すこと（round-rig）」）（見直したこと: `round-screens` の後も、中心の上にはトラスもスクリーンも無いので、`cam-top` は変えていない）
 - **`speakers`（#32）:**
   - サブウーファー 16 台は、半径 25.35 m・φ = 11.25° + 22.5°k で、φ = 180° のスロープの前を空けている。台の側面との間は約 5 cm（計算値。上の「機材の置き直し」）
   - 大きさや台数を変えるときは、台（半径 25 m）に食い込ませず、スロープとその前を空ける範囲（上の「後の子が使う場所」）に重ねない
@@ -2205,7 +2219,7 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
 - **床の照度:** 照らす円錐に入るかを数えただけで、明るさの値（照度）は測っていない。画像で見た床の明るさは、上の「プリセットの撮影（round-rig）」の画素の値だけ
 - **レンズの向きの横のずれ:** 計算では、32 台とも、上から見た向きが中心へ向かう向きから同じ向きに 0.27° ずれる。部品の局所のレンズの向きに横の成分があるためで、正方形のときも同じだった。直していない。画像では見分けられず、見た目に影響があるかは確かめていない
 - **目を横切る回数:** 模擬の値で、実機で人が見て数えてはいない。目の位置は円形の床の上だけで、アリーナの観客の位置は数えていない。光の筋は円錐の内側か外側かで分け、縁のぼかしは考えていない
-- **プリセット 2 の光の筋の先:** ビジョンの枠の中に入るのか、枠の後ろに隠れるのかは、画像では見分けられない（計算では、β = 0 の台の先は枠の中の y 28.2・中心から 2.4 m）
+- **プリセット 2 の光の筋の先:** ビジョンの枠の中に入るのか、枠の後ろに隠れるのかは、画像では見分けられない（計算では、β = 0 の台の先は枠の中の y 28.2・中心から 2.4 m）（子キー `round-screens` の後は、中心の上に枠が無く、光の筋は枠の外形（r 28.70〜29.50）から 8.19 m 以上離れる計算。プリセット 2 は撮っていない。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「数値の確かめ（round-screens）」）
 - **支柱の衝突判定:** `truss-v2` の bundle に衝突判定は無い（`truss-v1` と同じ）。床の上の支柱と台座は、歩いて通り抜けられる見込み。宣言から読んだ結論で、実機では試していない
 - **縁の演出機と支柱:** 支柱にいちばん近い機材は `co2-jet-*-1`（上から見て 2.52 m）と `spark-machine-*-1`（2.57 m）（上の「数値の確かめ（round-rig）」）。宣言にあるのは機材の形だけで、噴き出す CO2 や火花の演出の形は無い。演出の範囲が支柱にかかるかは確かめていない
 - **2 人以上での見え方と、保存して開き直したとき:** 前と同じく子キー `show-sync` で確かめる
@@ -2218,12 +2232,12 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
   - プリセット 0（客電）の光の筋は、アリーナの床の中心から 38.65 m に当たり、今の観客の最前列（約 43 m）に届かない（計算値と `overhead-600` の画像）。正方形のときは、北の辺の台が中心から約 50.4 m に当たり、観客を照らしていた（計算値）。観客を円形のステージの縁まで詰めた後に、プリセット 0 の向き（`Lighting.pg` の φ）を見直す。この子ではプリセット 0 の向き（`Lighting.pg` の φ）は変えていない（確かめたこと: 観客を詰めた後は、光の筋の先が観客の中（最前列から 10 m ほど外）に落ちることを撮影で確かめた。向きは変えていない。見え方がよいかは利用者に尋ねていない）
   - ライトの光は、アリーナの床の中心から約 31 m まで明るく写る（画像で読んだ値。計算の照らす円錐の外の縁は 32.6 m。上の「プリセットの撮影（round-rig）」）。ロープや支柱を置く範囲の明るさの目安になる（置いたこと: ロープと支柱は中心から 26.835〜27.165 m で、この明るい範囲の中にある）
   - リングと支柱（床の上の 4 本と台座）に衝突判定は無い。`truss-v2` の bundle に Collider は無く、正方形のときの `truss-v1` の宣言にも無かったので、この子での退行ではない。床の上の支柱は歩いて通り抜けられる見込みだが、実機では歩いて試していない。観客の配置や動線を決めるときに、支柱の所を通れてよいかを考える（考えたこと: 観客は中心から 28.181 m より外で、床の上の支柱（23.0〜24.0 m）とは重ならない。ロープと支柱にも衝突判定を付けていない）
-- **`round-screens`（#31）:**
-  - リング: 中心線 r 23.5 m・y 21.8、内側の面 r 23.12 m、下の弦の下面 y 21.42、上面 y 22.18。支柱は φ = 30° + 90°k（中心から 23.0〜24.0 m、y 1.8〜22.18）
-  - リングの内側の機材: ムービングライトは y 20.37〜21.42（レンズは中心から 23.22 m、y 20.47）、実際のライトは r 22.8 m・y 21.2、ラインアレイは中心から 22.72〜24.10 m・y 17.82〜21.42
-  - 光の筋: レンズから、プリセット 1・3・4 では床の中心から 3.785〜21.48 m の所へ、プリセット 2 では内側の上へ伸びる。スクリーンをリングの内側に置くときは、上の「光の筋の長さとプリセットの当たる点」から重なりを計算する
-  - プリセット 2 の光の筋の先は、β = 0 の台で y 28.2・中心から 2.4 m で、今のビジョンの枠（±6 m、y 23.2〜30.4）の中まで届く計算。撮影では、先が枠の側面の所で見えなくなる。正方形のときの北の辺の台は、先が中心から約 10.1 m で、枠の手前で終わっていた（計算値）。ビジョンを作り直すときに、プリセット 2 の光の筋との関係を見直す（`Lighting.pg` の φ を変えるか、スクリーンの位置で決める）
-  - `cam-top` の決め方の前提（中心の上にトラスが無い）は、リングでも変わらない（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「カメラ」）
+- **`round-screens`（#31）:**（5 つとも `round-screens` で使い、確かめた。トラスと `Lighting.pg` は変えていない。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)）
+  - リング: 中心線 r 23.5 m・y 21.8、内側の面 r 23.12 m、下の弦の下面 y 21.42、上面 y 22.18。支柱は φ = 30° + 90°k（中心から 23.0〜24.0 m、y 1.8〜22.18）（確かめたこと: 枠と画像の面は、トラスの頂点から 6.787 m 以上離れる。ステージの中心の目（y 3.0〜3.6）からリングを通る線は、内向きの画像の下端 y 27.50 に届かない（0.571 m 以上の余裕））
+  - リングの内側の機材: ムービングライトは y 20.37〜21.42（レンズは中心から 23.22 m、y 20.47）、実際のライトは r 22.8 m・y 21.2、ラインアレイは中心から 22.72〜24.10 m・y 17.82〜21.42（確かめたこと: 枠の外形まで、ムービングライト 7.497 m 以上、ラインアレイ 7.386 m、実際のライト 8.273 m）
+  - 光の筋: レンズから、プリセット 1・3・4 では床の中心から 3.785〜21.48 m の所へ、プリセット 2 では内側の上へ伸びる。スクリーンをリングの内側に置くときは、上の「光の筋の長さとプリセットの当たる点」から重なりを計算する（確かめたこと: スクリーンはリングの外（r 28.70〜29.50）に置いた。プリセット 0〜5 の光の筋は、枠の外形から 8.12 m 以上離れる）
+  - プリセット 2 の光の筋の先は、β = 0 の台で y 28.2・中心から 2.4 m で、今のビジョンの枠（±6 m、y 23.2〜30.4）の中まで届く計算。撮影では、先が枠の側面の所で見えなくなる。正方形のときの北の辺の台は、先が中心から約 10.1 m で、枠の手前で終わっていた（計算値）。ビジョンを作り直すときに、プリセット 2 の光の筋との関係を見直す（`Lighting.pg` の φ を変えるか、スクリーンの位置で決める）（見直したこと: スクリーンの位置で決めた。中心の上に枠は無くなり、プリセット 2 の光の筋は枠の外形から 8.19 m 以上離れる（計算値）。`Lighting.pg` の φ は変えていない。プリセット 2 は撮っていない）
+  - `cam-top` の決め方の前提（中心の上にトラスが無い）は、リングでも変わらない（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「カメラ」）（確かめたこと: 中心の上にはスクリーンも無い。`cam-top` は変えていない）
 - **`speakers`（#32）:**
   - ラインアレイは、リングの下の弦の下面（y 21.42）から吊る。外側の下の弦の中心は中心から 23.855 m で、今は上端の吊り具をその真下（23.851 m）に置いた
   - 今の φ は 75° + 90°k で、ムービングライトの間（隣の 2 台から 5.625°、弧で約 2.3 m）。今の大きさで、ムービングライトから上から見て最小 1.53 m 離れる。大きくするときや増やすときは、ムービングライト・支柱（30° + 90°k）・実際のライト（37.5° + 60°k、r 22.8 m、y 21.2）と重ならない角度と大きさにする
@@ -2236,7 +2250,7 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
   - `flux/Lighting.pg` のコメントが正方形のときの書き方のまま: 冒頭のコメントは位相 `p` を「辺に沿った位置」、同じ `p` の 4 台を「辺ごとに 1 台」と書き、`_levelStep` の上のコメントは追いかけの山が「各辺に沿って」時計回りに進むと書く。リングには辺が無く、同じ `p` の 4 台は 90° おきに並ぶ（上の「ムービングライトの吊り方」）。実行には影響しない。この子では `Lighting.pg` の編集を速さの値とそのコメントに限ったので、直していない。`Lighting.pg` を直すときに、このコメントも直す
   - 縁の演出機と支柱: 支柱にいちばん近い `co2-jet-*-1`・`spark-machine-*-1` は、上から見て最小 2.52 m。CO2 や火花の演出を付けるときに、その範囲が支柱にかかるかを確かめる（上の「確かめていないこと（round-rig）」）。かかるなら、演出の範囲か、演出機・支柱の角度を見直す
 - **`drones`（#35）:**
-  - 会場の上を飛ばすときに避けるもの: リング（中心から 23.08〜23.92 m、y 21.42〜22.18）、支柱（φ = 30° + 90°k、中心から 23.0〜24.0 m、y 1.8〜22.18）、ムービングライト（y 20.37〜21.42）、ラインアレイ（中心から 22.72〜24.10 m、y 17.82〜21.42）、ビジョンの枠（±6 m、y 23.2〜30.7。`round-screens` で変わる）
+  - 会場の上を飛ばすときに避けるもの: リング（中心から 23.08〜23.92 m、y 21.42〜22.18）、支柱（φ = 30° + 90°k、中心から 23.0〜24.0 m、y 1.8〜22.18）、ムービングライト（y 20.37〜21.42）、ラインアレイ（中心から 22.72〜24.10 m、y 17.82〜21.42）、ビジョンの枠（±6 m、y 23.2〜30.7。`round-screens` で変わる）（変わったこと: 今のビジョンの枠の外形は r 28.70〜29.50 m・y 27.00〜53.20 の 360° のリング。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」）
   - 光の筋はレンズ（y 20.47、中心から 23.22 m）から、プリセット 0 で外の下へ（アリーナの床の中心から 38.65 m まで）、1・3・4 で内側の下へ、2 で内側の上へ（y 28.2 まで）伸びる。光の筋とトラスに衝突判定は無い
 
 ## アリーナの観客とロープ（round-arena）
@@ -2484,12 +2498,242 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 
 - **`speakers`（#32）:** ロープの円周・支柱の位置と間隔・帯・観客の最前列・空ける範囲は、上の「後の子が使う値（round-arena）」の表にある。アリーナの床にスピーカーを置くときや、サブウーファーを大きくする・増やすときは、支柱の台座（中心から 26.835〜27.165 m）・ロープ（26.964〜27.017 m）・空ける範囲に重ねない。今のサブウーファーは、上から見て支柱から 1.186 m、ロープから 1.311 m 離れる。ロープの外は、中心から 28.181 m より外に観客がいる
 - **`lighting-presets`（#33）:** プリセット 0 の光の筋は、観客を詰めた後は観客の中に落ちる（上の「プリセット 0 の光の筋と観客（round-arena）」）。プリセット 0 の向きを変えるときや、全体照明のプリセットを足すときは、観客の最前列（頂点の最小 28.181 m）と外側の縁（68.843 m）を使う
-- **`round-screens`（#31）:** ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west`（中心から 32.49 m、y 3.3）と、撮影用のカメラ `screens-view-stage-ne/sw`（中心から 33.94 m、y 3.4）は、詰めた後の観客の行（カードの中心が r 28.5〜68.5 m）の上の宙にある
-  - 縦の画角 30°、画面の横と縦の比 16:9（ライブ映像の `vision-live-texture` は 1920 × 1080）として、カメラから 12 m 以内の観客の頂点が視野に入るかを計算した。`cam-north` ではペンライトの頂点 6 個が画面の下の端に入る（いちばん高いもので画面の下から 4.5%、前方 4.2 m）。`cam-east` は 3 個（9.3%）、`cam-south` は 2 個（10.2%）、`cam-west` は 0。カードの本体は、どのカメラの視野にも入らない。上を向く `screens-view-stage-ne/sw` の視野には入らない。観客を詰める前（`arena-crowd-v1`）は、どのカメラも 0
-  - 詰めた後のライブ映像は撮っていない。カメラを中継カメラの新しい位置に合わせて直すときに、観客の行との位置の関係も確かめる
+- **`round-screens`（#31）:** ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west`（中心から 32.49 m、y 3.3）と、撮影用のカメラ `screens-view-stage-ne/sw`（中心から 33.94 m、y 3.4）は、詰めた後の観客の行（カードの中心が r 28.5〜68.5 m）の上の宙にある（直したこと: `round-screens` で、ライブ映像の 4 台を r 20.6 m・y 3.3、`screens-view-stage-ne/sw` を縁の r 24 m・y 3.4 へ動かし、どれも円形のステージの上に戻した。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）
+  - 縦の画角 30°、画面の横と縦の比 16:9（ライブ映像の `vision-live-texture` は 1920 × 1080）として、カメラから 12 m 以内の観客の頂点が視野に入るかを計算した。`cam-north` ではペンライトの頂点 6 個が画面の下の端に入る（いちばん高いもので画面の下から 4.5%、前方 4.2 m）。`cam-east` は 3 個（9.3%）、`cam-south` は 2 個（10.2%）、`cam-west` は 0。カードの本体は、どのカメラの視野にも入らない。上を向く `screens-view-stage-ne/sw` の視野には入らない。観客を詰める前（`arena-crowd-v1`）は、どのカメラも 0（確かめたこと: 動かした後の 4 台では、12 m 以内の観客の頂点は 4 台とも視野に入らない（計算値））
+  - 詰めた後のライブ映像は撮っていない。カメラを中継カメラの新しい位置に合わせて直すときに、観客の行との位置の関係も確かめる（撮ったこと: `round-screens` で、動かした後の 5 台のライブ映像を撮った。横の 4 台は、ステージの向こうの看板を写す。映るものは「カメラ（round-screens）」）
 - **`finish`:** 負荷（上の「確かめていないこと（round-arena）」）。観客とロープ・支柱で、三角形が 43,496 増えた
 - **`show-sync`:** 2 人以上での見え方と、保存して開き直したとき（観客の新しい mesh とロープ・支柱を含む）
 - **直す子が決まっていないもの:**
   - `arena-ground` の衝突判定: round-stage からの持ち越しの「アリーナの床の衝突判定は 140 m 四方だけ」は、この子では直していない。Issue #30 が `arena-ground` の編集を禁止している。直し方の候補は、round-stage の「後の子に持ち越すこと（round-stage）」の `round-arena` の項目にある
   - `rig-view-arena-s`: カメラ (0, 1.6, −62) は観客の中にあり、詰めた後は手前のカードがさらに近く写る。`content/main.json` はこの子の担当ファイルではないので、直していない
   - 宣言の `edge-*`・`corner-*` の狙い: 今の狙いではロープと支柱が写らない。同じ位置から狙いを (0, 0.5, ±32) へ下げた追跡外のカメラでは写ることを確かめた。狙いを下げるなら `content/main.json` の変更になる
+
+## 円形のスクリーン（round-screens）
+
+ビジョンを、正方形の箱の 4 面（1 面 11.2 × 6.3 m）から、会場の中心を囲む円に並べた、1 枚 44.8 × 25.2 m（16:9）の曲面のスクリーン 4 枚に作り直した（`blender/vision_frame.py`、bundle `vision-frame-v2`）。1 枚に内向き（ステージの側）と外向き（観客の側）の画像の面があり、画像の面は合わせて 8 面。8 面は 1 つの材質 `vision-material` を使い、同じ映像が 8 面に出る。宣言で変えたのは、`content/megastage/screens.json`（`include` の bundle の行、平面の画面の板 4 枚とその mesh・prototype の取り除き、ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west` の位置と回転）と、`content/main.json` の撮影用のカメラ（2 つを直し、3 つを足した）。`vision-frame-v1` は `git rm` で消した。材質と映すもの（`vision-live-texture`・`vision-video`・`vision-image`・`vision-pattern-texture`）、音の出口、`cam-top`、`flux/ScreenDrive.pg` は変えていない。Meshy は使っていない（消費 0）。角度 φ は北（+Z）から東（+X）へ測り、位置は (r sin φ, y, r cos φ)、回転は [x, y, z, w]。
+
+### 後の子が使う値（round-screens）
+
+子キー `drones`（#35）など、会場の上に物を置く・飛ばす子が使う。値は Blender のスクリプトの定数と、bundle の mesh から読んだ値（下の「数値の確かめ（round-screens）」）。
+
+| 項目 | 値 |
+|---|---|
+| 枚数と形 | 曲面（円筒の一部）のスクリーン 4 枚。1 枚に内向きと外向きの画像の面があり、画像の面は合わせて 8 面 |
+| 中心の方位 | φ_c = 0°（北）・90°（東）・180°（南）・270°（西） |
+| 継ぎ目の方位 | φ = 45° + 90°k（北東・南東・南西・北西の 4 か所） |
+| 内向きの画像の面 | r 28.80 m。1 面の弧 44.80 m（角度 44.8 / 28.8 rad = 89.127°。φ_c ± 44.563°）。継ぎ目の幅は弧で 0.439 m |
+| 外向きの画像の面 | r 29.40 m。1 面の弧 44.80 m（角度 44.8 / 29.4 rad = 87.308°。φ_c ± 43.654°）。継ぎ目の幅は弧で 1.382 m |
+| 画像の高さ | y 27.50〜52.70（25.20 m）。内向きと外向きで同じ |
+| 枠の外形（`drones` が避ける範囲） | r 28.70〜29.50 m（奥行き 0.80 m）、y 27.00〜53.20 の、360° つながったリング。枠と画像の面の頂点は、すべてこの中にある |
+| 枠の無い所 | 中心の側（r 28.70 より内側）と、y 53.20 より上、y 27.00 より下には、枠も画像の面も無い |
+
+- 吊りのケーブルや支えは付けていない（v1 と同じく宙に浮く）。枠にも画像の面にも、衝突判定は無い（bundle の断片に Collider は無い）
+
+### 画像の面と枠（round-screens）
+
+`blender/vision_frame.py` が、collection `VisionFrame` に 2 つの object を作る。頂点は世界の座標で、原点は会場の中心。宣言では `position` [0, 0, 0]・`rotation` [0, 0, 0, 1] で置く（v1 と同じ）。
+
+| object | 形 | 材質 |
+|---|---|---|
+| `VisionFrame`（枠） | r 28.70〜29.50、y 27.00〜53.20 の 360° のリング。内側のふち（r 28.70 の面）と外側のふち（r 29.50 の面）に、画像の上下の帯（0.50 m。y 27.00〜27.50・52.70〜53.20）と継ぎ目の縦の帯（内側 0.439 m・外側 1.382 m）がある。開口の奥行きは 0.10 m（内側はふち r 28.70 から画像の面 r 28.80 まで、外側は画像の面 r 29.40 からふち r 29.50 まで）。上下は y 53.20 と y 27.00 の円環でふさぐ。全周を 376 区間に分けた | `VisionFrame`（v1 と同じ値。Blender で base color (0.06, 0.06, 0.07)、metallic 0.5、roughness 0.45。実機では `PBS_Metallic` の AlbedoColor (0.2717, 0.2717, 0.2934)・Metallic 0.5・Smoothness 0.55） |
+| `VisionScreen`（画像の面） | 内向きの 4 面（r 28.80）と外向きの 4 面（r 29.40）。1 面は方位で 90 区間に分けた曲面で、高さは y 27.50〜52.70 | 断片にするときに `vision-material` に差し替える（下の「宣言の構成（round-screens）」） |
+
+- **開口の手前に枠の頂点を置かない:** 内向きの面の手前（r < 28.80）と外向きの面の手前（r > 29.40）の、開口の範囲（φ・y）の中に、枠の頂点は 0（開口の縁の上の頂点は除く。スクリプトと bundle の mesh で確かめた）
+- **裏板:** v1 の裏板（材質 `VisionBack`）は使わない。スクリーンの裏にも画像の面があるため
+- **曲面にした理由:** 平面の板で円形に並べると、6 枚では板の中心が半径 38.8 m 以上（観客の行の中ほどの上）になり、5 枚では五角形に見える。4 枚の曲面なら、半径約 28.5 m で円になる
+- **半径を 28.80 m にした理由:** 4 枚の弧の合計 179.2 m が円周になる半径は 28.52 m。継ぎ目に枠を入れるため、少し大きくした。リングの外側の面（r 23.92 m）から 4.9 m 外で、観客の最前列（カードの頂点の最小 r 28.181 m）の上にある
+- **外向きの面にも映す理由:** 8 面は 1 つの object・1 つの材質で、描く単位は 1 つ、三角形は 1,440。重い RenderTexture の描画は、カメラ 1 台のまま変わらない。外向きの面は、観客（アリーナ r 28.5〜69 m と下段スタンド）から見える
+
+### 右の向きと UV（round-screens）
+
+| 面 | 見る向き | 右の向き | u | 面の向き（表） |
+|---|---|---|---|---|
+| 内向き | 中心から外を向いて見る | φ が増える向き（北を向くと右は東） | u = (φ − (φ_c − θ_i/2)) / θ_i（左の端で 0、右の端で 1）。θ_i = 44.8 / 28.8 rad | 中心の側 |
+| 外向き | 外から中心を向いて見る | φ が減る向き（北の外から南を向くと右は西） | u = ((φ_c + θ_o/2) − φ) / θ_o。θ_o = 44.8 / 29.4 rad | 外の側 |
+
+- v = (y − 27.5) / 25.2（下で 0、上で 1）。内向きと外向きで同じ
+- 根拠: `blender/panorama.py` の円筒（内向き、u は方位とともに増え、v は下で 0）は、撮影で左右が正しく写った。同じ書き出しの決まりを使った
+- 三角形の巻き方向は、内向きの面は中心の側、外向きの面は外の側が表。`vision-material` は `Sidedness` Front で、表だけを描く。撮影で、8 面とも表が見えた
+- `blender/vision_frame.py` は、面ごとに u の向き（内向きは φ とともに増え、外向きは減る）と u・v の範囲を確かめ、違えばエラーで止まる。実機で左右が反転しないことは、書き出しの UV の決まりによるので、撮影で確かめる
+
+撮影で確かめた 8 面（画像は看板のテクスチャ。下の「反映と撮影（round-screens）」）。左右は「木更津メガステージ」「KISARAZU MEGA STAGE」が左から右へ読めるか、上下は日本語の行が上で英語の行が下か（面の上端の側に日本語があるか）で見た。面の左右は、カメラの右の向き（上 × 前）と面の中心の位置から決めた。
+
+| 面 | 確かめた画像（`image-sign-...`） | 左右 | 上下 |
+|---|---|---|---|
+| 内向きの北 | `screens-view-center-n`（中央）・`screens-view-stage-sw`（左）・`screens-view-arena-sw`（下の開口から） | 左から右へ読める | 正しい |
+| 内向きの東 | `screens-view-stage-sw`（右）・`screens-view-center-n`（右の一部）・`screens-view-arena-sw`（下の開口から） | 左から右へ読める | 正しい |
+| 内向きの南 | `screens-view-stage-ne`（左）・`screens-view-arena-ne`（下の開口から） | 左から右へ読める | 正しい |
+| 内向きの西 | `screens-view-stage-ne`（右）・`screens-view-center-n`（左の一部）・`screens-view-arena-ne`（下の開口から） | 左から右へ読める | 正しい |
+| 外向きの北 | `screens-view-arena-ne`（右。面の左に「木更津メガ」「KISARAZU MEGA」） | 左から右へ読める | 正しい |
+| 外向きの東 | `screens-view-arena-ne`（左。面の右に「ガステージ」「MEGA STAGE」） | 左から右へ読める | 正しい |
+| 外向きの南 | `screens-view-arena-sw`（右） | 左から右へ読める | 正しい |
+| 外向きの西 | `screens-view-arena-sw`（左） | 左から右へ読める | 正しい |
+
+- ライブ映像（既定）でも、`screens-view-stage-ne`・`screens-view-arena-ne/sw` の画像で、映像の中の看板の文字が左から右へ読め、空と観客席が上・床が下だった
+- 外向きの面は、外から見て 1 面が画像の全体（u 0〜1）を 87.3° に広げて映す。斜めから見ると、文字は面の曲がりに沿って細く写る
+
+### 高さの決め方（round-screens）
+
+ステージの中心から見上げたときに、リング（[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「リングと支柱」）が画像に重ならない高さにした。
+
+- ステージの中心の目 (0, h, 0) から `truss-v2` の頂点を通る線が r 28.80 に届く高さの最大は、h 3.0 で y 26.929、3.4 で 26.830、3.6 で 26.781（高い目ほど低く届く）。いちばん高く届くのは、リングの内側の上の弦の上面の頂点（r 23.084、y 22.18）
+- 画像の下端を y 27.50 にし、目の高さ 3.0〜3.6 で 0.571〜0.719 m の余裕を取った。ムービングライト（既定の向き）とラインアレイを通る線は、目の高さ 3.0 で y 25.741 と 25.685 まで。ステージの中心からは、リング・ムービングライト・ラインアレイが、画像の手前に写らない（計算値。下の「数値の確かめ（round-screens）」）
+- 縁（r 24 m）から向こう側の面を見るときは、線が向こう側のリングの上を通る。リングの内側の上の弦の上面を通る線が r 28.80 に届く高さは、目の高さ 3.0〜3.6 で y 24.44〜24.51 で、画像の下端より下（計算値）
+- 縁から斜めの面を見るときは、リングの向こう側の部分が、画像の一部の手前に来る。リングは画像の円の内側にあり、斜めの線は目から離れた所でリングの円を横切る。横切る点が目に近いほど、その点でリングに重なる画像の高さが上がり、横切る点は見る向きで連続に変わるので、画像の高さを変えても無くせない。目安として、縁（r 24、目の高さ 3.4）から、リングの内側の上の弦（r 23.084、y 22.18）・中心線（r 23.5、y 21.8）・外側の下の弦（r 23.924、y 21.42）の 3 つの円で計算すると、リングが画像に重なるのは、自分の方位から約 45°〜90° 離れた方位の画像（中心の向こう側の、それより離れた方位の画像には重ならない）。撮影の画像で、隠れる範囲は測っていない
+- 仰角（目の高さ 3.4、計算値）: ステージの中心から内向きの画像を見上げると 39.9°〜59.7°。縁から向こう側の面（水平の距離 52.8 m）は 24.5°〜43.0°
+- 画面の解像度: RenderTexture（`vision-live-texture`）は 1920 × 1080 のまま。ステージの中心から 1 面（横 89.1°）を見ると、横に 1 度あたり約 21.5 画素。VR の表示（1 度あたり約 20〜25 画素）と同じ程度と見て、上げていない。上げると、各ユーザーの手元のカメラの描画の量が増える
+
+### 宣言の構成（round-screens）
+
+- **取り除いたもの（`screens.json`）:** prototype `vision-screen`、`vision-display` の下の Slot `vision-screen-n`・`-e`・`-s`・`-w`（とその MeshRenderer）、`vision-assets` の `vision-screen-mesh`（`QuadMesh`）。どれも Issue #31 の共有インターフェースの「変えない」の一覧（`screens`・`vision`・`vision-material`・`cam-*` の key）に入っておらず、参照は `screens.json` の中だけだった（`git grep` で確かめた）
+- **bundle の行:** `include` を `bundles/vision-frame-v1/fragment.json` から `bundles/vision-frame-v2/fragment.json` にした。ビジョンの行（prototype `vision-frame`、key `vision`、名前 `Center hung vision`、`position` [0, 0, 0]、`rotation` [0, 0, 0, 1]）は変えていない。v2 の prototype の名前と `$with` の引数（`key`・`name`・`position`・`rotation`）は v1 と同じ
+- **画像の面:** bundle の object `VisionScreen` が、`vision` の下の Slot `VisionScreen`（key `vision-object_VisionScreen_56ceba20`）になる。`StaticMesh`（`vision-mesh_VisionScreen_56ceba20`）と `MeshRenderer`（`vision-renderer_VisionScreen_56ceba20`）を持ち、`MeshRenderer` の `Materials` は `vision-material` の 1 つだけ。断片にするときに、`scripts/bundle_fragment.py` の `--material VisionScreen=vision-material` で、Blender の材質 `VisionScreen` を `screens.json` の `vision-material` に差し替えた（`VisionScreen` の材質の provider は断片に無い）。mesh の asset は `vision-frame-mesh_VisionScreen_56ceba20`
+- **枠:** Slot `VisionFrame`（key `vision-object_VisionFrame_efa80967`）と、その `StaticMesh`・`MeshRenderer` の key は v1 と同じ。`MeshRenderer` の `Materials` は、v1 の 2 つ（`VisionFrame`・`VisionBack`）から `VisionFrame` の 1 つになった。材質は `vision-frame-providers` の下の `vision-frame-mat_material_VisionFrame_d6152624`（key と値は v1 と同じ）で、`VisionBack` の provider の Slot は無くなった。mesh の asset の key（`vision-frame-mesh_VisionFrame_efa80967`）は v1 と同じで、`source` のパスだけが `vision-frame-v2` に変わった
+- **画像の面の形を Blender で作った理由:** `QuadMesh` は平面だけ。`CurvedPlaneMesh` は Reflection にあるが、`Curvature` の意味（角度か曲率か、弧か弦か、曲がる向き）を確かめる資料が無く、枠と cm の精度で合わせられない。映すもの・材質・カメラは `screens.json` に残した
+- **変えないもの:** `vision-material`・`vision-texture-select`・`vision-live-texture`（`Size` 1920 × 1080）・`vision-image`・`vision-pattern-texture`・`vision-video`・`vision-audio` の key・型・値。`vision-video-slot` の位置 (0, 26.8, 0)（音の出口。会場の音響はこの子の対象外）。`cam-top`。`flux/ScreenDrive.pg` と、manifest（`flux/resoloop.flux.json`）の `screens` の行
+- **`ScreenDrive` を変えない理由:** `ScreenDrive` が駆動するのは、材質（`vision-material.TintColor`）・選択（`vision-texture-select.Index`）・カメラの `Enabled`・URL・音量で、画面の板を参照しない。板の枚数と形が変わっても、直す所が無い。Issue #31 の `flux/Screens.pg`・manifest の `Screens` の行は、今の `flux/ScreenDrive.pg`（module `ScreenDrive`、manifest の行 `screens`）のこと（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」で名前を変えた）
+
+### カメラ（round-screens）
+
+ライブ映像の横の 4 台を、中継カメラの機材（`broadcast-camera-<n・e・s・w>`、r 21.5 m、φ = 15°・105°・195°・285°。[円形のステージ（round-stage）](#円形のステージround-stage)の「機材の置き直し」）から会場の中心の側へ 0.9 m の r 20.6 m、同じ φ、y 3.3（床から 1.5 m）に置き直した。狙いはステージの中心の (0, 3.3, 0)。`FieldOfView` 30 と `Enabled` の初期値は変えていない。
+
+| key | φ | 位置 | 回転 |
+|---|---|---|---|
+| `cam-north` | 15° | (5.3317, 3.3, 19.8981) | [0, 0.99144486, 0, −0.13052619] |
+| `cam-east` | 105° | (19.8981, 3.3, −5.3317) | [0, 0.60876143, 0, −0.79335334] |
+| `cam-south` | 195° | (−5.3317, 3.3, −19.8981) | [0, −0.13052619, 0, −0.99144486] |
+| `cam-west` | 285° | (−19.8981, 3.3, 5.3317) | [0, −0.79335334, 0, −0.60876143] |
+
+- 回転は、Slot の +Z を中心へ向ける yaw ψ = φ + 180° で、[0, sin(ψ/2), 0, cos(ψ/2)]（小数 8 桁）。ψ を (−180°, 180°] に直さずに計算したので、4 つとも w < 0 になった。符号を変えた値（show-screens までの w ≥ 0 の書き方）と同じ回転で、apply の後の diff は 0 件だった
+- 位置は小数 4 桁に丸めた（式の値との差 3.9e-5 m）。Slot の +Z と狙いへの向きの差は 1e-6 以内
+- 機材のレンズは −Z の端にあり、カメラはレンズの約 0.2 m 先（自分の中継カメラの mesh の頂点まで 0.265 m）で、機材の中に入らない（show-screens と同じ間の取り方）
+- 計算（縦の画角 30°、16:9。下の「数値の確かめ（round-screens）」）: 4 台とも、視野に枠と画像の面の頂点は無い（画面の中に画面が写り込まない）。2 m 以内の視野に機材の頂点は無く、12 m 以内の視野に観客の頂点は無い。カメラは観客の行の上の宙から、円形のステージの上に戻った
+- 映るもの（撮影）: `cam-north`（`show-camera` 0）は、下が明るい床、上が南の観客席と光の筋で、看板「木更津メガステージ／KISARAZU MEGA STAGE」が写る。1（`cam-east`）は西の看板「N◎VA」と観客、2（`cam-south`）は北の看板と、手前に大きくホログラム投影機（8.5 m 先。show-screens の位置では約 20 m 先）、3（`cam-west`）は東の看板「N◎VA」、4（`cam-top`）は真上からの床とスポーンの円。どれも文字は反転していない
+- **`cam-top`:** 変えていない。(0, 21.0, 0) から真下。中心の上には、トラスもスクリーンも無い（枠の下面の円環 y 27.00 は r 28.70〜29.50 にある）
+
+撮影用のカメラ（`content/main.json` の `cameras`。ビジョンを撮る行だけを直し、足した。`width` 1280・`height` 720。`fieldOfView` は縦の画角とみなした値）:
+
+| 名前 | 位置 | 狙い | `fieldOfView` | 写る面（撮影で確かめた） |
+|---|---|---|---|---|
+| `screens-view-stage-ne`（直した） | (16.971, 3.4, 16.971)（縁 r 24、φ 45°） | (−20.36, 39.0, −20.36) | 60 | 内向きの南（左）と西（右） |
+| `screens-view-stage-sw`（直した） | (−16.971, 3.4, −16.971) | (20.36, 39.0, 20.36) | 60 | 内向きの北（左）と東（右） |
+| `screens-view-center-n`（足した） | (0, 3.4, 0) | (0, 40.1, 28.8) | 90 | 内向きの北（中央）、西（左）・東（右）の一部 |
+| `screens-view-arena-ne`（足した） | (42.43, 8.0, 42.43)（r 60、φ 45°、観客の上） | (0, 40.1, 0) | 60 | 外向きの東（左）と北（右）。下の開口から内向きの南・西 |
+| `screens-view-arena-sw`（足した） | (−42.43, 8.0, −42.43) | (0, 40.1, 0) | 60 | 外向きの西（左）と南（右）。下の開口から内向きの北・東 |
+
+- 計算（錐台の中で表を向く頂点の割合。遮りは考えない）でも同じ面を示した。写すものが外れていなかったので、狙いと画角は初めに決めた値のまま直していない
+- `screens-view-arena-ne` と `-sw` の画像は、ほぼ同じ絵になる（会場が 180° の回転でほぼ同じ形のため。写る面は計算でも別）
+- ほかのカメラの行は変えていない
+
+### 作り直し方（round-screens）
+
+studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。書き出し先は新しいディレクトリでなければならない。書き出し直すときは、古い bundle を `gomi` で消してから行う。
+
+1. `resoloop blender run blender/vision_frame.py --arg=--output --arg=blender/local/vision_frame.blend --json`
+2. `resoloop blender export blender/local/vision_frame.blend --output content/megastage/bundles/vision-frame-v2 --name VisionFrame --parent KisarazuMegaStage --collection VisionFrame --json`
+3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 --prefix vision-frame --prototype --material VisionScreen=vision-material --relative-report`
+4. `resoloop validate content/megastage/bundles/vision-frame-v2/model.apply.json --json` が `ok: true`。絶対パスの grep（「2D の層の試作」の「`report.json` の絶対パス」）と、50 MB を超えるファイルが無いことの確認
+
+作り直すときの注意:
+
+- **`--material VisionScreen=vision-material` を付け忘れない:** 付けないと、断片は Blender の材質 `VisionScreen`（灰色の仮の材質）の provider を持ち、画像の面は `vision-material` を使わないので、映像を映さない。`bundle_fragment.py` は、`--material` を渡さなければ差し替えないだけで、エラーを出さない（名前が材質 1 つに合わないときは、エラーで止まる）。スクリプトを読んだ結論で、付け忘れて試してはいない。断片にした後に、`fragment.json` の `VisionScreen` の `MeshRenderer` の `Materials` が `$component:vision-material` だけを指し、`VisionScreen` の材質の provider が無いことを確かめる
+- **スクリプトが確かめること:** `blender/vision_frame.py` は、画像の面の半径・高さ・方位の範囲・弧（90 区間の弦の合計と 44.80 m の差が 0.01 m 以内）・u と v の範囲と向き・面の向き、枠の半径と高さの範囲、開口の手前の枠の頂点と面が 0 であることを確かめ、違えばエラーで止まる。比べる相手はスクリプトの定数（`R_FRAME_IN`・`R_SCREEN_IN`・`R_SCREEN_OUT`・`R_FRAME_OUT`・`Z_FRAME_MIN`・`Z_SCREEN_MIN`・`Z_SCREEN_MAX`・`Z_FRAME_MAX`・`SCREEN_ARC_M`・`SCREEN_SEGMENTS`・`SEAM_SEGMENTS`）で、トラス・照明・カメラとの間は見ない。定数を変えたときは、下の「数値の確かめ（round-screens）」を計算し直す（計算のスクリプトは Git に入れていない）
+- **左右反転が写ったとき:** 8 面は 1 つの mesh と 1 つの材質を共有するので、宣言（`screens.json`）の Slot の回転では、面ごとに直せない。スクリプトの UV の向きを直して書き出し直す
+
+### 数値の確かめ（round-screens）
+
+bundle の mesh の頂点（Resonite の座標。`report.json` の `coordinateMapping`）を、宣言の位置で置いて計算した（計算のスクリプトは Git に入れていない）。置いた Slot の親（`rig`・`props`・`screens`・`vision-display`・`vision-cameras`）と、bundle の object の Slot は、どれも単位の変換。ムービングライトは round-rig と同じ形（Yoke・Head の位置、光の筋は `beam` の Slot の +Y）で置いた。
+
+画像の面（`mesh_VisionScreen_56ceba20`）:
+
+| 面 | 半径 | 角度 | 弧（半径 × 角度） | 90 区間の弦の合計 | 高さ | u の向き |
+|---|---|---|---|---|---|---|
+| 内向きの 4 面 | 28.800000 ± 1.1e-6 m | 89.12677° | 44.80000 m | 44.79944 m | y 27.50〜52.70（25.2000 m） | φ とともに増える |
+| 外向きの 4 面 | 29.400000 ± 1.3e-6 m | 87.30785° | 44.80000 m | 44.79946 m | y 27.50〜52.70（25.2000 m） | φ とともに減る |
+
+- 面ごとに頂点 182・三角形 180（合計で頂点 1,456・三角形 1,440）。どの面にも分けられない頂点は 0。UV と上の式の差の最大は u 3.8e-8、v 3.0e-8
+- 枠（`mesh_VisionFrame_efa80967`）は頂点 10,550、r 28.700〜29.500、y 27.00〜53.20（枠と画像の面を合わせた外形も同じ）。開口の手前の枠の頂点は、内向き 0・外向き 0
+
+重ならないこと（「外形まで」は、点から枠の外形（r 28.70〜29.50、y 27.00〜53.20 の中の詰まった円環）までの距離。枠と画像の面はこの外形の中にあるので、実際の距離はこの値以上）:
+
+| 確かめたこと | 結果 |
+|---|---|
+| トラス（`truss-v2`。リングと支柱 4 本） | 頂点どうしの最小 6.787 m、外形まで 6.786 m。トラスの頂点の y の最大は 22.18 で、枠の下面 y 27.00 まで高さだけで 4.82 m |
+| ムービングライト 32 台 | 外形まで 7.497 m（既定の向きと、プリセット 0〜5 の向き。プリセット 2・3 は m を 20° 刻み）。root から部品の頂点までは最大 1.064 m で、どの向きでも 6.563 m 以上 |
+| ラインアレイ 4 台（`line-array-v1`） | 頂点どうし・外形まで 7.386 m |
+| 実際のライト 6 灯（`rig.json` の位置。mesh は無い） | 外形まで 8.273 m |
+| 光の筋（プリセット 0〜5、32 台すべて。プリセット 2・3 は m を 2° 刻みで 1 周、プリセット 1 は β = ±25°） | 外形との最小のすき間は、プリセット 0 で 8.12 m、1 で 8.40 m、2 で 8.19 m、3 で 8.36 m、4 で 8.32 m、5 で 8.41 m（どれもレンズの位置）。円錐はレンズから長さ 26.5 m、半径 0.09 m から 1.2 m（`beam-mesh`）で、軸を 0.05 m 刻みで取り、刻みの半分を余裕として引いた。プリセット 2 の円錐の上端は y 29.43 まで届くが、中心の近く（r の小さい所）にあり、枠には入らない |
+| ステージの中心からの見通し | 目の高さ 3.0・3.4・3.6 で、トラスの頂点を通る線が r 28.80 に届く高さの最大は y 26.929・26.830・26.781（画像の下端 27.50 まで 0.571・0.670・0.719 m）。ムービングライト（既定の向き）は 25.741・25.647・25.600、ラインアレイは 25.685・25.584・25.533 |
+| ライブ映像のカメラ 4 台（縦 30°・16:9） | 4 台とも、視野の中の枠・画像の面の頂点は 0（いちばん低い頂点でも視線から 25.32° 上。縦の半分の画角は 15°）。2 m 以内の視野の中の機材の頂点は 0（いちばん近いのは `cam-south` から `holo-projector` の 8.55 m）。12 m 以内の視野の中の観客の頂点は 0。自分の中継カメラの mesh まで 0.265 m |
+
+### 反映と撮影（round-screens）
+
+- `resoloop validate content/main.json` は `ok`（Slot 654・Component 982・参照 1011）、`./scripts/verify.sh </dev/null` は終了コード 0
+- 反映の前に、`KisarazuMegaStage` の直下の子を hierarchy で確かめた（29）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）と重ならない。v2 の bundle の provider の Slot の名前は `vision-frame-providers`（v1 と同じ）で、直下に新しい Slot は足されない
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`。削除も見るため `--prune --yes` を付けた）は、作成 5・更新 5・名前の変更 0・削除 6、変更なし 1844、警告なし。すべて `Root/KisarazuMegaStage` の下と asset で、`Root`・ユーザー・システムの Slot は出なかった
+  - 作成: asset 2（新しい `vision-frame-mesh_VisionScreen_56ceba20` と、key が v1 と同じで `source` が `vision-frame-v2` に変わった `vision-frame-mesh_VisionFrame_efa80967`）、Slot 1（`Center hung vision/VisionScreen`）、Component 2（`VisionScreen` の `StaticMesh`・`MeshRenderer`）
+  - 更新: Slot 4（`Live cameras` の `Camera N`・`E`・`S`・`W`。理由は「one or more managed transforms differ」）と、Component の作り直し 1（`VisionFrame` の `MeshRenderer`。`Materials` が 2 要素から 1 要素に減り、ResoniteLink はリストの要素を消せないので、apply は Component を作り直す）
+  - 削除: Component 1（`Vision assets` の `vision-screen-mesh`）と Slot 5（`Vision display` の `Screen N`・`E`・`S`・`W` と、`vision-frame-providers` の下の `VisionBack` の材質の Slot。どれも中の Component 1 つを含む）
+  - `vision-material` などの映すものの Component、`cam-*-camera`、`Screens`・`vision`・`vision-display`・`vision-cameras` の Slot の変更は無かった。作り直した `VisionFrame` の `MeshRenderer` を参照する宣言と Flux は無い
+- apply（`--prune --yes`）は、asset 2 を取り込み、Slot 1 を作り、Slot 4 を更新し、Component 3（`VisionScreen` の 2 つと、作り直した `VisionFrame` の `MeshRenderer`）を作り、Component 1（`VisionFrame` の `StaticMesh` の URL。diff には出ず、apply が取り込んだ後に書き換えた。[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の `truss-v2` と同じ形）を更新し、Component 2・Slot 5 を消した。apply の後の diff は 0 件（変更なし 1854）
+- inspect で、作った 3 つの Component の `Enabled` が true であることを確かめた。`VisionScreen` の `MeshRenderer` の `Materials` は 1 要素で、`vision-material` の Component（`UnlitMaterial`、`BlendMode` Opaque・`Sidedness` Front）を指す（ID が一致した）。`VisionFrame` の材質は v1 と同じ値。2 つの `MeshRenderer` の `ShadowCastMode` は On（型の既定。断片が書かない。v1 の画面の板は Off だった。下の「確かめていないこと（round-screens）」）
+- 一時的な照明は置いていない（夜の環境光のまま。画面は Unlit で光る）
+- 撮影は `resoloop capture content/main.json --camera <カメラ> --output artifacts/round-screens-<段階>-<カメラ>.jpg`（画像は Git の追跡外）。書き込みは、台帳の裁定のとおり `show-screen-source`・`show-camera`・`show-url`・`show-mute`・`show-preset` の `Value` の `resoloop component set` だけ（パネルの操作の代わり。Component の ID は observe の全文から取った）。外部の URL は使っていない（看板の `local://` の URL と、`.invalid` のドメインの URL だけ）。書いた後は 3〜15 秒おいてから observe・撮影した
+
+| 設定 | 画像（`artifacts/round-screens-...`） | 見たこと・observe |
+|---|---|---|
+| 既定（ライブ映像、`cam-north`） | `default-<カメラ>`（`overhead`・`screens-view-center-n`・`-stage-ne`・`-stage-sw`・`-arena-ne`・`-arena-sw`） | `overhead`: ステージを囲む円に、内向きの面と継ぎ目 4 か所が並ぶ。`center-n`・`stage-*`: 見上げると 4 枚の曲面が切れ目なく円をなし、`cam-north` の映像が各面に映る（看板の文字は左から右へ読め、日本語が上）。`arena-*`: 外から、外向きの 2 面に同じ映像（上が観客と光の筋、下が床）。下の開口から、向こう側の内向きの面も見える |
+| 画像（看板の `local://` の URL、`show-screen-source` 2） | `image-sign-<カメラ>`（5 つの `screens-view-*`） | 上の「右の向きと UV（round-screens）」の 8 面の表。observe で `Index` 2、カメラ 5 台 false、`TintColor` 白 |
+| 模様（3） | `pattern-screens-view-stage-ne` | 白と灰色の柔らかい斑の模様（show-screens と同じ）。`TintColor` はプリセット 0 の色 × 波 |
+| 画像、`.invalid` の URL・パスに日本語を含む `.invalid` の URL（2） | `image-invalid-...`・`image-invalid-ja-...` | 暗い市松の模様（ほぼ黒。画面の部分の平均の明るさ 7.3/255）。直前の模様は残らない。`TintColor` 白。日本語は `vision-image.URL` にそのまま入る |
+| 動画、`.invalid` の URL・パスに日本語を含む `.invalid` の URL（1） | `video-invalid-...`・`video-invalid-ja-...`（約 30 秒後）・`video-invalid-ja-late-...`（約 70 秒後） | **8 面とも白一色**（平均の明るさ 185.9/255・211.0/255）。show-screens の撮影（暗い市松の模様）と違う。observe で `Index` 1、`vision-video.URL` にその URL、`vision-image.URL` は値なし、`TintColor` 白、`Playback` は play true・loop true・position 0。inspect で `vision-video` の `Enabled` は true、`VideoTitle`・`CurrentPlaybackEngine` は値なし（下の「確かめていないこと（round-screens）」） |
+| 消音（`show-mute` false → true） | （observe だけ） | `vision-audio.Volume` が 1 → 0 |
+| 読み込めない URL の後のライブ映像とカメラ（`show-screen-source` 0、`show-camera` 1〜4） | `live-camera-<n>-screens-view-center-n` | 上の「カメラ（round-screens）」の映るもの。番号ごとに映像が変わる。observe で、`Enabled` が true のカメラは毎回その番号の 1 台だけ |
+| 読み込めない URL の後の照明（`show-preset` 1） | `preset-1-after-invalid-rig-view-stage` | 琥珀の光の筋が交差する。`stage-light-color` は (1.0, 0.55, 0.2) |
+| 戻した後（既定値） | `final-screens-view-stage-sw` | `cam-north` のライブ映像 |
+
+- 読み込めない画像・動画の URL（日本語を含むもの）を入れた後も、ライブ映像に戻り、カメラの切り替えと `show-preset` が効いた。グラフは止まらなかった
+- 撮った後に、5 つの設定値を既定値（`show-screen-source` 0・`show-camera` 0・`show-url` 空の文字列・`show-mute` true・`show-preset` 0）に戻し、observe で受け口が初期の状態（`Index` 0、`cam-north` だけ true、URL 2 つは値なし、`Volume` 0、`TintColor` 白）であることを確かめた。戻した後の宣言の diff は 0 件（変更なし 1854）
+- `vision-video` の `Playback` は、作業の前は play true・loop true で position が進んでいた。読み込めない動画の URL の後は position 0 のまま（play true・loop true）。[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)のとおり宣言では決められず、戻していない
+
+### 資源（round-screens）
+
+| 項目 | 値 |
+|---|---|
+| ビジョン（`vision-frame-v2`） | 三角形 8,928（`VisionFrame` 7,488・`VisionScreen` 1,440）、頂点 12,006（書き出し後）、mesh 2、draw sections 2、材質 2（書き出しのとき。断片では `VisionFrame` の材質 1 つと `vision-material`）、テクスチャなし、警告 0（`report.json`） |
+| v1 との差 | v1 は枠 116 と画面の板 4 枚（`QuadMesh`、計 8）で、三角形 124。差は +8,804。描く単位（draw section）は、v1 の 6（枠 2・板 4）から 2 になった |
+| テクスチャ | 増えていない。RenderTexture（`vision-live-texture`）は 1920 × 1080 のまま |
+| Meshy | 使っていない。消費 0 |
+| ファイル | どれも 50 MB 未満。`mesh_VisionFrame_efa80967.mesh.json` は 2,999,329 バイト（約 3.0 MB）、`mesh_VisionScreen_56ceba20.mesh.json` は 424,880 バイト |
+
+### 確かめていないこと（round-screens）
+
+- **実際の動画の URL での再生:** 外部の URL を使えないので、実際の動画は映していない。動画は、画像と同じ材質の同じテクスチャの差し替え（`vision-texture-select`）で映り、この子は板の形と UV だけを変えたので、向きは画像と同じになる見込み。子キー `show-sync`（#17）で確かめる
+- **読み込めない動画の URL で白一色になる原因:** 2026-12-03 に、`.invalid` の動画の URL（ASCII と、パスに日本語を含むもの）で、8 面が白一色になった（上の「反映と撮影（round-screens）」）。[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の撮影では、同じ入力で暗い市松の模様だった。画像の読み込めない URL は、今も暗い市松の模様
+  - この子は、動画の provider・材質・`ScreenDrive` を変えていない。同じ材質の画像・模様・ライブ映像は、新しい面でも show-screens と同じに映るので、白は面の作り直しから来ていない見込み
+  - show-screens の後に、利用者が実際の動画を読み込んでいる（「反映と撮影（show-screens の ProtoFlux）」の利用者の確認）。show-screens で「読み込めた動画から読み込めない URL に変えたときの見え方は、動画では見ていない」とした経路での観測になる。この経路と、Resonite の版の違いが見込みで、原因は調べていない
+  - 白は `show-screen-source` を戻せば消える。ほかの操作は止まらない。読み込めない URL でスクリーンを黒か直前の表示にすることは、画像では満たし、動画では満たしていない（下の「後の子に持ち越すこと（round-screens）」の `show-sync`）
+- **`ShadowCastMode`:** `VisionScreen` と `VisionFrame` の `MeshRenderer` は、型の既定の On（断片が書かない）。v1 の画面の板は Off だった。照明の Light は `ShadowType` None で、影を落とす光が無いので、見た目は変わらない見込み。見て確かめてはいない。直すには、bundle の断片の出力を変える
+- **縁から斜めの面を見たときに、リングが隠す範囲:** 上の「高さの決め方（round-screens）」の目安の計算だけで、撮影では測っていない
+- **光の筋とスクリーンの見え方:** 重ならないことは計算で確かめた（上の「数値の確かめ（round-screens）」）。撮影は、既定（プリセット 0）と、`rig-view-stage` のプリセット 1 だけ。プリセット 2 の光の筋（中心の上の空へ伸びる）が、ステージから見て画像の手前に重なって写るかは見ていない
+- **近くからの見え方と解像度:** ステージの中心から、1920 × 1080 の映像が 1 度あたり約 21.5 画素に写る（計算値）。VR で見て粗いかは確かめていない
+- **2 人以上での見え方:** 1 人（このセッションのホスト）での撮影だけ
+- **保存して開き直したとき:** 新しい mesh の URL（今は `local://`）と、開き直した後の宣言の diff が 0 件か
+- **負荷:** 三角形の増分 8,804 と、各ユーザーの手元の 1920 × 1080 の描画の負荷は測っていない
+
+### 後の子に持ち越すこと（round-screens）
+
+後の子が使う値は、上の「後の子が使う値（round-screens）」の表にある。
+
+- **`drones`（#35）:** 会場の上を飛ばすときは、枠の外形（r 28.70〜29.50 m、y 27.00〜53.20 の 360° のリング）に入らない。スクリーンの円の内側（r 28.70 より内側）では、ステージから内向きの画像を見上げる線（ステージの中心の目の高さ 3.4 からは、仰角 39.9°〜59.7° の向き）にかかる所を飛ぶと、画像の手前に写る。外側（r 29.50 より外）でも、観客から外向きの画像を見る線にかかる所を飛ぶと、画像の手前に写る。ライブ映像の横の 4 台（r 20.6 m・y 3.3 から中心を向く、縦の画角 30°）の視野に入ると、ライブ映像に写る。トラス・照明などの避けるものは、[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「後の子に持ち越すこと（round-rig）」の `drones` の項目
+- **`show-sync`（#17）:**
+  - 実際の動画の URL での再生と、そのときの 8 面の左右・上下の向き
+  - 読み込めない動画の URL で、8 面が白一色になる（上の「確かめていないこと（round-screens）」）。黒にする。直すには `ScreenDrive` の Flux の変更が要る。候補は、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「黒にしたいと言われたときの候補」（動画は、`Playback` を `IPlayable` にした値の `PlaybackState`・`ClipLengthFloat`。読み込めていない動画は長さが 0 になる見込みなので、0 なら `TintColor` を黒にする）。実際の動画で、読み込めた動画が黒にならないことも確かめる
+  - 2 人以上での見え方と、保存して開き直したとき（新しい mesh を含む）
+- **`finish`:** 負荷（三角形の増分 8,804。描く単位は 6 から 2 に減った）。RenderTexture の解像度を上げるかは、撮影や実機で粗いと言われたときに決める（上げると、各ユーザーの手元のカメラの描画の量が増える）
+- **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、枠の外形に入らないことを、上の「数値の確かめ（round-screens）」の光の筋と同じ数え方で確かめる（今はどのプリセットでも 8.12 m 以上離れる）。ライブ映像は照明の光の筋を映すので、照明の速さを変えるときは、その変化が 8 面に大きく映ることも考える（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「明滅の回数」）
+- **`speakers`（#32）:** ラインアレイを大きくする・増やすときは、枠の外形（y 27.00 より上、r 28.70〜29.50）に重ねない。今は外形まで 7.386 m 離れる
+- **直す子が決まっていないもの:**
+  - `ShadowCastMode` On: 影を落とす光を足すときに、`VisionScreen`・`VisionFrame` の `MeshRenderer` を Off にする（bundle の断片の出力の変更）
+  - 音の出口 `vision-video-slot` は (0, 26.8, 0) のまま。画像の面（y 27.50〜52.70）の円の中心の軸の上で、画像の下端より 0.7 m 下にある。会場の音響を決めるときに位置を見直す
+  - `cam-south` の映像の手前に、ホログラム投影機（`holo-projector`、8.5 m 先）が大きく写る。見え方がよいかは利用者に尋ねていない
