@@ -616,6 +616,51 @@
       "fieldOfView": 60,
       "width": 1280,
       "height": 720
+    },
+    "speakers-view-line-array": {
+      "position": [
+        -6.5986,
+        5.0,
+        -37.4227
+      ],
+      "target": [
+        1.5501,
+        17.9,
+        -23.6493
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "speakers-view-subwoofers": {
+      "position": [
+        25.9355,
+        1.6,
+        9.4398
+      ],
+      "target": [
+        23.7273,
+        0.7,
+        -9.0462
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "speakers-view-ramp": {
+      "position": [
+        0,
+        9.0,
+        -44.0
+      ],
+      "target": [
+        0,
+        0.5,
+        -27.0
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
     }
   }
 }
