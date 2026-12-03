@@ -1117,7 +1117,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 | `$member:beam-material.TintColor`（位相 0）・`$member:beam-material-<p>.TintColor`（位相 1〜7） | `FrooxEngine.UnlitMaterial` の `TintColor`（colorX） | (0.22, 0.2, 0.17, 1) | 位相 `p` の光の筋 4 本（`beam-<i>`、`i mod 8 = p`）の色と明るさ | Flux が材質の `TintColor` を直接駆動する |
 | `$member:stage-light-color.Value`（Slot `stage-lights`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>` | (1, 0.92, 0.8, 1) | 実際のライト 6 灯の色（`stage-light-<n>-light.Color`） | `Drives` に 6 灯の `$member:stage-light-<n>-light.Color` |
 | `$member:penlight-material-<g>.TintColor`（`g` は 0〜3。`venue.json`） | `FrooxEngine.UnlitMaterial` の `TintColor`（colorX） | (1.0, 0.35, 0.8, 1) | ペンライトの組 `g` の色 | `Lighting` だけが材質の `TintColor` を直接駆動する。色はプリセットの表の色 × `penlight-level-<g>` |
-| `$member:penlight-level-<g>.Value`（`g` は 0〜3。Slot `penlight-level-<g>-slot`、名前 `Penlight level <g>`、`light-drives` の下） | `[FrooxEngine]FrooxEngine.ValueField<float>` | 1.0 | ペンライトの組 `g` の明るさ（`Lighting` が 0〜1 に丸めて色の RGB に掛ける） | `show-crowd` が自分のモジュールの `mode: drive` で駆動する。`Lighting` は `mode: source` で読むだけ。駆動するモジュールが無いときは 1.0 のままで、色はプリセットの表のとおり |
+| `$member:penlight-level-<g>.Value`（`g` は 0〜3。Slot `penlight-level-<g>-slot`、名前 `Penlight level <g>`、`light-drives` の下） | `[FrooxEngine]FrooxEngine.ValueField<float>` | 1.0 | ペンライトの組 `g` の明るさ（`Lighting` が 0〜1 に丸めて色の RGB に掛ける） | `show-crowd` のモジュール `Crowd` が `mode: drive` で駆動する（0.45〜1.0 の波。[観客の動き（show-crowd）](#観客の動きshow-crowd)）。`Lighting` は `mode: source` で読むだけ。駆動するモジュールが無いときは 1.0 のままで、色はプリセットの表のとおり |
 
 - 回転の値: ヨークは [0, sin(β/2), 0, cos(β/2)]、ヘッドは [sin(φ/2), 0, 0, cos(φ/2)]。逆さに吊ってあるので、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「逆さに吊る回転」）。φ の範囲は −55°〜+80°（部品が当たらない範囲から余裕を外した値）。φ = +31° で水平から 44.9° 下を向く
 - 位相: 同じ `p` の 4 台は 4 つの辺の同じ位置にあり、同じ値で動くと上から見て 4 回対称の動きになる。`p` を辺に沿った順（北は西から東、東は北から南、南は東から西、西は南から北。どの辺も上から見て時計回り）に位相をずらすと、追いかけになる
@@ -1162,7 +1162,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 
 ### ProtoFlux
 
-manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）の 3 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
+manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
@@ -1194,10 +1194,10 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 後の子（`show-screens`・`show-crowd`）が manifest に自分のモジュールを足すときの決まり:
 
 - `modules` に自分の行（`name`・`source`・`module`・`bindings`）だけを足す。`parent`・`worldState`・`deployState`・ほかのモジュールの行は変えない
-- モジュールの名前（`module`）を、`parent`（`KisarazuMegaStage`）の子の Slot の名前と重ねない。`deploy-manifest`（resoloop 0.2.0）は、deploy の記録が無いモジュールのとき、`parent` の下の同じ名前の子を、Flux のモジュールかどうか確かめずに置き換えて消す。`validate-manifest` はこの重なりを確かめない。`show-screens` で、module `Screens` が宣言の Slot `screens`（名前 `Screens`）を消した（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」）。Flux-SDK は module の名前とファイル名が同じことを求めるので、ファイル名も同じ名前にする。足す前に、studio worktree の root で `resoloop hierarchy --under '$slot:root' --state .resoloop/state/world-kisarazu-megastage.json --depth 1 --url ws://localhost:<ポート>` を実行して子の名前を確かめる（`$slot:root` を state から `KisarazuMegaStage` の ID に解決する。`--url` が無いと `RESONITE_LINK_URL_MISSING` で止まる）。逆向きの重なり（後の子が宣言で `KisarazuMegaStage` の直下に、既存のモジュールの Slot `Init`・`Lighting`・`ScreenDrive` と同じ名前の Slot を足す）も重なりになる（この向きは試していない）。今回の事故の後の diff と同じく、宣言の diff が state に ID の無い直下の Slot を同じ path の既存のモジュールの Slot に解決し直し、apply がその中に宣言の中身を作り、次の deploy の置き換えで一緒に消える見込み。宣言に直下の Slot を足す子も、apply の前に同じ hierarchy で名前を見る。diff に、足す直下の Slot の `create` が無く、その path の下の作成だけが出たら、同じ名前の既存の Slot に解決されている（今回の事故の後の diff と同じ形）ので、apply しない。後の `show-crowd` のモジュールも、この決まりで名前を選ぶ（今の子に `Crowd` は無いが、deploy の前に確かめる）
+- モジュールの名前（`module`）を、`parent`（`KisarazuMegaStage`）の子の Slot の名前と重ねない。`deploy-manifest`（resoloop 0.2.0）は、deploy の記録が無いモジュールのとき、`parent` の下の同じ名前の子を、Flux のモジュールかどうか確かめずに置き換えて消す。`validate-manifest` はこの重なりを確かめない。`show-screens` で、module `Screens` が宣言の Slot `screens`（名前 `Screens`）を消した（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」）。Flux-SDK は module の名前とファイル名が同じことを求めるので、ファイル名も同じ名前にする。足す前に、studio worktree の root で `resoloop hierarchy --under '$slot:root' --state .resoloop/state/world-kisarazu-megastage.json --depth 1 --url ws://localhost:<ポート>` を実行して子の名前を確かめる（`$slot:root` を state から `KisarazuMegaStage` の ID に解決する。`--url` が無いと `RESONITE_LINK_URL_MISSING` で止まる）。逆向きの重なり（後の子が宣言で `KisarazuMegaStage` の直下に、既存のモジュールの Slot `Init`・`Lighting`・`ScreenDrive` と同じ名前の Slot を足す）も重なりになる（この向きは試していない）。今回の事故の後の diff と同じく、宣言の diff が state に ID の無い直下の Slot を同じ path の既存のモジュールの Slot に解決し直し、apply がその中に宣言の中身を作り、次の deploy の置き換えで一緒に消える見込み。宣言に直下の Slot を足す子も、apply の前に同じ hierarchy で名前を見る。diff に、足す直下の Slot の `create` が無く、その path の下の作成だけが出たら、同じ名前の既存の Slot に解決されている（今回の事故の後の diff と同じ形）ので、apply しない。`show-crowd` のモジュール `Crowd` も、この決まりで名前を選び、deploy の前に直下に `Crowd` が無いことを確かめた（deploy は `create` で、`moduleSlotIdBefore` は無く、直下の子は 1 つ増えただけ）
 - 設定値は `mode: source` で読む。設定値に書くのは操作したユーザーか、`Init.pg` のようにホストに絞った入口だけにする
-- 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 29 個と、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「駆動の受け口」のうち `ScreenDrive` が駆動する 10 個。`vision-video.Playback` には `ScreenDrive` がホストで書く）と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
-- ペンライトの材質 `penlight-material-<g>.TintColor` は `Lighting` だけが駆動する。`show-crowd` がペンライトの明るさを変える（組の位相差の波など）ときは、`$member:penlight-level-<g>.Value` を自分のモジュールの `mode: drive` で駆動する。`Lighting` はこの受け口を `mode: source` で読むだけなので、1 つの member を駆動するモジュールは 1 つのままになり、`lighting` の行も変えなくてよい。`Lighting.pg` は `Clamp01_Float` で 0〜1 に丸めてから掛ける（1 より大きい値と負の値は実機で試していない）
+- 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 29 個と、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「駆動の受け口」のうち `ScreenDrive` が駆動する 10 個。`vision-video.Playback` には `ScreenDrive` がホストで書く。[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する 12 個（`crowd-bob-<g>`・`crowd-sway-<g>`・`penlight-level-<g>` の `Value`、`g` は 0〜3））と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
+- ペンライトの材質 `penlight-material-<g>.TintColor` は `Lighting` だけが駆動する。ペンライトの明るさ（組の位相差の波）は、`show-crowd` の `Crowd` が `$member:penlight-level-<g>.Value` を自分のモジュールの `mode: drive` で駆動して変える。`Lighting` はこの受け口を `mode: source` で読むだけなので、1 つの member を駆動するモジュールは 1 つのままで、`lighting` の行も変えていない。`Lighting.pg` は `Clamp01_Float` で 0〜1 に丸めてから掛ける（`Crowd` が渡すのは 0.45〜1.0 と 1.0 だけ。1 より大きい値と負の値は実機で試していない）
 - `dependsOn` は、別のモジュールの出力を使うときだけ書く
 - `deployState` は `../.resoloop/flux-state/world-kisarazu-megastage.json`（最初の `main.json` から名前を変えた）。この manifest のすべてのモジュール（`Init`・`Lighting` と後の子のモジュール）の deploy の記録を 1 つのファイルに持つので、消した `Main` の名前ではなく、world の state と同じ所有キーの名前にした。前の名前で deploy したことは無く、移す記録は無かった。手で書き換えない
 - 反映の手順は、studio worktree の root で次の 3 つ。`deploy-manifest` は、ソースと binding が変わったモジュールだけを置き換え、変わっていないモジュールは `no-op` にする（2 回目の deploy で `init` が `no-op` になった）
@@ -1501,7 +1501,7 @@ URL の扱い:
 
 ## 観客の動き（show-crowd）
 
-観客の Slot 16 個（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」の `crowd-<sector>-<g>`）を組ごとに上下と左右に小さく揺らせるよう、位置と回転を apply の管理から外し、駆動の受け口を 8 個足した。変えたのは `scripts/bundle_fragment.py`（引数 `--unmanaged-position`）、`content/megastage/bundles/arena-crowd-v1/fragment.json`（その script で作り直した）、`content/megastage/venue.json`（`arena-crowd` の下の受け口）。受け口を駆動する ProtoFlux（`flux/Crowd.pg`）は、この宣言の後に足す。
+観客の Slot 16 個（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」の `crowd-<sector>-<g>`）を組ごとに上下と左右に小さく揺らせるよう、位置と回転を apply の管理から外し、駆動の受け口を 8 個足した。変えたのは `scripts/bundle_fragment.py`（引数 `--unmanaged-position`）、`content/megastage/bundles/arena-crowd-v1/fragment.json`（その script で作り直した）、`content/megastage/venue.json`（`arena-crowd` の下の受け口）。その後に、受け口 8 個とペンライトの明るさの受け口 `penlight-level-<g>` 4 個を駆動する ProtoFlux（`flux/Crowd.pg`、module `Crowd`）を足した。観客は `show-bpm` に合わせて組ごとに位相をずらして上下・左右に小さく揺れ、ペンライトの明るさは組の順に時計回りの波になる（下の「ProtoFlux（show-crowd）」）。
 
 ### 宣言の構成
 
@@ -1524,7 +1524,7 @@ URL の扱い:
 | `$member:crowd-sway-<g>.Value`（Slot `crowd-sway-<g>-slot`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>` | [0, 0, 0, 1]（回転なし） | 同じ 4 つの Slot の回転。Slot の原点は会場の中心なので、会場の中心のまわりに回る | `Drives` に 4 つの `$slot-member:crowd-<sector>-<g>.Rotation` |
 
 - `Drives` は `fields`、`Value` は `initialFields` に置いた。宣言が比べるのは `Drives` だけで、`Value` を駆動しても diff に出ない（照明の「駆動と宣言の管理」と同じ）。drive の binding は Component の member だけを対象にできるので、Flux は Slot の transform ではなく、受け口の `Value` を駆動する
-- 4 区画の同じ組は同じ値で動く（上から見て 4 回対称）。組ごとの位相のずらし方は Flux が決める
+- 4 区画の同じ組は同じ値で動く（上から見て 4 回対称）。組ごとの位相のずらし方は Flux が決める（下の「ProtoFlux（show-crowd）」）
 - 上下の値: `Value` = (0, y, 0)。y は 0〜−0.06（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」の決まり。上げると足が浮き、0.06 m より下げると足首から上が沈む）
 - 左右の値: Y 軸まわりの角 θ で [0, sin(θ/2), 0, cos(θ/2)]。会場の中心から r m の観客は、横に約 r × θ（θ は rad）ずれる。計算値で、θ = 0.02° のとき、アリーナの最前列（約 43 m）で 1.5 cm、外側の縁（69 m）で 2.4 cm、下段スタンドの背の壁（113.2 m）で 4.0 cm。θ = 1° では 43 m で 75 cm になり、数 cm の揺れには大きすぎる
 - 受け口の数: 上下 4・左右 4 の計 8。16 個の Slot を 1 つずつ動かさず、組で動かす
@@ -1535,7 +1535,7 @@ URL の扱い:
 - 宣言の位置 (0, 0, 0) と回転 [0, 0, 0, 1] は断片に残る。apply は以後、16 個の Slot の位置と回転を書かず、`scale` だけを書く
 - 管理を外した直後の diff（受け口を足す変更と一緒に測った）に、観客の Slot の更新は出なかった（下の「反映と確かめ」の更新 0）。今の実機の位置と回転は、宣言の値と同じ静止時の値のまま
 - 受け口を既定値以外にした状態（組 0 の位置を (0, −0.05, 0)、回転を Y 軸まわり 0.02°）でも、宣言の diff は 0 件だった。管理下の transform を駆動したときに毎回出る更新（照明の「駆動と宣言の管理」）は出ない
-- 駆動を外したときに残る値: 受け口の `ValueMultiDriver<T>` は常に 4 つの Slot を駆動するので、受け口を駆動する Flux を外すと、受け口の `Value` の最後の値が残り、観客はその位置と回転のままになる。宣言は `Value` を管理しないので、apply しても戻らない。この Task では Flux が無い状態で、`resoloop component set <ID> Value <値>` で `Value` を既定値に書くと、16 個の Slot が静止時の値に戻ることを確かめた（下の「受け口の確かめ」）
+- 駆動を外したときに残る値: 受け口の `ValueMultiDriver<T>` は常に 4 つの Slot を駆動するので、受け口を駆動する Flux を外すと、受け口の `Value` の最後の値が残り、観客はその位置と回転のままになる。宣言は `Value` を管理しないので、apply しても戻らない。Flux を足す前に、Flux が無い状態で、`resoloop component set <ID> Value <値>` で `Value` を既定値に書くと、16 個の Slot が静止時の値に戻ることを確かめた（下の「受け口の確かめ」）
 
 ### 反映と確かめ
 
@@ -1555,13 +1555,131 @@ URL の扱い:
 
 - `edge-s`: 観客のカードは、前の撮影（`artifacts/layers-near-edge-s.jpg`、近景の制作のとき）と同じ位置に写り、手前の列の人の並びも同じ。ペンライトは、今のプリセット 0（客電）の色で白く写る（observe で `show-preset` 0、`penlight-material-0` の `TintColor` (0.85, 0.85, 0.8)、`penlight-level-0` 1.0）
 - `rig-view-arena-s`: 手前の観客のカードと白いペンライトが写り、カードの欠けやずれは見えない
-- どちらも受け口が既定値の状態で撮った。揺らした状態の撮影は、Flux を足した後に行う
+- どちらも受け口が既定値の状態で撮った（Flux を足す前）。揺らした状態の撮影は、下の「反映と撮影（show-crowd の ProtoFlux）」
+
+### ProtoFlux（show-crowd）
+
+manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`module` `Crowd`）。`KisarazuMegaStage` の直下に Slot `Crowd` として置かれる（照明の「ProtoFlux」の決まりのとおり、deploy の前に直下に `Crowd` という名前の子が無いことを hierarchy で確かめた）。`flux build` で 174 ノード。Flux は拍の数の積み上げと波の値の計算を受け持ち、観客の Slot は受け口の `ValueMultiDriver<T>` が、ペンライトの色は `Lighting` が動かす（BPM を変えても跳ばない位相を、同期しないユーザーごとの Store に積み上げるため、Flux にした）。
+
+| name | source | 入口 | 処理するユーザー | 値の種類 |
+|---|---|---|---|---|
+| `crowd` | `Crowd.pg`（module `Crowd`） | データフロー（出力の Drive）と `LocalUpdate` | 各ユーザーが手元で評価する | 入力 2 つ（`show-bpm`・`show-crowd-motion`）は読むだけ。出力 12 個は Drive。Store は 1 つ（拍の数 `_beat`。ユーザーごとの値で同期しない）。同期する値には書かない |
+
+`bindings` は 14（`source` 2・`drive` 12。1 行に 1 つ。セッションの ID は書かない）:
+
+| key | mode | target |
+|---|---|---|
+| `Bpm`・`Motion` | source | `$member:show-bpm.Value`・`$member:show-crowd-motion.Value` |
+| `Bob0`〜`Bob3` | drive | `$member:crowd-bob-<g>.Value`（float3） |
+| `Sway0`〜`Sway3` | drive | `$member:crowd-sway-<g>.Value`（floatQ） |
+| `PenlightLevel0`〜`PenlightLevel3` | drive | `$member:penlight-level-<g>.Value`（float） |
+
+- `dependsOn` は書いていない（ほかのモジュールの出力を使わない）。`penlight-level-<g>` は `Crowd` が駆動し、`Lighting` が `mode: source` で読んで 0〜1 に丸め、プリセットの色に掛ける（照明の「ProtoFlux」の決まり）。`lighting` の行は変えていない
+- 12 個はどれも `Crowd` だけが駆動する。ペンライトの材質 `penlight-material-<g>.TintColor` は `Lighting` だけが駆動し、`Crowd` は駆動しない
+
+拍の位相（拍の数 b）:
+
+- 各ユーザーの手元の Store `_beat`（float）に、`LocalUpdate`（各ユーザーで毎フレーム 1 回）が `DeltaTime` × BPM / 60 を足す。足した値 x は x − 4 × floor(x / 4) で 0〜4（1 小節 = 4 拍）に戻し、値が大きくならないようにする。下の 3 つの波は 1・2・4 拍で繰り返すので、4 の倍数を引いても形は変わらない。長いフレームで 4 拍より多く進んでも、1 回で 0〜4 に戻る（グラフを読んだ結論）
+- 時刻と BPM の積ではなく、毎フレームの増分を積み上げるので、BPM を変えると進む速さだけが変わり、揺れの位置は跳ばない（グラフを読んだ結論。BPM を変えた瞬間の値は実機で見ていない。下の「確かめていないこと」）
+- Store の書き込みは dataflow の値を自動では更新しないので、`ContinuouslyChangingValueRelay<float>` で読む（`ScreenDrive.pg` と、resoloop の例 `InertialMarker.pg` と同じ形）
+- ユーザーごとに位相はそろわない: Store はユーザーごとの値で、グラフがそのユーザーの手元で始まったときに 0 から積み上げる。同期しない毎フレームの動きなので、各ユーザーが自分の画面で一貫して見えればよいとした（台帳の裁定）。2 人で見た様子は確かめていない
+
+式と定数（g は組 0〜3）:
+
+| 出力 | 式 | 周期 | 範囲 |
+|---|---|---|---|
+| `crowd-bob-<g>` | (0, y, 0)、y = −0.06 ×（0.5 − 0.5 × cos(2π(b − g/4))） | 1 拍で 1 往復 | y は 0〜−0.06 m。上には動かない |
+| `crowd-sway-<g>` | Y 軸まわりの角 θ = 0.00044 × sin(π(b − g/4)) rad の回転 [0, sin(θ/2), 0, cos(θ/2)] | 2 拍で 1 往復 | θ は ±0.00044 rad |
+| `penlight-level-<g>` | 0.725 + 0.275 × cos(2π(b/4 − g/4)) | 1 小節（4 拍）で 1 周 | 0.45〜1.0 |
+
+- 組の位相差: 上下と左右は組ごとに拍の 1/4、ペンライトは小節の 1/4（1 拍）ずつ遅らせる。組 0〜3 は区画の中を時計回りに並ぶ（[近景の観客と下段スタンド](#近景の観客と下段スタンド)の「後の子が使う名前」）ので、ペンライトの明るさの山は、組 g−1 の 1 拍後に組 g に来て、区画の中を時計回りに進む。組 3 の 1 拍後には隣の区画の組 0 に山が来るので、4 つの区画の波がそろって会場を時計回りに回る。上下と左右の山も同じ向きに 1/4 拍ずつ進む
+- 左右の大きさ: θ の最大は 0.00044 rad。会場の中心から r m の観客は横に約 r × θ ずれるので、下段スタンドの背の壁（113.2 m）で 4.98 cm、アリーナの外側の縁（69 m）で 3.0 cm、最前列（約 43 m）で 1.9 cm（計算値）
+- 定数は `Crowd.pg` の `_bobDepth`（0.06）・`_swayMax`（0.00044）・`_waveMid`（0.725）・`_waveHalf`（0.275）にまとめた。組 0〜3 の 4 つのブロックは同じ形を手で書き写したもので、違うのは組の番号と位相のずれ（上下は g × π/2、左右は g × π/4、ペンライトは g × π/2）だけ。変えるときは 4 つとも同じように直す（`Crowd.pg` のコメント。`Lighting.pg` と同じ決まり）。ブロックの数は受け口の組の数（4）から増やさない
+- 上下を深くする、左右を大きくする、ペンライトの波を速くする・深くするときは、上の範囲（足が浮かない・沈まない、ずれは数 cm）と下の明滅の回数を確かめ直す
+
+明滅の回数（定数からの計算。照明・スクリーンの節と同じく、明るくなる・暗くなるを 1 回ずつ数える）:
+
+| BPM | ペンライトの波 | 明るさの変化 |
+|---|---|---|
+| 60（下限） | 毎秒 0.25 周 | 毎秒 0.5 回 |
+| 120（既定、範囲外のとき） | 毎秒 0.5 周 | 毎秒 1.0 回 |
+| 180（上限） | 毎秒 0.75 周 | 毎秒 1.5 回 |
+
+- どの BPM でも上限（1 秒に 3 回）の半分以下。波はなめらか（cos）で、急に切り替わる値は無い
+- 上下と左右は位置と向きの動き（180 BPM で上下は毎秒 3 往復）で、明るさは変えない。ペンライトは観客の Slot の子なので一緒に動く。床や視点は動かさない
+- `show-crowd-motion` を切り替えた時は、その時に 1 回だけ値が変わる（下）
+
+`show-crowd-motion` と範囲外の BPM:
+
+- false のとき: 上下は (0, 0, 0)、左右は回転なし [0, 0, 0, 1]、ペンライトは 1.0（プリセットの表の色そのまま）。`if Motion then … else …`（`ValueConditional<T>`）で定数に切り替える。拍の数は false の間も積み上げ続けるので、true に戻すと、その時の位相から揺れと波が始まる（切り替えた時に 1 回だけ値が変わる。グラフを読んだ結論で、true に戻した後に動くことは observe で確かめた）
+- `show-bpm` が 60 より小さい、180 より大きい、NaN のときは 120 として扱う（範囲を比べる式は NaN では成り立たないので、NaN も 120 になる）。`Init.pg` が範囲外の値を直すのは、ホストがワールドを始めるときだけなので、その間の値に備える。実機では 0 を書いて確かめた（下）。NaN と 180 より大きい値は試していない
+- `ValueClamp` は使わず、比べる式で範囲を確かめる（照明の「ProtoFlux」の `ValueClamp<int>` の件）
+
+駆動を外したときに残る値: `Crowd` のモジュールを消したとき（または deploy が途中で失敗したとき。deploy の出力は `atomic: false`）は、12 個の受け口に最後の値が残り、観客はその位置と回転のまま、ペンライトはその明るさのままになる。宣言は `initialFields` の値を管理しないので、apply しても戻らない。戻し方は、上の「駆動と宣言の管理」と照明の「確かめていないこと」の「駆動を外したときの戻し方」と同じく、`component set` で既定値（(0, 0, 0)・[0, 0, 0, 1]・1.0）を書く。モジュールを消して戻すことは試していない
+
+### 反映と撮影（show-crowd の ProtoFlux）
+
+出力の名前（`B05` など）は、ワークスペースの作業ディレクトリの台帳の出力で、Git の追跡外。
+
+- 反映の前: `KisarazuMegaStage` の直下は 27 で、`Crowd` という名前の子は無かった（`B05`。上の「反映と確かめ」と同じ hierarchy のコマンド）。宣言の diff は 0 件（変更なし 1878）
+- `flux validate-manifest`: ok（`init` port 5・binding 5、`lighting` 35・35、`screens` 17・17、`crowd` 14・14）。`flux check flux/Crowd.pg --project flux`: 診断 0
+- `flux deploy-manifest`: `crowd` が `create`（理由「module has no deploy state」。`moduleSlotIdBefore` は無い）、`init`・`lighting`・`screens` は `no-op`。`parentSlotId` は `KisarazuMegaStage`。deploy の後の直下は 28 で、増えたのは `Crowd` だけ、消えた子は無い（`Screens`・`ScreenDrive` などは残った。`B08`）
+- deploy の後の inspect（`B10`）: モジュールの入力 2 個の参照先（`GlobalReference` の `Reference`）と、出力 12 個の Drive の先（`FieldDriveBase<T>` の proxy の `Drive`）が、deploy の結果の binding と全部一致した。`LocalUpdate` の `OnUpdate` は `ValueWrite<float>` につながり、その `Variable` は Store `_beat`（`StoredValue<float>`）。`ContinuouslyChangingValueRelay<float>` の入力も同じ Store
+- 宣言の diff（`studio_worktree.py run` の `--mode diff`）は、deploy の後も、すべての確かめの後も、作成・更新・削除 0（変更なし 1878）。モジュールの Slot と、駆動された値は diff に出ない
+
+値の確かめ（既定値 `show-bpm` 120・`show-crowd-motion` true）:
+
+- observe で 12 個の受け口を約 80 秒あけて 2 回読むと、値はすべて変わり、上下は 0〜−0.06、左右の角は ±0.00044 rad の中、ペンライトは 0.45〜1.0 の中だった。x・z は 0。observe は 1 回に 5〜7 秒かかり、受け口を 1 つずつ別の時に読むので、同じ回の組どうしを比べる根拠にはしなかった
+- 同じ時の値: `crowd-drives` の Slot を 1 回の inspect（`--depth 2 --members`）で読むと、8 個の受け口の値が同じ時の値として返る。8 個の値は、組 g の位相を b − g/4 とした上の式で、1 つの b に合った（40 回読み、正規化した残差はどれも 1e-7 以下）。`light-drives` の `penlight-level-<g>` 4 個も同じく 1 つの b に合った（2 回）。例: b = 0.075 のとき、ペンライトは組 0 が 0.998（山）、組 1 が 0.757（次に山が来る）、組 2 が 0.452（谷）、組 3 が 0.693（山が過ぎた）
+- 観客の Slot: `arena-crowd` を 1 回の inspect で読み、16 個の `crowd-<sector>-<g>` の `Position`・`Rotation` が、同じ時の `crowd-bob-<g>`・`crowd-sway-<g>` の `Value` と全部同じ値だった（4 区画の同じ組は同じ値）。ペンライトの材質の `TintColor` は、プリセット 0 の白 (0.85, 0.85, 0.8) に 0.45〜1.0 の値を掛けた色だった（`Lighting` が受け口を読む。observe）
+
+撮影（`show-preset` 0 で光の筋は止まっている。`resoloop capture content/main.json --camera <カメラ> --output artifacts/show-crowd-<状態>-<カメラ>-<n>.jpg`。画像は Git の追跡外）。揺れのずれは数 cm なので、2 枚を画像として見たうえで、画素の差（3 つの色のうち最も大きい差が 12 を超えた画素）を数えた:
+
+| 状態 | カメラ | 2 枚の間隔 | 差が 12 を超えた画素 | 場所 |
+|---|---|---|---|---|
+| 揺れている（true） | `edge-s` | 約 6 秒 | 180,004（19.5 %。40 を超えたもの 37,909） | 観客の上（画像の高さで分けて、スタンドの帯 y 180〜379 が 55,431、アリーナの帯 y 380〜559 が 124,566）。ステージの縁と床の帯（y 560〜）は 0、上端の帯（y 0〜179）は 7。看板には出ない（差の画像で確かめた） |
+| 揺れている（true） | `overhead` | 約 7 秒 | 128,770（14.0 %） | アリーナとスタンドの観客の輪の上。ステージ・看板には出ない（同じ） |
+| 止まっている（false） | `edge-s` | 約 7 秒 | 812（0.09 %。最大の差 23、40 を超えたもの 0） | 観客の細かい絵の上に散らばる |
+| 止まっている（false） | `overhead` | 約 8 秒 | 1,736（0.19 %。最大の差 22） | 同じ |
+
+- 止まっているときの小さな差は、描画と JPEG の揺らぎと判断した。Flux を足す前（受け口が既定値で何も動いていない時）の `edge-s`（`artifacts/show-crowd-edge-s.jpg`）と、false にした後の `edge-s` を比べても、同じ大きさ（848 画素、最大の差 24）だった。false の間、16 個の Slot の位置と回転は静止時の値と同じだった（hierarchy）
+- 画像を見て: 2 枚とも観客・ペンライト・光の筋・看板が同じ配置で写り、揺れのずれは目では見分けられない。手前の観客を 2 倍に拡大して、止まっている 1 枚と揺れている 2 枚を並べると（`artifacts/show-crowd-edge-s-crops.png`）、揺れている 2 枚ではペンライトの白い棒が暗く写る
+- 組ごとの明るさ（`edge-s`）: 画面の中央が真南（方位 180°。組 1 と組 2 の境目）で、手前のアリーナの観客は主に左右の半分で組が分かれる（端には組 0・3 も入る）。手前の観客の帯（画像の y 380〜559）で、ペンライトの光（線形の輝度のうち 0.25 を超えた分の和）を止まっているときと比べると、揺れている 1 枚目は左 0.80 倍・右 0.90 倍、2 枚目は左 0.81 倍・右 0.84 倍（止まっている 2 枚どうしは左右とも 1.000 倍）。左右で暗さが違い、2 枚で比が変わった。止まっている光の筋の明るさも混ざるので、受け口の値そのものではない
+- `overhead` で 22.5° の扇形ごとに明るさを比べた結果は、組ごとの差が観客のカードの動きによる揺らぎと同じくらいの大きさで、根拠にはしなかった
+
+`show-crowd-motion` の確かめ（台帳の裁定のとおり、設定値を `resoloop component set` で一時的に書いた）:
+
+- false にし、約 2 秒待ってから observe で 2 回読むと、12 個の受け口はどれも (0, 0, 0)・[0, 0, 0, 1]・1 だった。撮影の画素の差は上の表のとおりで、揺れているときの差は観客の上に出なくなった
+- true に戻すと、observe の 2 回で値が変わり、範囲の中だった
+
+BPM の確かめ（同じく `show-bpm` を一時的に書いた）:
+
+- `show-bpm` を 60・180・0 にし、それぞれ observe で 2 回読んだ。どの値でも、受け口は時間で変わり、上の範囲の中だった
+- 進む速さ: observe の 2 回の値からは、読む時刻が粗いので速さが分からない。代わりに、`crowd-drives` の inspect を続けて 8〜10 回読み（1 回に約 2.5 秒）、各回の b（上下と左右は 1・2 拍で繰り返すので、2 を法とした値）と読み終えた時刻から、すべての回に最もよく合う速さ（拍/秒、−4〜4）を探した
+
+| `show-bpm` | 最もよく合う速さ | BPM に直すと | 合い方（1 で全部一致） | 次に合う速さ（合い方） |
+|---|---|---|---|---|
+| 120（既定） | 1.982 拍/秒 | 118.9 | 0.981 | 2.690（0.927） |
+| 60 | 1.000 拍/秒 | 60.0 | 0.999 | 0.191（0.985） |
+| 180 | 2.997 拍/秒 | 179.8 | 0.995 | 3.777（0.926） |
+| 0（範囲外） | 1.994 拍/秒 | 119.6 | 0.971 | 1.272（0.855） |
+
+- 速さは BPM / 60 になり、範囲外の 0 では 120 として動いた。逆向きの速さは合い方が低かった（120 で −1.985 拍/秒が 0.779）。b は時間とともに増えるので、組 0 → 3 の順に遅れて進む（時計回り）
+- 読んだ時刻は inspect のコマンドを終えた時刻で、0.1〜0.2 秒ほどずれうる。次に合う速さとの差は大きくないが、どれも設定した BPM の速さが最もよく合った
+- 確かめた後に `show-bpm` を 120 に戻し、observe で 8 個の設定値がすべて既定値（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空の文字列・`show-mute` true・`show-crowd-motion` true・`show-bpm` 120）であることを確かめた。その後の宣言の diff は 0 件（変更なし 1878）
 
 ### 確かめていないこと
 
-- 揺らしたときの見え方（足元の沈み、カードの重なり、ペンライトの見え方）。受け口を書き換えた状態では撮影していない
-- 2 人以上での見え方。Flux が受け口の `Value` を駆動したとき、観客の位置と回転が同期されず、各ユーザーの手元で計算されること。確かめたのは 1 人（このセッションのホスト）での構造と値だけで、`component set` で書いた値は同期する値への一時的な書き込みだった
-- 保存して開き直したとき: `managedFields` から外した位置と回転、受け口の値、開き直した後の宣言の diff が 0 件か
+- 揺らしたときの見え方の細部（足元の沈み、カードの重なり、ペンライトの棒と手のずれ）。揺れは数 cm で、撮影の画像では目で見分けられない。利用者の実機の確認で見る
+- 2 人以上での見え方。各ユーザーの手元で拍の数が積み上がり、位相がユーザーごとにそろわないこと、観客の位置と回転とペンライトの明るさが同期されないこと、途中で入ったユーザーの手元でも動くこと。確かめたのは 1 人（このセッションのホスト）での構造と値だけで、`component set` で書いた値は同期する値への一時的な書き込みだった
+- パネルの BPM のスライダーをドラッグしたとき（BPM が連続して変わるとき）に、揺れが跳ばないこと。BPM を変えた瞬間の値は、observe と inspect が遅いので見ていない（グラフを読んだ結論だけ）
+- 長いフレーム（4 拍より長い間止まった後）の戻り方（グラフを読んだ結論だけ）。`show-bpm` が NaN・180 より大きいとき（0 だけを試した）
+- 保存して開き直したとき: `managedFields` から外した位置と回転、受け口の値、モジュールが残って駆動が続くこと、開き直した後の宣言の diff が 0 件か
 - 新しいワールドで初めて作るとき、位置を `managedFields` から外した Slot に宣言の位置が入るか。回転は照明の「駆動と宣言の管理」で確かめたが、位置では試していない
 - Flux のモジュールを消したとき（または deploy が途中で失敗したとき）の残る値と戻し方。上の「駆動と宣言の管理」の戻し方は、Flux が無い状態で `Value` を書いて確かめたもので、Flux を外した後には試していない
-- 負荷: 受け口 8 個が 16 個の Slot を駆動する。測っていない
+- 負荷: 受け口 8 個が 16 個の Slot を駆動し、各ユーザーが `Crowd` のグラフ（174 ノード。`LocalUpdate` の Store の書き込み 1 つと Drive 12 個）を毎フレーム評価する。測っていない
+
+### 後の子に持ち越すこと（show-crowd）
+
+- **`show-sync`**: 上の 2 人での見え方（各ユーザーの手元で揺れとペンライトの波が動き、位相がユーザーごとにそろわなくても見え方として問題が無いか）、パネルの BPM のスライダーをドラッグしたときに揺れが跳ばないこと、保存して開き直したとき（モジュールが残って駆動が続く、受け口の値、宣言の diff 0 件）。範囲外の `show-bpm`（たとえば 0）が 120 として動くことと、開き直して `Init.pg` が 120 に直すことも一緒に確かめる
+- **`finish`**: 負荷（16 個の Slot の駆動と、各ユーザーの毎フレームの評価）。`show-crowd-motion` の切り替えには、照明のプリセットと同じく待ちが無い。速く切り替えると、ペンライトの明るさ（0.45〜1.0 の間の値と 1.0）も同じ速さで変わるので、照明の待ちと一緒に直す

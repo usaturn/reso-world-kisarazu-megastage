@@ -82,6 +82,27 @@
         "AudioVolume": { "target": "$member:vision-audio.Volume", "mode": "drive" },
         "ScreenTint": { "target": "$member:vision-material.TintColor", "mode": "drive" }
       }
+    },
+    {
+      "name": "crowd",
+      "source": "Crowd.pg",
+      "module": "Crowd",
+      "bindings": {
+        "Bpm": { "target": "$member:show-bpm.Value", "mode": "source" },
+        "Motion": { "target": "$member:show-crowd-motion.Value", "mode": "source" },
+        "Bob0": { "target": "$member:crowd-bob-0.Value", "mode": "drive" },
+        "Bob1": { "target": "$member:crowd-bob-1.Value", "mode": "drive" },
+        "Bob2": { "target": "$member:crowd-bob-2.Value", "mode": "drive" },
+        "Bob3": { "target": "$member:crowd-bob-3.Value", "mode": "drive" },
+        "Sway0": { "target": "$member:crowd-sway-0.Value", "mode": "drive" },
+        "Sway1": { "target": "$member:crowd-sway-1.Value", "mode": "drive" },
+        "Sway2": { "target": "$member:crowd-sway-2.Value", "mode": "drive" },
+        "Sway3": { "target": "$member:crowd-sway-3.Value", "mode": "drive" },
+        "PenlightLevel0": { "target": "$member:penlight-level-0.Value", "mode": "drive" },
+        "PenlightLevel1": { "target": "$member:penlight-level-1.Value", "mode": "drive" },
+        "PenlightLevel2": { "target": "$member:penlight-level-2.Value", "mode": "drive" },
+        "PenlightLevel3": { "target": "$member:penlight-level-3.Value", "mode": "drive" }
+      }
     }
   ]
 }
