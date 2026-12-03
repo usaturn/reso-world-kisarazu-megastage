@@ -41,7 +41,7 @@
           ]
         },
         {"$prototype": "band-riser", "$with": {"key": "band-riser", "name": "Drum riser", "position": [0, 1.8, 0], "rotation": [0, 0, 0, 1.0]}},
-        {"$prototype": "drum-kit", "$with": {"key": "band-drum-kit", "name": "Drum kit", "position": [0, 2.3, 0], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "drum-kit", "$with": {"key": "band-drum-kit", "name": "Drum kit", "position": [0, 2.3, 0.8], "rotation": [0, 0, 0, 1.0]}},
         {"$prototype": "guitar-amp-stack", "$with": {"key": "band-gtr1-amp", "name": "Guitar 1 amp", "position": [3.2174, 1.8, 2.6997], "rotation": [0, -0.90630779, 0, 0.42261826]}},
         {"$prototype": "electric-guitar", "$with": {"key": "band-gtr1-guitar", "name": "Guitar 1 guitar", "position": [3.5458, 1.8, 4.0196], "rotation": [0, -0.90630779, 0, 0.42261826]}},
         {"$prototype": "pedalboard", "$with": {"key": "band-gtr1-pedals", "name": "Guitar 1 pedals", "position": [4.5963, 1.8, 3.8567], "rotation": [0, -0.90630779, 0, 0.42261826]}},
@@ -50,7 +50,7 @@
         {"$prototype": "cable-coil", "$with": {"key": "band-gtr1-amp-cable", "name": "Guitar 1 amp cable", "position": [4.0688, 1.8, 2.6962], "rotation": [0, 0.42261826, 0, 0.90630779]}},
         {"$prototype": "cable-coil", "$with": {"key": "band-gtr1-pedal-cable", "name": "Guitar 1 pedal cable", "position": [5.0784, 1.8, 3.2822], "rotation": [0, 0.42261826, 0, 0.90630779]}},
         {"$prototype": "bass-amp-stack", "$with": {"key": "band-bass-amp", "name": "Bass amp", "position": [4.1362, 1.8, -0.7293], "rotation": [0, -0.64278761, 0, 0.76604444]}},
-        {"$prototype": "electric-bass", "$with": {"key": "band-bass-bass", "name": "Bass bass", "position": [5.3584, 1.8, -0.1325], "rotation": [0, -0.64278761, 0, 0.76604444]}},
+        {"$prototype": "electric-bass", "$with": {"key": "band-bass-bass", "name": "Bass guitar", "position": [5.3584, 1.8, -0.1325], "rotation": [0, -0.64278761, 0, 0.76604444]}},
         {"$prototype": "pedalboard", "$with": {"key": "band-bass-pedals", "name": "Bass pedals", "position": [5.9088, 1.8, -1.0419], "rotation": [0, -0.64278761, 0, 0.76604444]}},
         {"$prototype": "chorus-mic-stand", "$with": {"key": "band-bass-mic", "name": "Bass chorus mic", "position": [6.4997, 1.8, -1.1461], "rotation": [0, 0.08715574, 0, 0.9961947]}},
         {"$prototype": "stage-monitor", "$with": {"key": "band-bass-wedge", "name": "Bass wedge", "position": [7.2876, 1.8, -1.285], "rotation": [0, 0.76604444, 0, 0.64278761]}},
