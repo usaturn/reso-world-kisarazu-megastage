@@ -622,6 +622,18 @@ EOF
 ```
 
 - 手順 3 の `line-array`・`subwoofer` の行は、消した bundle `line-array-v1`・`subwoofer-v1` を作る行（[スピーカー（speakers）](#スピーカーspeakers)で消した）。今のスピーカーの作り直し方は、その節の「作り直し方（speakers）」
+- 手順 3 の `mic-stand` の行は、つかむ Component と判定（collider）を足す前の断片を作る（[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で足した）。この行のまま実行すると、`mic-stand-v1/fragment.json` から `mic-stand-grabbable`（`FrooxEngine.Grabbable`）・`mic-stand-collider`（`FrooxEngine.BoxCollider`）と root の `managedFields` が消え、apply がマイクスタンドを宣言の位置へ戻すようになる見込み。手順 3 の後に、studio worktree の root で次のコマンドを実行して `mic-stand` の断片を作り直す（足した引数の説明は、その節の「つかめるマイクスタンド（lighting-presets）」）:
+
+  ```bash
+  uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/mic-stand-v1 \
+      --prefix mic-stand --prototype --relative-report \
+      --root-unmanaged position --root-unmanaged rotation \
+      --root-component grabbable=FrooxEngine.Grabbable \
+      --root-field grabbable.ReparentOnRelease=true --root-field grabbable.Scalable=false \
+      --root-component collider=FrooxEngine.BoxCollider \
+      --root-field 'collider.Type="NoCollision"' --root-field collider.CharacterCollider=false \
+      --root-field 'collider.Size=[0.429, 1.6, 0.413]' --root-field 'collider.Offset=[0, 0.8, 0]'
+  ```
 - 手順 1 の縮小は Lanczos。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色の PNG のまま書く。`blender/meshy_import.py` が読んだ画像に色空間を付け直す（base color は sRGB、metallic・roughness・normal は Non-Color）ので、取り込みの summary と、保存した .blend を開き直した確認の両方で、4 枚ともこの色空間になった
 - 手順 2 で塗る場所は 3 か所。`RECTS` の値はテクスチャの画素（左上が原点、x1・y1 は含まない）:
   - 画面の上の帯の左端の表記（点の模様を含む）: テクスチャでは斜めに走るので、8 行ずつの矩形 14 個（x 548〜598、y 816〜926）で覆う。左隣は画面の絵なので、色は右の辺の外側からだけ取る
@@ -639,7 +651,7 @@ EOF
 ### 後の子が使う名前と値
 
 - prototype の名前と asset の prefix は、どれも id と同じ（`--prefix <id> --prototype`）。含める断片は `bundles/<id>-v1/fragment.json`。`$prototype` に id を書き、`$with` に `key`・`name`・`position`・`rotation` を渡す（ほかの引数は無い）
-- prototype の root には `FrooxEngine.ObjectRoot` が付き、その下に mesh の Slot が 1 つある（名前は下の表の「名前」、key は `${key}-object_<名前>_<8 桁の 16 進数>`）。材質とテクスチャの provider は Slot `<id>-providers` に 1 組だけ書かれ、同じ機材を何台置いても mesh・材質・テクスチャを共有する
+- prototype の root には `FrooxEngine.ObjectRoot` が付き、その下に mesh の Slot が 1 つある（名前は下の表の「名前」、key は `${key}-object_<名前>_<8 桁の 16 進数>`）。材質とテクスチャの provider は Slot `<id>-providers` に 1 組だけ書かれ、同じ機材を何台置いても mesh・材質・テクスチャを共有する（`mic-stand` だけは、lighting-presets で root に `FrooxEngine.Grabbable`・`FrooxEngine.BoxCollider` を足し、root の位置と回転を apply の管理から外した。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「つかめるマイクスタンド（lighting-presets）」）
 - 材質は `FrooxEngine.PBS_Metallic` 1 つ（key は `<id>-mat_material_<名前>_Material_<8 桁の 16 進数>`）。`Metallic` 1.0・`Smoothness` 1.0 にマップを掛け、ORM は R = metallic、G = 1、B = 0、A = smoothness
 - 原点はどれも底面の中心: mesh の x・z の範囲の中心が 0 で、一番低い点が y = 0。下の表の実寸は、書き出した mesh の頂点の範囲（Resonite の座標）
 - 三角形・頂点・材質・draw section・テクスチャの寸法と推定メモリ・ファイルの大きさは、下の「資源」の表
@@ -730,7 +742,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 - 全部の機材のテクスチャの合計は 251,658,264 B（約 240.0 MiB）。同じ機材を何台置いても増えない
 - `line-array`・`subwoofer` の行は、[スピーカー（speakers）](#スピーカーspeakers)で消した `line-array-v1`・`subwoofer-v1` の値。替えた `line-array-large-v1` は三角形 9,828・頂点 14,794、`subwoofer-large-v1` は三角形 6,000・頂点 8,664 で、材質 1・draw section 1・テクスチャ 3 枚（各 1024 × 1024、16.0 MiB）は同じ（`report.json`。その節の「資源（speakers）」）
 - 書き出しの警告は 12 件とも無い。一番大きいファイルは `mixing-console` の mesh（14.94 MB）で、どのファイルも 50 MB 未満
-- 同じ機材を増やすと、1 台ごとに Slot 2 つ（root と mesh）・Component 3 つ（`ObjectRoot`・`StaticMesh`・`MeshRenderer`）と、描画する三角形が増える
+- 同じ機材を増やすと、1 台ごとに Slot 2 つ（root と mesh）・Component 3 つ（`ObjectRoot`・`StaticMesh`・`MeshRenderer`）と、描画する三角形が増える（`mic-stand` は lighting-presets で `Grabbable`・`BoxCollider` を足したので、1 台ごとに Component 5 つ。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）
 - 推定メモリは、幅 × 高さ × 4 バイト × 4/3（ミップの分）で数えた（`report.json` の `rgba8MipBytesEstimate`）
 
 ### 後の子に持ち越すこと
@@ -852,7 +864,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 | `security-drone` | 4 | (±40, 14, ±40)。スポーンの円（中心、半径 4 m）と角のカメラを避ける。key `security-drone-<ne・se・sw・nw>` | カメラ（−Z）が中心へ |
 | `broadcast-camera` | 4 | ステージの縁から 4.5 m 内側（会場の中心から辺に垂直に 33.0 m。演出機の列から 3.8 m 内側）、辺に沿って 5 m ずらす。key `broadcast-camera-<n・e・s・w>` | レンズ（−Z）が中心へ |
 | `mixing-console` | 1 | (−31.0, 1.8, −31.0)。key `console` | 操作面が南西、yaw 45° |
-| `mic-stand` | 1 | (0, 1.8, 6.0)。key `mic-stand` | 頭（−X）が南を向く。歌う人が北を向く |
+| `mic-stand` | 1 | (0, 1.8, 6.0)。key `mic-stand`（lighting-presets でつかんで動かせるようにし、位置と回転を apply の管理から外した。この値は新しく作るときの値になる見込み。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)） | 頭（−X）が南を向く。歌う人が北を向く |
 | `stage-monitor` | 2 | マイクの北 (±0.9, 1.8, 7.3)。key `stage-monitor-<w・e>` | 網の斜面が南（演者の側） |
 | `holo-projector` | 1 | (0, 1.8, −12.0)。key `holo-projector` | 決まった正面は無い（円形） |
 | 合計 | 61 | | |
@@ -942,7 +954,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 | key | Component の型 | 既定値 | 値の範囲と意味 |
 |---|---|---|---|
-| `show-preset` | `[FrooxEngine]FrooxEngine.ValueField<int>` | 0 | 0〜5。照明のプリセット。0 客電・1 暖色・2 寒色・3 虹色の追いかけ・4 ゆっくりした明滅・5 暗転 |
+| `show-preset` | `[FrooxEngine]FrooxEngine.ValueField<int>` | 0 | 0〜5。照明のプリセット。0 客電・1 暖色・2 寒色・3 虹色の追いかけ・4 ゆっくりした明滅・5 暗転（lighting-presets で 0〜7 に広げ、6 全体照明・7 マイクスポットを足した。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)） |
 | `show-brightness` | `[FrooxEngine]FrooxEngine.ValueField<float>` | 1.0 | 0〜1。照明の明るさ |
 | `show-screen-source` | `[FrooxEngine]FrooxEngine.ValueField<int>` | 0 | 0〜3。スクリーンに映すもの。0 ライブ映像・1 動画・2 画像・3 照明と連動する模様 |
 | `show-camera` | `[FrooxEngine]FrooxEngine.ValueField<int>` | 0 | 0〜4。ライブ映像のカメラ。0 北（`cam-north`）・1 東（`cam-east`）・2 南（`cam-south`）・3 西（`cam-west`）・4 真上（`cam-top`） |
@@ -983,7 +995,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 | まとまり | 項目の名前 | recipe（`$with` の key） | 設定値とのつなぎ方 | 選択肢・表示 |
 |---|---|---|---|---|
-| 照明 | プリセット | `choice` × 6（`preset-0`〜`preset-5`） | `state` に `$member:show-preset.Value` | 客電 0・暖色 1・寒色 2・虹色の追いかけ 3・ゆっくりした明滅 4・暗転 5 |
+| 照明 | プリセット | `choice` × 6（`preset-0`〜`preset-5`） | `state` に `$member:show-preset.Value` | 客電 0・暖色 1・寒色 2・虹色の追いかけ 3・ゆっくりした明滅 4・暗転 5（lighting-presets で `choice` × 8（`preset-0`〜`preset-7`）を 1 行に並べ、全体照明 6・マイクスポット 7 を足した。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「パネル（lighting-presets）」） |
 | 照明 | 明るさ | `slider`（`brightness`、0〜1、Horizontal） | `ValueCopy<float>`（`brightness-copy`）が `show-brightness.Value` をスライダーの `Value` へ写す。WriteBack true | 数字は `ValueTextFormatDriver<float>`（`brightness-format`、書式 `{0:0%}`）。既定値で「100%」 |
 | スクリーン | 映すもの | `choice` × 4（`source-0`〜`source-3`） | `state` に `$member:show-screen-source.Value` | ライブ映像 0・動画 1・画像 2・照明と連動する模様 3 |
 | スクリーン | カメラ | `choice` × 5（`camera-0`〜`camera-4`） | `state` に `$member:show-camera.Value` | 北 0・東 1・南 2・西 3・真上 4 |
@@ -998,7 +1010,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 - スライダーのつまみは黄色の 28 × 40 の矩形で、細い線（高さ 8）の上を動く。スライダーの面は透明の Image で、操作を受ける
 - URL の入力欄の値が、長い URL・日本語を含む URL でも欠けないことを、Reflection のメンバーで確かめた。`TextEditor` のメンバーは、共通の 3 つ（`persistent`・`UpdateOrder`・`Enabled`）のほかは `Text`・`Undo`・`UndoDescription`・`FinishHandling` と、キャレットと選択の色の 3 つ（`AutoCaretColorField`・`CaretColorField`・`SelectionColorField`）で、文字数の上限は無い。`FinishHandling` は実機で `LeaveAsIs`（入力を終えたときに、空や空白だけの文字列を null に変えない）。`UIX.Text` にも文字数の上限や切り捨てのメンバーは無く（`Content` は string）、`MaskPattern` は未設定（null）、`ParseRichText` は false（URL の `<` などを書式として読まない）。`ValueCopy<string>` と `ValueField<string>` も string をそのまま持つ。表示は入力欄の `Mask` で枠の中に切る。Text を下に寄せたのは、長い URL が複数行に折り返したときに、最後の行（入力の終わり）が見えるようにするため（意図。空白の無い URL が折り返すかは確かめていない）。表示が切れても値は切れない
 - 文字: フォントは指定していない（Resonite の既定のフォント）。日本語は撮影で欠けずに描けたので、英語には切り替えていない
-- 文字の大きさ（Canvas の単位 = mm）: 見出し「演出パネル」40、まとまりの見出し 26（水色）、項目の名前 26、選択肢 22、オン・オフ 24、数字 26（黄色）、URL 20。選択肢の「虹色の追いかけ」「ゆっくりした明滅」は、`Content` に改行を入れて 2 行にした（「虹色の／追いかけ」「ゆっくりした／明滅」）
+- 文字の大きさ（Canvas の単位 = mm）: 見出し「演出パネル」40、まとまりの見出し 26（水色）、項目の名前 26、選択肢 22、オン・オフ 24、数字 26（黄色）、URL 20。選択肢の「虹色の追いかけ」「ゆっくりした明滅」は、`Content` に改行を入れて 2 行にした（「虹色の／追いかけ」「ゆっくりした／明滅」）（lighting-presets で選択肢を 8 つにして面の幅が狭まり、「ゆっくりした明滅」は「ゆっくり／した／明滅」の 3 行に折り返す。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「パネル（lighting-presets）」）
 - ボタンの押した・触れたときの色の変化は付けていない（recipe の Button は `ColorDrivers` が空）。選ばれた選択肢とトグルの状態だけが色で分かる
 
 ### パネルの位置
@@ -1059,7 +1071,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 ムービングライト 32 台に光の筋を付け、ステージの床を照らす実際のライトを 6 灯置き、ProtoFlux（`Lighting.pg`）が駆動する受け口を宣言に作った。宣言は `content/megastage/rig.json`（光の筋の prototype `beam`、受け口、光の筋の材質、実際のライト）。ムービングライトの回転とペンライトの色は、駆動できるように apply の管理から外した（ペンライトの色は、後で観客の動きの子 `show-crowd` の `Crowd` が駆動するように移した。`scripts/bundle_fragment.py` の引数 2 つ、`bundles/movinghead-v2/fragment.json` の作り直し、`venue.json` の 4 行）。LED の床は作っていない。
 
-ProtoFlux は 2 つのモジュール（`flux/Init.pg`・`flux/Lighting.pg`。manifest は `flux/resoloop.flux.json`）。`Lighting.pg` が `show-preset`・`show-brightness` を読み、6 つのプリセットで受け口 25 個（ステージ照明だけ）を駆動する。ペンライトは照明から切り離し、[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する（2026-12-03 の利用者の判断）。`Init.pg` は、ワールドを開いたときにホストだけが範囲から外れた設定値を既定値に直す（開き直したときの動作は未確認。下の「確かめていないこと」）。下の「プリセット」「ProtoFlux」「反映と撮影（ProtoFlux）」。
+ProtoFlux は 2 つのモジュール（`flux/Init.pg`・`flux/Lighting.pg`。manifest は `flux/resoloop.flux.json`）。`Lighting.pg` が `show-preset`・`show-brightness` を読み、6 つのプリセットで受け口 25 個（ステージ照明だけ）を駆動する（lighting-presets で 8 つのプリセット・受け口 27 個にした。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）。ペンライトは照明から切り離し、[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する（2026-12-03 の利用者の判断）。`Init.pg` は、ワールドを開いたときにホストだけが範囲から外れた設定値を既定値に直す（開き直したときの動作は未確認。下の「確かめていないこと」）。下の「プリセット」「ProtoFlux」「反映と撮影（ProtoFlux）」。
 
 ### 駆動と宣言の管理
 
@@ -1141,11 +1153,11 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 - 位相: 同じ `p` の 4 台は 4 つの辺の同じ位置にあり、同じ値で動くと上から見て 4 回対称の動きになる。`p` を辺に沿った順（北は西から東、東は北から南、南は東から西、西は南から北。どの辺も上から見て時計回り）に位相をずらすと、追いかけになる（`round-rig` の後は辺が無い。同じ `p` の 4 台は円周の 90° おきにあり、`p` は 90° の区画の中を上から見て時計回りに進む順になる）
 - 明るさ: 光の筋の材質は加算なので、`TintColor` の RGB に明るさを掛けて渡す。実際のライトは `Intensity`（3）を宣言が管理するので、明るさは `stage-light-color` の色に掛けて渡す。`Intensity`・`Range` など、宣言が `fields` で管理する member を Flux が駆動すると、上の「駆動と宣言の管理」の衝突が戻る
 - 受け口を確かめた方法: `resoloop component set` で `light-yoke-3` の `Value` を yaw 30°、`light-head-3` を φ = +10° にした。`movinghead-3`・`-11`・`-19`・`-27` の `Yoke`・`Head` の回転が同じ値になり（inspect）、ほかの台（`movinghead-2`）は変わらなかった。`overhead` の撮影（`artifacts/show-lighting-overhead-set.jpg`）では、4 辺の 4 本の光の筋だけが向きを変えて長く写る。確かめた後に元の値に戻し、observe で既定値を確かめた（受け口は宣言が管理しないので、diff は変わらない）
-- 受け口の数: `Lighting` が駆動するのは、回転 16（位相 8 × ヨーク・ヘッド）、光の筋の色 8、実際のライトの色 1 の計 25（ペンライトの色 4 を外す前は 29）。32 台を 1 台ずつ動かさず、位相の組で動かす。光の筋の明るさの追いかけは材質の色で行えるので、`beam-<i>` の `Scale`・`Active` は駆動しない（光の筋の Slot の transform は宣言が管理する）
+- 受け口の数: `Lighting` が駆動するのは、回転 16（位相 8 × ヨーク・ヘッド）、光の筋の色 8、実際のライトの色 1 の計 25（ペンライトの色 4 を外す前は 29。lighting-presets で床のライトの色 1・マイクスポットの色 1 を足して計 27。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「足したライトと受け口（lighting-presets）」）。32 台を 1 台ずつ動かさず、位相の組で動かす。光の筋の明るさの追いかけは材質の色で行えるので、`beam-<i>` の `Scale`・`Active` は駆動しない（光の筋の Slot の transform は宣言が管理する）
 
 ### プリセット
 
-`show-preset`（0〜5）の 6 つ。値は `flux/Lighting.pg` の `ValueMultiplex` の表にある。位相 `p`（0〜7）は辺の中の位置で、同じ `p` の 4 台（各辺 1 台）は同じ値で動く（`round-rig` の後は、90° の区画の中の位置で、同じ `p` の 4 台は 90° おき）（上の「駆動の受け口」）。角度は度で、β・φ の向きは上の「駆動の受け口」の「回転の値」（逆さに吊ってあるので、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる）。レンズの俯角は 13.9° + φ（水平から下向きの角度。負なら上向き）。
+`show-preset`（0〜5）の 6 つ（6・7 は lighting-presets で足した。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「プリセット 6・7（lighting-presets）」）。値は `flux/Lighting.pg` の `ValueMultiplex` の表にある。位相 `p`（0〜7）は辺の中の位置で、同じ `p` の 4 台（各辺 1 台）は同じ値で動く（`round-rig` の後は、90° の区画の中の位置で、同じ `p` の 4 台は 90° おき）（上の「駆動の受け口」）。角度は度で、β・φ の向きは上の「駆動の受け口」の「回転の値」（逆さに吊ってあるので、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる）。レンズの俯角は 13.9° + φ（水平から下向きの角度。負なら上向き）。
 
 | 番号 | 名前 | ムービングライトの向きと動き | 光の筋の色と明るさ | 実際のライトの色 |
 |---|---|---|---|---|
@@ -1167,7 +1179,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
   - 決まり: プリセット 3 の首振り（`_moveSpeed`）と追いかけ（`_levelSpeed`）を速くしない。光の筋を足すとき、速さや明るさを変えるときは、光の筋 1 本の周期ではなく、この目を横切る回数で確かめる。遅くするときも確かめる（円形のトラスでは、試した値（首振り 6.5・7・7.5・9・10・12 秒、追いかけ 4.5・5 秒）は、遅くしても 2 層で 3.0 回のままだった）
 - 明るさの掛け方: 光の筋の `TintColor` は、色 × 明るさ（上の表の波）× `show-brightness` × 0.55。0.55 は加算の光の筋が白く飛ばないように抑える係数。実際のライトは `stage-light-color` の色に `show-brightness` を掛ける（`Intensity` 3 は宣言が管理するので駆動しない）。ペンライトには掛けない（観客の持ち物で、照明から切り離した）。`show-brightness` は 0〜1 に丸めてから掛ける
 - 色の値は Linear の colorX（`Pack_ColorX` の既定。observe で `profile` が `Linear`）
-- 範囲外の `show-preset`（0〜5 の外）は、プリセット 0 として表示する（`Init.pg` が直す既定値と同じ）。これは `Lighting.pg` を読んだ結論で、実機では範囲外の値を書いて試していない。`ValueClamp<int>` では、グラフを読んだ結論と実機の結果が違った（下の「ProtoFlux」）ので、`show-sync` で範囲外の値を試すときに、この表示も一緒に確かめる
+- 範囲外の `show-preset`（0〜5 の外）は、プリセット 0 として表示する（`Init.pg` が直す既定値と同じ）。これは `Lighting.pg` を読んだ結論で、実機では範囲外の値を書いて試していない。`ValueClamp<int>` では、グラフを読んだ結論と実機の結果が違った（下の「ProtoFlux」）ので、`show-sync` で範囲外の値を試すときに、この表示も一緒に確かめる（lighting-presets で範囲を 0〜7 にし、`show-preset` に 8 と −1 を書いて、プリセット 0 として表示することを実機で確かめた。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「範囲と範囲外（lighting-presets）」）
 
 番号ごとの代表の色（スクリーンの「照明と連動する模様」、子キー `show-screens` が使う。Linear の RGB）:
 
@@ -1180,6 +1192,8 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 | 4 | (0.75, 0.15, 1.0) | 光の筋の色（紫） |
 | 5 | (0, 0, 0) | 暗転 |
 
+（lighting-presets で 6 (1.0, 1.0, 1.0)・7 (1.0, 0.85, 0.55) を足した。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「スクリーンの代表の色（lighting-presets）」）
+
 ### ProtoFlux
 
 manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
@@ -1187,13 +1201,13 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
 | `init` | `Init.pg`（module `Init`） | `OnStart`（`OnlyHost` = true） | ホストだけ。グラフが始まるとき 1 回 | 入力 5 つは `mutable`（同期される設定値の `Value`）。範囲外のときだけ書く。Local・Store は無い |
-| `lighting` | `Lighting.pg`（module `Lighting`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力 2 つ（設定値）は読むだけ。出力 25 個は Drive。Local・Store は無く、同期する値には書かない（ペンライトを切り離す前は、入力 6 つ・出力 29 個） |
+| `lighting` | `Lighting.pg`（module `Lighting`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力 2 つ（設定値）は読むだけ。出力 25 個は Drive（lighting-presets の後は 27 個）。Local・Store は無く、同期する値には書かない（ペンライトを切り離す前は、入力 6 つ・出力 29 個） |
 
 `Init.pg` が直す値（`content/megastage/show.json` の範囲と既定値。範囲内の値は書かない）:
 
 | 設定値 | 範囲から外れたとみなす値 | 書く値 |
 |---|---|---|
-| `show-preset` | 0 未満・5 より大きい | 0 |
+| `show-preset` | 0 未満・5 より大きい（lighting-presets で「7 より大きい」にした。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「範囲と範囲外（lighting-presets）」） | 0 |
 | `show-brightness` | 0〜1 の外。NaN も外とする | 1.0 |
 | `show-screen-source` | 0 未満・3 より大きい | 0 |
 | `show-camera` | 0 未満・4 より大きい | 0 |
@@ -1203,7 +1217,7 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 - 5 つの確かめは互いに依存しない（前の値を書いたかどうか、書けたかどうかに関係なく、次の値を確かめる）。このため、同梱スキル `resonite-flux` の「Success-dependent flow」の区別に従い、依存する書き込みを `OnWritten` でつなぐ形ではなく、`Sequence` で順に試す形にした（実機のグラフで `_fillMissing` が `Sequence`、その後に `If` と `ValueWrite` が 5 組）。どの書き込みにも、後に続く処理は無い。根拠にしたのは、`.agents/skills/resonite-flux/SKILL.md` の「Success-dependent flow and dedicated nodes」節の最初の段落で、依存する書き込みは `bind _x = (T <- v).OnWritten;` を既定にし、前の結果に関係なく実行する条件付きの書き込みの順序付けには `Sequence` を使う、という区別。既定の `bind … OnWritten` の形は、5 つが互いに依存しないので採らなかった
 - `OnStart` は、deploy でホストがグラフを作る・置き換えるときにも走る。これは意図した境界で、範囲内の値は書かないので、今の値は変わらない
 - `Lighting.pg` は時刻（`WorldTimeFloat`）とプリセットの表から値を計算し、出力の Drive で受け口を駆動する。`LocalUpdate` などの更新の node は使っていない（データフローの Drive だけで、時刻に合わせて値が変わることを observe で確かめた。プリセット 3・4 で、続けて 2 回読んだ光の筋の `TintColor` と、プリセット 3 の `light-yoke-3` の `Value` が違った）。ノードは `flux build` で 755（ペンライトを切り離す前は 819、ペンライトの明るさの入力を足す前は 787）、`Init.pg` は 50。位相 0〜7 の 8 つのブロックは、同じ形を手で書き写したもので、変えるときは全部を同じように直す（`Lighting.pg` のコメント）。ブロックの数は受け口の位相の数（8）から増やさない
-- `ValueClamp<int>(Preset, 0, 5)` で番号を丸めた最初の版は、実機で `show-preset` = 5 のときにプリセット 4 の値を出した（Flux-SDK 1.9.0、Resonite 2026.11.30.1384）。丸めを外すとプリセット 5 の値になったので、`if Preset < 0 or Preset > 5 then 0 else Preset` で範囲を確かめる形にした。原因は調べていない
+- `ValueClamp<int>(Preset, 0, 5)` で番号を丸めた最初の版は、実機で `show-preset` = 5 のときにプリセット 4 の値を出した（Flux-SDK 1.9.0、Resonite 2026.11.30.1384）。丸めを外すとプリセット 5 の値になったので、`if Preset < 0 or Preset > 5 then 0 else Preset` で範囲を確かめる形にした（lighting-presets で `Preset > 7` にした）。原因は調べていない
 
 `bindings` の書き方:
 
@@ -1216,7 +1230,7 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 - `modules` に自分の行（`name`・`source`・`module`・`bindings`）だけを足す。`parent`・`worldState`・`deployState`・ほかのモジュールの行は変えない
 - モジュールの名前（`module`）を、`parent`（`KisarazuMegaStage`）の子の Slot の名前と重ねない。`deploy-manifest`（resoloop 0.2.0）は、deploy の記録が無いモジュールのとき、`parent` の下の同じ名前の子を、Flux のモジュールかどうか確かめずに置き換えて消す。`validate-manifest` はこの重なりを確かめない。`show-screens` で、module `Screens` が宣言の Slot `screens`（名前 `Screens`）を消した（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」）。Flux-SDK は module の名前とファイル名が同じことを求めるので、ファイル名も同じ名前にする。足す前に、studio worktree の root で `resoloop hierarchy --under '$slot:root' --state .resoloop/state/world-kisarazu-megastage.json --depth 1 --url ws://localhost:<ポート>` を実行して子の名前を確かめる（`$slot:root` を state から `KisarazuMegaStage` の ID に解決する。`--url` が無いと `RESONITE_LINK_URL_MISSING` で止まる）。逆向きの重なり（後の子が宣言で `KisarazuMegaStage` の直下に、既存のモジュールの Slot `Init`・`Lighting`・`ScreenDrive` と同じ名前の Slot を足す）も重なりになる（この向きは試していない）。今回の事故の後の diff と同じく、宣言の diff が state に ID の無い直下の Slot を同じ path の既存のモジュールの Slot に解決し直し、apply がその中に宣言の中身を作り、次の deploy の置き換えで一緒に消える見込み。宣言に直下の Slot を足す子も、apply の前に同じ hierarchy で名前を見る。diff に、足す直下の Slot の `create` が無く、その path の下の作成だけが出たら、同じ名前の既存の Slot に解決されている（今回の事故の後の diff と同じ形）ので、apply しない。`show-crowd` のモジュール `Crowd` も、この決まりで名前を選び、deploy の前に直下に `Crowd` が無いことを確かめた（deploy は `create` で、`moduleSlotIdBefore` は無く、直下の子は 1 つ増えただけ）
 - 設定値は `mode: source` で読む。設定値に書くのは操作したユーザーか、`Init.pg` のようにホストに絞った入口だけにする
-- 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 25 個と、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「駆動の受け口」のうち `ScreenDrive` が駆動する 10 個。`vision-video.Playback` には `ScreenDrive` がホストで書く。[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する 12 個（`crowd-bob-<g>`・`crowd-sway-<g>` の `Value` と `penlight-material-<g>` の `TintColor`、`g` は 0〜3））と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
+- 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 25 個（lighting-presets の後は 27 個）と、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「駆動の受け口」のうち `ScreenDrive` が駆動する 10 個。`vision-video.Playback` には `ScreenDrive` がホストで書く。[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する 12 個（`crowd-bob-<g>`・`crowd-sway-<g>` の `Value` と `penlight-material-<g>` の `TintColor`、`g` は 0〜3））と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
 - ペンライトの材質 `penlight-material-<g>.TintColor` は、`show-crowd` の `Crowd` だけが駆動する（色・明るさ・波）。`Lighting` はペンライトを駆動も読み取りもしない。ステージ照明の子はペンライトに触れず、ペンライトを変える子は `Crowd` を変える。切り離す前は、`Lighting` が材質を駆動し、`Crowd` が明るさの受け口 `penlight-level-<g>` を駆動していたが、`Lighting` が 0〜1 に丸めるので、ペンライトを光って見える明るさにできず、プリセットの切り替えと `show-crowd-motion` の切り替えの待ちを 1 つにまとめられなかった（[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ペンライトの切り離し」）
 - `dependsOn` は、別のモジュールの出力を使うときだけ書く
 - `deployState` は `../.resoloop/flux-state/world-kisarazu-megastage.json`（最初の `main.json` から名前を変えた）。この manifest のすべてのモジュール（`Init`・`Lighting` と後の子のモジュール）の deploy の記録を 1 つのファイルに持つので、消した `Main` の名前ではなく、world の state と同じ所有キーの名前にした。前の名前で deploy したことは無く、移す記録は無かった。手で書き換えない
@@ -1269,7 +1283,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 - 保存して開き直したとき: `Init.pg` が範囲内の保存した値を書かないこと、モジュールが残って駆動が続くこと、開き直した後の宣言の diff が 0 件か（`managedFields`・`initialFields` の扱いを含む）。`show-sync` で確かめる
 - `Init.pg` が範囲外の値を直すこと。deploy の時には、対象の 5 つの設定値はどれも範囲内だった。deploy の時に `OnStart` が走ったか、走って範囲内のため書かなかったかは、値からは見分けられない（どちらでも値は既定値のまま）。範囲外の値を書いて試すことは、台帳の裁定（撮影のための `show-preset`・`show-brightness` の切り替え）の外なので、していない
 - パネルで操作したとき（スライダーのドラッグで `show-brightness` が連続して変わるとき）の見え方。撮影は `component set` で値を書いて行った
-- 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない。`Lighting` のグラフは 755 ノード（ペンライトを切り離す前は 819）で、各ユーザーが毎フレーム 25 個の Drive を評価する。この負荷も測っていない
+- 負荷: 光の筋は透過の大きな円錐が 32 本（両面）で、近くから見ると重なって描く量が増える。三角形は少ない（`Sides` 24、ふたなし）が、描く量の負荷は測っていない。`Lighting` のグラフは 755 ノード（ペンライトを切り離す前は 819）で、各ユーザーが毎フレーム 25 個の Drive を評価する。この負荷も測っていない（lighting-presets の後は 823 ノード・27 個の Drive。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「資源（lighting-presets）」）
 - 駆動を外したときの戻し方: `Lighting` のモジュールを消したとき（または deploy が途中で失敗したとき）は、受け口の `Value`、光の筋の材質の `TintColor`、`stage-light-color` の `Value` に最後の値が残り、apply しても戻らない。作り直し（deploy し直し）の後は、新しいグラフがすぐに駆動を戻す（`ValueClamp<int>` を外した deploy の後に、observe で値が新しいグラフに従った）。モジュールが残っている間に `component set` で書いても Drive が上書きする見込みなので（試していない）、`component set` で戻すのはモジュールを消した後に限る。既定値に戻すには、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <既定値>` で上の「駆動の受け口」の表の既定値を書く（受け口の `Value` では確かめた。材質の `TintColor` では試していない）。受け口の `ValueMultiDriver<floatQ>` を消すと、ムービングライトの回転も最後の値のまま残る。`show-crowd` のモジュールを消したときの戻し方は、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「駆動を外したときに残る値」
 
 ### 後の子に持ち越すこと
@@ -1400,7 +1414,7 @@ ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` �
 
 ### ProtoFlux（show-screens）
 
-manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`、`module` `ScreenDrive`）。`KisarazuMegaStage` の直下に Slot `ScreenDrive` として置かれる。module の名前を `Screens` にしなかった理由は、下の「ProtoFlux の事故と復旧」。`flux build` で 197 ノード（選択の待ちを足す前は 140）。表示の切り替え自体は Component（`vision-texture-select` の `AssetMultiplexer`）が行い、Flux は範囲の確かめ・条件・URL と選択の落ち着きの待ち・ホストだけの再生の書き込みを受け持つ（Component だけでは、待ちとホストに絞った書き込みを組めないため）。
+manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`、`module` `ScreenDrive`）。`KisarazuMegaStage` の直下に Slot `ScreenDrive` として置かれる。module の名前を `Screens` にしなかった理由は、下の「ProtoFlux の事故と復旧」。`flux build` で 197 ノード（選択の待ちを足す前は 140。lighting-presets で代表の色 6・7 を足して 203）。表示の切り替え自体は Component（`vision-texture-select` の `AssetMultiplexer`）が行い、Flux は範囲の確かめ・条件・URL と選択の落ち着きの待ち・ホストだけの再生の書き込みを受け持つ（Component だけでは、待ちとホストに絞った書き込みを組めないため）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
@@ -1418,9 +1432,9 @@ manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`�
 | `AudioVolume` | drive | `$member:vision-audio.Volume` |
 | `ScreenTint` | drive | `$member:vision-material.TintColor` |
 
-- 駆動するのは上の「駆動の受け口」の member だけ。`Lighting` が駆動する member（照明の「駆動の受け口」の 25 個。ペンライトの材質は `Crowd` が駆動する。[観客の動き（show-crowd）](#観客の動きshow-crowd)）と、宣言が `fields` で管理する member は駆動しない。`vision-material.Texture` は `vision-texture-select` が駆動する
+- 駆動するのは上の「駆動の受け口」の member だけ。`Lighting` が駆動する member（照明の「駆動の受け口」の 25 個（lighting-presets の後は 27 個）。ペンライトの材質は `Crowd` が駆動する。[観客の動き（show-crowd）](#観客の動きshow-crowd)）と、宣言が `fields` で管理する member は駆動しない。`vision-material.Texture` は `vision-texture-select` が駆動する
 - 駆動を外したときに残る値: `ScreenDrive` のモジュールを消したとき（または deploy が途中で失敗したとき。deploy の出力は `atomic: false`）は、駆動していた 10 個（`vision-texture-select.Index`、カメラ 5 台の `Enabled`、`vision-video.URL`・`vision-image.URL`、`vision-audio.Volume`、`vision-material.TintColor`）に最後の値が残り、apply しても戻らない（宣言は `initialFields` の値を管理しない）。とくに、消音を外していたときは `Volume` 1 のまま残り、既定の消音が崩れる。deploy し直せば、新しいグラフが駆動を戻す（この子の deploy のたびに observe で確かめた）。モジュールを消したまま戻すときは、照明の節の「駆動を外したときの戻し方」と同じく、`resoloop component inspect '$component:<key>' --state .resoloop/state/world-kisarazu-megastage.json` で Component の ID を調べ、`resoloop component set <ID> <member> <値>` で初期値（`Index` 0、`cam-north-camera` だけ `Enabled` true でほかの 4 台は false、`Volume` 0、`TintColor` (1, 1, 1, 1)、URL 2 つは空）を書く。上の「反映と撮影」では、モジュールが無かったときに `URL`・`Index`・`Enabled` を書き換えて初期値に戻した。`Volume`・`TintColor` を書いて戻すことは試していない。`vision-video.Playback` は宣言で決められず、play true・loop true が残る
-- 範囲外: `show-screen-source` の 0〜3 の外、`show-camera` の 0〜4 の外、`show-preset` の 0〜5 の外は、どれも 0 として扱う（`Init.pg` が直す既定値と同じ）。`ValueClamp<int>` は使わず、`if X < 0 or X > N then 0 else X` で確かめる（照明の「ProtoFlux」の件）。範囲外の値を書いて試してはいない
+- 範囲外: `show-screen-source` の 0〜3 の外、`show-camera` の 0〜4 の外、`show-preset` の 0〜5 の外は、どれも 0 として扱う（`Init.pg` が直す既定値と同じ）。`ValueClamp<int>` は使わず、`if X < 0 or X > N then 0 else X` で確かめる（照明の「ProtoFlux」の件）。範囲外の値を書いて試してはいない（lighting-presets で `show-preset` の範囲を 0〜7 にし、8 と −1 でプリセット 0 の色になることを実機で確かめた。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「範囲と範囲外（lighting-presets）」）
 - カメラ: `show-screen-source` が 0 のときだけ、`show-camera` の 1 台の `Enabled` が true。ほかの表示では 5 台とも false
 - 選択の待ち: `show-screen-source`・`show-camera`・`show-preset`（範囲を確かめた後の値）は、URL と同じく `LocalUpdate` がユーザーごとの Store に写し、0.4 秒変わらなかったときだけ使う。画面に渡す値（この 3 つと、1.5 秒待った後の URL）を変えるのは、前に変えてから 0.4 秒たった後だけ。Store の値は `ContinuouslyChangingValueRelay<int>`・`ContinuouslyChangingObjectRelay<string>` で読む。同期する値には書かない。ボタンを押してから画面が変わるまで 0.4 秒遅れる（モジュールが始まるときも、最初の 0.4 秒はライブ映像）。理由は下の「明滅の回数」
 
@@ -1491,7 +1505,7 @@ URL の扱い:
 | 画像、1,974 文字の `.invalid` の URL | `image-long-url-ne` | 暗い市松の模様。その後 `show-screen-source` 0・`show-camera` 4 で `cam-top` だけが true になった |
 | 画像、URL として読めない文字列 | `image-not-a-uri-ne` | 黒（`TintColor` (0, 0, 0)、`vision-image.URL` は null） |
 | 動画、空の文字列 | `video-empty-ne` | 黒（`TintColor` (0, 0, 0)） |
-| 模様、`show-preset` 0〜5 | `pattern-preset-0`〜`5` | 0 白、1 琥珀、2 青、3 緑、4 紫の柔らかい斑の模様で、5 は黒。observe の `TintColor` は代表の色の 0.80〜0.99 倍（読んだ時刻で違う。波の幅 0.8〜1.0 の中） |
+| 模様、`show-preset` 0〜5 | `pattern-preset-0`〜`5` | 0 白、1 琥珀、2 青、3 緑、4 紫の柔らかい斑の模様で、5 は黒。observe の `TintColor` は代表の色の 0.80〜0.99 倍（読んだ時刻で違う。波の幅 0.8〜1.0 の中）（6・7 は lighting-presets で代表の色を足した。observe の色の比だけを確かめ、模様は撮っていない。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「スクリーンの代表の色（lighting-presets）」） |
 | 戻した後 | `final-default-sw` | `cam-north` のライブ映像 |
 
 - `show-url` の 1.5 秒の待ちは、実機では確かめられなかった（`component set` と observe は 1 回にそれぞれ 2〜3 秒かかり、書いた直後に読んでも、待ちが終わった後の値になる）。確かめたのは、inspect で `LocalUpdate` の `OnUpdate` が待ちの処理につながり、`uri(...)` の入力が `ContinuouslyChangingObjectRelay<string>` であることと、グラフを読んだ結論だけ
@@ -1514,7 +1528,7 @@ URL の扱い:
 - `vision-video` の `Enabled` が作った直後に false だった原因。ほかの Component を足す子でも同じことが起きるか
 - 読み込めた画像・動画から、読み込めない URL に変えたときの見え方は、画像で 1 回だけ見た（直前の表示は残らず、暗い市松の模様）。動画では見ていない（2026-12-03 に、子キー `round-screens` の撮影で、上の表と同じ `.invalid` の動画の URL を入れると、8 面が白一色になった。上の「反映と撮影（show-screens の ProtoFlux）」の利用者の確認で実際の動画を読み込んだ後の状態で、この経路での観測になる。画像の読み込めない URL は暗い市松の模様のまま。原因は調べていない。黒にするのは子キー `show-sync` に持ち越した。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「確かめていないこと（round-screens）」）
 - null の `show-url`。パネルの入力欄に実際に打ったときの書き戻りと、1.5 秒の待ちの実機での働き
-- 範囲外の `show-screen-source`・`show-camera`・`show-preset` の表示（グラフを読んだ結論だけ）。`AssetMultiplexer` 自体が範囲外の `Index` をどう扱うか（`ScreenDrive` は 0〜3 だけを渡すので、今の構成では範囲外の `Index` は入らない。モジュールを消したときに残る値は、上の「ProtoFlux（show-screens）」の「駆動を外したときに残る値」）
+- 範囲外の `show-screen-source`・`show-camera`・`show-preset` の表示（グラフを読んだ結論だけ。`show-preset` の 8 と −1 は、lighting-presets で実機で確かめた。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「範囲と範囲外（lighting-presets）」）。`AssetMultiplexer` 自体が範囲外の `Index` をどう扱うか（`ScreenDrive` は 0〜3 だけを渡すので、今の構成では範囲外の `Index` は入らない。モジュールを消したときに残る値は、上の「ProtoFlux（show-screens）」の「駆動を外したときに残る値」）
 - カメラを 5 台とも止めたときに、RenderTexture（`vision-live-texture`）が直前の映像を保つか。止めている間は `Index` が 0 以外で、RenderTexture は映らないので、見え方には出ない見込み。ライブ映像に戻した直後の 1 フレームに古い映像が出るかは見ていない
 - `FieldOfView` が縦の画角か横の画角か。上の画角の計算は縦の画角とみなした値
 - 負荷: 描くカメラは 1 台だが、各ユーザーの手元で 1920 × 1080 に描く。`ScreenDrive` は各ユーザーが毎フレーム、`LocalUpdate` で文字列を比べ、`ContinuouslyChangingObjectRelay` のため `uri(...)` を毎フレーム評価する（URL が長いほど量が増える）。どれも測っていない
@@ -1638,7 +1652,7 @@ manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`modul
   - 8: 棒の芯が白く飛び、プリセット 0 ではにじみが手前の観客の顔まで覆う
   - 色が残ったまま光って見える 4 を選んだ。倍率は `Crowd.pg` の `_glow`
 - 色の表を変えるときは、`Crowd.pg` の 4 つの色の並び（プリセット 0〜5）の同じ番号を直し、この表も直す
-- `show-preset` が 0 未満・5 より大きいときはプリセット 0 の色にする（`Lighting.pg` と同じく、比べる式で確かめる。`ValueClamp<int>` は使わない。照明の「ProtoFlux」の件）。範囲外の値は実機で試していない
+- `show-preset` が 0 未満・5 より大きいときはプリセット 0 の色にする（`Lighting.pg` と同じく、比べる式で確かめる。`ValueClamp<int>` は使わない。照明の「ProtoFlux」の件）。範囲外の値は実機で試していない（lighting-presets で 6・7 を足したが、`Crowd.pg` は変えていないので、6・7 でもペンライトはプリセット 0 の色と動きになる。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「範囲と範囲外（lighting-presets）」）
 
 ### 拍の位相と波
 
@@ -2221,7 +2235,7 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
 
 ### 確かめていないこと（round-rig）
 
-- **`SpotAngle` の意味:** 照らす円錐の全角として計算した。Resonite での意味は Reflection では確かめていない。半角なら、70 でも 80 でも照らす円錐は十分に大きく、床の全体が照らされるという結論は変わらない。プリセット 1 の `overhead-600` では、アリーナの床の明るい範囲は中心から 30.7 m までで、半角なら照らされるはずの 40〜42 m は背景と同じ暗さだった。全角の読み方と食い違わないが、値で確かめたことにはならない。問題が見つかったら、子キー `lighting-presets` で直す
+- **`SpotAngle` の意味:** 照らす円錐の全角として計算した。Resonite での意味は Reflection では確かめていない。半角なら、70 でも 80 でも照らす円錐は十分に大きく、床の全体が照らされるという結論は変わらない。プリセット 1 の `overhead-600` では、アリーナの床の明るい範囲は中心から 30.7 m までで、半角なら照らされるはずの 40〜42 m は背景と同じ暗さだった。全角の読み方と食い違わないが、値で確かめたことにはならない。問題が見つかったら、子キー `lighting-presets` で直す（lighting-presets でも意味は確かめていない。プリセット 0 の床の測定では、今の 6 灯だけで最小 ÷ 最大が 0.84 で、`SpotAngle` 80 は変えなかった。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「確かめていないこと（lighting-presets）」）
 - **床の照度:** 照らす円錐に入るかを数えただけで、明るさの値（照度）は測っていない。画像で見た床の明るさは、上の「プリセットの撮影（round-rig）」の画素の値だけ
 - **レンズの向きの横のずれ:** 計算では、32 台とも、上から見た向きが中心へ向かう向きから同じ向きに 0.27° ずれる。部品の局所のレンズの向きに横の成分があるためで、正方形のときも同じだった。直していない。画像では見分けられず、見た目に影響があるかは確かめていない
 - **目を横切る回数:** 模擬の値で、実機で人が見て数えてはいない。目の位置は円形の床の上だけで、アリーナの観客の位置は数えていない。光の筋は円錐の内側か外側かで分け、縁のぼかしは考えていない
@@ -2248,13 +2262,13 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
   - ラインアレイは、リングの下の弦の下面（y 21.42）から吊る。外側の下の弦の中心は中心から 23.855 m で、今は上端の吊り具をその真下（23.851 m）に置いた（使ったこと: 8 台とも、吊り具の中心を r 23.85496〜23.85498・y 21.42 に置いた）
   - 今の φ は 75° + 90°k で、ムービングライトの間（隣の 2 台から 5.625°、弧で約 2.3 m）。今の大きさで、ムービングライトから上から見て最小 1.53 m 離れる。大きくするときや増やすときは、ムービングライト・支柱（30° + 90°k）・実際のライト（37.5° + 60°k、r 22.8 m、y 21.2）と重ならない角度と大きさにする（確かめたこと: φ = 41.25° + 45°k（ムービングライトの隣り合う 2 台の中間）にし、ムービングライトから 1.1753 m（宣言の向き）・1.1644 m（プリセット 0〜5）、支柱から 3.4086 m、実際のライトから 0.9373 m 離れる（どれも 3 次元の距離の計算値））
 - **`lighting-presets`（#33）:**
-  - ムービングライトの位置と root の回転の式、レンズの値、プリセットごとの当たる点は上の表にある。同じ位相 `p` の 4 台は 90° おきで、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる
-  - 実際のライトは r 22.8 m・y 21.2・φ = 37.5° + 60°k、`SpotAngle` 80（理由は上の「実際のライト（round-rig）」）。床の点から照らす灯までの距離は最大 34.0 m
-  - 目を横切る回数: プリセット 3 は、首振りを 6 秒から 8 秒に遅くして、1 層・2 層とも最大毎秒 2.0 回（6 秒では 2 層で 3.0 回と、上限と同じだった）。首振りの周期は色相と同じ 8 秒。試した値（首振り 6.5・7・7.5・9・10・12 秒、追いかけ 4.5・5 秒）は、遅い値でも 2 層で 3.0 回だった（試していない値は分からない）。新しいプリセット（全体照明・マイクスポット）を足すときや、速さ・明るさを変えるときは、上の「目を横切る回数（round-rig）」と同じ条件で確かめる
-  - プリセット 4 の幕と機材・操作する人: プリセット 4（φ = +70°）の光の筋は床の中心から 21.48 m に当たり、round-stage で置いた中継カメラ・フォグマシン（r 21.5 m）と操作卓（r 21 m）の円と同じ半径にある。床に当たる点から `broadcast-camera-*`・`fog-machine-*` の位置までは水平に 0.64 m、`console` までは 0.90 m。操作する人の立つ所の目の位置 (−15.3795, 3.45, −15.3795) は、`movinghead-20` の光の筋の円錐の 0.03 m 内側にある（計算値）。明滅は毎秒 0.5 回で上限の中にあり、光の筋は物を照らさない（加算の `UnlitMaterial` の円錐）ので、安全の問題ではない。ただ、操作する人は、ゆっくり明滅する紫の幕の縁の中で卓を操作することになる。プリセット 4 の向きを直すときや、プリセットを足すときに考える
-  - `SpotAngle` が全角か半角か（上の「確かめていないこと（round-rig）」）
-  - `flux/Lighting.pg` のコメントが正方形のときの書き方のまま: 冒頭のコメントは位相 `p` を「辺に沿った位置」、同じ `p` の 4 台を「辺ごとに 1 台」と書き、`_levelStep` の上のコメントは追いかけの山が「各辺に沿って」時計回りに進むと書く。リングには辺が無く、同じ `p` の 4 台は 90° おきに並ぶ（上の「ムービングライトの吊り方」）。実行には影響しない。この子では `Lighting.pg` の編集を速さの値とそのコメントに限ったので、直していない。`Lighting.pg` を直すときに、このコメントも直す
-  - 縁の演出機と支柱: 支柱にいちばん近い `co2-jet-*-1`・`spark-machine-*-1` は、上から見て最小 2.52 m。CO2 や火花の演出を付けるときに、その範囲が支柱にかかるかを確かめる（上の「確かめていないこと（round-rig）」）。かかるなら、演出の範囲か、演出機・支柱の角度を見直す
+  - ムービングライトの位置と root の回転の式、レンズの値、プリセットごとの当たる点は上の表にある。同じ位相 `p` の 4 台は 90° おきで、β > 0 は上から見て反時計回り、φ > 0 はレンズを下げる（使ったこと: 6・7 のムービングライトは、プリセット 5 と同じ既定の向き（β = 0°、φ = +31°）で止める。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「プリセット 6・7（lighting-presets）」）
+  - 実際のライトは r 22.8 m・y 21.2・φ = 37.5° + 60°k、`SpotAngle` 80（理由は上の「実際のライト（round-rig）」）。床の点から照らす灯までの距離は最大 34.0 m（使ったこと: 全体照明の床のライト 6 灯は、この 6 灯と同じ r・y・狙う点・`SpotAngle` 80・`Range` 55 で、φ を 30° 回した 7.5° + 60°k に置いた。今の 6 灯の値は変えていない。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「足したライトと受け口（lighting-presets）」）
+  - 目を横切る回数: プリセット 3 は、首振りを 6 秒から 8 秒に遅くして、1 層・2 層とも最大毎秒 2.0 回（6 秒では 2 層で 3.0 回と、上限と同じだった）。首振りの周期は色相と同じ 8 秒。試した値（首振り 6.5・7・7.5・9・10・12 秒、追いかけ 4.5・5 秒）は、遅い値でも 2 層で 3.0 回だった（試していない値は分からない）。新しいプリセット（全体照明・マイクスポット）を足すときや、速さ・明るさを変えるときは、上の「目を横切る回数（round-rig）」と同じ条件で確かめる（確かめたこと: 全体照明・マイクスポットは、首振り・明るさの波・虹色・揺れをどれも 0 にして止め、光の筋の明るさも 0 にしたので、目を横切る回数は 0。上と同じ条件の模擬はしていない）
+  - プリセット 4 の幕と機材・操作する人: プリセット 4（φ = +70°）の光の筋は床の中心から 21.48 m に当たり、round-stage で置いた中継カメラ・フォグマシン（r 21.5 m）と操作卓（r 21 m）の円と同じ半径にある。床に当たる点から `broadcast-camera-*`・`fog-machine-*` の位置までは水平に 0.64 m、`console` までは 0.90 m。操作する人の立つ所の目の位置 (−15.3795, 3.45, −15.3795) は、`movinghead-20` の光の筋の円錐の 0.03 m 内側にある（計算値）。明滅は毎秒 0.5 回で上限の中にあり、光の筋は物を照らさない（加算の `UnlitMaterial` の円錐）ので、安全の問題ではない。ただ、操作する人は、ゆっくり明滅する紫の幕の縁の中で卓を操作することになる。プリセット 4 の向きを直すときや、プリセットを足すときに考える（扱っていない: lighting-presets ではプリセット 0〜5 の値を変えていない。足した 6・7 の光の筋は明るさ 0）
+  - `SpotAngle` が全角か半角か（上の「確かめていないこと（round-rig）」）（扱っていない: lighting-presets でも確かめていない。足したライトの `SpotAngle`（床のライト 80・マイクスポット 10）も全角として決めた。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「確かめていないこと（lighting-presets）」）
+  - `flux/Lighting.pg` のコメントが正方形のときの書き方のまま: 冒頭のコメントは位相 `p` を「辺に沿った位置」、同じ `p` の 4 台を「辺ごとに 1 台」と書き、`_levelStep` の上のコメントは追いかけの山が「各辺に沿って」時計回りに進むと書く。リングには辺が無く、同じ `p` の 4 台は 90° おきに並ぶ（上の「ムービングライトの吊り方」）。実行には影響しない。この子では `Lighting.pg` の編集を速さの値とそのコメントに限ったので、直していない。`Lighting.pg` を直すときに、このコメントも直す（扱っていない: lighting-presets でも直していない）
+  - 縁の演出機と支柱: 支柱にいちばん近い `co2-jet-*-1`・`spark-machine-*-1` は、上から見て最小 2.52 m。CO2 や火花の演出を付けるときに、その範囲が支柱にかかるかを確かめる（上の「確かめていないこと（round-rig）」）。かかるなら、演出の範囲か、演出機・支柱の角度を見直す（扱っていない: lighting-presets は CO2・火花の演出を付けていない）
 - **`drones`（#35）:**
   - 会場の上を飛ばすときに避けるもの: リング（中心から 23.08〜23.92 m、y 21.42〜22.18）、支柱（φ = 30° + 90°k、中心から 23.0〜24.0 m、y 1.8〜22.18）、ムービングライト（y 20.37〜21.42）、ラインアレイ（中心から 22.72〜24.10 m、y 17.82〜21.42）、ビジョンの枠（±6 m、y 23.2〜30.7。`round-screens` で変わる）（変わったこと: 今のビジョンの枠の外形は r 28.70〜29.50 m・y 27.00〜53.20 の 360° のリング。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」）（変わったこと: 今のラインアレイは、φ = 41.25° + 45°k の 8 台で、中心から 22.227〜24.243 m、y 14.42〜21.42。[スピーカー（speakers）](#スピーカーspeakers)の「後の子が使う値（speakers）」）
   - 光の筋はレンズ（y 20.47、中心から 23.22 m）から、プリセット 0 で外の下へ（アリーナの床の中心から 38.65 m まで）、1・3・4 で内側の下へ、2 で内側の上へ（y 28.2 まで）伸びる。光の筋とトラスに衝突判定は無い
@@ -2503,7 +2517,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 ### 後の子に持ち越すこと（round-arena）
 
 - **`speakers`（#32）:** ロープの円周・支柱の位置と間隔・帯・観客の最前列・空ける範囲は、上の「後の子が使う値（round-arena）」の表にある。アリーナの床にスピーカーを置くときや、サブウーファーを大きくする・増やすときは、支柱の台座（中心から 26.835〜27.165 m）・ロープ（26.964〜27.017 m）・空ける範囲に重ねない。今のサブウーファーは、上から見て支柱から 1.186 m、ロープから 1.311 m 離れる。ロープの外は、中心から 28.181 m より外に観客がいる（確かめたこと: `speakers` で、サブウーファー 24 台を帯に置き、支柱の台座の内側の縁まで 1.0816 m、ロープまで 1.2106 m（どちらも半径の向き）、空ける範囲から上から見て 0.3706 m、観客の最前列まで半径の向きに 2.4276 m 離した（計算値）。[スピーカー（speakers）](#スピーカーspeakers)）
-- **`lighting-presets`（#33）:** プリセット 0 の光の筋は、観客を詰めた後は観客の中に落ちる（上の「プリセット 0 の光の筋と観客（round-arena）」）。プリセット 0 の向きを変えるときや、全体照明のプリセットを足すときは、観客の最前列（頂点の最小 28.181 m）と外側の縁（68.843 m）を使う
+- **`lighting-presets`（#33）:** プリセット 0 の光の筋は、観客を詰めた後は観客の中に落ちる（上の「プリセット 0 の光の筋と観客（round-arena）」）。プリセット 0 の向きを変えるときや、全体照明のプリセットを足すときは、観客の最前列（頂点の最小 28.181 m）と外側の縁（68.843 m）を使う（使ったこと・扱っていない: 全体照明は光の筋を明るさ 0 にし、今の実際のライトと同じ形の床のライトを足して作ったので、光の筋は観客に落ちない。床のライトが観客をどう照らすかは計算も撮影もしていない。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）
 - **`round-screens`（#31）:** ライブ映像のカメラ `cam-north`・`cam-east`・`cam-south`・`cam-west`（中心から 32.49 m、y 3.3）と、撮影用のカメラ `screens-view-stage-ne/sw`（中心から 33.94 m、y 3.4）は、詰めた後の観客の行（カードの中心が r 28.5〜68.5 m）の上の宙にある（直したこと: `round-screens` で、ライブ映像の 4 台を r 20.6 m・y 3.3、`screens-view-stage-ne/sw` を縁の r 24 m・y 3.4 へ動かし、どれも円形のステージの上に戻した。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）
   - 縦の画角 30°、画面の横と縦の比 16:9（ライブ映像の `vision-live-texture` は 1920 × 1080）として、カメラから 12 m 以内の観客の頂点が視野に入るかを計算した。`cam-north` ではペンライトの頂点 6 個が画面の下の端に入る（いちばん高いもので画面の下から 4.5%、前方 4.2 m）。`cam-east` は 3 個（9.3%）、`cam-south` は 2 個（10.2%）、`cam-west` は 0。カードの本体は、どのカメラの視野にも入らない。上を向く `screens-view-stage-ne/sw` の視野には入らない。観客を詰める前（`arena-crowd-v1`）は、どのカメラも 0（確かめたこと: 動かした後の 4 台では、12 m 以内の観客の頂点は 4 台とも視野に入らない（計算値））
   - 詰めた後のライブ映像は撮っていない。カメラを中継カメラの新しい位置に合わせて直すときに、観客の行との位置の関係も確かめる（撮ったこと: `round-screens` で、動かした後の 5 台のライブ映像を撮った。横の 4 台は、ステージの向こうの看板を写す。映るものは「カメラ（round-screens）」）
@@ -2739,7 +2753,7 @@ bundle の mesh の頂点（Resonite の座標。`report.json` の `coordinateMa
   - 読み込めない動画の URL で、8 面が白一色になる（上の「確かめていないこと（round-screens）」）。黒にする。直すには `ScreenDrive` の Flux の変更が要る。候補は、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「黒にしたいと言われたときの候補」（動画は、`Playback` を `IPlayable` にした値の `PlaybackState`・`ClipLengthFloat`。読み込めていない動画は長さが 0 になる見込みなので、0 なら `TintColor` を黒にする）。実際の動画で、読み込めた動画が黒にならないことも確かめる
   - 2 人以上での見え方と、保存して開き直したとき（新しい mesh を含む）
 - **`finish`:** 負荷（三角形の増分 8,804。描く単位は 6 から 2 に減った）。RenderTexture の解像度を上げるかは、撮影や実機で粗いと言われたときに決める（上げると、各ユーザーの手元のカメラの描画の量が増える）
-- **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、枠の外形に入らないことを、上の「数値の確かめ（round-screens）」の光の筋と同じ数え方で確かめる（今はどのプリセットでも 8.12 m 以上離れる）。ライブ映像は照明の光の筋を映すので、照明の速さを変えるときは、その変化が 8 面に大きく映ることも考える（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「明滅の回数」）
+- **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、枠の外形に入らないことを、上の「数値の確かめ（round-screens）」の光の筋と同じ数え方で確かめる（今はどのプリセットでも 8.12 m 以上離れる）（確かめたこと: lighting-presets の 6・7 の光の筋は明るさ 0 で見えず、向きはプリセット 5 と同じ既定の向きなので、上の数え方の結果に含まれる。足したライト 8 灯は mesh を持たず、灯の位置から枠の外形まで、床のライトは 8.27 m、マイクスポットは 8.86 m（計算値）。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）。ライブ映像は照明の光の筋を映すので、照明の速さを変えるときは、その変化が 8 面に大きく映ることも考える（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「明滅の回数」）
 - **`speakers`（#32）:** ラインアレイを大きくする・増やすときは、枠の外形（y 27.00 より上、r 28.70〜29.50）に重ねない。今は外形まで 7.386 m 離れる（確かめたこと: `speakers` の 8 台は、枠の外形まで 7.3666 m。ステージの中心の目（y 3.0・3.4・3.6）から画像の面を見上げる線で、隠れる画像の面積は 0（計算値）。[スピーカー（speakers）](#スピーカーspeakers)）
 - **直す子が決まっていないもの:**
   - `ShadowCastMode` On: 影を落とす光を足すときに、`VisionScreen`・`VisionFrame` の `MeshRenderer` を Off にする（bundle の断片の出力の変更）
@@ -3054,9 +3068,316 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 - **`show-sync`（#17）:** 2 人以上での見え方と、保存して開き直したとき（新しい mesh を含む）。実機の照明の下での近くからの見え方（上の「確かめていないこと（speakers）」の、すき間・normal・底面の浮き・テクスチャの印）も、ここで見る
 - **`finish`（#18）:** 三角形は、スピーカーの分で 124,520 から 222,624 になった（+98,104）。増分のほぼすべて（+97,568）は近距離用の 24 台（1 台 6,000）。負荷を測って減らすときの候補になる
 - **`drones`（#35）:** 会場の上を飛ばすときは、吊り下げ式の範囲（φ = 41.25° + 45°k の 8 台。中心から 22.227〜24.243 m、y 14.42〜21.42）に入らない。下端は吊り具よりステージの中心の側へ最大約 1.6 m 寄る。近距離用はアリーナの床の上（中心から 25.050〜25.753 m、y 0〜1.32）。スピーカーに衝突判定は無い
-- **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、吊り下げ式に入らないことを、上の「数値の確かめ（speakers）」の光の筋と同じ数え方（円錐の面から mesh まで 0.1 m 以上）で確かめる。今の最小は、プリセット 3 で 0.6143 m（`line-array-5` と `movinghead-23`）、ほかのプリセットは 1.0 m 以上。ムービングライトの部品は、どの向きでも吊り下げ式から 0.9636 m 以上離れる（計算値）
+- **`lighting-presets`（#33）:** 光の筋の向きを変えるときやプリセットを足すときは、吊り下げ式に入らないことを、上の「数値の確かめ（speakers）」の光の筋と同じ数え方（円錐の面から mesh まで 0.1 m 以上）で確かめる。今の最小は、プリセット 3 で 0.6143 m（`line-array-5` と `movinghead-23`）、ほかのプリセットは 1.0 m 以上。ムービングライトの部品は、どの向きでも吊り下げ式から 0.9636 m 以上離れる（計算値）（確かめたこと: lighting-presets の 6・7 の光の筋は明るさ 0 で、向きはプリセット 5 と同じ既定の向きなので、上の結果に含まれる。足したライト 8 灯は mesh を持たず、灯の位置から吊り下げ式の mesh まで、床のライトは 0.937 m 以上、マイクスポットは 3.91 m 以上（計算値）。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）
 - **観客の配置を変える子:** `speakers-view-subwoofers`（r 27.6）は、観客のカード（`crowd-e-0`）の mesh まで 0.80 m。観客の中ではないが、観客の配置を変えるときはカメラの位置を確かめ直す
 - **直す子が決まっていないもの:**
   - v1 の asset の記録: state の `assets` に、消した v1 の 8 件の記録が残る（上の「反映と撮影（speakers）」）。司令塔の裁定で、直さずに記録して進めた（規則で state は手で書き換えない）。v1 の mesh とテクスチャを使う Component はワールドに無い。後の子の diff に v1 の asset が出たら、その時に報告する。前の子と同じく、記録は残したまま扱う。前の子の試作の記録 8 件（`crowd-atlas-proto`・`crowd-proto-mesh_CrowdProtoN_6a6294ac`、試作のパノラマと夜空の 5 件、`movinghead-mesh_MovingHead_4c6e4fb7`）も state に残り、apply の後の diff は 0 件のまま。消した bundle の asset の記録を消すように resoloop の挙動を変えたいときは、別の Issue にする候補になる
   - `line-array-3` と空ける範囲: 上から見て 0.720 m（高さは y 14.42〜21.42）。空ける範囲を上から見ても広く空けたいと決まったときは、候補 B（4.384 m）へ置き直す（上の「配置（speakers）」）
   - テクスチャの印と崩れた字の模様（上の「モデル（speakers）」）: 実機の照明の下で文字や名称と読めるものが見つかれば、テクスチャを描き直す（Meshy は使わない）
+
+## 全体照明とマイクスポット（lighting-presets）
+
+照明のプリセットに 6「全体照明」と 7「マイクスポット」を足し、マイクスタンドをつかんで動かせるようにし、操作パネルに 2 つの選択肢を足した。全体照明は、今の実際のライト 6 灯を白にし、床を照らすライト 6 灯（`wash-light-<n>`）を足して点ける。マイクスポットは、今の 6 灯を暗くし、マイクスタンドへ向く狭いスポット 2 灯（`mic-spot-<n>`）を点ける。スポットの向きは native の `FrooxEngine.LookAt` が駆動し、ProtoFlux（`Lighting.pg`）は足したライトの色だけを駆動する。どちらのプリセットも止まっていて、時間で変わる値を使わない。
+
+- **宣言で変えたもの:** `content/megastage/rig.json`（受け口 2 つとライト 8 灯）、`content/megastage/show.json`（選択肢 `preset-6`・`preset-7` と強調表示）、`content/megastage/bundles/mic-stand-v1/fragment.json`（`scripts/bundle_fragment.py` に足した引数で作り直した）、`content/main.json` の `cameras`（2 つ足した）
+- **ProtoFlux で変えたもの:** `flux/Lighting.pg`（6・7 の値、出力 2 つ、範囲）、`flux/Init.pg`（範囲）、`flux/ScreenDrive.pg`（範囲と代表の色 6・7）、`flux/resoloop.flux.json`（`lighting` の binding 2 行）
+- **変えていないもの:** プリセット 0〜5 の中身（`Lighting.pg` の `ValueMultiplex` の表の 0〜5 の値と、位相 0〜7 の 8 つのブロック）、`flux/Crowd.pg`、`content/megastage/props.json`（`mic-stand` の行を含む）、`stage.json`・`venue.json`・`screens.json`、`mic-stand-v1` の mesh・テクスチャ・`model.apply.json`・`report.json`、`show.json` の設定値の key・型とプリセットのほかの行、既存のカメラ、`limits`
+- 角度 φ は北（+Z）から東（+X）へ測り、位置は (r sin φ, y, r cos φ)、回転は [x, y, z, w]（[スピーカー（speakers）](#スピーカーspeakers)と同じ）
+
+### 後の子が使う値（lighting-presets）
+
+子キー `portable-panel`（#34）・`show-sync`（#17）・`finish`（#18）などが使う。
+
+| 項目 | 値 |
+|---|---|
+| `show-preset` の範囲 | 0〜7（`[FrooxEngine]FrooxEngine.ValueField<int>`。key と型は変えていない）。0 客電・1 暖色・2 寒色・3 虹色の追いかけ・4 ゆっくりした明滅・5 暗転・6 全体照明・7 マイクスポット。範囲外はプリセット 0 として表示する（下の「範囲と範囲外（lighting-presets）」） |
+| パネルの選択肢 | `choice` × 8（`preset-0`〜`preset-7`）を 1 行に並べる。6 のラベルは「全体照明」、7 は「マイク／スポット」（改行を入れて 2 行） |
+| 足した受け口 | `$member:wash-light-color.Value`（床のライトの色）・`$member:mic-spot-color.Value`（マイクスポットの色）。どちらも `ValueMultiDriver<colorX>` で、`Lighting` だけが駆動する |
+| 足したライト | Slot `wash-light-0`〜`5`（Light の Component は `wash-light-<n>-light`）、Slot `mic-spot-0`・`1`（Light は `mic-spot-<n>-light`、向ける Component は `mic-spot-<n>-look`） |
+| マイクスタンド | key `mic-stand`（`$slot:mic-stand`。名前 `Mic stand`、`Props` の下）。つかむ Component `mic-stand-grabbable`（`FrooxEngine.Grabbable`）、判定 `mic-stand-collider`（`FrooxEngine.BoxCollider`）。位置と回転は apply の管理の外 |
+| 代表の色 | 6 = (1.0, 1.0, 1.0)、7 = (1.0, 0.85, 0.55)（Linear の RGB） |
+| カメラ | `lighting-view-mic`・`lighting-view-mic-wide`（下の「カメラ（lighting-presets）」） |
+
+### プリセット 6・7（lighting-presets）
+
+値は `flux/Lighting.pg` の `ValueMultiplex` の表の 7 番目と 8 番目（入力は 8 個）。向きの値と俯角の読み方は[照明の演出（show-lighting）](#照明の演出show-lighting)の「プリセット」と同じ（β > 0 は上から見て反時計回り、φ > 0 はレンズを下げ、レンズの俯角は 13.9° + φ）。
+
+| 番号 | 名前 | ムービングライトの向きと動き | 光の筋の色と明るさ | 今の実際のライト 6 灯の色（`stage-light-color`） | 足したライト |
+|---|---|---|---|---|---|
+| 6 | 全体照明 | β = 0°、φ = +31°（既定の向き、俯角 44.9°）。止まっている | 色は (1.0, 0.97, 0.92)、明るさ 0（光の筋は見えない） | (1.0, 0.97, 0.92)（白） | 床のライト 6 灯が (1.0, 0.97, 0.92)。マイクスポットは黒（消灯） |
+| 7 | マイクスポット | 同じ | 0（光の筋は見えない） | (0.06, 0.058, 0.055)（白の約 6%） | マイクスポット 2 灯が (1.0, 0.9, 0.7)（暖かい白）。床のライトは黒 |
+
+- 色はどれも Linear の colorX で、`show-brightness`（0〜1 に丸めた値）を掛ける。0〜5 では、床のライトとマイクスポットはどちらも黒
+- 表の値: `_betaCentre`・`_betaFan`・`_betaSway`・`_phiSway`・`_moveSpeed`・`_levelBase`・`_levelWave`・`_levelSpeed`・`_levelStep`・`_rainbow` は 6・7 とも 0、`_phiCentre` は 31.0。光の筋の色 `_beamR`・`_beamG`・`_beamB` は 6 が 1.0・0.97・0.92、7 が 0。今の 6 灯の色 `_stageR`・`_stageG`・`_stageB` は 6 が 1.0・0.97・0.92、7 が 0.06・0.058・0.055。足した表 `_washLevel`（6 だけ 1）・`_micLevel`（7 だけ 1）から、出力 `WashLightColor` = (1, 0.97, 0.92) × `_washLevel` × 明るさ、`MicSpotColor` = (1, 0.9, 0.7) × `_micLevel` × 明るさ を作る
+- 6 の光の筋の色は、明るさ（`_levelBase`）が 0 なので画面に出ない。表の形をそろえた値で、光の筋を点けるときの下地になる。明るさは最初 0.1 にしたが、光の筋が床と画面全体に放射状の白い筋を重ね、床の測定と見え方を乱したので 0 にした（下の「反映と撮影（lighting-presets）」の「調整の記録」）
+- 明滅しない: 6・7 は、時間で変わる値（首振りの速さ・明るさの波・虹色・揺れ）をどれも 0 にした。実機の observe でも、ムービングライトの受け口は止まった値（ヨーク (0, 0, 0, 1)、ヘッド (0.26724, 0, 0, 0.96363) = φ 31°）だった。光の筋は明るさ 0 なので、目を横切る回数は 0（模擬はしていない）。光が動くのは、7 でマイクスタンドを動かしたときだけ
+- 6・7 のムービングライトの向きは、プリセット 5 と同じ既定の向き。前の子の距離の計算（ムービングライトの部品と光の筋の、宣言の向きとプリセット 0〜5 の向き）は、この向きを含む（計算はし直していない）
+- ペンライト: `Crowd.pg` は変えていない（Issue #33 が編集を禁じている）。`Crowd.pg` は `show-preset` が 5 より大きいとプリセット 0 として扱うので、6・7 ではペンライトはプリセット 0 の色と動きになる（[観客の動き（show-crowd）](#観客の動きshow-crowd)）
+- プリセット 0・1 の受け口の値（`light-yoke-0`・`light-head-0` の `Value`、`beam-material.TintColor`、`stage-light-color.Value`）は、反映の前と後で同じだった（observe）
+
+### 足したライトと受け口（lighting-presets）
+
+宣言は `content/megastage/rig.json` の `Rig` の下（`KisarazuMegaStage` の直下には足していない）。`FrooxEngine.Light` の型とメンバー・enum の値は Reflection で確かめた（`LightType` は Point・Directional・Spot、`ShadowType` は None・Hard・Soft）。今の 6 灯と同じメンバーを使った。
+
+受け口:
+
+| key（Slot） | 型 | 既定値（`initialFields`） | `Drives`（`fields`） |
+|---|---|---|---|
+| `wash-light-color`（Slot `wash-lights`、名前 `Wash lights`） | `[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>` | `Value` (0, 0, 0, 1)（黒） | `$member:wash-light-0-light.Color`〜`wash-light-5-light.Color`（6 件） |
+| `mic-spot-color`（Slot `mic-spots`、名前 `Mic spots`） | 同じ | 同じ | `$member:mic-spot-0-light.Color`・`mic-spot-1-light.Color`（2 件） |
+
+- `Lighting` の出力 `WashLightColor`・`MicSpotColor` が、`flux/resoloop.flux.json` の binding（`mode: drive`）で 2 つの `Value` を駆動する。`Lighting` が駆動する member は 25 から 27 になった（manifest の port は入力 2・出力 27 の 29）
+
+ライト（どれも `FrooxEngine.Light`、`LightType` Spot、`ShadowType` None、mesh なし）:
+
+| key | 数 | `Intensity` | `Range` | `SpotAngle` | 向き |
+|---|---|---|---|---|---|
+| `wash-light-<n>`（`n` は 0〜5。名前 `Wash light <n>`） | 6 | 6.0 | 55 | 80 | 宣言の回転（apply が管理する） |
+| `mic-spot-<n>`（`n` は 0・1。名前 `Mic spot <n>`） | 2 | 8.0 | 80 | 10 | `LookAt` が駆動する（Slot の `managedFields` は `position`・`scale`） |
+
+床のライト（狙う点は、同じ φ の中心から 17.5 m の床の点）:
+
+| key | φ | 位置 | 狙う床の点 | 回転 |
+|---|---|---|---|---|
+| `wash-light-0` | 7.5° | (2.976, 21.2, 22.6049) | (2.2842, 1.8, 17.3503) | [0.03968908, −0.7931363, 0.60552209, 0.0519863] |
+| `wash-light-1` | 67.5° | (21.0645, 21.2, 8.7252) | (16.1679, 1.8, 6.697) | [0.33713271, −0.66088335, 0.50455113, 0.44159131] |
+| `wash-light-2` | 127.5° | (18.0885, 21.2, −13.8798) | (13.8837, 1.8, −10.6533) | [0.54424046, −0.35154638, 0.26838749, 0.71287139] |
+| `wash-light-3` | 187.5° | (−2.976, 21.2, −22.6049) | (−2.2842, 1.8, −17.3503) | [0.60552209, 0.0519863, −0.03968908, 0.7931363] |
+| `wash-light-4` | 247.5° | (−21.0645, 21.2, −8.7252) | (−16.1679, 1.8, −6.697) | [0.50455113, 0.44159131, −0.33713271, 0.66088335] |
+| `wash-light-5` | 307.5° | (−18.0885, 21.2, 13.8798) | (−13.8837, 1.8, 10.6533) | [0.26838749, 0.71287139, −0.54424046, 0.35154638] |
+
+マイクスポット:
+
+| key | φ | 位置 | 宣言の回転（作るときの初期値） | 向ける Component |
+|---|---|---|---|---|
+| `mic-spot-0` | 165° | (5.694, 21.2, −21.2504) | [0.29804687, −0.0980879, 0.03080595, 0.94899832] | `mic-spot-0-look`（`FrooxEngine.LookAt`、`Target` は `$slot:mic-stand`） |
+| `mic-spot-1` | 195° | (−5.694, 21.2, −21.2504) | [0.29804687, 0.0980879, −0.03080595, 0.94899832] | `mic-spot-1-look`（同じ） |
+
+- **`fields` と `initialFields`:** 宣言が管理する値（ライトの `LightType`・`ShadowType`・`Intensity`・`Range`・`SpotAngle`、受け口の `Drives`、`LookAt` の `Target`）は `fields`、駆動される値（受け口の `Value`、ライトの `Color`（黒））は `initialFields` に置いた。`Intensity`・`Range`・`SpotAngle` は駆動しない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」の衝突を避ける）
+- **回転を管理から外したもの:** マイクスポットの Slot は、`LookAt` が回転を駆動するので、`managedFields` を `position`・`scale` にした（ムービングライトの `Yoke`・`Head` と同じ形）。宣言の回転は、宣言の位置のマイクスタンドの原点を向く値で、新しく作るときの初期値になる。床のライトの回転は宣言が管理する
+- **`LookAt`（`[FrooxEngine]FrooxEngine.LookAt`、カテゴリ `Transform/Drivers`）:** Reflection で確かめたメンバーは `Target`（Slot の参照）・`TargetPoint`（float3）・`TargetPointSpace`・`Up`・`RotationOffset`・`SwingReference`・`TwistReference`・`MaxSwing`・`MaxTwist`・`_target`（`FieldDrive<floatQ>`）。`_target` が付けた Slot の `Rotation` を駆動し、Slot の +Z（ライトの照らす向き）を `Target` の Slot の原点へ向ける。宣言したのは `Target` だけで、ほかは型の既定値（実機で `Up` (0, 1, 0)、`RotationOffset` (0, 0, 0, 1)、`MaxSwing`・`MaxTwist` 360）。マイクスタンドを動かすと、次の inspect（1 秒以内）で回転が新しい位置を向いていた
+- **狙う点はマイクスタンドの原点（床）:** `LookAt` は `Target` の原点しか狙えない。狙う範囲（原点から上 0〜1.6 m）の内で、`SpotAngle` 10（全角として半角 5°）に対し、宣言の位置（灯から 33.93 m）ではマイクの先端（原点の 1.56 m 上）は軸から 2.6° 以下で、円錐の内に入る（計算値）。先端を狙うには、マイクスタンドに子の Slot を足して `Target` にするか、Flux で向ける必要がある
+- **確かめたこと（`TargetPoint`）:** `TargetPoint` は、`Target` があると効かない。(0, 1, 0) を入れて試すと、駆動された向きは原点への角度 0.000°、原点の 1 m 上への角度 1.499° だった。このため宣言から `TargetPoint` を外した。最初の apply で入れた (0, 1, 0) は実機に残っているが、宣言の管理の外で diff に出ず、`Target` があるあいだは効かない。新しく作り直すと型の既定値になり、見え方は変わらない
+- **inspect:** `wash-light-color` の `Drives` 6 件と `mic-spot-color` の 2 件が、それぞれのライトの `Color` を指す。6 灯とも `Intensity` 6・`Range` 55・`SpotAngle` 80。宣言の位置のマイクスタンドで、`mic-spot-<n>` の駆動された回転の +Z と、灯から原点への向きの角度は 0.000°。足した Component はすべて `Enabled` true
+
+床のライトの決め方:
+
+- プリセット 0（足したライトは黒）で床を測ると、今の 6 灯（φ = 37.5° + 60°k、r 22.8 m、y 21.2）だけで、最小 ÷ 最大は 0.84 だった（下の「反映と撮影（lighting-presets）」の「床のむら」）。この子では「今の 6 灯だけでは床の縁と中央でむらが出る見込み」として床のライトを足す計画だったが、測定はそれと違い、6 灯だけで基準（0.5 以上）を満たしていた。このため床のライトは、むらを埋めるものではなく、全体照明を明るくするものになった（司令塔の裁定）
+- 今の 6 灯の並びで均一に照らせると分かったので、同じ形を φ で 30° 回して重ねた（φ = 7.5° + 60°k）。半径 22.8 m・高さ y 21.2・狙う点（同じ φ の中心から 17.5 m の床の点）・`SpotAngle` 80・`Range` 55 は今の 6 灯と同じ。回転は、Slot の +Z を狙う点へ向け、上を +Y にした LookRotation で計算した（同じ計算で `stage-light-0` の宣言の回転が出ることを確かめた）
+- 置く場所は、円形のトラスのライトと同じ高さ・中心から 22.8 m の内。bundle の mesh の頂点から計算した距離（計算値）: いちばん近い mesh はトラスで 0.407 m、ムービングライトは振りの範囲のどの向きでも 0.646 m、吊り下げ式スピーカーは 0.937 m、スクリーンの枠は 8.27 m
+- `Intensity` は計算で 10 にし、撮影で 6 に下げた（「調整の記録」）。今の 6 灯の `Intensity`（3）・`SpotAngle`（80）は変えていない。`SpotAngle` を変えると 0〜5 の見え方が変わり、宣言の `fields` を駆動すると衝突が戻るため
+
+マイクスポットの決め方:
+
+- トラスの高さで、ステージの南寄りに置く決まりに合わせ、r 22.0 m・y 21.2 の φ 165°・195°（南の左右 15°）に 2 灯を置いた。宣言の位置のマイクスタンドの原点までは 33.93 m
+- mesh からの距離（計算値）: いちばん近い mesh は、φ 165° でトラスの 1.242 m、φ 195° でトラスの 1.157 m。r 22.8 m の候補はトラスまで 0.43〜0.63 m で、ムービングライトに近いので外した
+- `Intensity`・`SpotAngle` は計算で 20・14 にし、撮影で 8・10 にした（「調整の記録」）
+- 向け方は native の Component（`LookAt`）にした。ムービングライトの受け口は位相ごとに 4 台をまとめて動かすので 1 点に向けられず、Component で足りるときは Component を使う決まり（同梱スキル `resonite-flux`）による
+
+### 範囲と範囲外（lighting-presets）
+
+- `show-preset` の範囲は 0〜7。`Lighting.pg` と `ScreenDrive.pg` は `if Preset < 0 or Preset > 7 then 0 else Preset` で番号を決め、範囲外（0 未満・7 より大きい）をプリセット 0 として表示する。`ValueClamp<int>` は使っていない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の件）
+- `Init.pg` は `if Preset < 0 or Preset > 7 then Preset <- 0;` で、範囲外の `show-preset` を 0 に直す（ほかの 4 つの確かめは変えていない）。`Init` の入口は `OnStart`（`OnlyHost` = true）で、ホストでグラフが始まるときだけ動く
+- 実機で確かめたこと: `show-preset` に 8 と −1 を書くと、observe した 17 の値のうち `show-preset` 以外がすべて、プリセット 0 のときと同じになった。スクリーンの模様（`show-screen-source` を一時的に 3 にした）も、8・−1 でプリセット 0 の色の比（G/R 0.95・B/R 0.85）になった。−1 のときの `center` の撮影も 0 と同じ見え方
+- 確かめていないこと: `show-preset` の値そのものは 8・−1 のまま残った。`Init` の書き戻し（範囲外を 0 に直す）は、グラフが始まるときにだけ動くので、この確かめでは動いていない（下の「後の子に持ち越すこと（lighting-presets）」の `show-sync`）
+- `Crowd.pg` は `> 5` のまま。6・7 ではペンライトはプリセット 0 の色と動きになる（上の「プリセット 6・7（lighting-presets）」）
+
+### スクリーンの代表の色（lighting-presets）
+
+`flux/ScreenDrive.pg` の色の表（[照明の演出（show-lighting）](#照明の演出show-lighting)の「番号ごとの代表の色」と同じ並び）に 6・7 を足した。ほかの番号の値は変えていない。
+
+| 番号 | 代表の色 | 決め方 |
+|---|---|---|
+| 6 | (1.0, 1.0, 1.0) | 全体照明の白 |
+| 7 | (1.0, 0.85, 0.55) | マイクスポットの暖かい白 |
+
+- 確かめたこと: `show-screen-source` を一時的に 3（照明と連動する模様）にして、`vision-material.TintColor` を observe し、色の比を読んだ（明るさは時刻で 0.8〜1.0 倍に変わるので比で見た）。6 は G/R 1.0・B/R 1.0、7 は G/R 0.85・B/R 0.55。その後 `show-screen-source` を 0 に戻した
+
+### つかめるマイクスタンド（lighting-presets）
+
+マイクスタンド（`props.json` の `mic-stand`、prototype `mic-stand`、bundle `mic-stand-v1`。1 台のまま）を、ステージにいる人がつかんで動かせるようにした。prototype の root（key `mic-stand`、名前 `Mic stand`、`ObjectRoot` の付いた Slot）に、つかむ Component と判定（collider）を足し、root の位置と回転を apply の管理から外した。mesh の Slot（`MicStand`）には付けていない。
+
+| key | 型 | 宣言した値 | 宣言していない主な値（作った直後の inspect） |
+|---|---|---|---|
+| `mic-stand-grabbable` | `FrooxEngine.Grabbable`（カテゴリ `Transform/Interaction`） | `ReparentOnRelease` true、`Scalable` false | `AllowSteal` false、`DropOnDisable` true、`ActiveUserFilter` `Disabled`、`EditModeOnly` false、`AllowOnlyPhysicalGrab` false、`Receivable` true、`GrabPriority` 0 |
+| `mic-stand-collider` | `FrooxEngine.BoxCollider`（カテゴリ `Physics/Colliders`） | `Type` `NoCollision`、`CharacterCollider` false、`Size` (0.429, 1.6, 0.413)、`Offset` (0, 0.8, 0) | `IgnoreRaycasts` false、`Mass` 1 |
+
+- 型・メンバー・enum の値は Reflection（`type describe`・`type search`）で確かめた。`ColliderType` は `NoCollision` 0・`Static` 1・`Trigger` 2 など 11 個（0〜10）、`ActiveUserHandling` は `Disabled`・`OnlyActiveUser`・`ActiveUserWhenPresent`・`ExcludeActiveUser`。既定値は Reflection からは取れないので、作った直後の inspect で読んだ
+- **大きさを変えられない:** `Scalable` false
+- **離したときの親:** `ReparentOnRelease` true。つかんだときの親が `_lastParent` に入り、離すとそこ（`Props`）へ戻す仕組みと読んだ。メンバー名と、同じセッションの既存のアイテムの値からの判断で、実機でつかんで離してはいない
+- **collider:** アバターがぶつからない `NoCollision`。大きさは mesh の頂点の範囲（root の局所座標で x −0.2144〜0.2144、y 0〜1.6000、z −0.2063〜0.2063）に合わせた。`Grabbable` と `ObjectRoot` には形・大きさのメンバーが無く、手やレーザーが当たる物を決めるのは collider なので、collider を足した。`NoCollision` でもつかめると判断した根拠は、同じセッションにある Resonite の画像のアイテムが、同じ Slot に `Grabbable` と `BoxCollider`（`Type` `NoCollision`・`CharacterCollider` false・`IgnoreRaycasts` false）を持つことと、レーザーの当たりを外すメンバーが `Type` とは別の `IgnoreRaycasts` であること。`IgnoreRaycasts` は既定の false のままにした。ほかの collider の型（`CapsuleCollider`・`CylinderCollider`・`MeshCollider` など）から、外形に合わせやすく計算の軽い `BoxCollider` を選んだ
+- **root に付けた理由:** つかむと `Grabbable` の Slot が手の側へ移るので、root に付ければ root と mesh が一緒に動き、アイテムの境目（`ObjectRoot` と key `mic-stand`）と実際に動くものがそろう。Resonite のアイテムの普通の形（同じ Slot に `ObjectRoot` と `Grabbable`）とも同じ。`ObjectRoot` のメンバーは `persistent`・`UpdateOrder`・`Enabled` だけで、`Grabbable` との参照は無い。resoloop が付ける `AI_GeneratedContent` は root にすでにあり、増えなかった。マイクスポットの `LookAt` の `Target` を、決まった key `mic-stand` にできる（mesh の Slot の key は書き出しが決めた 16 進数を含み、書き出し直すと変わりうる）
+- **管理から外した値:** root の Slot の `managedFields` を `scale` だけにした。apply は位置と回転を書かない。宣言の `${position}`・`${rotation}`（`props.json` の [0, 1.8, 6.0]・[0, −0.70710678, 0, 0.70710678]）は断片に残り、新しく作るときの値になる見込み（新しく作って確かめてはいない）。root は `scale` を宣言していないが、`managedFields` が `scale` でも validate（`--strict` も）が通り、diff に `scale` の変更は出なかった
+- **確かめたこと（管理の外）:** `resoloop slot set` でマイクスタンドの位置を (2, 1.8, 4)、回転を yaw −70° にした後、diff は 0 件で、apply しても位置と回転は戻らなかった。その後、宣言の位置と回転に書き戻した（diff 0 件）
+- **元の位置へ戻す操作は足していない:** apply し直しても宣言の位置へ戻らない設計で、戻すときは人がつかんで動かせば足りるため（司令塔の裁定。要るなら後の子で足す）
+- **権限:** `Root/Roles` の設定では、Non-builder の `GrabbablePermissions` はタグ `Developer` の物を除く（マイクスタンドにタグは無い）。Spectator の許可リストは空なので、観戦の役割の人はつかめない見込み
+- **原点と高さの目安（mesh の頂点から求めた計算値。root の局所座標）:** 原点は台座の底面の中心（床の高さ）。全体の高さ 1.600 m。マイクは水平で y 1.51〜1.60 m にあり、頭（網の球）の中心はおよそ (−0.17, 1.557, 0)。宣言の向きでは、頭の中心は世界でおよそ (0, 3.36, 5.83)
+
+`scripts/bundle_fragment.py` に足した引数（既存の引数と出力の形は変えていない。付けないときの出力も変わらない）:
+
+- `--root-unmanaged FIELD`（繰り返し可、`--prototype` が要る。FIELD は `position` か `rotation`）: prototype の root（名前が `${name}` の Slot。既存の `--unmanaged-position`・`--unmanaged-rotation` は名前で Slot を選ぶので、root を選べない）に、`position`・`rotation`・`scale` のうち渡さなかったものを `managedFields` として付ける。2 つとも渡すと `scale` だけになる。宣言の `${position}`・`${rotation}` は断片に残る
+- `--root-component KEY=TYPE`（繰り返し可、`--prototype` が要る）: root の `components` の、`ObjectRoot` と書き出しの root の Component の後ろに、渡した順で TYPE の Component を足す。key は `${key}-KEY`（`$prototype` の行ごとに別の key になる）。KEY は `--rotation-param` の PARAM と同じ規則
+- `--root-field KEY.MEMBER=JSON`（繰り返し可）: `--root-component` の KEY の Component の `fields` の MEMBER に、JSON の値をそのまま入れる（中の参照に prefix は付けない）。スクリプトは TYPE・MEMBER・値を Resonite に照らさないので、Reflection で調べて validate で確かめる
+- 入力の誤り（FIELD の重複、`position`・`rotation` 以外の FIELD、`--prototype` なし、KEY の形の誤り・重複、`${key}-KEY` が prototype のほかの key と同じ、`--root-component` に無い KEY への `--root-field`、同じ KEY の MEMBER の重複、JSON でない値）は、何も書かずに 0 以外で終わる（14 件を実行して確かめた）
+- 足した後の script で、今ある 19 の bundle を文書に記録されたコマンドで作り直し、`fragment.json`・`report.json` がどれもバイト単位で変わらないことを確かめた
+
+断片の作り直し方（studio worktree の root で実行する。`mic-stand-v1` を書き出し直したときは、[ステージの機材（Meshy、`<id>-v1`）](#ステージの機材meshyid-v1)の「作り方」の手順 3 の後に、このコマンドで断片を作り直す）:
+
+```bash
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/mic-stand-v1 \
+    --prefix mic-stand --prototype --relative-report \
+    --root-unmanaged position --root-unmanaged rotation \
+    --root-component grabbable=FrooxEngine.Grabbable \
+    --root-field grabbable.ReparentOnRelease=true --root-field grabbable.Scalable=false \
+    --root-component collider=FrooxEngine.BoxCollider \
+    --root-field 'collider.Type="NoCollision"' --root-field collider.CharacterCollider=false \
+    --root-field 'collider.Size=[0.429, 1.6, 0.413]' --root-field 'collider.Offset=[0, 0.8, 0]'
+```
+
+- 引数なしの断片（この子の前の `fragment.json`）との差は、root の `managedFields` と、root の `components` の `${key}-grabbable`・`${key}-collider` だけ。`report.json` は書き直されるが、作り直しの前と同じバイト列だった。mesh・テクスチャ・`model.apply.json` は変わらない
+- マイクスタンドに宣言の Component を足すときは、`fragment.json` を手で書き換えず、このコマンドに引数を足して作り直す
+
+### パネル（lighting-presets）
+
+`content/megastage/show.json` の `row-preset` に `preset-6`・`preset-7` を足した。`preset-5` と同じ形（recipe `choice`、`valueType` int、`state` は `$member:show-preset.Value`、`option` 6・7。面の Image `preset-<n>-face`、`preset-<n>-size`（LayoutElement）、子 Slot `preset-<n>-label` の `preset-<n>-label-rect`・`preset-<n>-label-text`（`Size` 22、白、中央））。`panel-logic-preset` の下に、強調表示の recipe `boolean-state`（key `preset-6`・`preset-7`、色はほかの選択肢と同じ）を足した。
+
+- **形: 1 行に 8 つ。** 2 段に分ける形は、canvas の高さ（800）に入らないので採らなかった。`panel-content` の高さ 752 のうち、今の 12 行の高さと間隔で 738 を使い、余りは 14。2 段目の行を足すと、1 行の文字（`Size` 22）と上下の余白に要る 28 以上が取れない（計算値）
+- **ラベル:** 6 は「全体照明」（1 行）、7 は「マイク／スポット」（`Content` に改行を入れて 2 行）。8 つにすると、1 つの面の幅は 113.25、ラベルの内側は 101.25（Canvas の単位）。撮影で測ると、どちらのラベルも面の内側に収まる（「全体照明」の 4 文字は約 84 単位）
+- **「ゆっくりした明滅」（`preset-4`）の折り返し:** 面の幅が 154 から 113 に狭まり、1 行目の「ゆっくりした」（約 127 単位）が内側に収まらなくなった。UIX の Text は、収まらない日本語を文字の単位で折り返し、表示は「ゆっくり／した／明滅」の 3 行になった（撮影で確かめた）。3 行とも描かれて読めるが、文字の範囲が面の上下に約 2 px（約 2.4 単位）はみ出す。下の明るさの行とは間隔 10 があり、重ならない。Issue #33 が、プリセットのほかの行の編集を禁じているので、直していない。直すなら、`preset-4-label-text` の `Content` の改行の位置を変えて「ゆっくり／した明滅」にする 1 値の変更（各行 4 文字で約 85 単位になり、内側に収まる計算）。見え方は、利用者の実機の確認で尋ねる
+- **確かめたこと:** 反映の後の diff は 0 件。`resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict` は指摘 0（観測した Slot 101、`truncated` false。`structuralOnly` true・`verification` partial）。足した Component 20 個は `Enabled` true。`uix-choice--preset-6-choice`（`ValueRadio<int>`）の `OptionValue` は 6、`TargetValue` は `show-preset` の `Value`（7 も同じ形）。`show-preset` を 0・6・7 にすると、その番号の面だけが青になり、ほかの 7 つは灰色だった（observe）
+- **撮り方:** パネル用のカメラは足していない。`resoloop capture content/main.json --frame '$slot:panel' --view front --output artifacts/lighting-presets-panel-front-<状態>.jpg` で撮った（capture が Canvas の正面にカメラを置く。[演出の設定値と操作パネル（show-panel）](#演出の設定値と操作パネルshow-panel)・[円形のステージ（round-stage）](#円形のステージround-stage)と同じ撮り方）。画像は Git の追跡外
+  - `before`（反映の前）: 6 つの選択肢。「ゆっくりした／明滅」は 2 行で面の内側
+  - `a-p0`（反映の後、`show-preset` 0）: 1 行に 8 つ（客電・暖色・寒色・虹色の／追いかけ・ゆっくり／した／明滅・暗転・全体照明・マイク／スポット）。客電が青。8 つとも読め、文字は切れていない。ほかの行（明るさ・スクリーン・カメラ・URL・消音・観客・BPM）は反映の前と同じ位置で、BPM の行まで canvas に収まる
+  - `a-p6`・`a-p7`: 全体照明・マイク／スポットがそれぞれ青。パネルの外の床が、6 では白く明るく、7 では暗い
+
+### カメラ（lighting-presets）
+
+`content/main.json` の `cameras` に 2 つ足した（`fieldOfView` 60、1280 × 720）。既存のカメラは変えていない。
+
+| 名前 | 位置 | 狙い | 撮るもの | 最も近い物まで |
+|---|---|---|---|---|
+| `lighting-view-mic` | (2.4, 3.2, 2.6) | (0, 2.5, 6.0) | マイクスタンドとモニターを近くから | マイクスタンド 3.99 m |
+| `lighting-view-mic-wide` | (13.2715, 14.0, −26.9036) | (0, 1.8, 0) | ステージ全体を南東の上から（マイクスポットの光の位置） | 吊り下げ式スピーカー 11.69 m（トラスまで 9.63 m） |
+
+- どちらも、どの物の外接する箱（AABB）の中にも無い（計算値）
+
+### 反映と撮影（lighting-presets）
+
+手順: 宣言を先に apply して受け口（`rig.json`）を作り、その後に Flux を deploy する（binding の target が解決できるように）。
+
+1. 宣言: `studio_worktree.py run` の `--mode diff` で期待どおりかを見て、`--mode apply` で反映し、もう一度 `--mode diff` で 0 件を確かめる（`--prune` なし）
+2. Flux: studio worktree の root で `resoloop flux validate-manifest flux/resoloop.flux.json --json`、変えたモジュールごとに `resoloop flux check flux/<Module>.pg --project flux --json`、`resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json`
+
+宣言の diff と apply（すべて `Root/KisarazuMegaStage` の下。期待の外の変更は出なかった）:
+
+| 変更 | apply の前の diff | apply | apply の後の diff |
+|---|---|---|---|
+| マイクスタンド（`fragment.json`） | 作成 2（`Props/Mic stand` の `@mic-stand-grabbable`・`@mic-stand-collider`）。更新・名前の変更・削除 0 | Component 2 を作った | 0 件 |
+| ライトと受け口（`rig.json`） | 作成 22（Slot 10・Component 12。すべて `Rig` の下）。更新・名前の変更・削除 0 | Slot 10・Component 12 を作った | 0 件 |
+| 調整 1 回目（`rig.json`） | 更新 8（床のライト 6 灯の `Intensity`、マイクスポット 2 灯の `Intensity`・`SpotAngle`）だけ | 更新した | 0 件 |
+| パネル（`show.json`） | 作成 26（Slot 6・Component 20。すべて `Show/Panel` の下）。更新・名前の変更・削除 0 | Slot 6・Component 20 を作った | 0 件 |
+
+- `resoloop validate content/main.json --json` は ok（Slot 694・Component 1052・参照 1067、issues 0。`limits.expandedNodes` は 20000 のままで足りた）。`--strict` も ok
+- `flux validate-manifest` は ok（`lighting` の port 29・binding 29。`init` 5・5、`screens` 17・17、`crowd` 15・15）。`flux check` は `Lighting`・`Init`・`ScreenDrive` とも診断 0。`flux build` のノードは `Lighting` 755 → 823、`ScreenDrive` 197 → 203、`Init` 50 のまま
+- `flux deploy-manifest`: 1 回目は `init`・`lighting`・`screens` が `update`、`crowd` が `no-op`。2 回目（調整 2 回目）は `lighting` だけが `update`。モジュールの名前は `KisarazuMegaStage` の直下の子と重ならないことを hierarchy で確かめた。deploy の後の宣言の diff は 0 件
+- 作った Component はすべて `Enabled` true（inspect）。`KisarazuMegaStage` の下の `FrooxEngine.Light` は 14（今の 6・床のライト 6・マイクスポット 2）
+
+調整の記録（3 回までと決め、2 回で終えた）:
+
+| 回 | 変えたもの | 理由 | 結果 |
+|---|---|---|---|
+| 最初の案 | 床のライト `Intensity` 10、マイクスポット `Intensity` 20・`SpotAngle` 14、6 の光の筋の明るさ 0.1 | 計算で決めた | 6 の床が白く飛んだ（半径 6・12 m の点が 253 で頭打ちで、比 0.92 は飽和した値）。`lighting-view-mic` も白く飛んだ。7 は光の楕円が白く飛び、まわりの床まで明るい |
+| 1 回目（`rig.json`、apply） | 床のライト `Intensity` 10 → 6、マイクスポット `Intensity` 20 → 8・`SpotAngle` 14 → 10 | 飽和を避け、マイクスポットの円を絞る | 7 は楕円がマイクスタンドとモニターのまわりに収まった。6 は飽和しなくなったが、光の筋 0.1 が床と画面全体に放射状の白い筋を重ね、筋が床の測定の点にかかった |
+| 2 回目（`Lighting.pg`、deploy） | 6 の `_levelBase` 0.1 → 0 | 光の筋が床の測定と見え方を乱す（光の筋は 0 にしてもよいと決めてあった） | 床の比 0.87。光の筋は消え、床は均一 |
+
+撮影: studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/lighting-presets-<カメラ>-<状態>.jpg`（画像は Git の追跡外）。プリセットは、`show-preset` の `Value` を `resoloop component set` で書き換えて切り替えた（パネルの操作の代わり）。カメラは `overhead`・`center`・`rig-view-stage`・`lighting-view-mic`・`lighting-view-mic-wide`。
+
+| 状態 | 見えたこと |
+|---|---|
+| `p0`（反映の後）・`p0-final`（すべての後） | 反映の前と同じ見え方。足したライトは光らない |
+| `p6` | 床の全体が白っぽく均一に明るい。光の筋は無い。`center`・`lighting-view-mic` で、マイクスタンドとモニターがはっきり見える。`rig-view-stage` で、スクリーンの輪の下面が白く照らされる |
+| `p7`（マイクスタンドは宣言の位置） | 床は暗く、マイクスタンドのまわり（直径 4〜5 m 程度）だけが暖かい白の楕円で照らされる。`lighting-view-mic` で、マイクの先端とモニター 2 台が光の中に入る。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
+| `p7-mic-centre`・`p7-mic-south`・`p7-mic-outside` | 下の「マイクスタンドの位置ごとの結果」 |
+| `p0-mic-outside` | マイクスタンドが外にあるまま 0 に戻すと、0 の見え方に戻る |
+| `preset-1`（`show-preset` −1） | `center` で 0 と同じ見え方 |
+| `p6-try2`・`p7-try1`・`p7-try2` | 調整の途中（上の「調整の記録」）。最初の案の 6 の画像は、同じ名前で撮り直したので残っていない |
+
+床のむら（6 の確かめ）:
+
+- 測り方: `overhead`（(0, 120, 0) から真下、縦の画角 75°、1280 × 720）の画像で、床（y 1.8）の 33 点（中心と、半径 6・12・18・23 m × 8 方位（φ 0°・45°・…・315°））を画素の位置に直し、各点のまわり 5 × 5 画素の明るさ（8 bit の sRGB の値に Rec.709 の重みを掛けた和）の中央値を取った。基準は最小 ÷ 最大 ≥ 0.5。測定のスクリプトは Git に入れていない
+- 物の上にかかる 2 点を、近くの床の点に替えた: 半径 6 m・φ 0°（(0, 6)。マイクスタンド）→ 半径 6 m・φ 20°（マイクスタンドから 2.1 m、モニターから 2.0 m）。半径 12 m・φ 180°（(0, −12)。上面が光るホログラム投影機）→ 半径 12 m・φ 165°（投影機の中心から 3.1 m。mesh は ±1.07 m）
+- 結果（プリセット 6、最終。* は替えた点）:
+
+| 半径 | φ 0° | 45° | 90° | 135° | 180° | 225° | 270° | 315° |
+|---|---|---|---|---|---|---|---|---|
+| 0（中心） | 156.1 | | | | | | | |
+| 6 m | 159.1* | 158.1 | 158.1 | 159.1 | 160.1 | 158.1 | 158.1 | 159.1 |
+| 12 m | 166.1 | 164.1 | 164.1 | 166.1 | 166.1* | 164.1 | 164.1 | 166.1 |
+| 18 m | 157.1 | 169.1 | 169.1 | 159.1 | 158.1 | 169.1 | 169.1 | 159.1 |
+| 23 m | 147.1 | 150.8 | 150.1 | 150.1 | 150.1 | 149.9 | 148.1 | 149.1 |
+
+- 最小 147.1（半径 23 m・φ 0°）、最大 169.1（半径 18 m・φ 45°）、**最小 ÷ 最大 = 0.87**（基準を満たす）
+- 替えない値のままでは、最大がホログラム投影機の 252.9 になり、比は 0.58
+- 同じ替え方のプリセット 0（足したライトは黒。今の 6 灯だけ）: 最小 63.1・最大 75.1・比 0.84。6 の床は 0 の約 2.2 倍明るい（最大どうし 2.25、最小どうし 2.33。sRGB の画素の値の比で、光の量の比ではない）
+- 半径 18 m で 157〜169 の周期的な差が出る（φ 45°・90°・225°・270° が明るい）。8 方位と 12 灯（今の灯と足した灯）の位置の関係が方位ごとに違うことによる見込みで、原因は調べていない。基準の内
+
+マイクスタンドの位置ごとの結果（7）:
+
+マイクスタンドの回転は宣言の値のまま、位置だけを `resoloop slot set` で書き換えた。各位置で inspect した 2 灯の回転から、灯の +Z とマイクスタンドの原点への向きの角度を計算した。
+
+| 位置 | 状態 | `mic-spot-0` の角度 | `mic-spot-1` の角度 | 画像で見えたこと |
+|---|---|---|---|---|
+| (0, 1.8, 6.0)（宣言の位置） | `p7` | 0.000° | 0.000° | マイクスタンドとモニターの所に光の楕円 |
+| (0, 1.8, 0)（ステージの中心） | `p7-mic-centre` | 0.000° | 0.000° | `lighting-view-mic-wide` で、光の楕円がステージの中心の円の上に移る |
+| (0, 1.8, −22)（南の縁） | `p7-mic-south` | 0.000° | 0.000° | `lighting-view-mic-wide` の左下、`overhead` の南の縁に、小さく明るい光の円。灯が近い（z −21.25）ので円は小さい |
+| (0, 0, 30)（ステージの外、アリーナの床） | `p7-mic-outside` | 0.005° | 0.005° | 光は北の外（観客席の手前）のアリーナの床に当たり、ステージの上は暗いまま |
+
+- 光の当たる所は、どの位置でもマイクスタンドに付いてくる。書き換えの直後（1 秒以内）の inspect で、すでに新しい位置を向いていた
+- マイクスタンドが外（(0, 0, 30)）にあるまま `show-preset` を 0 にすると、受け口の値は反映の後のプリセット 0 とすべて同じだった。マイクスタンドが外にあっても照明の処理は止まらない。遠くへ持ち出すと、スポットはそこ（観客席の側）を照らす
+
+戻したこと: 最後に `show-preset` を 0、`show-screen-source` を 0 に戻し、マイクスタンドを宣言の位置と回転に書き戻した。observe（受け口の 17 の値がプリセット 0 のときと同じ。`show-preset` 0・`show-screen-source` 0・`show-camera` 0・`show-brightness` 1）と inspect（マイクスタンドの位置 (0, 1.8, 6)、スポットの回転が宣言の位置を向く値）で確かめ、宣言の diff は 0 件だった。一時的に書いたのは、`show-preset`・`show-screen-source` の `Value` と、マイクスタンドの Slot の位置・回転だけ。
+
+### 資源（lighting-presets）
+
+| 項目 | 値 |
+|---|---|
+| 足したライト | 8 灯（床のライト 6・マイクスポット 2）。すべて `ShadowType` None、mesh なし |
+| 実際のライト（`FrooxEngine.Light`） | 6 → 14 灯。6 で点くのは 12 灯（今の 6・床のライト 6）、7 で点くのは 8 灯（今の 6 は白の約 6%・マイクスポット 2）。0〜4 で点くのは今の 6 灯だけで、5 は消灯 |
+| 宣言 | `rig.json` に Slot 10・Component 12、`show.json` に Slot 6・Component 20、マイクスタンドに Component 2（`Grabbable`・`BoxCollider`）。`resoloop validate` の数は Slot 678 → 694、Component 1018 → 1052 |
+| ProtoFlux | `Lighting` 755 → 823 ノード（+68）、`ScreenDrive` 197 → 203（+6）、`Init` 50 のまま。`Lighting` が評価する Drive は 25 → 27 |
+| mesh・テクスチャ | 増えていない |
+| Meshy | 使っていない。消費 0 |
+
+- 足した 8 灯は、黒を出すときも `Enabled` true のまま。描画の負荷は測っていない（子キー `finish`（#18））
+
+### 確かめていないこと（lighting-presets）
+
+- **実機でつかむこと:** ResoniteLink ではつかめないので、`NoCollision` の collider でつかめるか、離すと `Props` の下に戻って離した場所に残るか、つかんで動かしたときに 7 の光が付いてくるか、離した後の diff が 0 件かは、確かめていない（利用者の実機の確認の予定）。マイクスタンドの位置の書き換え（`slot set`）で、光が付いてくることと diff 0 件は確かめた
+- **つかんでいる間の diff・apply:** つかむと Slot の親が手の側の Slot に移る。resoloop の README では、key のある Slot の親の違いを `relocate`（ID を保ったまま宣言の親へ移す）として扱うので、つかんでいる間に apply すると、手から `Props` の下へ戻される見込み。diff・apply は、誰もつかんでいないときに行う。宣言に `runtimeRelocatable` は付けていない
+- **2 人以上での見え方と、保存して開き直したとき:** 2 人でつかんだときの位置と光の追従、途中で入ったユーザーの見え方、保存して開き直した後のマイクスタンドの位置（apply の管理の外）と宣言の diff。確かめたのは 1 人（このセッションのホスト）での値と撮影だけ
+- **観戦の役割:** Spectator の許可リストが空なので、観戦の役割の人はつかめない見込み
+- **root の `scale`:** `managedFields` は `scale` だけだが、root は `scale` を宣言していない。大きさが 1 以外になったときの resoloop の扱いは確かめていない（`Scalable` false なので、つかんで大きさを変えることはできない見込み）
+- **`SpotAngle` の意味:** 全角か半角かは、[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「確かめていないこと（round-rig）」と同じく確かめていない。床のライトの 80 と、マイクスポットの 10（マイクの先端が円錐に入る計算）は、全角として決めた
+- **マイクスポットの `Up`:** `LookAt` の `Up` は型の既定の (0, 1, 0) のまま。マイクスタンドの原点が灯の真下（灯は y 21.2・(±5.694, −21.2504) で、真下は中心から 22.0 m のステージの床の上）か真上に来ると、向く方向が `Up` と平行になり、向きが定まらない。4 か所の確かめ（(0, 0, 30) を含む）では、どれも 0.005° 以内で原点を向いた。真下・真上では試していない
+- **マイクの先端と円錐の縁:** スポットは原点（床）を狙うので、マイクの先端は円錐の軸から外れる。ステージの床（y 1.8、中心から 25 m 以内）に立てて置いたときは、どの位置・向きでも、先端（頭の網の球）は軸から約 2.8° 以内で、半角 5° の円錐に入る（計算値。0.25 m・15° 刻みで調べた最大。灯の真下の 0.3 m 以内は除く。計算のスクリプトは Git に入れていない）。いちばん縁に近いのは、灯から斜めに見下ろす位置。床から離して灯に近づけたとき（つかんで持ち上げたとき）や、マイクスタンドを傾けたときは、灯からの距離に対して先端と原点の差が大きくなり、先端が円錐の縁に近づき、外れる見込み。その場合は計算でも撮影でも確かめていない
+- **`Init` の範囲外の書き戻し:** 上の「範囲と範囲外（lighting-presets）」。`Lighting`・`ScreenDrive` が範囲外を 0 として表示することだけを確かめた
+- **「ゆっくりした明滅」の 3 行の見え方:** 撮影の画像で読めることだけを確かめた。VR での見え方は、利用者の実機の確認で尋ねる
+- **負荷:** 足した 8 灯（使わないプリセットでも `Enabled` true）と、`Lighting` の +68 ノードの負荷は測っていない
+
+### 後の子に持ち越すこと（lighting-presets）
+
+後の子が使う値は、上の「後の子が使う値（lighting-presets）」の表にある。
+
+- **`portable-panel`（#34）:** 選択肢は 8 つ（0〜7）。ラベルは客電・暖色・寒色・虹色の／追いかけ・ゆっくりした／明滅・暗転・全体照明・マイク／スポット（`show.json` の `preset-<n>-label-text`）。操作卓のパネルでは 1 行に 8 つで、面の幅は約 113 単位（ラベルの内側 101）。足した 2 つのラベルの余裕は小さい（「全体照明」の 4 文字で約 16 単位）ので、面を狭めるときやラベルを変えるときは、撮影で測り直す。「ゆっくりした明滅」は 3 行に折り返す（上の「パネル（lighting-presets）」）
+- **`show-sync`（#17）:**
+  - 2 人でのつかみと光の追従の同期、保存して開き直した後のマイクスタンドの位置と宣言の diff 0 件（上の「確かめていないこと（lighting-presets）」）
+  - 範囲外の `show-preset` の表示と `Init` の書き戻し: 範囲外（たとえば 8 か −1）を書いて、プリセット 0 として写ることを見てから保存し、開き直して 0 に戻ることを確かめる。`Init` の `Preset > 7` の書き戻しは、一度も動かしていない
+  - diff・apply を、誰もマイクスタンドをつかんでいないときに行うこと
+- **`show-crowd` の続き（担当の子は未定）:** 6・7 のペンライトの色と動き。今は `Crowd.pg` の範囲が `> 5` のままで、プリセット 0 と同じ
+- **`finish`（#18）:** 足したライト 8 灯の描画の負荷（黒のときも `Enabled` true）と、`Lighting` の 823 ノードの負荷。照明のプリセットの切り替えに選択の待ちが無いこと（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「後の子に持ち越すこと（show-screens）」の `finish`）は、6・7 を足しても同じ
+- **直す子が決まっていないもの:**
+  - `preset-4` のラベルの折り返し: 直すなら、`preset-4-label-text` の `Content` を「ゆっくり／した明滅」にする 1 値の変更（利用者の実機の確認で見え方を尋ねてから決める）
+  - マイクスポットの狙う高さ: 原点（床）を狙う。マイクの先端を狙うなら、マイクスタンドの prototype に子の Slot を足して `Target` にするか、Flux で向ける
+  - 実機の `LookAt.TargetPoint` に残った (0, 1, 0): `Target` があるあいだは効かないので、直していない
+  - `flux/Lighting.pg` の、正方形のトラスのときのコメント（[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「後の子に持ち越すこと（round-rig）」）: この子でも直していない
+  - 元の位置へ戻す操作: 足していない。要るなら後の子で足す
