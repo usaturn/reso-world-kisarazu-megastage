@@ -622,18 +622,7 @@ EOF
 ```
 
 - 手順 3 の `line-array`・`subwoofer` の行は、消した bundle `line-array-v1`・`subwoofer-v1` を作る行（[スピーカー（speakers）](#スピーカーspeakers)で消した）。今のスピーカーの作り直し方は、その節の「作り直し方（speakers）」
-- 手順 3 の `mic-stand` の行は、つかむ Component と判定（collider）を足す前の断片を作る（[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で足した）。この行のまま実行すると、`mic-stand-v1/fragment.json` から `mic-stand-grabbable`（`FrooxEngine.Grabbable`）・`mic-stand-collider`（`FrooxEngine.BoxCollider`）と root の `managedFields` が消え、apply がマイクスタンドを宣言の位置へ戻すようになる見込み。手順 3 の後に、studio worktree の root で次のコマンドを実行して `mic-stand` の断片を作り直す（足した引数の説明は、その節の「つかめるマイクスタンド（lighting-presets）」）:
-
-  ```bash
-  uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/mic-stand-v1 \
-      --prefix mic-stand --prototype --relative-report \
-      --root-unmanaged position --root-unmanaged rotation \
-      --root-component grabbable=FrooxEngine.Grabbable \
-      --root-field grabbable.ReparentOnRelease=true --root-field grabbable.Scalable=false \
-      --root-component collider=FrooxEngine.BoxCollider \
-      --root-field 'collider.Type="NoCollision"' --root-field collider.CharacterCollider=false \
-      --root-field 'collider.Size=[0.429, 1.6, 0.413]' --root-field 'collider.Offset=[0, 0.8, 0]'
-  ```
+- 手順 3 の `mic-stand` の行は、つかむ Component と判定（collider）を足す前の断片を作る（[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で足した）。この行のまま実行すると、`mic-stand-v1/fragment.json` から `mic-stand-grabbable`（`FrooxEngine.Grabbable`）・`mic-stand-collider`（`FrooxEngine.BoxCollider`）と root の `managedFields` が消え、apply がマイクスタンドを宣言の位置へ戻すようになる見込み。手順 3 の後に、[つかめるマイクスタンド（lighting-presets）](#つかめるマイクスタンドlighting-presets)の「断片の作り直し方」のコマンドで `mic-stand` の断片を作り直す（コマンドと、足した引数の説明はその節にだけ書く）
 - 手順 1 の縮小は Lanczos。base color と normal は RGB、metallic と roughness は 1 チャンネルの灰色の PNG のまま書く。`blender/meshy_import.py` が読んだ画像に色空間を付け直す（base color は sRGB、metallic・roughness・normal は Non-Color）ので、取り込みの summary と、保存した .blend を開き直した確認の両方で、4 枚ともこの色空間になった
 - 手順 2 で塗る場所は 3 か所。`RECTS` の値はテクスチャの画素（左上が原点、x1・y1 は含まない）:
   - 画面の上の帯の左端の表記（点の模様を含む）: テクスチャでは斜めに走るので、8 行ずつの矩形 14 個（x 548〜598、y 816〜926）で覆う。左隣は画面の絵なので、色は右の辺の外側からだけ取る
@@ -3077,9 +3066,9 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 
 ## 全体照明とマイクスポット（lighting-presets）
 
-照明のプリセットに 6「全体照明」と 7「マイクスポット」を足し、マイクスタンドをつかんで動かせるようにし、操作パネルに 2 つの選択肢を足した。全体照明は、今の実際のライト 6 灯を白にし、床を照らすライト 6 灯（`wash-light-<n>`）を足して点ける。マイクスポットは、今の 6 灯を暗くし、マイクスタンドへ向く狭いスポット 2 灯（`mic-spot-<n>`）を点ける。スポットの向きは native の `FrooxEngine.LookAt` が駆動し、ProtoFlux（`Lighting.pg`）は足したライトの色だけを駆動する。どちらのプリセットも止まっていて、時間で変わる値を使わない。
+照明のプリセットに 6「全体照明」と 7「マイクスポット」を足し、マイクスタンドをつかんで動かせるようにし、操作パネルに 2 つの選択肢を足した。全体照明は、今の実際のライト 6 灯を白にし、床を照らすライト 6 灯（`wash-light-<n>`）を足して点ける。マイクスポットは、今の 6 灯を暗くし、ステージの北の上からマイクスタンドへ向く狭いスポット 2 灯（`mic-spot-<n>`）を点ける。スポットの向きは native の `FrooxEngine.LookAt` が駆動し、ProtoFlux（`Lighting.pg`）は足したライトの色だけを駆動する。どちらのプリセットも止まっていて、時間で変わる値を使わない。
 
-- **宣言で変えたもの:** `content/megastage/rig.json`（受け口 2 つとライト 8 灯）、`content/megastage/show.json`（選択肢 `preset-6`・`preset-7` と強調表示）、`content/megastage/bundles/mic-stand-v1/fragment.json`（`scripts/bundle_fragment.py` に足した引数で作り直した）、`content/main.json` の `cameras`（2 つ足した）
+- **宣言で変えたもの:** `content/megastage/rig.json`（受け口 2 つとライト 8 灯）、`content/megastage/show.json`（選択肢 `preset-6`・`preset-7` と強調表示）、`content/megastage/bundles/mic-stand-v1/fragment.json`（`scripts/bundle_fragment.py` に足した引数で作り直した）、`content/main.json` の `cameras`（3 つ足した）
 - **ProtoFlux で変えたもの:** `flux/Lighting.pg`（6・7 の値、出力 2 つ、範囲）、`flux/Init.pg`（範囲）、`flux/ScreenDrive.pg`（範囲と代表の色 6・7）、`flux/resoloop.flux.json`（`lighting` の binding 2 行）
 - **変えていないもの:** プリセット 0〜5 の中身（`Lighting.pg` の `ValueMultiplex` の表の 0〜5 の値と、位相 0〜7 の 8 つのブロック）、`flux/Crowd.pg`、`content/megastage/props.json`（`mic-stand` の行を含む）、`stage.json`・`venue.json`・`screens.json`、`mic-stand-v1` の mesh・テクスチャ・`model.apply.json`・`report.json`、`show.json` の設定値の key・型とプリセットのほかの行、既存のカメラ、`limits`
 - 角度 φ は北（+Z）から東（+X）へ測り、位置は (r sin φ, y, r cos φ)、回転は [x, y, z, w]（[スピーカー（speakers）](#スピーカーspeakers)と同じ）
@@ -3096,7 +3085,8 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 | 足したライト | Slot `wash-light-0`〜`5`（Light の Component は `wash-light-<n>-light`）、Slot `mic-spot-0`・`1`（Light は `mic-spot-<n>-light`、向ける Component は `mic-spot-<n>-look`） |
 | マイクスタンド | key `mic-stand`（`$slot:mic-stand`。名前 `Mic stand`、`Props` の下）。つかむ Component `mic-stand-grabbable`（`FrooxEngine.Grabbable`）、判定 `mic-stand-collider`（`FrooxEngine.BoxCollider`）。位置と回転は apply の管理の外 |
 | 代表の色 | 6 = (1.0, 1.0, 1.0)、7 = (1.0, 0.85, 0.55)（Linear の RGB） |
-| カメラ | `lighting-view-mic`・`lighting-view-mic-wide`（下の「カメラ（lighting-presets）」） |
+| カメラ | `lighting-view-mic`・`lighting-view-mic-wide`・`lighting-view-mic-front`（下の「カメラ（lighting-presets）」） |
+| マイクスポットの位置 | `mic-spot-0` (−5.694, 21.2, 21.2504)（φ 345°）・`mic-spot-1` (5.694, 21.2, 21.2504)（φ 15°）。ステージの北（歌う人が向く観客の側）の上から照らす（下の「マイクスポットの決め方」） |
 
 ### プリセット 6・7（lighting-presets）
 
@@ -3133,7 +3123,7 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 | key | 数 | `Intensity` | `Range` | `SpotAngle` | 向き |
 |---|---|---|---|---|---|
 | `wash-light-<n>`（`n` は 0〜5。名前 `Wash light <n>`） | 6 | 6.0 | 55 | 80 | 宣言の回転（apply が管理する） |
-| `mic-spot-<n>`（`n` は 0・1。名前 `Mic spot <n>`） | 2 | 8.0 | 80 | 10 | `LookAt` が駆動する（Slot の `managedFields` は `position`・`scale`） |
+| `mic-spot-<n>`（`n` は 0・1。名前 `Mic spot <n>`） | 2 | 5.5 | 80 | 10 | `LookAt` が駆動する（Slot の `managedFields` は `position`・`scale`） |
 
 床のライト（狙う点は、同じ φ の中心から 17.5 m の床の点）:
 
@@ -3150,13 +3140,13 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 
 | key | φ | 位置 | 宣言の回転（作るときの初期値） | 向ける Component |
 |---|---|---|---|---|
-| `mic-spot-0` | 165° | (5.694, 21.2, −21.2504) | [0.29804687, −0.0980879, 0.03080595, 0.94899832] | `mic-spot-0-look`（`FrooxEngine.LookAt`、`Target` は `$slot:mic-stand`） |
-| `mic-spot-1` | 195° | (−5.694, 21.2, −21.2504) | [0.29804687, 0.0980879, −0.03080595, 0.94899832] | `mic-spot-1-look`（同じ） |
+| `mic-spot-0` | 345° | (−5.694, 21.2, 21.2504) | [0.07510735, 0.89188144, −0.41588827, 0.16106935] | `mic-spot-0-look`（`FrooxEngine.LookAt`、`Target` は `$slot:mic-stand`） |
+| `mic-spot-1` | 15° | (5.694, 21.2, 21.2504) | [0.07510735, −0.89188144, 0.41588827, 0.16106935] | `mic-spot-1-look`（同じ） |
 
 - **`fields` と `initialFields`:** 宣言が管理する値（ライトの `LightType`・`ShadowType`・`Intensity`・`Range`・`SpotAngle`、受け口の `Drives`、`LookAt` の `Target`）は `fields`、駆動される値（受け口の `Value`、ライトの `Color`（黒））は `initialFields` に置いた。`Intensity`・`Range`・`SpotAngle` は駆動しない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」の衝突を避ける）
 - **回転を管理から外したもの:** マイクスポットの Slot は、`LookAt` が回転を駆動するので、`managedFields` を `position`・`scale` にした（ムービングライトの `Yoke`・`Head` と同じ形）。宣言の回転は、宣言の位置のマイクスタンドの原点を向く値で、新しく作るときの初期値になる。床のライトの回転は宣言が管理する
 - **`LookAt`（`[FrooxEngine]FrooxEngine.LookAt`、カテゴリ `Transform/Drivers`）:** Reflection で確かめたメンバーは `Target`（Slot の参照）・`TargetPoint`（float3）・`TargetPointSpace`・`Up`・`RotationOffset`・`SwingReference`・`TwistReference`・`MaxSwing`・`MaxTwist`・`_target`（`FieldDrive<floatQ>`）。`_target` が付けた Slot の `Rotation` を駆動し、Slot の +Z（ライトの照らす向き）を `Target` の Slot の原点へ向ける。宣言したのは `Target` だけで、ほかは型の既定値（実機で `Up` (0, 1, 0)、`RotationOffset` (0, 0, 0, 1)、`MaxSwing`・`MaxTwist` 360）。マイクスタンドを動かすと、次の inspect（1 秒以内）で回転が新しい位置を向いていた
-- **狙う点はマイクスタンドの原点（床）:** `LookAt` は `Target` の原点しか狙えない。狙う範囲（原点から上 0〜1.6 m）の内で、`SpotAngle` 10（全角として半角 5°）に対し、宣言の位置（灯から 33.93 m）ではマイクの先端（原点の 1.56 m 上）は軸から 2.6° 以下で、円錐の内に入る（計算値）。先端を狙うには、マイクスタンドに子の Slot を足して `Target` にするか、Flux で向ける必要がある
+- **狙う点はマイクスタンドの原点（床）:** `LookAt` は `Target` の原点しか狙えない。狙う範囲（原点から上 0〜1.6 m）の内で、`SpotAngle` 10（全角として半角 5°）に対し、宣言の位置（灯から 25.33 m）ではマイクの先端（頭の網の球）は軸から、中心で 2.66°、上端で 2.73° 離れ、円錐の内に入る（計算値）。この値は宣言の位置だけのもので、ステージの床のどこに置いても約 2.7° 以内になる（下の「確かめていないこと（lighting-presets）」の「マイクの先端と円錐の縁」）。先端を狙うには、マイクスタンドに子の Slot を足して `Target` にするか、Flux で向ける必要がある
 - **確かめたこと（`TargetPoint`）:** `TargetPoint` は、`Target` があると効かない。(0, 1, 0) を入れて試すと、駆動された向きは原点への角度 0.000°、原点の 1 m 上への角度 1.499° だった。このため宣言から `TargetPoint` を外した。最初の apply で入れた (0, 1, 0) は実機に残っているが、宣言の管理の外で diff に出ず、`Target` があるあいだは効かない。新しく作り直すと型の既定値になり、見え方は変わらない
 - **inspect:** `wash-light-color` の `Drives` 6 件と `mic-spot-color` の 2 件が、それぞれのライトの `Color` を指す。6 灯とも `Intensity` 6・`Range` 55・`SpotAngle` 80。宣言の位置のマイクスタンドで、`mic-spot-<n>` の駆動された回転の +Z と、灯から原点への向きの角度は 0.000°。足した Component はすべて `Enabled` true
 
@@ -3169,9 +3159,15 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 
 マイクスポットの決め方:
 
-- トラスの高さで、ステージの南寄りに置く決まりに合わせ、r 22.0 m・y 21.2 の φ 165°・195°（南の左右 15°）に 2 灯を置いた。宣言の位置のマイクスタンドの原点までは 33.93 m
-- mesh からの距離（計算値）: いちばん近い mesh は、φ 165° でトラスの 1.242 m、φ 195° でトラスの 1.157 m。r 22.8 m の候補はトラスまで 0.43〜0.63 m で、ムービングライトに近いので外した
-- `Intensity`・`SpotAngle` は計算で 20・14 にし、撮影で 8・10 にした（「調整の記録」）
+- トラスの高さで、r 22.0 m・y 21.2 の φ 345°・15°（北の左右 15°）に 2 灯を置いた。宣言の位置のマイクスタンドの原点までは 25.33 m で、マイクスタンドから見た灯の仰角は 50°
+- **北に置いた理由（最後の全体レビューの後に、南から移した）:**
+  - 最初は、計画の「ステージの南（観客の正面の側）寄り」に合わせて、φ 165°・195°（(±5.694, 21.2, −21.2504)、原点まで 33.93 m、仰角 34.9°）に置いた
+  - この文書の決めた向きでは、マイクスタンドの頭（−X）は南を向き、歌う人はマイクの南に立って北を向く（[ステージの機材（Meshy、`<id>-v1`）](#ステージの機材meshyid-v1)の「後の子が使う名前と値」と、[配置の表](#配置の表)）。北の中央には上段スタンドと看板「木更津メガステージ」があり、歌う人の正面の観客は北の側にいる
+  - 南の灯は歌う人の背中の側から当たり、北を向いた面（顔・体の前）には直接当たらない。南の撮影でも、光が当たっていたのはモニターの南の斜面とマイクスタンドの南の側だった
+  - 最後の全体レビューの指摘を受け、司令塔の裁定で、2 灯を中心のまわりに 180° 回した北へ移した。`flux/` は変えていない
+  - 北の灯で、歌う人の顔の位置（マイクの頭の中心の 0.3 m 南、同じ高さ）は軸から 3.16° で、半角 5° の円錐に入る。顔の面（法線 +Z）への入射角は 50° で、南の灯（145°。裏から当たる）と違い、顔に光が当たる（計算値）
+- mesh からの距離（計算値。北の位置で計算し直した）: いちばん近い mesh は、φ 345° でトラスの 1.242 m、φ 15° でトラスの 1.157 m。ムービングライトは振りの範囲のどの向きでも 2.254 m・1.259 m、吊り下げ式スピーカーは 3.910 m・6.743 m、スクリーンの枠はどちらも 8.862 m。ムービングライト・吊り下げ式スピーカー・支柱・スクリーンは中心のまわりに 180° 回しても重なる並びなので、南の φ 165°・195° と同じ値になった。r 22.8 m の候補はトラスまで 0.43〜0.63 m で、ムービングライトに近いので外した（南で調べた結果。北でも同じ並びなので同じ見込み）
+- `Intensity`・`SpotAngle` は計算で 20・14 にし、撮影で 8・10 にした（「調整の記録」）。北へ移すと灯が近くなり（33.93 m → 25.33 m）、光の当たる角度も立つので、`Intensity` 8 では床の光の楕円が白く飛んだ。撮影で 8 → 4 → 5.5 にした（「調整の記録」の「北へ移した後」）
 - 向け方は native の Component（`LookAt`）にした。ムービングライトの受け口は位相ごとに 4 台をまとめて動かすので 1 点に向けられず、Component で足りるときは Component を使う決まり（同梱スキル `resonite-flux`）による
 
 ### 範囲と範囲外（lighting-presets）
@@ -3205,7 +3201,7 @@ bundle の mesh の頂点と三角形を、丸めた宣言の値（`props.json` 
 - 型・メンバー・enum の値は Reflection（`type describe`・`type search`）で確かめた。`ColliderType` は `NoCollision` 0・`Static` 1・`Trigger` 2 など 11 個（0〜10）、`ActiveUserHandling` は `Disabled`・`OnlyActiveUser`・`ActiveUserWhenPresent`・`ExcludeActiveUser`。既定値は Reflection からは取れないので、作った直後の inspect で読んだ
 - **大きさを変えられない:** `Scalable` false
 - **離したときの親:** `ReparentOnRelease` true。つかんだときの親が `_lastParent` に入り、離すとそこ（`Props`）へ戻す仕組みと読んだ。メンバー名と、同じセッションの既存のアイテムの値からの判断で、実機でつかんで離してはいない
-- **collider:** アバターがぶつからない `NoCollision`。大きさは mesh の頂点の範囲（root の局所座標で x −0.2144〜0.2144、y 0〜1.6000、z −0.2063〜0.2063）に合わせた。`Grabbable` と `ObjectRoot` には形・大きさのメンバーが無く、手やレーザーが当たる物を決めるのは collider なので、collider を足した。`NoCollision` でもつかめると判断した根拠は、同じセッションにある Resonite の画像のアイテムが、同じ Slot に `Grabbable` と `BoxCollider`（`Type` `NoCollision`・`CharacterCollider` false・`IgnoreRaycasts` false）を持つことと、レーザーの当たりを外すメンバーが `Type` とは別の `IgnoreRaycasts` であること。`IgnoreRaycasts` は既定の false のままにした。ほかの collider の型（`CapsuleCollider`・`CylinderCollider`・`MeshCollider` など）から、外形に合わせやすく計算の軽い `BoxCollider` を選んだ
+- **collider:** アバターがぶつからない `NoCollision`。大きさは mesh の頂点の範囲（root の局所座標で x −0.2144〜0.2144、y 0〜1.6000、z −0.2063〜0.2063）に合わせた。`Grabbable` と `ObjectRoot` には形・大きさのメンバーが無く、手やレーザーが当たる物を決めるのは collider と読んだので、collider を足した。`NoCollision` でもつかめると判断した根拠は、同じセッションにある Resonite の画像のアイテムが、同じ Slot に `Grabbable` と `BoxCollider`（`Type` `NoCollision`・`CharacterCollider` false・`IgnoreRaycasts` false）を持つことと、レーザーの当たりを外すメンバーが `Type` とは別の `IgnoreRaycasts` であること。`IgnoreRaycasts` は既定の false のままにした。ほかの collider の型（`CapsuleCollider`・`CylinderCollider`・`MeshCollider` など）から、外形に合わせやすく計算の軽い `BoxCollider` を選んだ
 - **root に付けた理由:** つかむと `Grabbable` の Slot が手の側へ移るので、root に付ければ root と mesh が一緒に動き、アイテムの境目（`ObjectRoot` と key `mic-stand`）と実際に動くものがそろう。Resonite のアイテムの普通の形（同じ Slot に `ObjectRoot` と `Grabbable`）とも同じ。`ObjectRoot` のメンバーは `persistent`・`UpdateOrder`・`Enabled` だけで、`Grabbable` との参照は無い。resoloop が付ける `AI_GeneratedContent` は root にすでにあり、増えなかった。マイクスポットの `LookAt` の `Target` を、決まった key `mic-stand` にできる（mesh の Slot の key は書き出しが決めた 16 進数を含み、書き出し直すと変わりうる）
 - **管理から外した値:** root の Slot の `managedFields` を `scale` だけにした。apply は位置と回転を書かない。宣言の `${position}`・`${rotation}`（`props.json` の [0, 1.8, 6.0]・[0, −0.70710678, 0, 0.70710678]）は断片に残り、新しく作るときの値になる見込み（新しく作って確かめてはいない）。root は `scale` を宣言していないが、`managedFields` が `scale` でも validate（`--strict` も）が通り、diff に `scale` の変更は出なかった
 - **確かめたこと（管理の外）:** `resoloop slot set` でマイクスタンドの位置を (2, 1.8, 4)、回転を yaw −70° にした後、diff は 0 件で、apply しても位置と回転は戻らなかった。その後、宣言の位置と回転に書き戻した（diff 0 件）
@@ -3252,14 +3248,16 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 ### カメラ（lighting-presets）
 
-`content/main.json` の `cameras` に 2 つ足した（`fieldOfView` 60、1280 × 720）。既存のカメラは変えていない。
+`content/main.json` の `cameras` に 3 つ足した（`fieldOfView` 60、1280 × 720）。既存のカメラは変えていない。
 
 | 名前 | 位置 | 狙い | 撮るもの | 最も近い物まで |
 |---|---|---|---|---|
-| `lighting-view-mic` | (2.4, 3.2, 2.6) | (0, 2.5, 6.0) | マイクスタンドとモニターを近くから | マイクスタンド 3.99 m |
-| `lighting-view-mic-wide` | (13.2715, 14.0, −26.9036) | (0, 1.8, 0) | ステージ全体を南東の上から（マイクスポットの光の位置） | 吊り下げ式スピーカー 11.69 m（トラスまで 9.63 m） |
+| `lighting-view-mic` | (2.4, 3.2, 2.6) | (0, 2.5, 6.0) | マイクスタンドとモニターを南東の近くから（歌う人の背中の側） | マイクスタンド 3.99 m |
+| `lighting-view-mic-wide` | (13.2715, 14.0, −26.9036) | (0, 1.8, 0) | ステージ全体を南東の上から（マイクスポットを南に置いていたときの、光の来る側） | 吊り下げ式スピーカー 11.69 m（トラスまで 9.63 m） |
+| `lighting-view-mic-front` | (−1.2, 3.1, 10.0) | (0, 2.4, 5.8) | マイクスタンドとモニターを北の近くから（歌う人の正面の観客の側。マイクスポットが北を向いた面に当たるかを見る） | モニター W 2.68 m（トラスまで 15.98 m） |
 
-- どちらも、どの物の外接する箱（AABB）の中にも無い（計算値）
+- どれも、どの物の外接する箱（AABB）の中にも無い（計算値）
+- `lighting-view-mic-front` は、最後の全体レビューの後にマイクスポットを北へ移したときに足した。ほかの 2 つは南の側から撮るので、北を向いた面が写らない
 
 ### 反映と撮影（lighting-presets）
 
@@ -3276,28 +3274,33 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | ライトと受け口（`rig.json`） | 作成 22（Slot 10・Component 12。すべて `Rig` の下）。更新・名前の変更・削除 0 | Slot 10・Component 12 を作った | 0 件 |
 | 調整 1 回目（`rig.json`） | 更新 8（床のライト 6 灯の `Intensity`、マイクスポット 2 灯の `Intensity`・`SpotAngle`）だけ | 更新した | 0 件 |
 | パネル（`show.json`） | 作成 26（Slot 6・Component 20。すべて `Show/Panel` の下）。更新・名前の変更・削除 0 | Slot 6・Component 20 を作った | 0 件 |
+| マイクスポットを北へ（`rig.json`、最後の全体レビューの後） | 更新 2（`Rig/Mic spots/Mic spot 0`・`1` の Slot。理由は「管理する変形が違う」で、`managedFields` の `position` だけが違う。回転は管理の外なので出ない）。作成・名前の変更・削除 0 | Slot 2 を更新した | 0 件 |
+| マイクスポットの `Intensity`（`rig.json`、北へ移した後） | 更新 2（`mic-spot-0・1-light` の `Intensity`）だけ。8 → 4 と 4 → 5.5 の 2 回 | 更新した | 0 件 |
 
 - `resoloop validate content/main.json --json` は ok（Slot 694・Component 1052・参照 1067、issues 0。`limits.expandedNodes` は 20000 のままで足りた）。`--strict` も ok
 - `flux validate-manifest` は ok（`lighting` の port 29・binding 29。`init` 5・5、`screens` 17・17、`crowd` 15・15）。`flux check` は `Lighting`・`Init`・`ScreenDrive` とも診断 0。`flux build` のノードは `Lighting` 755 → 823、`ScreenDrive` 197 → 203、`Init` 50 のまま
 - `flux deploy-manifest`: 1 回目は `init`・`lighting`・`screens` が `update`、`crowd` が `no-op`。2 回目（調整 2 回目）は `lighting` だけが `update`。モジュールの名前は `KisarazuMegaStage` の直下の子と重ならないことを hierarchy で確かめた。deploy の後の宣言の diff は 0 件
 - 作った Component はすべて `Enabled` true（inspect）。`KisarazuMegaStage` の下の `FrooxEngine.Light` は 14（今の 6・床のライト 6・マイクスポット 2）
 
-調整の記録（3 回までと決め、2 回で終えた）:
+調整の記録（3 回までと決め、2 回で終えた。最後の行は、最後の全体レビューの後の修正の分）:
 
 | 回 | 変えたもの | 理由 | 結果 |
 |---|---|---|---|
 | 最初の案 | 床のライト `Intensity` 10、マイクスポット `Intensity` 20・`SpotAngle` 14、6 の光の筋の明るさ 0.1 | 計算で決めた | 6 の床が白く飛んだ（半径 6・12 m の点が 253 で頭打ちで、比 0.92 は飽和した値）。`lighting-view-mic` も白く飛んだ。7 は光の楕円が白く飛び、まわりの床まで明るい |
 | 1 回目（`rig.json`、apply） | 床のライト `Intensity` 10 → 6、マイクスポット `Intensity` 20 → 8・`SpotAngle` 14 → 10 | 飽和を避け、マイクスポットの円を絞る | 7 は楕円がマイクスタンドとモニターのまわりに収まった。6 は飽和しなくなったが、光の筋 0.1 が床と画面全体に放射状の白い筋を重ね、筋が床の測定の点にかかった |
 | 2 回目（`Lighting.pg`、deploy） | 6 の `_levelBase` 0.1 → 0 | 光の筋が床の測定と見え方を乱す（光の筋は 0 にしてもよいと決めてあった） | 床の比 0.87。光の筋は消え、床は均一 |
+| 北へ移した後（`rig.json`、apply） | マイクスポットの位置を北へ（上の「マイクスポットの決め方」）。`Intensity` 8 → 4 → 5.5 | 灯が近くなり（33.93 m → 25.33 m）、当たる角度も立った | `Intensity` 8 では、`lighting-view-mic` の床の光の楕円が 251〜253（頭打ち）で白く飛んだ。4 では 129〜155 で、南のとき（178〜184）より暗い。5.5 では 178〜214 で、南のときに近い（9 × 9 画素の中央値の明るさ。同じ 4 点）。5.5 にした（8・4 の画像は、同じ名前 `p7-north` で撮り直したので残っていない） |
 
-撮影: studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/lighting-presets-<カメラ>-<状態>.jpg`（画像は Git の追跡外）。プリセットは、`show-preset` の `Value` を `resoloop component set` で書き換えて切り替えた（パネルの操作の代わり）。カメラは `overhead`・`center`・`rig-view-stage`・`lighting-view-mic`・`lighting-view-mic-wide`。
+撮影: studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/lighting-presets-<カメラ>-<状態>.jpg`（画像は Git の追跡外）。プリセットは、`show-preset` の `Value` を `resoloop component set` で書き換えて切り替えた（パネルの操作の代わり）。カメラは `overhead`・`center`・`rig-view-stage`・`lighting-view-mic`・`lighting-view-mic-wide`（北へ移した後は `lighting-view-mic-front` も）。`p7`・`p7-mic-*`・`p0-mic-outside`・`p7-try1`・`p7-try2` は、マイクスポットを南（φ 165°・195°）に置いていたときの撮影で、`*-north` は北へ移した後の撮影。
 
 | 状態 | 見えたこと |
 |---|---|
 | `p0`（反映の後）・`p0-final`（すべての後） | 反映の前と同じ見え方。足したライトは光らない |
 | `p6` | 床の全体が白っぽく均一に明るい。光の筋は無い。`center`・`lighting-view-mic` で、マイクスタンドとモニターがはっきり見える。`rig-view-stage` で、スクリーンの輪の下面が白く照らされる |
-| `p7`（マイクスタンドは宣言の位置） | 床は暗く、マイクスタンドのまわり（直径 4〜5 m 程度）だけが暖かい白の楕円で照らされる。`lighting-view-mic` で、マイクの先端とモニター 2 台が光の中に入る。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
-| `p7-mic-centre`・`p7-mic-south`・`p7-mic-outside` | 下の「マイクスタンドの位置ごとの結果」 |
+| `p7`（南のとき。マイクスタンドは宣言の位置） | 床は暗く、マイクスタンドのまわり（直径 4〜5 m 程度）だけが暖かい白の楕円で照らされる。`lighting-view-mic` で、マイクの先端とモニター 2 台が光の中に入る。光が当たっていたのは、モニターの南の斜面とマイクスタンドの南の側。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
+| `p7-north`（北へ移した後、`Intensity` 5.5。マイクスタンドは宣言の位置） | 床の光の楕円は、マイクスタンドの原点を中心に南北に伸び、歌う人が立つマイクの南の床と、北のモニター 2 台も入る。`lighting-view-mic-front`（北から）では、マイクスタンドの北の側とモニター 2 台の背（北の面）が明るく照らされる。`lighting-view-mic`・`center`（南から）では、モニターの南の斜面は暗く（明るさ 36・148。南のときは 142・243）、光が北から来ていることが分かる。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
+| `p7-mic-centre`・`p7-mic-south`・`p7-mic-outside`・`p7-mic-centre-north` | 下の「マイクスタンドの位置ごとの結果」 |
+| `p0-north` | 北へ移した後、`show-preset` 0・マイクスタンドを宣言の位置に戻した後の `lighting-view-mic-front`・`lighting-view-mic`。足したライトは光らない |
 | `p0-mic-outside` | マイクスタンドが外にあるまま 0 に戻すと、0 の見え方に戻る |
 | `preset-1`（`show-preset` −1） | `center` で 0 と同じ見え方 |
 | `p6-try2`・`p7-try1`・`p7-try2` | 調整の途中（上の「調整の記録」）。最初の案の 6 の画像は、同じ名前で撮り直したので残っていない |
@@ -3323,7 +3326,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 マイクスタンドの位置ごとの結果（7）:
 
-マイクスタンドの回転は宣言の値のまま、位置だけを `resoloop slot set` で書き換えた。各位置で inspect した 2 灯の回転から、灯の +Z とマイクスタンドの原点への向きの角度を計算した。
+マイクスタンドの回転は宣言の値のまま、位置だけを `resoloop slot set` で書き換えた。各位置で inspect した 2 灯の回転から、灯の +Z とマイクスタンドの原点への向きの角度を計算した。上の 4 行は南に置いていたとき、下の 2 行は北へ移した後。
 
 | 位置 | 状態 | `mic-spot-0` の角度 | `mic-spot-1` の角度 | 画像で見えたこと |
 |---|---|---|---|---|
@@ -3331,11 +3334,13 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | (0, 1.8, 0)（ステージの中心） | `p7-mic-centre` | 0.000° | 0.000° | `lighting-view-mic-wide` で、光の楕円がステージの中心の円の上に移る |
 | (0, 1.8, −22)（南の縁） | `p7-mic-south` | 0.000° | 0.000° | `lighting-view-mic-wide` の左下、`overhead` の南の縁に、小さく明るい光の円。灯が近い（z −21.25）ので円は小さい |
 | (0, 0, 30)（ステージの外、アリーナの床） | `p7-mic-outside` | 0.005° | 0.005° | 光は北の外（観客席の手前）のアリーナの床に当たり、ステージの上は暗いまま |
+| (0, 1.8, 6.0)（宣言の位置。北へ移した後） | `p7-north` | 0.000° | 0.000° | 上の撮影の表の `p7-north` |
+| (0, 1.8, 0)（ステージの中心。北へ移した後） | `p7-mic-centre-north` | 0.000° | 0.000° | `lighting-view-mic-wide` で、光の楕円がステージの中心の円の上に移る。`lighting-view-mic-front` で、マイクスタンドのまわりだけが照らされ、手前のモニター 2 台は暗い |
 
 - 光の当たる所は、どの位置でもマイクスタンドに付いてくる。書き換えの直後（1 秒以内）の inspect で、すでに新しい位置を向いていた
 - マイクスタンドが外（(0, 0, 30)）にあるまま `show-preset` を 0 にすると、受け口の値は反映の後のプリセット 0 とすべて同じだった。マイクスタンドが外にあっても照明の処理は止まらない。遠くへ持ち出すと、スポットはそこ（観客席の側）を照らす
 
-戻したこと: 最後に `show-preset` を 0、`show-screen-source` を 0 に戻し、マイクスタンドを宣言の位置と回転に書き戻した。observe（受け口の 17 の値がプリセット 0 のときと同じ。`show-preset` 0・`show-screen-source` 0・`show-camera` 0・`show-brightness` 1）と inspect（マイクスタンドの位置 (0, 1.8, 6)、スポットの回転が宣言の位置を向く値）で確かめ、宣言の diff は 0 件だった。一時的に書いたのは、`show-preset`・`show-screen-source` の `Value` と、マイクスタンドの Slot の位置・回転だけ。
+戻したこと: 最後に `show-preset` を 0、`show-screen-source` を 0 に戻し、マイクスタンドを宣言の位置と回転に書き戻した。observe（受け口の 17 の値がプリセット 0 のときと同じ。`show-preset` 0・`show-screen-source` 0・`show-camera` 0・`show-brightness` 1）と inspect（マイクスタンドの位置 (0, 1.8, 6)、スポットの回転が宣言の位置を向く値）で確かめ、宣言の diff は 0 件だった。一時的に書いたのは、`show-preset`・`show-screen-source` の `Value` と、マイクスタンドの Slot の位置・回転だけ。北へ移した後の撮影の後も、`show-preset` を 0、マイクスタンドを宣言の位置と回転に戻し、同じ observe（17 の値）と inspect（2 灯の回転が北の位置から宣言の位置を向く値）で確かめ、宣言の diff は 0 件だった。
 
 ### 資源（lighting-presets）
 
@@ -3358,8 +3363,9 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 - **観戦の役割:** Spectator の許可リストが空なので、観戦の役割の人はつかめない見込み
 - **root の `scale`:** `managedFields` は `scale` だけだが、root は `scale` を宣言していない。大きさが 1 以外になったときの resoloop の扱いは確かめていない（`Scalable` false なので、つかんで大きさを変えることはできない見込み）
 - **`SpotAngle` の意味:** 全角か半角かは、[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)の「確かめていないこと（round-rig）」と同じく確かめていない。床のライトの 80 と、マイクスポットの 10（マイクの先端が円錐に入る計算）は、全角として決めた
-- **マイクスポットの `Up`:** `LookAt` の `Up` は型の既定の (0, 1, 0) のまま。マイクスタンドの原点が灯の真下（灯は y 21.2・(±5.694, −21.2504) で、真下は中心から 22.0 m のステージの床の上）か真上に来ると、向く方向が `Up` と平行になり、向きが定まらない。4 か所の確かめ（(0, 0, 30) を含む）では、どれも 0.005° 以内で原点を向いた。真下・真上では試していない
-- **マイクの先端と円錐の縁:** スポットは原点（床）を狙うので、マイクの先端は円錐の軸から外れる。ステージの床（y 1.8、中心から 25 m 以内）に立てて置いたときは、どの位置・向きでも、先端（頭の網の球）は軸から約 2.8° 以内で、半角 5° の円錐に入る（計算値。0.25 m・15° 刻みで調べた最大。灯の真下の 0.3 m 以内は除く。計算のスクリプトは Git に入れていない）。いちばん縁に近いのは、灯から斜めに見下ろす位置。床から離して灯に近づけたとき（つかんで持ち上げたとき）や、マイクスタンドを傾けたときは、灯からの距離に対して先端と原点の差が大きくなり、先端が円錐の縁に近づき、外れる見込み。その場合は計算でも撮影でも確かめていない
+- **マイクスポットの `Up`:** `LookAt` の `Up` は型の既定の (0, 1, 0) のまま。マイクスタンドの原点が灯の真下（灯は y 21.2・(±5.694, 21.2504) で、真下は中心から 22.0 m のステージの北の床の上）か真上に来ると、向く方向が `Up` と平行になり、向きが定まらない。南に置いていたときの 4 か所（(0, 0, 30) を含む）と、北へ移した後の 2 か所の確かめでは、どれも 0.005° 以内で原点を向いた。真下・真上では試していない
+- **マイクの先端と円錐の縁:** スポットは原点（床）を狙うので、マイクの先端は円錐の軸から外れる。ステージの床（y 1.8、中心から 25 m 以内）に立てて置いたときは、どの位置・向きでも、先端（頭の網の球）は軸から約 2.7° 以内（中心で最大 2.67°、上端で最大 2.74°）で、半角 5° の円錐に入る（計算値。0.25 m・15° 刻みで調べた最大。灯の真下の 0.3 m 以内は除く。計算のスクリプトは Git に入れていない）。北へ移した後に計算し直した。灯の並びは南のときを中心のまわりに 180° 回した形なので、同じ計算で南の位置も同じ最大になる（南のときに書いた「約 2.8° 以内」は、この範囲を含む）。宣言の位置だけの値（中心 2.66°・上端 2.73°）は、上の「足したライトと受け口（lighting-presets）」の「狙う点はマイクスタンドの原点（床）」。いちばん縁に近いのは、灯から斜めに見下ろす位置。床から離して灯に近づけたとき（つかんで持ち上げたとき）や、マイクスタンドを傾けたときは、灯からの距離に対して先端と原点の差が大きくなり、先端が円錐の縁に近づき、外れる見込み。その場合は計算でも撮影でも確かめていない
+- **マイクの前に立った人の顔の見え方:** 北の灯が、北を向いて立つ人の顔に当たることは、計算（顔の位置は軸から 3.16°、顔の面への入射角 50°）と、北から撮った `lighting-view-mic-front` の、マイクスタンドとモニターの北の面が照らされた画像からの判断。アバターを立たせて撮ってはいない（利用者の実機の確認の予定）
 - **`Init` の範囲外の書き戻し:** 上の「範囲と範囲外（lighting-presets）」。`Lighting`・`ScreenDrive` が範囲外を 0 として表示することだけを確かめた
 - **「ゆっくりした明滅」の 3 行の見え方:** 撮影の画像で読めることだけを確かめた。VR での見え方は、利用者の実機の確認で尋ねる
 - **負荷:** 足した 8 灯（使わないプリセットでも `Enabled` true）と、`Lighting` の +68 ノードの負荷は測っていない
