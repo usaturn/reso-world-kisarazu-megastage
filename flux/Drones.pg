@@ -17,7 +17,8 @@ module Drones
 // locally from the world time (WorldTimeFloat, as in Lighting.pg), so the
 // users see the same positions without sending them over the network.
 //
-// Path of drone n (Spec 2.4; t is the world time in seconds, angles in rad).
+// Path of drone n (docs/production.md, "経路（drones）"; t is the world time
+// in seconds, angles in rad).
 // Props has no offset, turn or scale, so these are world coordinates:
 //   u     = Om * t + u0
 //   theta = thc + om * t + B * sin(u)      (0 is north +Z, 90 deg is east +X;
@@ -25,9 +26,10 @@ module Drones
 //   r     = R + A * sin(m * u + psi)
 //   y     = H + C * sin(nu * t + chi)
 //   Pos   = (r sin theta, y, r cos theta)
-// Heading (Spec 2.5): a turn about Y only (no tilt) that points the front of
-// the drone (its camera side, -Z) along the horizontal velocity. The velocity
-// comes from the derivative of the path, not from a difference:
+// Heading (docs/production.md, "向き（drones）"): a turn about Y only (no
+// tilt) that points the front of the drone (its camera side, -Z) along the
+// horizontal velocity. The velocity comes from the derivative of the path,
+// not from a difference:
 //   r'     = A * m * Om * cos(m * u + psi)   (A * m * Om written as one constant)
 //   theta' = om + B * Om * cos(u)             (B * Om written as one constant)
 //   v      = r' (sin theta, cos theta) + r theta' (cos theta, -sin theta)
@@ -36,7 +38,8 @@ module Drones
 // The horizontal speed never reaches 0 on these paths, so a is always
 // defined. At a = +-pi the quaternion changes sign, which is the same turn.
 //
-// Values (Spec 2.4; k is the index inside the group):
+// Values (docs/production.md, "経路（drones）"; k is the index inside the
+// group):
 //   n      path               R   A  m  psi B      Om    om        thc           u0         H     C    nu       chi
 //   0..3   outer, clockwise   58  0  1  0   0      0     3.0/58    45+90k deg    0          15.0  1.0  2pi/20   k pi/2
 //   4..7   inner, counter     38  0  1  0   0      0     -2.5/38   90k deg       0          12.5  1.0  2pi/16   k pi/2 + pi/4
@@ -46,8 +49,8 @@ module Drones
 // 21.5-23.5 m. Speeds stay at or below 3.0 m/s horizontally and 0.5 m/s
 // vertically. The clearances from the stage eyes, the truss, the moving
 // lights and their beams, the line arrays, the screens and the other drones
-// were computed for these values (docs/production.md); recompute them before
-// changing a value.
+// were computed for these values (docs/production.md, "数値の確かめ（drones）");
+// recompute them before changing a value.
 //
 // The 16 blocks below are copies of one block written out by hand. They
 // differ only in the index n and in the constants of the table above. To
