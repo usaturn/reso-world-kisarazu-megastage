@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "bass-amp-stack-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/bass-amp-stack-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "bass-amp-stack-pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8": {
+      "kind": "texture",
+      "source": "megastage/bundles/bass-amp-stack-v1/pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8.png"
+    },
+    "bass-amp-stack-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/bass-amp-stack-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "bass-amp-stack-mesh_BassAmpStack_0fb8c989": {
+      "kind": "mesh",
+      "source": "megastage/bundles/bass-amp-stack-v1/mesh_BassAmpStack_0fb8c989.mesh.json"
+    }
+  },
+  "prototypes": {
+    "bass-amp-stack": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_BassAmpStack_0fb8c989",
+            "name": "BassAmpStack"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_BassAmpStack_0fb8c989",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:bass-amp-stack-mesh_BassAmpStack_0fb8c989"
+              }
+            },
+            {
+              "key": "${key}-renderer_BassAmpStack_0fb8c989",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_BassAmpStack_0fb8c989",
+                "Materials": [
+                  "$component:bass-amp-stack-mat_material_BassAmpStack_Material_d15b596f"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "bass-amp-stack-providers",
+        "name": "bass-amp-stack-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "bass-amp-stack-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "bass-amp-stack-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "bass-amp-stack-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:bass-amp-stack-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "bass-amp-stack-provider_pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8",
+                "name": "pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8"
+              },
+              "components": [
+                {
+                  "key": "bass-amp-stack-pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:bass-amp-stack-pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "bass-amp-stack-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "bass-amp-stack-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:bass-amp-stack-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "bass-amp-stack-provider_mat_material_BassAmpStack_Material_d15b596f",
+                "name": "mat_material_BassAmpStack_Material_d15b596f"
+              },
+              "components": [
+                {
+                  "key": "bass-amp-stack-mat_material_BassAmpStack_Material_d15b596f",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:bass-amp-stack-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:bass-amp-stack-pbr_mat_material_BassAmpStack_Material_d15b5_d375ebd8",
+                    "NormalMap": "$component:bass-amp-stack-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

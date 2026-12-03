@@ -854,7 +854,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 | `co2-jet` | 8 | 同上（辺に沿って ±16 m）。key `co2-jet-<辺>-<0・1>` | 操作面が内側 |
 | `spark-machine` | 8 | 同上（辺に沿って ±8 m）。key `spark-machine-<辺>-<0・1>` | 操作面が内側 |
 | `fog-machine` | 4 | 四隅 (±33, 1.8, ±33)。ただし `fog-machine-sw` は、操作卓（南西の角）の後ろに並んで噴出口が操作する人の側を向くのを避け、西の辺の (−33.0, 1.8, −27.0) に置く。key `fog-machine-<ne・se・sw・nw>` | 噴出口（−X）が中心へ。`fog-machine-sw` は (33, 27) の向きへ、yaw 140.71°（[0, 0.94179544, 0, 0.33618648]） |
-| `security-drone` | 4 | (±40, 14, ±40)。スポーンの円（中心、半径 4 m）と角のカメラを避ける。key `security-drone-<ne・se・sw・nw>`（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)でこの 4 台を消し、16 台 `security-drone-<0〜15>` にした。中心から 38〜58 m・y 11.5〜23.5 の経路を ProtoFlux で飛ぶ） | カメラ（−Z）が中心へ（変わったこと: drones の後は、カメラ（−Z）を水平の速度の向きへ向ける） |
+| `security-drone` | 4 | (±40, 14, ±40)。スポーンの円（中心、半径 4 m）と角のカメラを避ける。key `security-drone-<ne・se・sw・nw>`（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)でこの 4 台を消し、16 台 `security-drone-<0〜15>` にした。中心から 38〜58 m・y 11.5〜23.5 の経路を ProtoFlux で飛ぶ）（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円を中心 (0, 1.81, −17)・半径 2.5 m へ動かした） | カメラ（−Z）が中心へ（変わったこと: drones の後は、カメラ（−Z）を水平の速度の向きへ向ける） |
 | `broadcast-camera` | 4 | ステージの縁から 4.5 m 内側（会場の中心から辺に垂直に 33.0 m。演出機の列から 3.8 m 内側）、辺に沿って 5 m ずらす。key `broadcast-camera-<n・e・s・w>` | レンズ（−Z）が中心へ |
 | `mixing-console` | 1 | (−31.0, 1.8, −31.0)。key `console` | 操作面が南西、yaw 45° |
 | `mic-stand` | 1 | (0, 1.8, 6.0)。key `mic-stand`（lighting-presets でつかんで動かせるようにし、位置と回転を apply の管理から外した。この値は新しく作るときの値になる見込み。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)） | 頭（−X）が南を向く。歌う人が北を向く |
@@ -887,7 +887,7 @@ UIX のパネルを付ける子キー `show-panel` が使う。取り込んだ m
 
 - `overhead`: トラスの四角が、ステージの縁に沿って細い線として写る。中央に 12 m 四方のビジョンの枠（上面と吊り金具）。観客・看板・ステージは壊れていない
 - `rig-view-arena-s`: 南の辺のトラスと両端のタワーが写り、トラスの下にムービングライトが等間隔で並ぶ。中央の下の弦の下にラインアレイ。ビジョンの枠（黒い箱）はラインアレイより奥（ステージの中心）にあり、画面の上では下に写る。ムービングライトは、下の弦の下にぶら下がって見える
-- `rig-view-stage`: 北の辺のトラスにムービングライトが 8 台並ぶ。ビジョンの枠は下面が黒く、上に開口の銀色のふちと灰色の裏板が見える。足元にホログラム投影機が写り、床に埋まらない。スポーンの円のすぐ北（z 6〜7.3 m）に、マイクスタンドとモニターが小さく写る。右の観客席の上にドローンが写る
+- `rig-view-stage`: 北の辺のトラスにムービングライトが 8 台並ぶ。ビジョンの枠は下面が黒く、上に開口の銀色のふちと灰色の裏板が見える。足元にホログラム投影機が写り、床に埋まらない。スポーンの円のすぐ北（z 6〜7.3 m）に、マイクスタンドとモニターが小さく写る。右の観客席の上にドローンが写る（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円は南の (0, 1.81, −17) へ動き、中心にはドラムライザーとバンドの楽器と機材を置いた。backband の `rig-view-stage` の撮影では、ホログラム投影機の先に、ライザー・ドラムセット・アンプ・キーボード・譜面台・マイクが横に並んで写る）
 - `center`: マイクスタンド（頭は水平）とその北に網の板が 2 枚（`stage-monitor`）。北の辺のトラスに 8 台のムービングライトと、中央にラインアレイ。両端のタワーは壊れず、看板も写る。モニターの網は粗い凹凸で、平らな網には見えない（既知の問題で、持ち越しに書いた）
 - `rig-view-console`: 操作卓が南西の角のステージ上に写り、画面とフェーダーの面がカメラ（南西の側）を向く。ほかの物と重ならない。左右の端に中継カメラの三脚が写る
 - `rig-view-corner-sw`: 南西のタワーが縦に立ち、角から 2 本の辺のトラスが伸びる。ムービングライトの小さな影が辺に並ぶ。床には、中央に後ろから見た操作卓、その右に小さくフォグマシン、左右に中継カメラの三脚が写る
@@ -1366,7 +1366,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 - 回転（Slot の +Z を狙いへ向け、上を +Y にした値）: `cam-north` [0, −0.99701687, 0, 0.07718393]、`cam-east` [0, −0.65042011, 0, 0.75957467]、`cam-south` [0, 0.07718393, 0, 0.99701687]、`cam-west` [0, 0.75957467, 0, 0.65042011]、`cam-top` [0.70710678, 0, 0, 0.70710678]（X 軸まわり 90°。Slot の +Z が下、+Y が北、+X が東）
 - 共通の `fields`: `Projection` Perspective、`NearClipping` 0.3、`FarClipping` 1000（外景の層 r 600 m まで入る）、`Clear` Skybox、`RenderTexture` は `vision-live-texture`、`Postprocessing`・`ScreenSpaceReflections`・`MotionBlur`・`RenderShadows` は false。カメラは各ユーザーの手元で描くので、描く量を減らす設定にした
-- 横の 4 台の決め方: 中継カメラの機材（`broadcast-camera-<n・e・s・w>`、[配置の表](#配置の表)）の位置から、会場の中心の側へ 0.9 m 出した所に置いた（[円形のステージ（round-stage）](#円形のステージround-stage)で機材を半径 21.5 m の円周へ動かしたので、今は機材の前に無い。カメラの位置は子キー `round-screens` で直す）（直したこと: `round-screens` で、機材（r 21.5 m）から中心の側へ 0.9 m の r 20.6 m・同じ φ・y 3.3 に置き直した。機材の前に置き、狙いを (0, 3.3, 0) にする決め方は同じ）。機材のレンズは −Z の端（中心から 0.675 m）にあるので、カメラはレンズの約 0.2 m 先で、機材の中に入らない。高さは床から 1.5 m（y = 3.3）で、狙いはステージの中心の同じ高さ（演者の高さ 1〜2 m の中ほど）なので、画面の中心は水平になり、演者の高さが画面の中心に写る。計算では、ステージの中心で横に約 ±15 m が入り、スポーンの円（中心、半径 4 m）とマイク（z = 6）が画面の中に入る。向こう側のステージの外の観客席と看板が、画面の上半分の奥に写る（撮影で確かめた）
+- 横の 4 台の決め方: 中継カメラの機材（`broadcast-camera-<n・e・s・w>`、[配置の表](#配置の表)）の位置から、会場の中心の側へ 0.9 m 出した所に置いた（[円形のステージ（round-stage）](#円形のステージround-stage)で機材を半径 21.5 m の円周へ動かしたので、今は機材の前に無い。カメラの位置は子キー `round-screens` で直す）（直したこと: `round-screens` で、機材（r 21.5 m）から中心の側へ 0.9 m の r 20.6 m・同じ φ・y 3.3 に置き直した。機材の前に置き、狙いを (0, 3.3, 0) にする決め方は同じ）。機材のレンズは −Z の端（中心から 0.675 m）にあるので、カメラはレンズの約 0.2 m 先で、機材の中に入らない。高さは床から 1.5 m（y = 3.3）で、狙いはステージの中心の同じ高さ（演者の高さ 1〜2 m の中ほど）なので、画面の中心は水平になり、演者の高さが画面の中心に写る。計算では、ステージの中心で横に約 ±15 m が入り、スポーンの円（中心、半径 4 m）とマイク（z = 6）が画面の中に入る。向こう側のステージの外の観客席と看板が、画面の上半分の奥に写る（撮影で確かめた）（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円を (0, 1.81, −17)・半径 2.5 m へ動かし、中心にドラムライザーとドラムセットを置いた。狙いの (0, 3.3, 0) は、ドラムセットの外接する箱（y 2.3〜4.0）の中になった（計算値）。横の 4 台の映像は撮り直していない）
 - 横の 4 台の画角: `FieldOfView` 30。縦の画角とみなして計算すると、ステージの中心（距離 約 32.5 m）で画面の上端は y ≈ 12 m で、ビジョン（y = 23.2 以上）は写らない（画面の中に画面が写り込まない）。撮影でも、ライブ映像にビジョンは写っていなかった（子キー `round-screens` の後は、ステージの中心までの距離が 20.6 m になり、枠と画像の面（y 27.00 以上）の頂点は、4 台とも視野に入らない（計算値））
 - `cam-top` の決め方: ステージの中心の真上で、ビジョンの枠の下面（y = 23.2）より 2.2 m 下（子キー `round-screens` の後は、枠の下面は r 28.70〜29.50 の y 27.00 の円環で、中心の上には枠もスクリーンも無い。`cam-top` は変えていない）。トラスはステージの縁の上（±35 m）にあり、中心の上には無い（[円形のステージ（round-stage）](#円形のステージround-stage)の後は、トラスは円形の床の縁（半径 25 m）の約 10 m 外にある。トラスは子キー `round-rig` で作り直す。作り直した後は、リングの中心線が半径 23.5 m（床の縁の内側）で、中心の上にトラスが無いことは変わらない。[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)）。`FieldOfView` 70 を縦の画角とみなすと、床で南北 約 ±13 m・東西 約 ±24 m が写る（計算値）。この高さからステージの外の観客まで入れるには、横の画角が 120° を超えるので、`cam-top` には観客を入れていない
 - `show-camera` の番号との対応は、0 `cam-north`・1 `cam-east`・2 `cam-south`・3 `cam-west`・4 `cam-top`（[演出の設定値と操作パネル（show-panel）](#演出の設定値と操作パネルshow-panel)の「設定値」）
@@ -1403,7 +1403,7 @@ ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` �
 - 既定の状態（`cam-north` だけが描く、`Index` 0）: `screens-view-stage-ne`・`screens-view-stage-sw` で、4 面に `cam-north` の映像（南の観客席と看板「木更津メガステージ／KISARAZU MEGA STAGE」、手前に明るいステージの床）が写る。看板の文字は左から右へ読め、日本語が上で、空と観客席が上・床が下にある（左右・上下とも反転していない）。`rig-view-arena-s` では、南の面に同じ映像が小さく写る
 - 反転の確かめ: 台帳の裁定のとおり、`vision-image` の `URL` を、ワールドにすでにある看板のテクスチャ（`sign-megastage-tex` の `URL`。observe で読んだ `local://` の URL）にし、`vision-texture-select` の `Index` を 2 にして撮った（`artifacts/show-screens-tmp-image-sign-screens-view-stage-ne.jpg`・`-sw.jpg`）。4 面とも「木更津メガステージ」が上の段、「KISARAZU MEGA STAGE」が下の段で、左から右へ読める
 - `Index` 1（動画、URL 空）・2（画像、URL 空）では、画面は細かい暗い市松の模様（ほぼ黒）になった。`Index` 3 では、白と灰色の柔らかい斑の模様が写った
-- カメラの切り替え: `Enabled` を一時的に書き換えて撮った。`cam-top` だけのとき（`artifacts/show-screens-tmp-cam-top-ne.jpg`）は、真上からのステージの床、中央のスポーンの円、その上（北）にマイク、下（南）の端にホログラム投影機が写り、画像の上が北になる。`cam-east` だけのときは西の看板「N◎VA」と観客席、`cam-south` だけのときは北の看板「KISARAZU MEGA STAGE」と観客席、`cam-west` だけのときは東の看板「N◎VA」と観客席が写り、どれも文字は反転していない
+- カメラの切り替え: `Enabled` を一時的に書き換えて撮った。`cam-top` だけのとき（`artifacts/show-screens-tmp-cam-top-ne.jpg`）は、真上からのステージの床、中央のスポーンの円、その上（北）にマイク、下（南）の端にホログラム投影機が写り、画像の上が北になる（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円と光る円盤は (0, 1.81, −17)・半径 2.5 m へ動き、中央にはドラムライザーとドラムセットを置いた。`cam-top`（高さ 21.0、`FieldOfView` 70）が床（y 1.8）に写す範囲は、画角を縦・横のどちらとしても中心から南北に約 13.4 m 以内で、新しい円（z −19.5〜−14.5）は入らない見込み（計算値）。`cam-top` の映像は撮り直していない）。`cam-east` だけのときは西の看板「N◎VA」と観客席、`cam-south` だけのときは北の看板「KISARAZU MEGA STAGE」と観客席、`cam-west` だけのときは東の看板「N◎VA」と観客席が写り、どれも文字は反転していない
 - 一時的に書いた値（`vision-image` の `URL`、`vision-texture-select` の `Index`、カメラ 5 台の `Enabled`）は、撮った後に初期値（`URL` 空、`Index` 0、`cam-north` だけ true）へ戻し、observe で初期値を確かめた。`show-*` の設定値には書いていない（observe で既定値のまま）。戻した後の diff は 0 件
 
 ### ProtoFlux（show-screens）
@@ -1489,7 +1489,7 @@ URL の扱い:
 
 | 設定 | 画像 | 見たこと・observe |
 |---|---|---|
-| ライブ映像、`show-camera` 0〜4 | `live-camera-0`〜`4`（`screens-view-stage-ne`） | 0 は南の観客席と看板「木更津メガステージ」、1 は西の看板「N◎VA」、2 は北の看板「木更津メガステージ」と床の機材、3 は東の看板「N◎VA」、4 は真上からの床とスポーンの円。番号ごとに映像が変わる。observe で、`Enabled` が true のカメラは毎回 1 台だけ（番号のカメラ） |
+| ライブ映像、`show-camera` 0〜4 | `live-camera-0`〜`4`（`screens-view-stage-ne`） | 0 は南の観客席と看板「木更津メガステージ」、1 は西の看板「N◎VA」、2 は北の看板「木更津メガステージ」と床の機材、3 は東の看板「N◎VA」、4 は真上からの床とスポーンの円（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円は `cam-top` の範囲の外（z −19.5〜−14.5）へ動いた見込み（計算値。上の「カメラの切り替え」の注記）。撮り直していない）。番号ごとに映像が変わる。observe で、`Enabled` が true のカメラは毎回 1 台だけ（番号のカメラ） |
 | 画像、看板のテクスチャの URL | `image-sign-ne`・`image-sign-sw` | 4 面に「木更津メガステージ／KISARAZU MEGA STAGE」が左から右へ読める。カメラは 5 台とも false、`vision-video.URL` は null |
 | 画像、`.invalid` の URL・パスに日本語を含む `.invalid` の URL | `image-invalid-ne`・`image-invalid-ja-ne` | 暗い市松の模様（ほぼ黒）。直前の看板は残らない。`TintColor` は白 |
 | 動画、同じ 2 つの URL | `video-invalid-ne`・`video-invalid-ja-ne` | 暗い市松の模様（ほぼ黒）。`vision-video.URL` だけに URL が入り、`vision-image.URL` は null。`Playback` は play true・loop true（2026-12-03 に、子キー `round-screens` の撮影で同じ 2 つの URL を入れると、8 面が白一色になった。下の利用者の確認で実際の動画を読み込んだ後の状態で、原因は調べていない。[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「確かめていないこと（round-screens）」） |
@@ -1899,7 +1899,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 - **縁の演出機:** 縁から 0.7 m 内側（r 24.3 m）に 15° 間隔で 24 台。種類は flame・co2・spark の順にくり返す。南のスロープ（φ = 180°）の両隣は `spark-machine-s-0`（172.5°）と `flame-unit-s-1`（187.5°）で、中心の間は 6.34 m（x = ±3.17）
 - **サブウーファー:** 台のすぐ外のアリーナの床に 22.5° 間隔で 16 台。半径は、台（半径 25 m）に食い込まない最小に近い値にした。bundle の mesh は奥行きが ±0.2993 m（幅 ±0.4773 m）なので、台の側の面は中心から 25.35 − 0.2993 = 25.051 m で、台との間は約 5 cm。スロープの両隣（168.75°・191.25°）は x = ±4.95（[スピーカー（speakers）](#スピーカーspeakers)で、この 16 台を `subwoofer-large` の 24 台（key `subwoofer-<0〜23>`、原点の r 25.393297 m、φ = 190° + 14.7826087° × j）に替えた。上の表と下の key の表の `subwoofer` の行は、替える前の値）
 - **フォグマシンと中継カメラ:** 8 台を合わせて 45° 間隔にし、縁の演出機の間の角度（15° の倍数）に置いた。中継カメラ（高さ 1.6 m）が縁の演出機（高さ 0.3〜0.55 m）と同じ角度にあると、中心から見て演出機を隠すため。中継カメラは方角 + 15°、フォグマシンは斜めの方角 + 15° で、key の方角の文字に近い。操作卓（225°）とスロープの上端（180°）からは、どちらも 15° 以上離れる（いちばん近いのは `fog-machine-sw` の 240° と `broadcast-camera-s` の 195°。中心どうしの距離は操作卓と `fog-machine-sw` が 5.57 m）
-- **動かしていない行:** `mic-stand`・`stage-monitor-w/e`・`holo-projector` は、床の上でスポーンの円に重ならないことを数値で確かめ、動かしていない（下の「数値の確かめ」）。`line-array-*`・`security-drone-*` はこの子の範囲の外で、変えていない
+- **動かしていない行:** `mic-stand`・`stage-monitor-w/e`・`holo-projector` は、床の上でスポーンの円に重ならないことを数値で確かめ、動かしていない（下の「数値の確かめ」）。`line-array-*`・`security-drone-*` はこの子の範囲の外で、変えていない（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円を (0, 1.81, −17)・半径 2.5 m へ動かした。新しい円で確かめ直した値は、その節の「数値の確かめ（backband）」）
 
 key と角度の対応: key の辺の文字（`n`・`e`・`s`・`w`）は、その方角を中心とする 90° の範囲（北は φ = 315°〜45°、東は 45°〜135°、南は 135°〜225°、西は 225°〜315°）を表す。範囲の中で時計回り（上から見て北 → 東）の順に、縁の演出機は `-0`・`-1`、サブウーファーは `-0`〜`-3` とした。（変わったこと: `subwoofer-<辺>-<0〜3>` の 16 台は [スピーカー（speakers）](#スピーカーspeakers)で消した。下の表の `subwoofer` の列は消した key と角度で、今の key は `subwoofer-<0〜23>`（その節の「配置（speakers）」））
 
@@ -1922,7 +1922,7 @@ bundle の mesh（`*.mesh.json`）の頂点を、上から見た凸包にして�
 
 - **床からはみ出さない:** 床の上の機材（動かしていない行を含む）の、中心からの水平の距離の最大は 24.484 m（`co2-jet`）。床の円柱の mesh（128 辺）の辺の中点（24.9925 m）より内側にある
 - **浮かない:** どの bundle も mesh の一番低い点が y = 0。床の上の機材は y = 1.8（床の上面）、サブウーファーは y = 0（アリーナの床の上面）に置いた
-- **スポーンの円に重ならない:** 中心にいちばん近いのは、動かしていない `mic-stand`（5.786 m）。`stage-monitor-w/e` は 7.05 m、`holo-projector` は 10.93〜13.07 m。動かした機材は 20.55 m 以上
+- **スポーンの円に重ならない:** 中心にいちばん近いのは、動かしていない `mic-stand`（5.786 m）。`stage-monitor-w/e` は 7.05 m、`holo-projector` は 10.93〜13.07 m。動かした機材は 20.55 m 以上（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円を中心 (0, −17)・半径 2.5 m へ動かした。新しい円にいちばん近いのは `holo-projector`（1.4265 m）、次は `line-array-3`（2.7848 m。高さ 14.42 m の宙の物）、`broadcast-camera-s`（3.6973 m）で、バンドの物では `band-key1-stand`（9.3523 m）。どれも計算値）
 - **サブウーファー:** 中心から 25.051〜25.654 m、高さ y = 0〜0.6。台（半径 25 m、y = 0〜1.5）と重ならない（[スピーカー（speakers）](#スピーカーspeakers)の後の 24 台は、中心から 25.050〜25.753 m、y 0〜1.32 で、台に食い込まない（計算値））
 - **スロープの上端の前が空く:** スロープの板（x = −1.5〜+1.5、z = −33.25〜−24.95）と、上端の前の床（同じ幅で z = −24.95〜−21.0）にいちばん近いのは、`flame-unit-s-1`（1.50 m）と `spark-machine-s-0`（1.57 m）。サブウーファーは 2.92 m 以上、`broadcast-camera-s` は 3.70 m 離れる（speakers の後のサブウーファーは、上から見てスロープの板から 1.8655 m、空ける範囲から 0.3706 m（計算値）。上端の前の床までは測っていない）
 - **機材どうし:** 上から見た形はどれも重ならない。いちばん近いのは、動かしていない `mic-stand` と `stage-monitor-w/e`（約 0.98 m）。動かした機材では、縁の演出機とサブウーファー（1.18 m。高さも違う）（speakers の後のサブウーファーとほかの機材は、上から見て最小 0.5662 m（`subwoofer-22` と `co2-jet-n-0`。高さは違う。計算値））
@@ -2121,7 +2121,7 @@ bundle の mesh の頂点を宣言の位置と回転で置き、上から見た�
 | リングの下面 | y 21.4200（リングの頂点の最小） |
 | 支柱の台座が床の中 | 台座の頂点は中心から 23.0054〜24.0052 m。床の円柱の辺の中点（24.9925 m）より 0.99 m 内側 |
 | 台座の底の高さ | y 1.8000（床の上面） |
-| スポーンの円（半径 4 m）に重ならない | 支柱でいちばん中心に近い点は 23.005 m |
+| スポーンの円（半径 4 m）に重ならない | 支柱でいちばん中心に近い点は 23.005 m（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円を中心 (0, −17)・半径 2.5 m へ動かした。新しい円の中心から支柱（`truss-v2` の mesh の y 5 m より下の頂点）までの水平の距離の最小は 11.51 m で、円の外側から 9.01 m（計算値）） |
 | ステージの機材と重ならない | 支柱にいちばん近いのは `co2-jet-*-1`（2.523 m）、次に `spark-machine-*-1`（2.567 m） |
 | スロープとその上端の前（x ±1.5、z −33.25〜−21.0） | 支柱から 9.603 m |
 | 操作する人の立つ所（(−15.3795, 3.45, −15.3795)、中心から 21.75 m） | 支柱から 5.502 m |
@@ -2625,7 +2625,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 - 位置は小数 4 桁に丸めた（式の値との差 3.9e-5 m）。Slot の +Z と狙いへの向きの差は 1e-6 以内
 - 機材のレンズは −Z の端にあり、カメラはレンズの約 0.2 m 先（自分の中継カメラの mesh の頂点まで 0.265 m）で、機材の中に入らない（show-screens と同じ間の取り方）
 - 計算（縦の画角 30°、16:9。下の「数値の確かめ（round-screens）」）: 4 台とも、視野に枠と画像の面の頂点は無い（画面の中に画面が写り込まない）。2 m 以内の視野に機材の頂点は無く、12 m 以内の視野に観客の頂点は無い。カメラは観客の行の上の宙から、円形のステージの上に戻った
-- 映るもの（撮影）: `cam-north`（`show-camera` 0）は、下が明るい床、上が南の観客席と光の筋で、看板「木更津メガステージ／KISARAZU MEGA STAGE」が写る。1（`cam-east`）は西の看板「N◎VA」と観客、2（`cam-south`）は北の看板と、手前に大きくホログラム投影機（8.5 m 先。show-screens の位置では約 20 m 先）、3（`cam-west`）は東の看板「N◎VA」、4（`cam-top`）は真上からの床とスポーンの円。どれも文字は反転していない
+- 映るもの（撮影）: `cam-north`（`show-camera` 0）は、下が明るい床、上が南の観客席と光の筋で、看板「木更津メガステージ／KISARAZU MEGA STAGE」が写る。1（`cam-east`）は西の看板「N◎VA」と観客、2（`cam-south`）は北の看板と、手前に大きくホログラム投影機（8.5 m 先。show-screens の位置では約 20 m 先）、3（`cam-west`）は東の看板「N◎VA」、4（`cam-top`）は真上からの床とスポーンの円（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、スポーンの円は `cam-top` の範囲の外（z −19.5〜−14.5）へ動いた見込み（計算値）。撮り直していない）。どれも文字は反転していない
 - **`cam-top`:** 変えていない。(0, 21.0, 0) から真下。中心の上には、トラスもスクリーンも無い（枠の下面の円環 y 27.00 は r 28.70〜29.50 にある）
 
 撮影用のカメラ（`content/main.json` の `cameras`。ビジョンを撮る行だけを直し、足した。`width` 1280・`height` 720。`fieldOfView` は縦の画角とみなした値）:
@@ -2634,7 +2634,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 |---|---|---|---|---|
 | `screens-view-stage-ne`（直した） | (16.971, 3.4, 16.971)（縁 r 24、φ 45°） | (−20.36, 39.0, −20.36) | 60 | 内向きの南（左）と西（右） |
 | `screens-view-stage-sw`（直した） | (−16.971, 3.4, −16.971) | (20.36, 39.0, 20.36) | 60 | 内向きの北（左）と東（右） |
-| `screens-view-center-n`（足した） | (0, 3.4, 0) | (0, 40.1, 28.8) | 90 | 内向きの北（中央）、西（左）・東（右）の一部 |
+| `screens-view-center-n`（足した） | (0, 3.4, 0) | (0, 40.1, 28.8) | 90 | 内向きの北（中央）、西（左）・東（右）の一部（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、この位置はドラムセットの外接する箱の中になった。mesh の頂点まで 0.555 m（計算値）。ドラムセットが写り込むかは撮り直して確かめていない。計算値では、このカメラの視野（縦の画角 90°、16:9）にドラムセットの頂点が約 990 個入り、最も近い頂点まで 0.74 m なので、写り込む見込み） |
 | `screens-view-arena-ne`（足した） | (42.43, 8.0, 42.43)（r 60、φ 45°、観客の上） | (0, 40.1, 0) | 60 | 外向きの東（左）と北（右）。下の開口から内向きの南・西 |
 | `screens-view-arena-sw`（足した） | (−42.43, 8.0, −42.43) | (0, 40.1, 0) | 60 | 外向きの西（左）と南（右）。下の開口から内向きの北・東 |
 
@@ -3258,7 +3258,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 
 | 名前 | 位置 | 狙い | 撮るもの | 最も近い物まで |
 |---|---|---|---|---|
-| `lighting-view-mic` | (2.4, 3.2, 2.6) | (0, 2.5, 6.0) | マイクスタンドとモニターを南東の近くから（歌う人の背中の側） | マイクスタンド 3.99 m |
+| `lighting-view-mic` | (2.4, 3.2, 2.6) | (0, 2.5, 6.0) | マイクスタンドとモニターを南東の近くから（歌う人の背中の側） | マイクスタンド 3.99 m（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)の後は、ギター 1 のアンプ `band-gtr1-amp` の 0.491 m（計算値。物の外接する箱には入らない）。撮り直していない） |
 | `lighting-view-mic-wide` | (13.2715, 14.0, −26.9036) | (0, 1.8, 0) | ステージ全体を南東の上から（マイクスポットを南に置いていたときの、光の来る側） | 吊り下げ式スピーカー 11.69 m（トラスまで 9.63 m） |
 | `lighting-view-mic-front` | (−1.2, 3.1, 10.0) | (0, 2.4, 5.8) | マイクスタンドとモニターを北の近くから（歌う人の正面の観客の側。マイクスポットが北を向いた面に当たるかを見る） | モニター W 2.68 m（トラスまで 15.98 m） |
 
@@ -3302,7 +3302,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 | 状態 | 見えたこと |
 |---|---|
 | `p0`（反映の後）・`p0-final`（すべての後） | 反映の前と同じ見え方。足したライトは光らない |
-| `p6` | 床の全体が白っぽく均一に明るい。光の筋は無い。`center`・`lighting-view-mic` で、マイクスタンドとモニターがはっきり見える。`rig-view-stage` で、スクリーンの輪の下面が白く照らされる |
+| `p6` | 床の全体が白っぽく均一に明るい。光の筋は無い。`center`・`lighting-view-mic` で、マイクスタンドとモニターがはっきり見える。`rig-view-stage` で、スクリーンの輪の下面が白く照らされる（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)の後の `center` の撮影では、マイクスタンドと `stage-monitor-w/e` がドラムセットの陰で見えない。`lighting-view-mic` は撮り直していない） |
 | `p7`（南のとき。マイクスタンドは宣言の位置） | 床は暗く、マイクスタンドのまわり（直径 4〜5 m 程度）だけが暖かい白の楕円で照らされる。`lighting-view-mic` で、マイクの先端とモニター 2 台が光の中に入る。光が当たっていたのは、モニターの南の斜面とマイクスタンドの南の側。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
 | `p7-north`（北へ移した後、`Intensity` 5.5。マイクスタンドは宣言の位置） | 床の光の楕円は、マイクスタンドの原点を中心に南北に伸び、歌う人が立つマイクの南の床と、北のモニター 2 台も入る。`lighting-view-mic-front`（北から）では、マイクスタンドの北の側とモニター 2 台の背（北の面）が明るく照らされる。`lighting-view-mic`・`center`（南から）では、モニターの南の斜面は暗く（明るさ 36・148。南のときは 142・243）、光が北から来ていることが分かる。`rig-view-stage` では、今の 6 灯（6%）がスクリーンの輪の下面をかすかに照らす |
 | `p7-mic-centre`・`p7-mic-south`・`p7-mic-outside`・`p7-mic-centre-north` | 下の「マイクスタンドの位置ごとの結果」 |
@@ -3314,7 +3314,7 @@ uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/
 床のむら（6 の確かめ）:
 
 - 測り方: `overhead`（(0, 120, 0) から真下、縦の画角 75°、1280 × 720）の画像で、床（y 1.8）の 33 点（中心と、半径 6・12・18・23 m × 8 方位（φ 0°・45°・…・315°））を画素の位置に直し、各点のまわり 5 × 5 画素の明るさ（8 bit の sRGB の値に Rec.709 の重みを掛けた和）の中央値を取った。基準は最小 ÷ 最大 ≥ 0.5。測定のスクリプトは Git に入れていない
-- 物の上にかかる 2 点を、近くの床の点に替えた: 半径 6 m・φ 0°（(0, 6)。マイクスタンド）→ 半径 6 m・φ 20°（マイクスタンドから 2.1 m、モニターから 2.0 m）。半径 12 m・φ 180°（(0, −12)。上面が光るホログラム投影機）→ 半径 12 m・φ 165°（投影機の中心から 3.1 m。mesh は ±1.07 m）
+- 物の上にかかる 2 点を、近くの床の点に替えた: 半径 6 m・φ 0°（(0, 6)。マイクスタンド）→ 半径 6 m・φ 20°（マイクスタンドから 2.1 m、モニターから 2.0 m）。半径 12 m・φ 180°（(0, −12)。上面が光るホログラム投影機）→ 半径 12 m・φ 165°（投影機の中心から 3.1 m。mesh は ±1.07 m）（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、中心の点はライザーとドラムセットの上になり、半径 6 m の点のうち φ 45°・90°・135°・225°・315° の 5 点は、楽器と機材の mesh の頂点から 0.22〜0.49 m になった（計算値）。測り直すときは、物にかかる点を替える）
 - 結果（プリセット 6、最終。* は替えた点）:
 
 | 半径 | φ 0° | 45° | 90° | 135° | 180° | 225° | 270° | 315° |
@@ -3741,7 +3741,7 @@ deploy の後の宣言の diff:
 - **衝突判定は宣言の円柱のまま:** `floor`・`stage-base` の Slot の key・名前・位置と、`floor-cylinder-collider`（R 25・H 0.3）・`stage-base-cylinder-collider`（R 25・H 1.5）の key と値（`CharacterCollider` true）は変えていない。inspect で、2 つの ID と値が反映の前と同じことを確かめた。2 つの Slot の Component は `CylinderCollider` だけになった
 - **外したもの:** `floor-cylinder-mesh`・`stage-base-cylinder-mesh`（`CylinderMesh`）と、2 つの Slot の key の無い `MeshRenderer`。`--prune --yes` で実機から消えた
 - **後の子へ（ステージの大きさを変えるとき）:** 半径 25 m と高さ（台の上端 1.5 m・床の上面 1.8 m）は、見た目が `blender/stage_surfaces.py` の定数（`STAGE_RADIUS`・`STAGE_FLOOR_BOTTOM_Z`・`STAGE_FLOOR_TOP_Z`）、衝突判定が `stage.json` の `floor`・`stage-base` の `CylinderCollider` の値と Slot の `position` の 2 か所に分かれた。片方だけを直すと見た目と歩ける面がずれ、エラーは出ないので、`stage_surfaces.py` の定数を直して新しい bundle を作り、`floor`・`stage-base` の衝突判定と `position` も同じ値にする
-- **直下の Slot が 1 つ増えた:** `--material` で 2 つの材質を宣言の材質に差し替えたので、断片の `stage-surfaces-providers` は中身の無い Slot になる（[材質](#材質)の `--material` の説明のとおり、害は無い）。この Slot は `KisarazuMegaStage` の直下に新しく置かれ、diff に `Root/KisarazuMegaStage/stage-surfaces-providers` の作成が出た（同じ名前の既存の Slot に解決されていない）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）と重ならない。apply の前には、hierarchy で直下の子を見ていない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりでは、宣言で直下に Slot を足す子は apply の前に名前を見る）。apply の後に、司令塔が読み取りだけの `resoloop hierarchy` で、直下の子が 31 個（drones の後の 30 個から 1 つ増えた）で、増えたのは最後の `stage-surfaces-providers` だけであること、同じ名前の子が無く、5 つのモジュールの Slot と名前が重ならないことを確かめた
+- **直下の Slot が 1 つ増えた:** `--material` で 2 つの材質を宣言の材質に差し替えたので、断片の `stage-surfaces-providers` は中身の無い Slot になる（[材質](#材質)の `--material` の説明のとおり、害は無い）。この Slot は `KisarazuMegaStage` の直下に新しく置かれ、diff に `Root/KisarazuMegaStage/stage-surfaces-providers` の作成が出た（同じ名前の既存の Slot に解決されていない）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）と重ならない。apply の前には、hierarchy で直下の子を見ていない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりでは、宣言で直下に Slot を足す子は apply の前に名前を見る）。apply の後に、司令塔が読み取りだけの `resoloop hierarchy` で、直下の子が 31 個（drones の後の 30 個から 1 つ増えた）で、増えたのは最後の `stage-surfaces-providers` だけであること、同じ名前の子が無く、5 つのモジュールの Slot と名前が重ならないことを確かめた（変わったこと: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)で、直下の子は 44 個になった。増えたのは `Band` と、12 個の `<prefix>-providers`（`band-riser`・`music-stand`・`cable-coil`・`drum-kit`・`electric-guitar`・`electric-bass`・`guitar-amp-stack`・`bass-amp-stack`・`keyboard-stand`・`pedalboard`・`equipment-rack`・`chorus-mic-stand`）の 13 個で、モジュールの名前とは重ならない）
 
 **作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡した資料から写したもので、実行して同じ出力になるかは確かめていない。今の bundle の root の名前（`StageSurfaces`）・親（`KisarazuMegaStage`）・prefix・材質の参照は、この引数の結果と合う（bundle の値を読んで比べた）。
 
@@ -3898,3 +3898,428 @@ bundle `lower-tiers-v2`（`blender/tiers.py`）。v1 の客席の段・前の壁
 - **台の材質の値:** `AlbedoColor` 2.5 は撮影でだけ確かめた。照明を変える子は、台の側面の見え方も見る
 - **UV の伸び縮み:** ステージの台とふちで、画像 1 枚が覆う長さが約 0.58% 短いことは計算値で、撮影では見えない
 - **この子の対象外:** 下段スタンドと階段を歩けるようにすること（衝突判定は付けていない）、アリーナの床の衝突判定の範囲を広げること、床を光らせる演出、10 人を超える負荷
+
+## バックバンドの楽器と機材（backband）
+
+ステージの中央にドラムライザーを置き、まわりにバンドの楽器と機材を並べ、スポーンを南へ動かした（Issue #41、子キー `backband`）。Meshy の生成と取り込みは Claude Code、ライザー・譜面台・ケーブルの束の mesh（`blender/band_props.py`）は Antigravity（Blender）、宣言・反映・スポーン・撮影とこの節は Claude Code が担当した。
+
+- **宣言で変えたもの:** `content/megastage/band.json`（新しい。bundle 12 個の `include`、Slot `band`、材質 2 つ、ライザーの衝突判定 2 つ、置く行 29）、`content/main.json`（`include` に `megastage/band.json`、`cameras` に 4 つ）
+- **作ったもの:** bundle 12 個（Meshy の 8 種類、`chorus-mic-stand-v1`、Blender の `band-riser-v1`・`music-stand-v1`・`cable-coil-v1`）、`blender/band_props.py`、`assets/meshy/models.json` の 8 つの要素と `assets/meshy/ledger.jsonl` の記録
+- **変えていないもの:** `main.json` の `prototypes` と `limits`、`props.json`・`stage.json`・`venue.json`・`rig.json`・`screens.json`・`show.json`・`flux/`、既存のカメラ、既存の bundle（`mic-stand-v1`・`stage-monitor-v1` を含む）。今ある機材（`mic-stand`・`stage-monitor-*`・`holo-projector`・縁の演出機・操作卓）は動かしていない
+- **宣言の外で変えたもの:** スポーン（`Root/SpawnArea`。下の「スポーン（backband）」）
+- 楽器と機材は見た目だけで、音は出さず、つかめるようにもしていない。衝突判定はライザーだけ。角度 φ は北（+Z）から東（+X）へ測り、位置は (r sin φ, y, r cos φ)
+
+### モデルの一覧（backband）
+
+| id | 用途 | 作り方 | 採った試行 | 試行の数 | 消費（クレジット） | bundle |
+|---|---|---|---|---|---|---|
+| `drum-kit` | ライザーの上のドラムセット（敷物の上に胴・シンバル・ハイハットを載せた 1 つのモデル） | Meshy | a1 | 1 | 30 | `drum-kit-v1` |
+| `electric-guitar` | スタンドに立てたエレキギター（2 本置く） | Meshy | a1 | 1 | 30 | `electric-guitar-v1` |
+| `electric-bass` | スタンドに立てたエレキベース | Meshy | a1 | 1 | 30 | `electric-bass-v1` |
+| `guitar-amp-stack` | ギターアンプ（ヘッドとキャビネット 2 段） | Meshy | a1 | 1 | 30 | `guitar-amp-stack-v1` |
+| `bass-amp-stack` | ベースアンプ（ヘッドと縦長のキャビネット） | Meshy | a2 | 2 | 60 | `bass-amp-stack-v1` |
+| `keyboard-stand` | X 字のスタンドに載せたキーボード | Meshy | a1 | 1 | 30 | `keyboard-stand-v1` |
+| `pedalboard` | 床に置くエフェクターのボード | Meshy | a1 | 1 | 30 | `pedalboard-v1` |
+| `equipment-rack` | キャスター付きのケースに入れた機材のラック | Meshy | a2 | 2 | 60 | `equipment-rack-v1` |
+| `chorus-mic-stand` | コーラス用のマイクスタンド（つかめない） | 既存の `blender/local/mic-stand-v1.blend` から書き出し直し | — | 0 | 0 | `chorus-mic-stand-v1` |
+| `band-riser` | ドラムライザーと南の段 | Blender（`blender/band_props.py`） | — | 0 | 0 | `band-riser-v1` |
+| `music-stand` | キーボードの横の譜面台 | Blender（同じスクリプト） | — | 0 | 0 | `music-stand-v1` |
+| `cable-coil` | 床に巻いて置いたケーブルの束 | Blender（同じスクリプト） | — | 0 | 0 | `cable-coil-v1` |
+| `stage-monitor` | 足元のモニター | 既存の prototype（bundle `stage-monitor-v1`）を新しい key で置いた | — | 0 | 0 | （既存） |
+| 合計 | | | | 10 | 300 | 新しい bundle 12 個 |
+
+- 1 回の試行は preview 20 + refine 10 = 30 クレジット（`meshy-7.1`）。台帳（`assets/meshy/ledger.jsonl`）の 10 試行は、preview と refine がすべて `SUCCEEDED` で、失敗（`FAILED`・`CANCELED`）の記録は無い
+- **消費の照合:** 台帳の累計（`plan`）は、着手のときの 540 から 840 になった（この子で 300。この子の上限 1,000、累計で 1,540 の内）。`balance` は 2,080 から 1,780 に 300 減り、台帳の `consumed_credits` の合計 300 と一致した
+- **作り直した 2 種類（a1 を採らなかった理由。司令塔の裁定）:**
+  - `bass-amp-stack`: a1 は、正面のスピーカーのコーン 8 つが、くしゃくしゃのとげ状に崩れた（Spec の採る基準の「とげ状の凹凸が目立たない」に当たらない。正面は客席の側を向く）
+  - `equipment-rack`: a1 は、後ろの上 2 段に白と黒の大きな汚れがあり（置き方でドラムの演者の側を向く）、床の面積 0.87 × 0.84 m が `size_m` の 0.6 × 0.6 m より大きかった
+  - 2 つとも a2 で崩れが無くなったので a2 を採った（下の「見た目の所見（backband）」）。3 回目は作っていない
+
+**プロンプトの要点:** 8 つとも `in_world` true、`ai_model` `meshy-7.1`、`texture_resolution` `2k`（取り込むときに 1024 × 1024 に縮める）。プロンプトは英語で、実在のメーカー・機種の名前を入れず、文字やロゴが無いこと（`no text or logo anywhere`。ギターとベースは `plain headstock with no text or logo`）を書いた。全文は `assets/meshy/models.json` にある（`bass-amp-stack`・`equipment-rack` は a2 のプロンプト。a1 のプロンプトは commit `81a142a` の `models.json`）。
+
+| id | `size_m`（x 幅・y 高さ・z 奥行き） | `target_polycount` | プロンプトの要点 |
+|---|---|---|---|
+| `drum-kit` | [2.2, 1.7, 1.9] | 12000 | 四角い黒い敷物の上の 5 点のドラムセット。無地の黒い前の皮のバスドラム、スネア、バスドラムの上のタム 2 つ、3 本脚のフロアタム、ハイハット、ブームスタンドのクラッシュとライド、後ろの丸い椅子。黒い光沢の胴と銀の金具 |
+| `electric-guitar` | [0.45, 1.1, 0.5] | 5000 | 黒い折りたたみのスタンドに立てたソリッドボディのギター。深い赤の胴、黒いピックガード、ピックアップ 2 つ、弦 6 本、無地のヘッド |
+| `electric-bass` | [0.45, 1.3, 0.5] | 5000 | 黒い折りたたみのスタンドに立てた 4 弦のベース。つや消しの濃い青の胴、黒いピックガード、長いネック、無地のヘッド |
+| `guitar-amp-stack` | [0.76, 1.85, 0.40] | 3000 | 黒いヘッド（無地の銀のつまみ）と、黒い布の網の四角いキャビネット 2 段。金属の角 |
+| `bass-amp-stack`（a2） | [0.62, 1.55, 0.50] | 3000 | 縦に細長い（`tall narrow`）形。ヘッドと、前面の全体が平らな黒い布の網でスピーカーを見せないキャビネット 1 つ。金属の角と横の取っ手。a1 は「黒い金属の網の奥に小さなスピーカー 8 つ」で、`tall narrow` が無かった |
+| `keyboard-stand` | [1.25, 1.0, 0.55] | 5000 | 76 鍵の白黒の鍵盤と、つまみと小さな暗い表示の付いた暗い灰色の操作面。黒い X 字の折りたたみスタンド |
+| `pedalboard` | [0.8, 0.12, 0.4] | 3000 | 平らな黒い板に、くすんだ色の小さなエフェクター 8 台を 2 列に並べる。つまみと金属のフットスイッチ、短い黒いパッチケーブル |
+| `equipment-rack`（a2） | [0.6, 1.2, 0.6] | 3000 | 小さめ（`compact`）の黒いキャスター付きのケース。前のふたを外し、後ろは閉じた板（`a solid closed back panel`）、平らできれいな前面の機器（`flat clean front panels`）を積む。a1 には `compact`・後ろの板・平らな前面の指定が無かった |
+
+### 作り方（backband）
+
+すべて studio worktree の root で実行する。
+
+**Meshy の 8 種類:** [ステージの機材（Meshy、`<id>-v1`）](#ステージの機材meshyid-v1)の「作り方」の手順 1（テクスチャを 1024 × 1024 に縮小）と手順 3（取り込み・書き出し・validate・断片のブロック）と同じ。ブロックをサブシェルと `set -euo pipefail` で動かすこと、書き出し直すときに古い bundle を `git rm -r -q`（`-f` は付けない）で消してから、その行だけで実行することも同じ。違うのは次の所だけ。
+
+- 手順 1 で縮小するディレクトリ: `assets/local/meshy/{drum-kit,electric-guitar,electric-bass,guitar-amp-stack,keyboard-stand,pedalboard}/a1` と `assets/local/meshy/{bass-amp-stack,equipment-rack}/a2`（Git の追跡外）
+- 手順 2（表記を塗る）は無い。8 種類とも文字・ロゴが見つからず、塗った所は無い（`clean/` は作っていない）
+- 手順 3 の行（列は id、採った試行、テクスチャのディレクトリ、`size_m`、名前）:
+
+```
+drum-kit a1 1024 2.2,1.7,1.9 DrumKit
+electric-guitar a1 1024 0.45,1.1,0.5 ElectricGuitar
+electric-bass a1 1024 0.45,1.3,0.5 ElectricBass
+guitar-amp-stack a1 1024 0.76,1.85,0.40 GuitarAmpStack
+bass-amp-stack a2 1024 0.62,1.55,0.50 BassAmpStack
+keyboard-stand a1 1024 1.25,1.0,0.55 KeyboardStand
+pedalboard a1 1024 0.8,0.12,0.4 Pedalboard
+equipment-rack a2 1024 0.6,1.2,0.6 EquipmentRack
+```
+
+- 行の値は、取り込みの担当の記録（取り込み元・`--size`・`--name`）から写した。`bass-amp-stack`・`equipment-rack` は、a1 の bundle（commit の前で、Git の追跡外）を退けてから a2 の行で実行した。取り込み・書き出し・validate・断片は、a1 の 8 行・a2 の 2 行とも 1 回で通った
+- `blender/local/<id>-v1.blend`（Git の追跡外）は、`bass-amp-stack`・`equipment-rack` では a2 で上書きした。a1 に戻すときは、a1 を取り込み直す
+
+**テクスチャの文字・ロゴの確認:** 2048 × 2048 の `base_color.png` を 512 px ごとに 16 枚に切り、2 倍に拡大して全部見た。紛らわしい所は、元の画素を 3〜7 倍に拡大し、明暗の幅を広げて（autocontrast・equalize）見直し、描画の拡大でも確かめた。8 種類（a2 を含む）とも、実在の名称・ロゴと読める文字や印は無かった。
+
+- `keyboard-stand`: ボタンやつまみの横に、文字に似た小さな印がある（テクスチャの x 1260〜1520・y 250〜400 など 3 か所）。崩れた字形で、単語・名称・型番としては読めないので塗っていない（`mixing-console` の画面の中の小さな記号と同じ扱い）。描画では数 mm の点の並びに見える
+- `electric-bass`: ナットの明るい帯の 4 つの汚れは、拡大すると弦の溝で、文字ではない
+- `equipment-rack`: 暗い帯はブロック状の陰。a2 のスイッチの枠の中は電源の記号のような印で、文字ではない
+- `bass-amp-stack`（a2）: 薄い帯の模様は、明暗の幅を広げると雑音で、文字ではない
+- **形について:** ギターのヘッド（6 つが 1 列に並ぶペグ）と胴、ベースの胴は、よく知られた型の形に近い。名前・ロゴ・文字は無く、作り直していない（司令塔の裁定。Issue と制約が禁じるのは実在の名前・ロゴ・文字で、形を変えても別の型に似るだけ）。気になるかどうかは利用者の任意の確認
+
+**コーラスのマイクスタンド（`chorus-mic-stand-v1`）:** 既存の prototype `mic-stand` には、[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で `FrooxEngine.Grabbable`・`FrooxEngine.BoxCollider` と root の `managedFields` を足したので、そのまま置くとつかめる。Issue の「つかめるようにしない」に合わせ、同じ `.blend` から、つかむ Component の無い bundle を別の prefix で書き出した（司令塔の裁定。Meshy は使っていない）。
+
+1. `resoloop blender export blender/local/mic-stand-v1.blend --output content/megastage/bundles/chorus-mic-stand-v1 --name ChorusMicStand --parent KisarazuMegaStage --pack-pbr --json`
+2. `resoloop validate content/megastage/bundles/chorus-mic-stand-v1/model.apply.json --json` が valid
+3. `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/chorus-mic-stand-v1 --prefix chorus-mic-stand --prototype --relative-report`（つかむ Component と判定の引数は付けない）
+
+- `fragment.json` に `Grabbable`・`Collider` の文字列は無い（grep で 0 件）。`$with` は `key`・`name`・`position`・`rotation` で、`mic-stand-v1` にある `managedFields` は無い
+- asset の key は `chorus-mic-stand-` で始まり（例 `chorus-mic-stand-mesh_MicStand_795415c3`）、`mic-stand-v1` の `mic-stand-…` とぶつからない。root の名前は `ChorusMicStand`、中の mesh の Slot の名前は `.blend` の物の名前の `MicStand`
+- mesh とテクスチャは `mic-stand-v1` と同じ中身を別の key で持つので、作業ツリーのファイルは約 6.0 MB（5,995,323 B、`du -b` で測った）増えた。mesh と PNG 3 枚は `mic-stand-v1` と Git の blob の hash が同じ（`git ls-tree` で並べて確かめた）で、Git で新しく増える blob は `fragment.json`・`model.apply.json`・`report.json` の 3 つ（計 9,481 B）だけ。`blender/local/mic-stand-v1.blend` の sha256 は書き出しの前後で同じで、bundle `mic-stand-v1` も変わっていない
+- `blender/local/` は Git の追跡外。`.blend` が無いときは、[ステージの機材](#ステージの機材meshyid-v1)の「作り方」の手順 3 の `mic-stand` の行が、取り込みで同じ名前の `.blend` を作る（その行で作り直してから書き出せるかは確かめていない）
+
+**Blender の 3 つ（`blender/band_props.py`）:** `--part` ごとに、次の 4 つを順に実行する（`blender/band_props.py` の docstring にある作り直しのコマンド）。書き出し先は新しいディレクトリでなければならないので、書き出し直すときは、先に古い bundle を `git rm -r -q`（`-f` は付けない）で消す。
+
+1. `resoloop blender run blender/band_props.py --arg=--part --arg=<part> --arg=--output --arg=blender/local/<part>-v1.blend --json`（作った後に、寸法・法線・UV・三角形の上限をスクリプト自身が検査し、合わなければ例外で止まる）
+2. `resoloop blender export blender/local/<part>-v1.blend --output content/megastage/bundles/<part>-v1 --name <名前> --parent KisarazuMegaStage --collection <名前> --json`
+3. `resoloop validate content/megastage/bundles/<part>-v1/model.apply.json --json` が `ok: true`
+4. `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/<part>-v1 --prefix <part> --prototype <材質の引数> --relative-report`
+
+| `<part>` | `<名前>`（root と collection） | `<材質の引数>` |
+|---|---|---|
+| `band-riser` | `BandRiser` | `--material RiserTop=stage-floor-mat --material RiserSide=stage-base-mat --material RiserGlow=tier-glow-mat` |
+| `music-stand` | `MusicStand` | `--material BandMetal=band-metal-mat` |
+| `cable-coil` | `CableCoil` | `--material BandCable=band-cable-mat` |
+
+- 今の bundle の root の名前・親（`KisarazuMegaStage`）・prefix・材質の参照は、この引数の結果と合う（bundle の値を読んで比べた）。`music-stand` は、譜面台の法線の検査を足したときに作り直して書き出した mesh が、commit 済みの bundle とバイト単位で同じだった（修正の担当の記録）。ほかの 2 つは、実行して同じ出力になるかを確かめていない
+- 譜面台の法線の検査は、面の向きが逆になると止まることを、修正の担当が確かめた
+
+### 後の子が使う名前と値（backband）
+
+- prototype の名前と asset の prefix は、どれも id と同じ（`--prefix <id> --prototype`）。含める断片は `bundles/<id>-v1/fragment.json`。`$prototype` に id を書き、`$with` に `key`・`name`・`position`・`rotation` を渡す（ほかの引数は無い）
+- **Meshy の 8 種類と `chorus-mic-stand`:** root に `FrooxEngine.ObjectRoot`（`${key}-root`）が付き、その下に mesh の Slot が 1 つある（key は `${key}-object_<名前>_<8 桁の 16 進数>`）。材質（`FrooxEngine.PBS_Metallic` 1 つ。`Metallic` 1.0・`Smoothness` 1.0 にマップを掛ける）とテクスチャの provider 3 つは Slot `<id>-providers` に 1 組だけ書かれ、同じ種類を何台置いても共有する。形は[ステージの機材](#ステージの機材meshyid-v1)の「後の子が使う名前と値」と同じ
+- **Blender の 3 つ:** 断片は材質を持たず、`MeshRenderer` の `Materials` が `$component:<材質の key>` を参照する（`band-riser` は `stage-floor-mat`・`stage-base-mat`・`tier-glow-mat`、`music-stand` は `band-metal-mat`、`cable-coil` は `band-cable-mat`）。使う宣言の中に、同じ key の材質の Component が要る（`stage-floor-mat`・`stage-base-mat` は `stage.json`、`tier-glow-mat` は `venue.json`、`band-metal-mat`・`band-cable-mat` は `band.json`）。断片の `<prefix>-providers` は中身の無い Slot になる（[ステージの床と台（surfaces）](#ステージの床と台surfaces)の `stage-surfaces-providers` と同じ）
+- **`band.json` の材質:** `band-metal-mat`（名前 `Band metal`、色 [0.06, 0.06, 0.065, 1]）と `band-cable-mat`（`Band cable`、[0.03, 0.03, 0.03, 1]）。`main.json` の prototype `material` で作った（`Metallic` 0・`Smoothness` 0.1 のまま）
+- **`stage-monitor`:** `band.json` に `stage-monitor-v1` の `include` を書かずに prototype `stage-monitor` を使い、`resoloop validate content/main.json --json` が `ok: true` だった
+- **原点:** Meshy の 8 種類と `chorus-mic-stand` は底面の中心（mesh の x・z の範囲の中心が 0、一番低い点が y = 0）。`band-riser` は円の中心の底（南の段は z −3.5 まで出る）。`music-stand` は脚の中心の底。`cable-coil` は輪の中心の底で、直線の端が +X へ出る（x −0.203〜0.6）
+- **正面の向き:** root の `rotation` が 0 のときに、使う面が向く局所の軸（Resonite の座標。北 = +Z、東 = +X）
+
+| id | 正面の局所の軸 |
+|---|---|
+| `drum-kit` | +Z（バスドラムの前の皮。演者は −Z の側に座る形） |
+| `electric-guitar`・`electric-bass` | −Z（胴の表と弦の側） |
+| `guitar-amp-stack` | −Z（ヘッドの操作面とキャビネットの網） |
+| `bass-amp-stack` | −Z（ヘッドのつまみ 8 つとジャック。キャビネットの網は無地の黒で、後ろの面とほぼ同じに見える） |
+| `keyboard-stand` | −Z（鍵盤の手前。演者の側） |
+| `pedalboard` | +Z（フットスイッチの側。演者の側。つまみは −Z の端） |
+| `equipment-rack` | −Z（立体のつまみの付いた機器の前面。後ろにも平らな絵の機器が並ぶ） |
+| `chorus-mic-stand` | −X（マイクの頭。`mic-stand` と同じ） |
+| `music-stand` | +Z（板の表。読む人の側。板は鉛直から −Z の側へ 20° 倒れる） |
+| `cable-coil` | 直線の端が +X |
+| `band-riser` | 段が −Z（南） |
+
+- **回し方:** yaw ψ の回転は [0, sin(ψ/2), 0, cos(ψ/2)] で、局所の +Z は (sin ψ, cos ψ)、局所の +X は (cos ψ, −sin ψ) を向く（φ と同じ測り方）。この子で使った yaw は下の「配置（backband）」
+
+### 見た目の所見（backband）
+
+Meshy の 8 種類と `chorus-mic-stand` は、取り込んだ `.blend` を Blender 5.0.1 の EEVEE で描いた（裏面を描かない設定。4 方向・真上・拡大）。画像は `artifacts/backband-orient-<id>-*.png`（a2 は `backband-orient-<id>-a2-*.png`。4 方向を並べたものは `-sheet.png`）、描画のスクリプトは `blender/local/` の `backband-render.py`・`backband-sheet.py`・`backband-measure.py` で、どれも Git の追跡外。Blender の 3 つは、Antigravity が Workbench（裏面を描かない設定）で描いた画像（`blender/local/backband-check/`、追跡外）で確かめた。
+
+共通（Meshy の 8 種類と `chorus-mic-stand`）:
+
+- `resoloop validate` は valid（bundle ごとに Slot 7・Component 6・参照 9）、`report.json` の警告は 0
+- 一番低い点は y = 0、x・z の範囲の中心は 0。同じ位置で頂点をつないだときに、巻き方向が食い違う辺は 0
+- つかむ Component（`Grabbable`）と判定（`Collider`）は無い
+
+| id | 実寸 x × y × z（m） | `size_m` との差 | 取り込みの警告（10% を超える差） | つながり・細い部品・崩れ・床 |
+|---|---|---|---|---|
+| `drum-kit` | 2.482 × 1.700 × 1.972 | x +12.8%、z +3.8% | x | つながった部分 4: 本体（11,552 三角形）、胴の内側に隠れた小片 2 つ（246・130 三角形）、クラッシュシンバル（72 三角形。スタンドの上に載り、浮いては見えない）。シンバル 3 枚・ハイハット・スタンドの脚はそろう。スタンドの脚の付け根の何か所かに白いぎざぎざの塊、敷物の上にスティックが 1 本。椅子に当たる黒い円盤はラックタムの間（z ≈ +0.28）にあり、演者が座る所（中心の南）に椅子は無い。敷物の四隅と縁が床に付く |
+| `electric-guitar` | 0.410 × 1.100 × 0.372 | x −8.8%、z −25.6% | z | 1 つ。弦 6 本・ペグ 6 つ。スタンドの脚は床に付く。胴の裏（+Z）にもピックガードとピックアップが写る（弦は無い） |
+| `electric-bass` | 0.436 × 1.300 × 0.376 | x −3.2%、z −24.7% | z | 1 つ。弦 4 本・ペグ 4 つ。スタンドの脚は床に付く。胴の裏にもピックガードが写る |
+| `guitar-amp-stack` | 0.856 × 1.850 × 0.412 | x +12.6%、z +3.0% | x | 1 つ。細い部品は無い。キャビネットの面は平らな黒い布。四隅が床に付く（0〜1.5 mm） |
+| `bass-amp-stack`（a2） | 0.569 × 1.550 × 0.338 | x −8.3%、z −32.4% | z | 1 つ（開いた辺・多様体でない辺 0）。キャビネットの正面は平らな黒い布で、後ろの面とほぼ同じ見た目（前後はヘッドのつまみで見分ける）。四隅が床に付く（0〜0.7 mm） |
+| `keyboard-stand` | 1.251 × 1.000 × 0.536 | x 0.0%、z −2.6% | なし | 1 つ。X 字のスタンドの脚 4 本が床に付く。鍵盤・表示部・つまみ・パッドがはっきりしている |
+| `pedalboard` | 0.615 × 0.120 × 0.464 | x −23.1%、z +16.0% | x・z | 2 つ（もう 1 つは面積 0 の 4 三角形で、見えない）。上から見ると、色違いのエフェクター 8 台（2 列 × 4）とフットスイッチが分かる。横から見るとつまみがとがった円錐になり、パッチケーブルはくしゃくしゃ、フットスイッチの周りに銀色の破片がある。四隅が床に付く |
+| `equipment-rack`（a2） | 0.884 × 1.200 × 0.802 | x +47.4%、z +33.7% | x・z | 1 つ（開いた辺・多様体でない辺 0）。前に立体のつまみ・LED・メーターの付いた機器 7 段、後ろにも平らな絵の機器 7 段（`a solid closed back panel` は効かなかった）。前の面は光沢が強く、反射の筋が出る。一番下の段の通気口が少し角張る（近くで分かる程度）。青いキャスター 4 つが床に付く（0〜6.6 mm） |
+| `chorus-mic-stand` | 0.429 × 1.600 × 0.413 | （`mic-stand-v1` と同じ） | — | `mic-stand-v1` と同じ mesh（開いた辺 10・多様体でない辺 5 も同じ）。脚の輪が床に付く |
+
+- **寸法の警告:** 8 種類のうち 7 種類で、幅か奥行きが `size_m` から 10% を超えて外れ、そのまま受け入れた（`blender/meshy_import.py` は高さで全体の倍率を決める。縦横の比の違いで、形の崩れではない）。`equipment-rack` の床の面積 0.884 × 0.802 m は `size_m`（0.6 × 0.6 m）より大きい（a2 で `compact` を足しても、a1 の 0.87 × 0.84 m とほぼ同じだった）。`bass-amp-stack` の奥行き 0.338 m は `size_m` の 0.5 m より薄い。置くときの間隔は実寸で取った（下の「配置（backband）」）
+- **作り直す前（a1）の値:** `bass-amp-stack` の a1 は 0.799 × 1.550 × 0.462 m、多様体でない辺 33、脚の 1 つが 11 mm 浮く。`equipment-rack` の a1 は 0.872 × 1.200 × 0.837 m、つながった部分 4（キャスターの 1 つが別の塊）、多様体でない辺 67 で、正面の 5 段目の機器が崩れていた
+- **ドラムセットの椅子:** 椅子が無いまま採った（司令塔の裁定。ドラムセットとして見分けられ、崩れではない）。作り直すなら、プロンプトの `a padded round drum throne at the back` を、置き場所（スネアの後ろの演者の側）をはっきり書いたものにする（30 クレジット）
+
+Blender の 3 つ（Antigravity の確かめ）:
+
+- `band-riser`: 円柱の台と南の段が床（z = 0）に付き、穴・すき間・裏面の抜けは無い。段の側面・上面と円柱の側面のつなぎ目に、すき間や面の重なりは無い。発光の線は、側面の上端と段の前面の上端だけにある。チェッカーの画像で、上面・側面・段のマス目が正方形で同じ縮尺（高さ 0.5 m に 2 マス、段の 0.25 m に 1 マス）
+- `music-stand`: 3 本の脚が床に付き、板は後ろへ 20° 倒れ、表が読む人の側の斜め上を向く。板の裏の継ぎ目の箱に棒が刺さる
+- `cable-coil`: 3 重にずれて重なった輪が床に寝て、下の輪から +X へ 0.6 m の直線がつながる
+- 直していない小さな所（Blender の作業のレビューで出た指摘）: ケーブルの直線が 1 本目の輪と約 5 cm 重なる。ライザーの側面は面を滑らかにしていない（`smooth=False`）ので、64 分割の円柱が平らな面の並びに見える
+
+### ドラムライザー（backband）
+
+| 項目 | 値 |
+|---|---|
+| 置き方 | `band-riser`（prototype `band-riser`、名前 `Drum riser`）を (0, 1.8, 0) に、回転なしで置いた |
+| 形 | 原点を中心とする円柱。半径 3.0 m（直径 6.0 m）、高さ 0.5 m（ステージの床の上面 y 1.8 から 2.3 まで）。円周は 64 分割 |
+| 南の段 | 幅 1.2 m（x −0.6〜+0.6）、z −3.5〜−2.9（奥行き 0.6 m。ライザーの円に 0.1 m 食い込んで継ぎ目をふさぐ）、高さ 0.25 m（上面 y 2.05）。床から 0.25 m を 2 回でライザーの上面に上る |
+| 発光の線 | 側面の上端の 0.03 m（y 2.27〜2.30）と、段の前面の上端の 0.03 m（y 2.02〜2.05） |
+| mesh と材質 | `RiserTop`（上面）→ `stage-floor-mat`、`RiserSide`（側面）→ `stage-base-mat`、`RiserGlow`（側面の発光の線）→ `tier-glow-mat`、`RiserStep`（段。submesh 2 つ）→ 上面 `stage-floor-mat`・前面と側面 `stage-base-mat`、`RiserStepGlow` → `tier-glow-mat`。新しいテクスチャは作らず、既存の 3 つの材質を参照した（司令塔の裁定） |
+| 三角形 | 330（上面 64・側面 128・発光の線 128・段 8・段の発光の線 2）、頂点 597、材質 3、draw sections 6 |
+
+- **UV:** 1 UV 単位 = 1 m（[UV の決まり（surfaces）](#uv-の決まりsurfaces)）。上面は世界の (x, z)（u・v は −3〜3）。側面と発光の線は（弧の長さ, 高さ）で、1 周の u を T（2 m）の整数倍にそろえた: N = round(2π × 3.0 / 2) = 9、u は 0〜18。画像 1 枚が覆う弧の長さは 2π × 3 / 9 = 2.094 m で、T の 2 m より約 4.7% 長い（計算値）。段の面も 1 m 単位で、Antigravity がチェッカーの画像で伸びが無いことを確かめた
+- **側面の UV の向き（直していない）:** 外から見て u が左へ増えるので、模様は左右の鏡像になる。#40 の `stage-surfaces-v1` の台の側面と同じ向きで（同じ材質 `stage-base-mat` なので、台とライザーの見た目がそろう）、`stage-base-albedo.png` は文字の無いパネルの模様なので、左右の反転は見分けられない（司令塔の裁定）。直すなら、`blender/stage_surfaces.py` と `blender/band_props.py` の両方で u の向きを反転し、2 つの bundle を書き出し直す（別の変更）
+- **衝突判定（`band.json`）:**
+  - Slot `band-riser-collider`（名前 `Riser collider`、位置 (0, 2.05, 0)）に `FrooxEngine.CylinderCollider`（key `band-riser-collider-cylinder`）: `Radius` 3.0・`Height` 0.5・`Type` `Static`・`CharacterCollider` true
+  - Slot `band-riser-step-collider`（名前 `Riser step collider`、位置 (0, 1.925, −3.2)）に `FrooxEngine.BoxCollider`（key `band-riser-step-collider-box`）: `Size` [1.2, 0.25, 0.6]・`Type` `Static`・`CharacterCollider` true
+  - 段の箱の奥行きは、Spec の 0.5 m（中心から 3.0〜3.5 m）ではなく、mesh の範囲（z −3.5〜−2.9 の 0.6 m）に合わせた。見た目と歩ける面を一致させるため（司令塔の裁定）。箱はライザーの円柱の判定にも 0.1 m 重なる。Spec の値に戻すなら、宣言だけで奥行き 0.5・中心 z −3.25 にする
+  - 型・メンバー・`Type` の値（`ColliderType`）は `resoloop type query` で確かめた。`stage.json` のステージの床の判定は `Type` を書いていないので、実機の床の `CylinderCollider` を inspect して `Static`・`CharacterCollider` true であることを確かめ、同じ値を明示した
+  - 楽器と機材には衝突判定を付けていない（bundle にも無い）
+- **後の子へ（ライザーの大きさを変えるとき）:** 見た目は `blender/band_props.py` の定数（`RISER_RADIUS`・`RISER_HEIGHT`・`RISER_STEP_HALF_WIDTH`・`RISER_STEP_Y_FRONT`・`RISER_STEP_Y_BACK`・`RISER_STEP_HEIGHT` など）、衝突判定は `band.json` の 2 つの Slot の `position` と Component の値にある。片方だけを直すと見た目と歩ける面がずれ、エラーは出ない。ライザーの上の物（ドラムセット、y 2.3）の高さも合わせる
+
+**譜面台（`music-stand`）とケーブルの束（`cable-coil`）:**
+
+- 譜面台: 3 本の脚（6 角の断面、直径 0.012 m。床で半径 0.25 m に広がり、高さ 0.35 m で集まる）、高さ 0.35〜1.0 m の棒、0.50 × 0.35 m の板（下端の中心が高さ 1.0 m。鉛直から 20° 後ろへ倒す）と下の受け、板の裏の継ぎ目の箱。全体の高さ 1.33 m、上から見た最大の半径 0.268 m。Spec 2.3 の初期値は高さ 1.1 m の棒だが、実装の棒の上端は 1.0 m（`blender/band_props.py` の `STAND_POLE_Z_MAX`）で、変えた理由は記録に無い。三角形 136。Blender の材質 `BandMetal` → `band-metal-mat`
+- ケーブルの束: 半径 0.18 m の輪を 3 重にずらして重ね（断面の半径 0.008 m）、下の輪から +X へ 0.6 m の直線を延ばした。高さ 0.044 m。三角形 2,380。`BandCable` → `band-cable-mat`
+
+### 配置（backband）
+
+宣言は `content/megastage/band.json`。Slot `band`（名前 `Band`、ObjectRoot `band-root`）を `KisarazuMegaStage` の直下に置き、その子に材質 2・衝突判定の Slot 2・置く行 29（計 33）を並べた。Slot の key はすべて `band-` で始まる。名前（`name`）は英語の短い名前（`Guitar 1 amp`・`Rack 1` など）。
+
+**持ち場の考え方（Spec の決定）:**
+
+- ドラムライザーをステージの中心に置き、ドラムセットをその上（y 2.3）に、バスドラムを北へ向けて置く
+- 楽器は、ライザーを囲む 6 つの持ち場（φ 50° ギター 1、100° ベース、145° キーボード 1、215° キーボード 2、260° 機材、310° ギター 2）に、外向きに置く
+- 北（φ 340°〜20°）は、今あるボーカルのマイクスタンド `mic-stand`（(0, 1.8, 6.0)）と `stage-monitor-w/e` の場所として空けた。南（φ 180°）は、ライザーの段へ上る通り道（幅 1.6 m、中心から 3.0〜6.0 m）として空けた
+- 持ち場の中の r（中心からの距離）: アンプ 4.2 m、ギター・ベース 5.3 m（横へ 0.8 m ずらす）、エフェクターのボード 6.0 m、コーラスのマイク 6.6 m、足元のモニター 7.4 m、キーボード 5.5 m、ラック 4.4 m
+- 位置は (r sin φ, y, r cos φ) に、持ち場の接線（φ が増える向き (cos φ, −sin φ)）への横のずれ t を足した
+
+**向きの決め方:** 上の「後の子が使う名前と値（backband）」の正面の軸から、次の式で yaw を出した。
+
+| 物 | 向けたい方向 | yaw |
+|---|---|---|
+| アンプ・ラック | 前面を外（φ の向き） | φ + 180° |
+| ギター・ベース | 胴の表を外（客席の側。胴の裏の写りを見せない） | φ + 180° |
+| エフェクターのボード | フットスイッチを内（演者の側） | φ + 180° |
+| コーラスのマイク | マイクの頭を内 | φ − 90°（`mic-stand` の yaw −90° と同じ式） |
+| 足元のモニター | 網を内（`stage-monitor-w/e` は回転なしで網が南を向く） | φ |
+| キーボード | 鍵盤の手前を内 | φ |
+| 譜面台 | 板の表を、キーボードの演者の立つ所（キーボードと同じ φ、r 4.9）へ | 譜面台からその点への向き |
+| ケーブルの束 | 直線を持ち場の外へ（接線の向き） | 直線の向き − 90° |
+| ドラムセット | バスドラムを北 | 0 |
+
+**置いた物（`band.json` の 29 行）:** 回転は [0, sin(ψ/2), 0, cos(ψ/2)]（例: yaw −130° は [0, −0.90630779, 0, 0.42261826]）。
+
+| key | prototype | 名前 | 位置 | yaw（°） |
+|---|---|---|---|---|
+| `band-riser` | `band-riser` | `Drum riser` | (0, 1.8, 0) | 0 |
+| `band-drum-kit` | `drum-kit` | `Drum kit` | (0, 2.3, 0.8) | 0 |
+| `band-gtr1-amp` | `guitar-amp-stack` | `Guitar 1 amp` | (3.2174, 1.8, 2.6997) | −130 |
+| `band-gtr1-guitar` | `electric-guitar` | `Guitar 1 guitar` | (3.5458, 1.8, 4.0196) | −130 |
+| `band-gtr1-pedals` | `pedalboard` | `Guitar 1 pedals` | (4.5963, 1.8, 3.8567) | −130 |
+| `band-gtr1-mic` | `chorus-mic-stand` | `Guitar 1 chorus mic` | (5.0559, 1.8, 4.2424) | −40 |
+| `band-gtr1-wedge` | `stage-monitor` | `Guitar 1 wedge` | (5.6687, 1.8, 4.7566) | 50 |
+| `band-gtr1-amp-cable` | `cable-coil` | `Guitar 1 amp cable` | (4.0688, 1.8, 2.6962) | 50 |
+| `band-gtr1-pedal-cable` | `cable-coil` | `Guitar 1 pedal cable` | (5.0784, 1.8, 3.2822) | 50 |
+| `band-bass-amp` | `bass-amp-stack` | `Bass amp` | (4.1362, 1.8, −0.7293) | −80 |
+| `band-bass-bass` | `electric-bass` | `Bass guitar` | (5.3584, 1.8, −0.1325) | −80 |
+| `band-bass-pedals` | `pedalboard` | `Bass pedals` | (5.9088, 1.8, −1.0419) | −80 |
+| `band-bass-mic` | `chorus-mic-stand` | `Bass chorus mic` | (6.4997, 1.8, −1.1461) | 10 |
+| `band-bass-wedge` | `stage-monitor` | `Bass wedge` | (7.2876, 1.8, −1.285) | 100 |
+| `band-bass-amp-cable` | `cable-coil` | `Bass amp cable` | (4.6808, 1.8, −1.3838) | 100 |
+| `band-bass-pedal-cable` | `cable-coil` | `Bass pedal cable` | (5.7786, 1.8, −1.7805) | 100 |
+| `band-gtr2-amp` | `guitar-amp-stack` | `Guitar 2 amp` | (−3.2174, 1.8, 2.6997) | 130 |
+| `band-gtr2-guitar` | `electric-guitar` | `Guitar 2 guitar` | (−3.5458, 1.8, 4.0196) | 130 |
+| `band-gtr2-pedals` | `pedalboard` | `Guitar 2 pedals` | (−4.5963, 1.8, 3.8567) | 130 |
+| `band-gtr2-mic` | `chorus-mic-stand` | `Guitar 2 chorus mic` | (−5.0559, 1.8, 4.2424) | −140 |
+| `band-gtr2-wedge` | `stage-monitor` | `Guitar 2 wedge` | (−5.6687, 1.8, 4.7566) | −50 |
+| `band-gtr2-amp-cable` | `cable-coil` | `Guitar 2 amp cable` | (−4.0688, 1.8, 2.6962) | 130 |
+| `band-gtr2-pedal-cable` | `cable-coil` | `Guitar 2 pedal cable` | (−5.0784, 1.8, 3.2822) | 130 |
+| `band-key1-keyboard` | `keyboard-stand` | `Keys 1 keyboard` | (3.1547, 1.8, −4.5053) | 145 |
+| `band-key1-stand` | `music-stand` | `Keys 1 music stand` | (2.2126, 1.8, −5.1649) | 27.447 |
+| `band-key2-keyboard` | `keyboard-stand` | `Keys 2 keyboard` | (−3.1547, 1.8, −4.5053) | −145 |
+| `band-key2-stand` | `music-stand` | `Keys 2 music stand` | (−2.2126, 1.8, −5.1649) | −27.447 |
+| `band-rack-1` | `equipment-rack` | `Rack 1` | (−4.2411, 1.8, −1.286) | 80 |
+| `band-rack-2` | `equipment-rack` | `Rack 2` | (−4.4252, 1.8, −0.2421) | 80 |
+
+- 数は Spec のとおり: ライザー 1・ドラムセット 1・ギター 2・ベース 1・ギターアンプ 2・ベースアンプ 1・キーボード 2・コーラスのマイク 3・譜面台 2・足元のモニター 3・エフェクターのボード 3・ラック 2・ケーブルの束 6
+
+**Spec の初期値から直した値と、Spec が決めていなかった値:**
+
+- 持ち場の φ・r と yaw の決め方は、Spec の初期値のまま（下の「数値の確かめ（backband）」をすべて満たした）
+- **ドラムセットを北へ 0.8 m（z = 0.8）ずらした:** Spec の位置（原点）では、既存のカメラ `center`（(0, 3.4, 0)）がドラムセットの中に入り（mesh の頂点まで 0.083 m）、タムの胴の内側が画面を占めた。`center` はこの子が足したカメラではないので動かさず、ドラムセットを動かした（司令塔の裁定。完了条件の `center` の撮影で写るようにするため）。モデルに椅子が無く、演者の立つ所（ライザーの南の部分）が広くなるので、Spec の「椅子が中心の南側」の意図に反しない。動かした後は、カメラから mesh まで 0.555 m、ドラムセットの凸包の最大の r 2.118 m、凸包の南の端は z ≈ −0.186 で、ライザーの南の部分（z −0.19〜−3.0）が空く（計算値）。戻すなら z を 0 にし、`center` を別の子で動かす
+- **ベースの行の名前:** 初めの `Bass bass` を `Bass guitar` に直した（司令塔の裁定）。key `band-bass-bass` は変えていないので、key と名前が食い違う。参照するときは key で探す
+- ギターとベースの横のずれ 0.8 m の向き: ギター 1 は北の側（t = −0.8）、ベースはギター 1 の側（t = −0.8）、ギター 2 は北の側（t = +0.8。ギター 1 の鏡像）
+- ケーブルの束: ギター 1・ベース・ギター 2 の持ち場に 2 つずつ（アンプのそば: r 4.85・横 0.55 m、ボードのそば: r 6.0・横 0.75 m）。ギターの反対の側に置き、直線を持ち場の外の向き（接線）へ延ばした
+- 譜面台: キーボードの横 1.15 m（キーボード 1 は南の通り道の側（t = +1.15）、キーボード 2 はその鏡像）、r 5.5。読む側を演者の立つ所へ向けた（yaw ±27.447°）
+- ラック 2 台: 持ち場の中心から横 ±0.53 m（2 台の間 0.176 m）、どちらも yaw 80°（φ 260° + 180°）で 1 列に並べた。間隔はラックの実寸（0.884 × 0.802 m）で取った
+
+### 数値の確かめ（backband）
+
+bundle の mesh（`content/megastage/bundles/<id>-v1/*.mesh.json`）の頂点を宣言の位置と回転で置き、上から見た (x, z) の凸包で計算した（[円形のステージ（round-stage）](#円形のステージround-stage)の「数値の確かめ」と同じ方法）。ライザーは円（半径 3.0）と段の箱（x −0.6〜0.6、z −3.5〜−2.9）。今ある機材は、`props.json` の `$prototype` の 85 行（サブウーファー・ラインアレイ・ドローンを含む全部）を、その行の位置と回転で置いた。計算のスクリプトは Git に入れていない。値は、ドラムセットを北へずらした後（commit `91d56da` の宣言）の計算値。
+
+| 項目 | 条件 | 最小（m） | どこで |
+|---|---|---|---|
+| 一番低い点 | 床の物 y = 1.8、ライザーの上の物 y = 2.3（差 1e−3 以内） | 差の最大 0.0 | 29 行すべて |
+| ライザーの上の物が半径 2.9 m の円の内 | r ≤ 2.9 | 2.1175（凸包の最大の r） | `band-drum-kit` |
+| 床の物とライザー（円と段） | 0.3 以上 | 0.9941 | `band-gtr1-amp`・`band-gtr2-amp` |
+| 今ある機材: `mic-stand`（宣言の位置） | 1.0 以上 | 2.7856 | `band-riser` |
+| 今ある機材: `stage-monitor-w/e` | 0.3 以上 | 3.5247 | `band-gtr1-guitar` と `stage-monitor-e` |
+| 今ある機材: `holo-projector` | 0.3 以上 | 5.761 | `band-key1-stand` |
+| 今ある機材: ほか | 0.3 以上 | 13.0164 | `band-bass-wedge` と `broadcast-camera-e` |
+| 同じ持ち場の物 | 0.15 以上 | 0.1537 | `band-gtr1-pedals` と `band-gtr1-mic`（ベース・ギター 2 も同じ値）。次は `band-rack-1` と `band-rack-2` の 0.176 |
+| 持ち場どうし | 0.8 以上 | 1.9858 | `band-drum-kit` と `band-gtr1-amp`（次は `band-gtr2-amp` の 2.0046） |
+| 南の通り道（x −0.8〜+0.8、z −6.0〜−3.0） | 重ならない | 1.1458 | `band-key1-stand`・`band-key2-stand` |
+| 南のスロープの上端の前（x −1.5〜+1.5、z −24.95〜−21.0） | 重ならない | 15.6404 | `band-key1-stand` |
+| 北の扇（φ 340°〜20°、中心から 8.5 m の内）の床の物 | 重ならない | 1.6394 | `band-gtr1-amp` |
+| ステージの床の内 | 床の mesh の辺の中点（24.9925 m）より内 | 最大 r 7.6787 | `band-bass-wedge` |
+| スポーンの円（中心 (0, −17.0)、半径 2.5）と、ライザー・楽器・今ある機材 | 0.5 以上 | 1.4265 | `holo-projector`。次は `line-array-3`（2.7848。高さ 14.42 m の宙の物）、`broadcast-camera-s`（3.6973）。バンドの物では `band-key1-stand`（9.3523） |
+| スポーンの円が床の内 | 中心からの r + 半径 < 24.9925 | 19.5 | — |
+
+- どの項目も条件を満たした
+- **北の扇は、床の物だけで確かめた。** ライザーとドラムセットは中心に置く物なので、対象から外した。ドラムセット（z 0.8 が中心で、凸包の最大の r は約 2.1 m）は北の扇の内にある。正面を北へ向けて中心に置くのが Spec の意図で、北のボーカルの `mic-stand` にいちばん近いバンドの物はライザー（2.7856 m）で、ドラムセットはそれより遠い
+- **同じ持ち場のボードとコーラスのマイクの間は 0.1537 m**（条件 0.15 の余裕は 3.7 mm）。Spec の初期値（ボード r 6.0、マイク r 6.6）のまま。広げるなら、マイクを r 6.65 にする
+- ドラムセットを動かす前（原点）は、ライザーの上の物の最大の r が 1.5077、持ち場どうしの最小が 2.1412（`band-gtr2-amp-cable` と `band-rack-2`）で、ほかの項目は同じ値だった
+
+### スポーン（backband）
+
+ライザー（半径 3.0 m）が、それまでのスポーンの円（中心 (0, 1.81, 0)、半径 4 m）を覆い、スポーンした人がライザーの中に入るので、円を南のホログラム投影機とスロープの間へ動かし、半径を小さくした（Spec の決定。Issue が許した変更）。
+
+| 対象 | 前 | 後 |
+|---|---|---|
+| `Root/SpawnArea` の位置 | (0, 1.81, 0) | (0, 1.81, −17) |
+| `CirclePointGenerator` の `Radius` | 4 | 2.5 |
+| `Root/SpawnArea` の回転 | (0, 0, 0, 1) | 変えていない |
+
+- 円の範囲は z −19.5〜−14.5（x −2.5〜+2.5）。ライザー・楽器・今ある機材から 1.4265 m 以上離れ、床の内にある（上の「数値の確かめ（backband）」。計算値）
+- 子の `Visual` の光る円盤も新しい中心へ動き、半径 2.5 になった（テンプレートの `ValueCopy` が `Radius` を写す。書いたのは位置と `Radius` だけ）
+- 宣言の管理の外の書き込みで、diff には出ない（変えた後の diff は 0 件）。ID・コマンド・前後の値・戻し方は [world-setup.md の「南への移動（2026-12-04）」](world-setup.md#南への移動2026-12-04)
+- 向き: 回転 (0, 0, 0, 1) で局所の +Z が北を向き、`OrientUser` が true なので、スポーンした人は北（ホログラム投影機と、その先のライザー・バンド）を向く見込み。実際にスポーンして確かめていない
+
+### カメラ（backband）
+
+`content/main.json` の `cameras` に 4 つ足した（`fieldOfView` 60、1280 × 720。`drones-view` と同じ形）。既存のカメラは変えていない。
+
+| key | 位置 | 狙い | 写すもの |
+|---|---|---|---|
+| `band-overview` | (0, 7.5, −15.0) | (0, 2.3, 0) | 南の上から、ライザーとまわりの持ち場の全体 |
+| `band-drums` | (2.8, 3.6, 6.5) | (0, 2.6, 0) | 北東から、ドラムセットの正面 |
+| `band-ring-e` | (9.85, 3.6, 1.7) | (3.0, 2.3, −0.3) | 東から、ギター 1・ベース・キーボード 1 |
+| `band-ring-w` | (−9.85, 3.6, 1.7) | (−3.0, 2.3, −0.3) | 西から、ギター 2・機材のラック・キーボード 2 |
+
+- `band-overview`・`band-drums` は Spec の初期値のまま
+- `band-ring-e` の Spec の初期値（位置 (9.5, 3.2, −1.0)、狙い (3.0, 2.4, 1.0)）では、`band-bass-wedge`（2.2 m 先）の背が画面の下を大きく塞ぎ、キーボード 1 が左の端で切れた。カメラを φ ≈ 80°（ギター 1 とベースの間）へ移すと、ギター 1・ベース・キーボード 1 が塞がれずに入った。`band-ring-w` は東と対称にした（初期値 (−9.5, 3.2, −1.0)・狙い (−3.0, 2.4, 1.0) では、キーボード 2 が右の端で切れた）
+- **今あるカメラとの位置（計算値。この節を書くときに、bundle の頂点を宣言の位置と回転で置いて求めた）:**
+  - `center`（(0, 3.4, 0)）と `screens-view-center-n`（同じ位置）は、ドラムセットの外接する箱（x −1.24〜+1.24、y 2.3〜4.0、z −0.186〜1.786）の中にあり、mesh の頂点まで 0.555 m。`center` の撮り直しの所見は下の「反映と撮影（backband）」。上を向く `screens-view-center-n` は撮り直していない。計算値では、その視野（(0, 3.4, 0) から (0, 40.1, 28.8) を向く、縦の画角 90°、16:9）にドラムセットの頂点が約 990 個入り、最も近い頂点まで 0.74 m で、ドラムセットが写り込む見込み（全体レビューの計算。撮り直していない）
+  - スクリーンのライブ映像の横の 4 台（`cam-north` など）の狙い (0, 3.3, 0) も、ドラムセットの外接する箱の中にある。ライブ映像は撮り直していない
+  - `lighting-view-mic`（(2.4, 3.2, 2.6)）にいちばん近い物は `band-gtr1-amp`（0.491 m）で、物の外接する箱には入らない。撮り直していない
+  - `rig-view-corner-sw`（(−4.9497, 3.4, −4.9497)）は `band-key2-keyboard` から 1.494 m で、キーボードはカメラの後ろの側（カメラは南西の支柱を向く）。`band-drums` は `band-gtr1-guitar` から 2.638 m。ほかのカメラは、バンドの物から 3.88 m 以上離れる
+
+### 反映と撮影（backband）
+
+手順は前の子と同じ。`studio_worktree.py run` の `--mode diff` で期待どおりかを見て、`--mode apply` で反映し、もう一度 `--mode diff` で 0 件を確かめた。
+
+**接続先:** `resoloop status` は接続済み（Resonite 2026.11.30.1384、ResoniteLink 0.13.1.0）。`resoloop discover` は 0 件で、セッション名 `Mega Stage` は discover では確かめられなかった。URL で接続し、hierarchy で `Root/KisarazuMegaStage`（`Reso_478A`）と、直下の 31 個の名前が前の子までの記録と同じことで、接続先を確かめた。
+
+**直下の子:** 反映の前に hierarchy で 31 個を確かめた（[ステージの床と台（surfaces）](#ステージの床と台surfaces)の後と同じ）。足す 13 個（`Band` と 12 個の `<prefix>-providers`）は、今ある名前とも、モジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）とも重ならない。反映の後は 44 個で、消えた・名前の変わった子は無く、同じ名前の子も無い。増えた 13 個は、末尾に `band-riser-providers`・`music-stand-providers`・`cable-coil-providers`・`drum-kit-providers`・`electric-guitar-providers`・`electric-bass-providers`・`guitar-amp-stack-providers`・`bass-amp-stack-providers`・`keyboard-stand-providers`・`pedalboard-providers`・`equipment-rack-providers`・`chorus-mic-stand-providers`・`Band` の順に並ぶ。Blender の 3 つの `<prefix>-providers` は中身の無い Slot。
+
+| 変更 | apply の前の diff | apply | apply の後の diff |
+|---|---|---|---|
+| bundle 12 個・`band.json`・`main.json` の `include` | 作成 333・更新 0・名前の変更 0・削除 0、変更なし 2159 | asset 43 を取り込み、Slot 124・Component 166 を作った（更新 0） | 0 件（変更なし 2492） |
+| カメラの直し（`band-ring-e/w`） | 0 件 | Slot・Component・asset とも 0 | 0 件 |
+| ドラムセットの位置とベースの名前（commit `91d56da`） | 更新 2（うち名前の変更 1）・作成 0・削除 0、変更なし 2490 | Slot の更新 2 | 0 件（変更なし 2492） |
+
+- 作成 333 の内訳: asset 43（Meshy の 8 種類と `chorus-mic-stand` の mesh とテクスチャ 3 枚で 9 × 4、ライザーの mesh 5、譜面台 1、ケーブルの束 1）、Slot 124、Component 166。Slot と Component は、すべて `Root/KisarazuMegaStage/` の下。今ある Slot・Component の更新・削除・名前の変更は 0
+- `main.json` のカメラは宣言の Slot ではないので、カメラを直しても diff には出ない
+- 3 つ目の更新 2 件は、どちらもこの子が作った `Band` の下の Slot（`Drum kit` の位置、`Bass guitar` の名前）。`Band` の外の更新は 0 で、2 つの Slot の ID（`Reso_56FFF`・`Reso_57011`）は変わらず、作り直されていない（この子の Slot の更新だけを許した司令塔の裁定の範囲）
+- `resoloop validate content/main.json --json`: `ok: true`、issues 0（数は下の「資源（backband）」）。apply が作った Component 166 と、validate の Component の増分 136 の差 30 は、apply が root に足す `AI_GeneratedContent` の数（30）と同じ
+- `./scripts/verify.sh </dev/null` は、反映の前・カメラを直した後・ドラムセットを動かした後の 3 回とも終了コード 0
+
+**inspect（作った後）:**
+
+- `Band` は `Reso_56FF4`、子 33（宣言どおり）
+- 作った Component 166 個（`Band` の下 130: `ObjectRoot` 30・`AI_GeneratedContent` 30・`PBS_Metallic` 2・`CylinderCollider` 1・`BoxCollider` 1・`StaticMesh` 33・`MeshRenderer` 33。providers の下 36: `StaticTexture2D` 27・`PBS_Metallic` 9）の `Enabled` は、すべて true
+- 衝突判定: `CylinderCollider`（`Reso_5705F`）は `Radius` 3・`Height` 0.5・`Offset` (0, 0, 0)・`Type` `Static`・`CharacterCollider` true で、Slot の位置 (0, 2.05, 0)。`BoxCollider`（`Reso_57060`）は `Size` (1.2, 0.25, 0.6)・`Offset` (0, 0, 0)・`Type` `Static`・`CharacterCollider` true で、Slot の位置 (0, 1.925, −3.2)
+- 29 行の Slot の位置と回転は宣言の値（float の丸めの差だけ）。つかむ Component は 0
+- `MeshRenderer` 33 個の `Mesh` と `Materials` の参照は、どれも null でない。譜面台 2 つは `band-metal-mat`、ケーブルの束 6 つは `band-cable-mat` を参照する。`StaticMesh` 33 個の `URL` はすべて入っている
+- diff で `stage-monitor-providers` は変更なしで、`stage-monitor` を新しい key で置いても、provider は重複して作られない
+
+**撮影:** studio worktree の root で `resoloop capture content/main.json --camera <カメラ> --output artifacts/backband-<カメラ>.jpg --url <URL>`。画像は Git の追跡外。ドラムセットを動かした後に、`center`・`band-drums`・`band-overview` を撮り直した。夜の照明のままでも見分けられたので、`show-preset` は使っていない（書いていない）。`show-url`・`show-crowd-motion` にも触れていない。
+
+| 画像 | 写ったもの |
+|---|---|
+| `backband-center.jpg`（ドラムセットを動かした後） | 演者の座る所から北を見る絵。手前の左右にスネアとフロアタムの胴と皮、中央にバスドラムの裏の皮と、その上にラックタム 2 つ（間に黒い円盤）、左上と右上にシンバル。画面の両端にギター 1・2 のアンプ、右の奥に赤いギターが小さく見え、その先に北の客席と照明の光の筋が写る。北のボーカルのマイクスタンドと `stage-monitor-w/e` は、ドラムセットの陰で見えない。動かす前は、カメラがドラムセットの中に入り、タムの胴の内側が画面を占めた |
+| `backband-overhead.jpg` | 120 m の上から。ステージの中央に点がまとまって見えるだけで、種類は見分けられない（1 px が約 0.25 m） |
+| `backband-rig-view-stage.jpg` | 南から北を見上げる。ホログラム投影機の先に、ライザー・ドラムセット・アンプ・キーボード・譜面台・マイクが横に並んで写る（小さい）。スクリーンの輪の裏の映り込みにも並びが写る |
+| `backband-band-overview.jpg`（動かした後） | 南の上から全体。ライザーと南の段、ドラムセット、ギターアンプ 2、ベースアンプ、ラック 2、キーボード 2 と譜面台、マイク・モニター・ボード・ケーブルの束が、持ち場ごとに輪になって並ぶ。北はボーカルの場所として空いている。ドラムセットはライザーの北の側に寄り、ライザーの南の部分（段の側）が空いて見える |
+| `backband-band-drums.jpg`（動かした後） | 北東から。ドラムセットがライザーの北の側にあり、敷物はライザーの上面の内にある。バスドラム・タム・シンバル・ハイハットがはっきり分かる。手前にギターアンプ 2 台（横の取っ手）・赤いギター 2 本・青いベース、奥にラック 2 台 |
+| `backband-band-ring-e.jpg`（カメラを直した後） | ベース（青、胴の表と弦が見える）、ベースアンプ（前面と操作面）、ギター 1 のアンプ・赤いギター・ボード・マイク・モニター、キーボード 1 と譜面台、ケーブルの束が塞がれずに写る |
+| `backband-band-ring-w.jpg`（カメラを直した後） | ラック 2 台（前面の機器・青いキャスター）、ギター 2 のアンプ・赤いギター・ボード・マイク・モニター、キーボード 2 と譜面台が写る |
+
+- 向きと浮き・沈みの確かめは、追跡外の撮影用の文書（`artifacts/backband-b-cameras.json`、カメラだけを書いたもの）の近くのカメラで撮った（`artifacts/backband-b-<カメラ>.jpg`。どれもドラムセットを動かす前）:
+  - 持ち場を横から（`chk-gtr1-side`）: アンプの前面（平らな黒い布）が外（北東）を向き、マイクの頭とモニターの網の斜面が内（ライザーの側）を向く。ボード・ケーブルの束・ギターのスタンドの脚が床に付く
+  - 外から（`chk-bass-front`）: ベースアンプの前面と操作面、ベースの胴の表が外を向き、マイクの頭が内を向く
+  - 演者の立つ所から外を見る（`chk-gtr2-player`）: ボードのフットスイッチの列が演者の側にあり、マイクの頭とモニターの網が演者を向く
+  - キーボードの演者の後ろから（`chk-key1-player`）: 鍵盤と譜面台の板が演者の方を向く。X 字の脚と譜面台の 3 本脚が床に付く
+  - 南の上から（`chk-drums-top`）: 敷物がライザーの上面にある。左（西）にハイハット、右（東）にフロアタムで、演者は南に座る向き、バスドラムは北を向く
+  - 西の外から（`chk-rack-front`）: ラック 2 台の前面（立体のつまみ・LED）が外を向き、キャスター 4 つずつが床に付く。2 台の間が空いている
+  - 真上（`overhead-close`。(0, 22, 0) から真下、画角 50°、1920 × 1080）: 上が北、右が東。6 つの持ち場が輪に並び、北（今あるマイクスタンドとモニター 2 台）と南の通り道は空いている。重なっている物は無い
+- 浮き・沈み・重なり・向きの誤りは見つからなかった（ドラムセットを動かした後の撮り直しでも見つからなかった）
+- **今ある `stage-monitor` の背の面:** 近くから見ると、網と同じくしゃくしゃの模様に見える（`band-ring-e` の初期値の撮影、`chk-bass-front` の手前）。バンドのモニター 3 台は網を内へ向けたので、客席の側には背が向く。モデル（`stage-monitor-v1`）は変えていない
+- **スポーンの光る円盤:** この節を書くときに、`backband-overhead.jpg` の明暗の幅を広げ、#40 の `surfaces-fix1b-overhead.jpg` と比べた。前の画像の中央にあった薄い円は無く、ホログラム投影機の南（中心から南へ約 17 m）に、半径約 2.5 m の小さな薄い円が写る（動かしたスポーンの円盤と見られる）
+
+### 資源（backband）
+
+`report.json` の値。ファイルの大きさは 1 MB = 10^6 B。
+
+| id | 置いた数 | 三角形 | 頂点 | 材質 | draw section | テクスチャ | mesh のファイル | bundle 全体 |
+|---|---|---|---|---|---|---|---|---|
+| `band-riser` | 1 | 330 | 597 | 3 | 6 | なし | 0.16 MB | 0.17 MB |
+| `music-stand` | 2 | 136 | 256 | 1 | 1 | なし | 0.07 MB | 0.08 MB |
+| `cable-coil` | 6 | 2,380 | 1,388 | 1 | 1 | なし | 0.50 MB | 0.50 MB |
+| `drum-kit` | 1 | 12,000 | 22,052 | 1 | 1 | 3 枚、各 1024 × 1024 | 7.63 MB | 12.13 MB |
+| `electric-guitar` | 2 | 5,000 | 5,428 | 1 | 1 | 3 枚、各 1024 × 1024 | 1.92 MB | 5.49 MB |
+| `electric-bass` | 1 | 5,000 | 4,928 | 1 | 1 | 3 枚、各 1024 × 1024 | 1.75 MB | 5.32 MB |
+| `guitar-amp-stack` | 2 | 3,000 | 2,829 | 1 | 1 | 3 枚、各 1024 × 1024 | 1.00 MB | 4.15 MB |
+| `bass-amp-stack` | 1 | 3,000 | 2,790 | 1 | 1 | 3 枚、各 1024 × 1024 | 0.99 MB | 4.12 MB |
+| `keyboard-stand` | 2 | 5,000 | 6,499 | 1 | 1 | 3 枚、各 1024 × 1024 | 2.27 MB | 5.12 MB |
+| `pedalboard` | 3 | 3,000 | 5,681 | 1 | 1 | 3 枚、各 1024 × 1024 | 1.97 MB | 5.31 MB |
+| `equipment-rack` | 2 | 2,942 | 5,234 | 1 | 1 | 3 枚、各 1024 × 1024 | 1.82 MB | 4.31 MB |
+| `chorus-mic-stand` | 3 | 6,027 | 7,372 | 1 | 1 | 3 枚、各 1024 × 1024 | 2.59 MB | 6.00 MB |
+| `stage-monitor`（既存） | 3 | 5,973 | 8,038 | 1 | 1 | 3 枚、各 1024 × 1024（既存） | — | — |
+
+- **置いた合計（計算値。1 台の値 × 置いた数の和）:** 三角形 111,766、頂点 142,460、draw sections 34（ライザー 6、ほかの 28 行が 1 ずつ）
+- **テクスチャ:** 新しいのは Meshy の 8 種類と `chorus-mic-stand` の 27 枚（base color・ORM・normal × 9）。推定メモリ（RGBA8、ミップ込み）は 1 枚 5,592,406 B、1 種類 16.0 MiB で、27 枚で 150,994,962 B（約 144.0 MiB。計算値）。同じ種類を何台置いても増えない。Blender の 3 つはテクスチャを持たず、既存の材質（ライザー）と `band.json` の単色の材質を使う。`stage-monitor` は既存の bundle で、新しい asset は無い
+- `chorus-mic-stand` は、`mic-stand` と同じ画像を別の asset として取り込んだ。Resonite が同じ中身を 1 つにまとめるかは確かめていない（まとめないなら、`mic-stand` と同じ 16.0 MiB が別に要る）
+- **ファイル:** 新しい 12 個の bundle の合計は 52,698,775 B（約 52.7 MB）、そのうち mesh のファイルが 22.68 MB。最大は `drum-kit` の mesh の 7.63 MB で、どのファイルも 50 MB 未満。書き出しの警告は 12 個とも 0
+- **宣言:** `resoloop validate content/main.json --json` の数は、Slot 892・Component 1271・参照 1323、issues 0。[床と段の質感（surfaces）](#床と段の質感surfaces)の後（768・1135・1169）から +124・+136・+154。`limits.expandedNodes`（20000）は変えておらず、上限の issue は出なかった
+- **Meshy:** 10 試行で 300（累計 840）
+
+### 確かめていないこと・後の子へ（backband）
+
+- **2 人以上での見え方とスポーン（`show-sync`、#17）:** 楽器・機材・ライザーが、ほかのユーザーにも同じに見えるか。新しいスポーンの円（半径 2.5 m）に、2 人以上が重ならずにスポーンするか。保存して開き直したときのスポーンの位置と、宣言の diff。確かめたのは、1 人（このセッションのホスト）での撮影だけ
+- **負荷（`finish`、#18）:** 置いた三角形 111,766・draw sections 34・新しいテクスチャ 27 枚（約 144.0 MiB。計算値）の負荷は測っていない。`chorus-mic-stand` の画像が `mic-stand` と別に読み込まれるかも確かめていない
+- **スポーンした人の向きと位置:** 実際にスポーンして、北を向くか、円の中の床の上に出るかは確かめていない（回転と `OrientUser` からの見込み）
+- **ライザーの段:** 衝突判定の値は inspect で確かめたが、実機で歩いて上ってはいない
+- **実機での見た目の好み（利用者の任意の確認）:** ギターとベースの形がよく知られた型に近いこと（名前・ロゴ・文字は無い）、ドラムセットの演者の座る所に椅子が無いこと、ラックの前の面の強い光沢と、後ろにも機器の絵が並ぶこと、ベースアンプの網が後ろの面と同じに見えること。撮影と Blender の描画で確かめただけで、VR で人が見てはいない
+- **見えにくかった所・残した所:**
+  - 今ある `stage-monitor` の背の面が近くで崩れて見え、バンドのモニターは背を客席へ向ける（上の「反映と撮影（backband）」）
+  - `equipment-rack` の a2 も後ろに機器が並ぶ（`a solid closed back panel` が効かなかった）。床の面積 0.884 × 0.802 m は `size_m` より大きい
+  - ライザーの側面の UV は外から見て左へ増える（`stage-surfaces-v1` と同じ向き。模様で左右の反転は見分けられない）
+  - `pedalboard` のつまみのとがりとくしゃくしゃのパッチケーブル、`drum-kit` のスタンドの付け根の白い塊とスティックが、近くの撮影で目立つかは確かめていない
+  - `overhead` ではバンドの物の種類が見分けられない（1 px が約 0.25 m）。近くのカメラ（`band-*`）で確かめた
+  - 同じ持ち場のボードとコーラスのマイクの間は 0.1537 m（余裕 3.7 mm）。北の扇の確かめは、ドラムセットを対象から外した
+  - key `band-bass-bass` と名前 `Bass guitar` が食い違う
+- **今あるカメラと確かめの点:** `center` は、ドラムセットの演者の座る所からの絵になり、北のボーカルのマイクスタンドと `stage-monitor-w/e` はドラムセットの陰で見えない。`screens-view-center-n`、スクリーンのライブ映像（横の 4 台と `cam-top`）、`lighting-view-mic` は撮り直していない（計算値は上の「カメラ（backband）」）。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の床のむらの 33 点のうち、中心の点はライザーとドラムセットの上になり、半径 6 m の点のうち φ 45°・90°・135°・225°・315° の 5 点は、楽器と機材の mesh の頂点から 0.22〜0.49 m（計算値）。測り直すときは、物にかかる点を替える
+- **`resoloop discover`:** 0 件で、セッション名を discover では確かめられなかった（URL と hierarchy の中身で確かめた）
+- **この子の対象外:** 楽器を鳴らすこと・つかんで動かすこと・演奏の動き、演奏する人物のモデル、今ある機材の置き直し、音楽の再生と会場の音響、10 人を超える負荷

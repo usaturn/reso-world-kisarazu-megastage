@@ -1,0 +1,177 @@
+{
+  "assets": {
+    "band-riser-mesh_RiserGlow_01651d3d": {
+      "kind": "mesh",
+      "source": "megastage/bundles/band-riser-v1/mesh_RiserGlow_01651d3d.mesh.json"
+    },
+    "band-riser-mesh_RiserSide_fa33c67d": {
+      "kind": "mesh",
+      "source": "megastage/bundles/band-riser-v1/mesh_RiserSide_fa33c67d.mesh.json"
+    },
+    "band-riser-mesh_RiserStep_9e3c0992": {
+      "kind": "mesh",
+      "source": "megastage/bundles/band-riser-v1/mesh_RiserStep_9e3c0992.mesh.json"
+    },
+    "band-riser-mesh_RiserStepGlow_a543f07e": {
+      "kind": "mesh",
+      "source": "megastage/bundles/band-riser-v1/mesh_RiserStepGlow_a543f07e.mesh.json"
+    },
+    "band-riser-mesh_RiserTop_c9ce7da5": {
+      "kind": "mesh",
+      "source": "megastage/bundles/band-riser-v1/mesh_RiserTop_c9ce7da5.mesh.json"
+    }
+  },
+  "prototypes": {
+    "band-riser": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_RiserGlow_01651d3d",
+            "name": "RiserGlow"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RiserGlow_01651d3d",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:band-riser-mesh_RiserGlow_01651d3d"
+              }
+            },
+            {
+              "key": "${key}-renderer_RiserGlow_01651d3d",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RiserGlow_01651d3d",
+                "Materials": [
+                  "$component:tier-glow-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_RiserSide_fa33c67d",
+            "name": "RiserSide"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RiserSide_fa33c67d",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:band-riser-mesh_RiserSide_fa33c67d"
+              }
+            },
+            {
+              "key": "${key}-renderer_RiserSide_fa33c67d",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RiserSide_fa33c67d",
+                "Materials": [
+                  "$component:stage-base-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_RiserStep_9e3c0992",
+            "name": "RiserStep"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RiserStep_9e3c0992",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:band-riser-mesh_RiserStep_9e3c0992"
+              }
+            },
+            {
+              "key": "${key}-renderer_RiserStep_9e3c0992",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RiserStep_9e3c0992",
+                "Materials": [
+                  "$component:stage-floor-mat",
+                  "$component:stage-base-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_RiserStepGlow_a543f07e",
+            "name": "RiserStepGlow"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RiserStepGlow_a543f07e",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:band-riser-mesh_RiserStepGlow_a543f07e"
+              }
+            },
+            {
+              "key": "${key}-renderer_RiserStepGlow_a543f07e",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RiserStepGlow_a543f07e",
+                "Materials": [
+                  "$component:tier-glow-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_RiserTop_c9ce7da5",
+            "name": "RiserTop"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RiserTop_c9ce7da5",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:band-riser-mesh_RiserTop_c9ce7da5"
+              }
+            },
+            {
+              "key": "${key}-renderer_RiserTop_c9ce7da5",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RiserTop_c9ce7da5",
+                "Materials": [
+                  "$component:stage-floor-mat"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "band-riser-providers",
+        "name": "band-riser-providers"
+      },
+      "children": []
+    }
+  ]
+}
