@@ -3716,7 +3716,7 @@ deploy の後の宣言の diff:
 
 - **1 UV 単位 = 1 m:** Blender で作った mesh（`stage-surfaces-v1`・`lower-tiers-v2`）の UV は、面に沿った長さで測る。水平の面は世界の (x, z)、円筒の面は（弧の長さ, 高さ）、通路の段の横の面も面に沿った長さ。材質の `TextureScale` を (1/T, 1/T) にすると、画像 1 枚が T m 四方を覆う
 - **円筒の面:** ステージの台の側面と床のふち、下段スタンドの蹴上げ・前の壁・背の壁は、方位 0° の継ぎ目で模様が切れないよう、1 周の u を T の整数倍にそろえた。u = 方位 / 360° × N × T、N = round(2πr / T)（r は面の半径で、半径ごとに N を決める。`blender/stage_surfaces.py`・`blender/tiers.py` の計算）
-  - ステージの台の側面とふち（r 25 m、T 2 m）: N 79 で、u は 0〜158（1 周の長さは 157.08 m）。模様は約 0.59% 小さくなる（計算値。設計の目安の 0.5% を少し超えるが、`surfaces-stage` の撮影で伸び縮みは見えない）
+  - ステージの台の側面とふち（r 25 m、T 2 m）: N 79 で、u は 0〜158（1 周の長さは 157.08 m）。画像 1 枚が覆う弧の長さは 157.08 / 79 = 1.988 m で、T の 2 m より約 0.58% 短い（計算値。設計の目安の 0.5% を少し超えるが、`surfaces-stage` の撮影で伸び縮みは見えない）
   - 下段スタンドの前の壁（r 70 m）は N 220（1 周 440、1 区画 110）、背の壁（r 113.2 m）は N 356（1 周 712、1 区画 178）。r 70 m 以上の面では、模様の大きさの違いは 0.23% 以下（計算値）
   - 区画の境目の通路（方位 45° など）は 2 つの区画の mesh に半分ずつ分かれるが、模様は境目をまたいでつながる。ふちと台の側面の境目（y 1.5）と方位 0° の継ぎ目も同じ。Antigravity が Blender のチェッカーの画像で確かめた
 - **宣言の箱（アリーナの床・スロープの板）:** `BoxMesh` の `ScaleUVWithSize` を true、`UVScale` を [1, 1, 1] にし（`arena-ground-mesh`・`stage-ramp-deck-mesh`。型とメンバーは Reflection で確かめた）、材質の `TextureScale` を 1/T にした（アリーナの床 [0.125, 0.125]、スロープ [1.0, 1.0]）。`Size` と衝突判定は変えていない
@@ -3740,9 +3740,10 @@ deploy の後の宣言の diff:
 - **置かれる名前:** root の ObjectRoot `stage-surfaces-root`。その下に mesh の Slot `stage-surfaces-object_<名前>_<8 桁の 16 進数>`（名前 `StageFloorTop` など）が 3 つあり、それぞれ `StaticMesh`（`stage-surfaces-mesh_…`）と `MeshRenderer`（`stage-surfaces-renderer_…`）を持つ。apply が root に `AI_GeneratedContent` を足す
 - **衝突判定は宣言の円柱のまま:** `floor`・`stage-base` の Slot の key・名前・位置と、`floor-cylinder-collider`（R 25・H 0.3）・`stage-base-cylinder-collider`（R 25・H 1.5）の key と値（`CharacterCollider` true）は変えていない。inspect で、2 つの ID と値が反映の前と同じことを確かめた。2 つの Slot の Component は `CylinderCollider` だけになった
 - **外したもの:** `floor-cylinder-mesh`・`stage-base-cylinder-mesh`（`CylinderMesh`）と、2 つの Slot の key の無い `MeshRenderer`。`--prune --yes` で実機から消えた
-- **直下の Slot が 1 つ増えた:** `--material` で 2 つの材質を宣言の材質に差し替えたので、断片の `stage-surfaces-providers` は中身の無い Slot になる（[材質](#材質)の `--material` の説明のとおり、害は無い）。この Slot は `KisarazuMegaStage` の直下に新しく置かれ、diff に `Root/KisarazuMegaStage/stage-surfaces-providers` の作成が出た（同じ名前の既存の Slot に解決されていない）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）と重ならない。apply の前に hierarchy で直下の子を数えてはいない（drones の後の 30 個から 31 個になる見込み）。宣言で直下に Slot を足すときの確かめ方は、[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まり
+- **後の子へ（ステージの大きさを変えるとき）:** 半径 25 m と高さ（台の上端 1.5 m・床の上面 1.8 m）は、見た目が `blender/stage_surfaces.py` の定数（`STAGE_RADIUS`・`STAGE_FLOOR_BOTTOM_Z`・`STAGE_FLOOR_TOP_Z`）、衝突判定が `stage.json` の `floor`・`stage-base` の `CylinderCollider` の値と Slot の `position` の 2 か所に分かれた。片方だけを直すと見た目と歩ける面がずれ、エラーは出ないので、`stage_surfaces.py` の定数を直して新しい bundle を作り、`floor`・`stage-base` の衝突判定と `position` も同じ値にする
+- **直下の Slot が 1 つ増えた:** `--material` で 2 つの材質を宣言の材質に差し替えたので、断片の `stage-surfaces-providers` は中身の無い Slot になる（[材質](#材質)の `--material` の説明のとおり、害は無い）。この Slot は `KisarazuMegaStage` の直下に新しく置かれ、diff に `Root/KisarazuMegaStage/stage-surfaces-providers` の作成が出た（同じ名前の既存の Slot に解決されていない）。名前はモジュールの名前（`Init`・`Lighting`・`ScreenDrive`・`Crowd`・`Drones`）と重ならない。apply の前には、hierarchy で直下の子を見ていない（[照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりでは、宣言で直下に Slot を足す子は apply の前に名前を見る）。apply の後に、司令塔が読み取りだけの `resoloop hierarchy` で、直下の子が 31 個（drones の後の 30 個から 1 つ増えた）で、増えたのは最後の `stage-surfaces-providers` だけであること、同じ名前の子が無く、5 つのモジュールの Slot と名前が重ならないことを確かめた
 
-**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡したもの。今の bundle の root の名前（`StageSurfaces`）・親（`KisarazuMegaStage`）・prefix・材質の参照は、この引数の結果と合う。
+**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡した資料から写したもので、実行して同じ出力になるかは確かめていない。今の bundle の root の名前（`StageSurfaces`）・親（`KisarazuMegaStage`）・prefix・材質の参照は、この引数の結果と合う（bundle の値を読んで比べた）。
 
 1. `resoloop blender run blender/stage_surfaces.py --arg=--output --arg=blender/local/stage_surfaces.blend --json`
 2. `resoloop blender export blender/local/stage_surfaces.blend --output content/megastage/bundles/stage-surfaces-v1 --name StageSurfaces --parent KisarazuMegaStage --collection StageSurfaces --json`
@@ -3776,7 +3777,7 @@ bundle `lower-tiers-v2`（`blender/tiers.py`）。v1 の客席の段・前の壁
   - そのため、実機では Slot と Component が作り直されず、同じ key の mesh の asset の中身だけが v2 に替わった。diff と apply での見え方は、下の「反映と撮影（surfaces）」の「mesh の差し替えと更新の数」
 - UV は上の「UV の決まり（surfaces）」
 
-**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡したもの。今の bundle の root の名前（`LowerTiers`）・親（`KisarazuMegaStage`）は v1 と同じで、prefix・材質の参照もこの引数の結果と合う。
+**作り直し方:** studio worktree の root で、次の順に実行する（`blender/local/` は Git の追跡外）。引数は、書き出しのときに Antigravity に渡した資料から写したもので、実行して同じ出力になるかは確かめていない。今の bundle の root の名前（`LowerTiers`）・親（`KisarazuMegaStage`）は v1 と同じで、prefix・材質の参照もこの引数の結果と合う（bundle の値を読んで比べた）。
 
 1. `resoloop blender run blender/tiers.py --arg=--output --arg=blender/local/lower-tiers-v2.blend --json`（作った後に、通路の幅・踏み面の高さ・法線・UV の検査の値を出力する）
 2. `resoloop blender export blender/local/lower-tiers-v2.blend --output content/megastage/bundles/lower-tiers-v2 --name LowerTiers --parent KisarazuMegaStage --collection LowerTiers --json`
@@ -3895,5 +3896,5 @@ bundle `lower-tiers-v2`（`blender/tiers.py`）。v1 の客席の段・前の壁
 - **観客の揺れ:** `show-crowd-motion` が false のまま（作業の前からの値）で、揺れが動くことは確かめていない。この子は `flux/` と観客の宣言を変えていない。`Crowd`・`Lighting` が評価を続けていることは、`show-preset` の切り替えへの追従で確かめた
 - **normal map の画質:** webp に変えたことで normal map の画質が変わるかは確かめていない（撮影では、目立つ崩れは見ていない）
 - **台の材質の値:** `AlbedoColor` 2.5 は撮影でだけ確かめた。照明を変える子は、台の側面の見え方も見る
-- **UV の伸び縮み:** ステージの台とふちの模様が約 0.59% 小さいことは計算値で、撮影では見えない
+- **UV の伸び縮み:** ステージの台とふちで、画像 1 枚が覆う長さが約 0.58% 短いことは計算値で、撮影では見えない
 - **この子の対象外:** 下段スタンドと階段を歩けるようにすること（衝突判定は付けていない）、アリーナの床の衝突判定の範囲を広げること、床を光らせる演出、10 人を超える負荷

@@ -32,8 +32,8 @@ NumPy と Pillow で色と高さを手続き的に生成した。乱数の種は
 制作した studio worktree の `assets/local/codex/surfaces/` にあるスクリプトは Git の追跡外。次のコマンドはそのディレクトリから実行する。生成時の環境は Python 3.14.4、Pillow 12.3.0、NumPy 2.5.5。
 
 ```bash
-uv run --no-project --with pillow --with numpy python build_textures.py --seed 20261204
-uv run --no-project --with pillow --with numpy python verify_textures.py
+uv run --no-project --with pillow==12.3.0 --with numpy==2.5.5 python build_textures.py --seed 20261204
+uv run --no-project --with pillow==12.3.0 --with numpy==2.5.5 python verify_textures.py
 ```
 
 検査は両端の画素差の平均を、同じ方向の内部の隣接画素差の平均で割る。明るさは sRGB の RGB 平均を 0〜1 で表した値。normal の平坦部は溝、ボルト、凸などの位置から選び、RGB 平均は 8 bit の値、ベクトル長は画像全体の平均を示す。各画像の 2 × 2 プレビューは `preview/<画像名>-tiled.png` に出力する。
