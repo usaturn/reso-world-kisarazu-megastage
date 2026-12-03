@@ -2,7 +2,7 @@
   "assets": {
     "truss-mesh_Truss_e97bd63e": {
       "kind": "mesh",
-      "source": "megastage/bundles/truss-v1/mesh_Truss_e97bd63e.mesh.json"
+      "source": "megastage/bundles/truss-v2/mesh_Truss_e97bd63e.mesh.json"
     }
   },
   "prototypes": {
