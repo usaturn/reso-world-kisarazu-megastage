@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "guitar-amp-stack-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/guitar-amp-stack-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "guitar-amp-stack-pbr_mat_material_GuitarAmpStack_Material_485_ebed0225": {
+      "kind": "texture",
+      "source": "megastage/bundles/guitar-amp-stack-v1/pbr_mat_material_GuitarAmpStack_Material_485_ebed0225.png"
+    },
+    "guitar-amp-stack-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/guitar-amp-stack-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "guitar-amp-stack-mesh_GuitarAmpStack_dd170204": {
+      "kind": "mesh",
+      "source": "megastage/bundles/guitar-amp-stack-v1/mesh_GuitarAmpStack_dd170204.mesh.json"
+    }
+  },
+  "prototypes": {
+    "guitar-amp-stack": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_GuitarAmpStack_dd170204",
+            "name": "GuitarAmpStack"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_GuitarAmpStack_dd170204",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:guitar-amp-stack-mesh_GuitarAmpStack_dd170204"
+              }
+            },
+            {
+              "key": "${key}-renderer_GuitarAmpStack_dd170204",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_GuitarAmpStack_dd170204",
+                "Materials": [
+                  "$component:guitar-amp-stack-mat_material_GuitarAmpStack_Material_48537ee6"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "guitar-amp-stack-providers",
+        "name": "guitar-amp-stack-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "guitar-amp-stack-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "guitar-amp-stack-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "guitar-amp-stack-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:guitar-amp-stack-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "guitar-amp-stack-provider_pbr_mat_material_GuitarAmpStack_Material_485_ebed0225",
+                "name": "pbr_mat_material_GuitarAmpStack_Material_485_ebed0225"
+              },
+              "components": [
+                {
+                  "key": "guitar-amp-stack-pbr_mat_material_GuitarAmpStack_Material_485_ebed0225",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:guitar-amp-stack-pbr_mat_material_GuitarAmpStack_Material_485_ebed0225",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "guitar-amp-stack-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "guitar-amp-stack-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:guitar-amp-stack-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "guitar-amp-stack-provider_mat_material_GuitarAmpStack_Material_48537ee6",
+                "name": "mat_material_GuitarAmpStack_Material_48537ee6"
+              },
+              "components": [
+                {
+                  "key": "guitar-amp-stack-mat_material_GuitarAmpStack_Material_48537ee6",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:guitar-amp-stack-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:guitar-amp-stack-pbr_mat_material_GuitarAmpStack_Material_485_ebed0225",
+                    "NormalMap": "$component:guitar-amp-stack-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

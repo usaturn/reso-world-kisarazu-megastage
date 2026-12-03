@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "chorus-mic-stand-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/chorus-mic-stand-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "chorus-mic-stand-pbr_mat_material_MicStand_Material_14525a07_1c7a5d39": {
+      "kind": "texture",
+      "source": "megastage/bundles/chorus-mic-stand-v1/pbr_mat_material_MicStand_Material_14525a07_1c7a5d39.png"
+    },
+    "chorus-mic-stand-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/chorus-mic-stand-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "chorus-mic-stand-mesh_MicStand_795415c3": {
+      "kind": "mesh",
+      "source": "megastage/bundles/chorus-mic-stand-v1/mesh_MicStand_795415c3.mesh.json"
+    }
+  },
+  "prototypes": {
+    "chorus-mic-stand": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_MicStand_795415c3",
+            "name": "MicStand"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_MicStand_795415c3",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:chorus-mic-stand-mesh_MicStand_795415c3"
+              }
+            },
+            {
+              "key": "${key}-renderer_MicStand_795415c3",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_MicStand_795415c3",
+                "Materials": [
+                  "$component:chorus-mic-stand-mat_material_MicStand_Material_14525a07"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "chorus-mic-stand-providers",
+        "name": "chorus-mic-stand-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "chorus-mic-stand-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "chorus-mic-stand-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "chorus-mic-stand-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:chorus-mic-stand-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "chorus-mic-stand-provider_pbr_mat_material_MicStand_Material_14525a07_1c7a5d39",
+                "name": "pbr_mat_material_MicStand_Material_14525a07_1c7a5d39"
+              },
+              "components": [
+                {
+                  "key": "chorus-mic-stand-pbr_mat_material_MicStand_Material_14525a07_1c7a5d39",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:chorus-mic-stand-pbr_mat_material_MicStand_Material_14525a07_1c7a5d39",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "chorus-mic-stand-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "chorus-mic-stand-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:chorus-mic-stand-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "chorus-mic-stand-provider_mat_material_MicStand_Material_14525a07",
+                "name": "mat_material_MicStand_Material_14525a07"
+              },
+              "components": [
+                {
+                  "key": "chorus-mic-stand-mat_material_MicStand_Material_14525a07",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:chorus-mic-stand-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:chorus-mic-stand-pbr_mat_material_MicStand_Material_14525a07_1c7a5d39",
+                    "NormalMap": "$component:chorus-mic-stand-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
