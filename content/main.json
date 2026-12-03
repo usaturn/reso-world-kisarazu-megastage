@@ -106,6 +106,42 @@
         }
       ]
     },
+    "solid-cylinder": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}"
+      },
+      "components": [
+        {
+          "key": "${key}-cylinder-mesh",
+          "type": "FrooxEngine.CylinderMesh",
+          "fields": {
+            "Radius": "${radius}",
+            "Height": "${height}",
+            "Sides": "${sides}"
+          }
+        },
+        {
+          "type": "FrooxEngine.MeshRenderer",
+          "fields": {
+            "Mesh": "$component:${key}-cylinder-mesh",
+            "Materials": [
+              "$component:${material}"
+            ]
+          }
+        },
+        {
+          "key": "${key}-cylinder-collider",
+          "type": "FrooxEngine.CylinderCollider",
+          "fields": {
+            "Radius": "${radius}",
+            "Height": "${height}",
+            "CharacterCollider": true
+          }
+        }
+      ]
+    },
     "wall": {
       "slot": {
         "key": "${key}",
@@ -315,12 +351,12 @@
       "position": [
         0.0,
         3.4,
-        36.2
+        24.0
       ],
       "target": [
         0.0,
         3.4,
-        116.2
+        104.0
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -328,12 +364,12 @@
     },
     "edge-e": {
       "position": [
-        36.2,
+        24.0,
         3.4,
         0.0
       ],
       "target": [
-        116.2,
+        104.0,
         3.4,
         0.0
       ],
@@ -345,12 +381,12 @@
       "position": [
         0.0,
         3.4,
-        -36.2
+        -24.0
       ],
       "target": [
         0.0,
         3.4,
-        -116.2
+        -104.0
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -358,12 +394,12 @@
     },
     "edge-w": {
       "position": [
-        -36.2,
+        -24.0,
         3.4,
         0.0
       ],
       "target": [
-        -116.2,
+        -104.0,
         3.4,
         0.0
       ],
@@ -373,14 +409,14 @@
     },
     "corner-ne": {
       "position": [
-        36.2,
+        16.971,
         3.4,
-        36.2
+        16.971
       ],
       "target": [
-        116.2,
+        96.971,
         3.4,
-        116.2
+        96.971
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -388,14 +424,14 @@
     },
     "corner-se": {
       "position": [
-        36.2,
+        16.971,
         3.4,
-        -36.2
+        -16.971
       ],
       "target": [
-        116.2,
+        96.971,
         3.4,
-        -116.2
+        -96.971
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -403,14 +439,14 @@
     },
     "corner-sw": {
       "position": [
-        -36.2,
+        -16.971,
         3.4,
-        -36.2
+        -16.971
       ],
       "target": [
-        -116.2,
+        -96.971,
         3.4,
-        -116.2
+        -96.971
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -418,14 +454,14 @@
     },
     "corner-nw": {
       "position": [
-        -36.2,
+        -16.971,
         3.4,
-        36.2
+        16.971
       ],
       "target": [
-        -116.2,
+        -96.971,
         3.4,
-        116.2
+        96.971
       ],
       "fieldOfView": 75,
       "width": 1280,
@@ -493,9 +529,9 @@
     },
     "rig-view-corner-sw": {
       "position": [
-        -20,
+        -15.5,
         3.4,
-        -20
+        -15.5
       ],
       "target": [
         -35,

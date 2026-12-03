@@ -8,7 +8,7 @@
 
 方角は北 = +Z、東 = +X。会場の中心（ステージの中心）が原点で、ステージの床の上面は y = 1.8 m。
 
-- `content/megastage/stage.json`: 75 m x 75 m の床（歩ける）、低い柵（見た目）、高さ 2.5 m の見えない壁（衝突だけ）、バリケード帯（見た目）。
+- `content/megastage/stage.json`: 直径 50 m の円形の床（歩ける）と、その下の台（どちらも円柱）。ブロックアウトの時点では 75 m x 75 m の床・低い柵（見た目）・高さ 2.5 m の見えない壁（衝突だけ）・バリケード帯（見た目）だったが、[円形のステージ（round-stage）](#円形のステージround-stage)で床と台を円形にし、柵・見えない壁・バリケード帯を取り除いた。
 - `content/megastage/venue.json`: 灰色の箱による仮の会場。アリーナの観客の範囲、下段スタンド、上段スタンド、屋根の縁（r 170 m）、トラスとセンターハングビジョンの仮の箱、遠景の欠けを見る目印の板（r 170 m は赤、r 600 m は青）。これはブロックアウトの時点の構成で、灰色の箱のうち観客の範囲と下段スタンドは[近景の観客と下段スタンド](#近景の観客と下段スタンド)、上段スタンド・屋根の縁・目印の板は[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)で、本制作の版に置き換えて消した。トラスとビジョンの仮の箱は、[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)で置き換えて消した。
 - 撮影のカメラは `content/main.json` の `cameras`（`center`・`edge-*`・`corner-*`・`overhead`）。撮影は `resoloop capture content/main.json --camera <名前> --output artifacts/blockout-<名前>.jpg`。
 - 実機の反映は AW の `.agents/scripts/studio_worktree.py run`（`--mode diff|apply`）だけで行う。新しい所有キーの初回の apply の前に `bind-state --initial` を使う。
@@ -1762,3 +1762,88 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 
 - **`show-sync`**: 上の 2 人での見え方（各ユーザーの手元で揺れとペンライトの波が動き、位相がユーザーごとにそろわなくても見え方として問題が無いか）、パネルの BPM のスライダーをドラッグしたときに揺れが跳ばないこと、保存して開き直したとき（モジュールが残って駆動が続く、受け口とペンライトの材質の値、宣言の diff 0 件）。範囲外の `show-bpm`（たとえば 0）が 120 として動くことと、開き直して `Init.pg` が 120 に直すことも一緒に確かめる。`show-bpm` の NaN と 180 を超える値は試していない（0 だけを試した）ので、そこで試す。範囲外の `show-preset` でペンライトがプリセット 0 の色になることも一緒に確かめる
 - **`finish`**: 負荷（16 個の Slot の駆動、各ユーザーの毎フレームの評価、光るペンライトの描画）。照明のプリセットの切り替えに待ちを足すとき（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「後の子に持ち越すこと（show-screens）」）は、ペンライトを数えなくてよい。ペンライトの段の変化は `Crowd` の 1 つの待ちからだけ出る。ペンライトの色や明るさを変える子は、`Crowd` の待ちの中で回数を数え直す
+
+## 円形のステージ（round-stage）
+
+ステージを、会場の中心（原点）を中心とする直径 50 m（半径 25 m）の円形にした。床の上面は y = 1.8 m のまま。柵・見えない壁・バリケード帯を取り除き、縁から落ちた人がアリーナの床で止まり、南のスロープからステージへ戻れるようにした。宣言は `content/megastage/stage.json`（床と台）、`content/megastage/venue.json`（アリーナの床の衝突判定とスロープ）、`content/main.json`（prototype `solid-cylinder` とカメラ）。方角は北 = +Z、東 = +X で、角度 φ は北（+Z）から東（+X）へ測る（位置は (r sin φ, y, r cos φ)）。
+
+### 床と台
+
+床 `floor` と台 `stage-base` を、`main.json` に足した prototype `solid-cylinder` の円柱にした。見た目は `FrooxEngine.CylinderMesh`（`Radius`・`Height`・`Sides`）、衝突判定は `FrooxEngine.CylinderCollider`（`Radius`・`Height`・`CharacterCollider` = true）。型とメンバーは `resoloop type query` で確かめた。`CylinderCollider` の `Type` の既定値は `Static` で、四角の床の `BoxCollider` と同じ。
+
+| key | 半径 | 高さ | Slot の位置（y） | 上下の範囲（y） | 辺の数 | Component の key |
+|---|---|---|---|---|---|---|
+| `floor` | 25 m | 0.3 m | 1.65 | 1.5〜1.8 | 128 | `floor-cylinder-mesh`・`floor-cylinder-collider` |
+| `stage-base` | 25 m | 1.5 m | 0.75 | 0〜1.5 | 128 | `stage-base-cylinder-mesh`・`stage-base-cylinder-collider` |
+
+- 辺の数 128: 1 辺は約 1.23 m で、辺の中点は半径 25 m の円から約 7.5 mm 内側にある（計算値）。`CylinderCollider` には辺の数のメンバーが無く、半径 25 m の値だけを持つ。見た目と衝突判定の縁のずれは、この 7.5 mm の程度と見ている（0.2 m 未満の条件）
+- 上下の範囲は、円柱が Slot の位置を中心に上下へ高さの半分ずつ広がるとして決めた（四角の床・台と同じ Slot の位置）。見た目は、スロープの正面と横から撮った画像で、床の縁とスロープの上端がそろい、台が床の上に出ていないことを見た。衝突判定の上面の高さは、歩いて確かめる（下の「確かめていないこと」）
+- 台にも衝突判定を付けた（四角のときは見た目だけだった）。見えない壁を取り除いたので、アリーナに落ちた人が台の中（床の下）へ入り込まないようにするため
+- Component の key を変えた理由: 同じ key のまま型を変えると、resoloop 0.2.0 の diff は、今ある Component の型（`BoxMesh`・`BoxCollider`）でメンバーを確かめ、`APPLY_VALIDATION_FAILED`（`COMPONENT_MEMBER_NOT_FOUND`。`Radius`・`Height`・`Sides` が無い）で止まった。`type check --manifest` は通るので、宣言だけを見る検査では分からない。Slot の key（`floor`・`stage-base`）は保ち、Component の key を `<key>-cylinder-mesh`・`<key>-cylinder-collider` にした。前の `floor-mesh`・`floor-collider`・`stage-base-mesh` は `--prune` で消えた。`MeshRenderer` は同じ Component のまま、`Mesh` の参照だけが新しい `CylinderMesh` に変わった
+
+### 取り除いたもの
+
+- 柵 `fence-n`・`fence-e`・`fence-s`・`fence-w`
+- 見えない壁 `stage-walls`（`wall-n`・`wall-e`・`wall-s`・`wall-w`）
+- バリケード帯 `barricade`（`barricade-n`・`barricade-e`・`barricade-s`・`barricade-w`）
+- 材質 `fence-mat`・`barricade-mat`（Slot `fence-mat-slot`・`barricade-mat-slot` ごと）
+
+`main.json` の prototype `wall` は使われなくなったが、この子では prototype を足すだけにしたので残した。この節より前の記述にある「縁の柵」「壁の内側の面（±37.2 m）」は、取り除く前の配置のこと。バリケード帯の代わりのロープと支柱は、子キー `round-arena` が置く。
+
+### 落ちたときの扱い
+
+- **アリーナの床:** `venue.json` の `arena-ground` を prototype `box` から `solid-box` にし、`BoxCollider`（key `arena-ground-collider`、140 × 0.2 × 140 m、`CharacterCollider` = true）を付けた。大きさと位置（中心 y −0.1、上面 y = 0）は変えていない。縁から落ちた人が、この上面で止まるようにした（実機の確認は下の「確かめていないこと」）
+- **スロープ:** `venue.json` の `Venue` の下に、Slot `stage-ramp`（名前 `Stage ramp`、ObjectRoot `stage-ramp-root`）を置いた。南の縁の外（φ = 180°）に 1 本。子は材質の Slot `stage-ramp-mat-slot`（材質 `stage-ramp-mat`）と、板 `stage-ramp-deck`（`BoxMesh`・`MeshRenderer`・`BoxCollider`。`BoxCollider` は `CharacterCollider` = true）
+
+| 項目 | 値 |
+|---|---|
+| 中心線 | x = 0（φ = 180°） |
+| 幅 | 3.0 m（x = −1.5〜+1.5） |
+| 勾配 | 約 12.68°（水平に 8.0 m 進んで 1.8 m 上がる。tan = 0.225） |
+| 上端 | 上面が z = −24.95 で y = 1.8（床の縁の 0.05 m 内側）。幅の両端（x = ±1.5）で床の縁は z = −24.955 なので、縁との間に隙間ができない。中央（x = 0）の床の縁 z = −25 では、スロープの上面が床の上面より約 1 cm 低い（計算値） |
+| 下端 | 上面が z = −32.95 で y = 0。そこから水平に 0.3 m 先（z = −33.25）までは、アリーナの床の下に埋めた |
+| 板 | 3.0 × 0.2 × 8.5075 m。Slot の位置 (0, 0.768689, −29.078049)、回転は X 軸まわり −12.68°（[−0.11043153, 0, 0, 0.99388373]） |
+| 中心からの水平の範囲 | 24.95〜33.25 m |
+| 材質 | prototype `material-emissive`。AlbedoColor (0.45, 0.45, 0.48)、EmissiveColor (0.08, 0.09, 0.12)。夜でも暗い床・地面と見分けられるように少し光らせた（取り除いた柵に近い色） |
+
+- 使い方: アリーナに落ちたら、ステージの南（中心から南へ 25〜33 m）にある明るい灰色のスロープを北へ上る。上り切るとステージの床に出る
+- **後の子が使う場所（`round-arena`）:** スロープの範囲は x = −1.5〜+1.5、z = −33.25〜−24.95（地面から上に出るのは z = −32.95 から北）。観客・ロープ・支柱は、この範囲とその両側、下端の前（南）を空けて置く
+- 縁の演出機とサブウーファーは、スロープの上端の前を空ける角度に並べる（機材の置き直しで行う）
+
+### カメラ
+
+- `edge-n`・`edge-e`・`edge-s`・`edge-w`: 半径 24 m（縁の 1 m 内側）、高さ 3.4 m、外向き（狙いは同じ向きに 80 m 先）。前は半径 36.2 m
+- `corner-ne`・`corner-se`・`corner-sw`・`corner-nw`: φ = 45°・135°・225°・315°、半径 24 m（x・z = ±16.971）、高さ 3.4 m、外向き（狙いは x・z とも 80 m 先）
+- `rig-view-corner-sw`: (−20, 3.4, −20)（中心から 28.3 m で、円の外）を (−15.5, 3.4, −15.5)（21.9 m）へ動かした。狙い (−35, 12, −35) は変えていない（南西のタワーは `round-rig` まで残る）
+- `rig-view-stage`: (0, 3.4, −20) は円の中（中心から 20 m）なので変えていない
+- `rig-view-arena-s`: (0, 1.6, −62) はアリーナの位置のままにした。アリーナの観客の中にあり、手前の観客のカードが視界の下半分をふさぐ。この子の前の撮影（`show-screens`）でも同じで、円形にしたことでは変わらない。観客の配置は `round-arena` の担当
+- `rig-view-console`: 操作卓を動かすときに合わせる（機材の置き直し）
+- `overhead`・`center`・`screens-view-*` は変えていない
+
+### 反映と撮影
+
+- 反映前の diff（`studio_worktree.py run` の `--mode diff`）は、作成 14・更新 2・削除 11、変更なし 1827。すべて `KisarazuMegaStage` の下で、`Root`・ユーザー・システムの Slot は出なかった
+  - 作成: Slot 3（`stage-ramp`・`stage-ramp-mat-slot`・`stage-ramp-deck`）と Component 11（`floor-cylinder-mesh`・`floor-cylinder-collider`・`stage-base-cylinder-mesh`・`stage-base-cylinder-collider`・`arena-ground-collider`・`stage-ramp-root`・自動で付く `AI_GeneratedContent`・`stage-ramp-mat`・`stage-ramp-deck-mesh`・板の `MeshRenderer`・`stage-ramp-deck-collider`）
+  - 更新: `Floor`・`Base` の `MeshRenderer`（`Mesh` が新しい `CylinderMesh` を指す）
+  - 削除: Component 3（`floor-mesh`・`floor-collider`・`stage-base-mesh`。上の「Component の key を変えた理由」）と Slot 8（`stage-walls`（Slot 5・Component 4 を含む）・`barricade`（Slot 5・Component 8）・`fence-mat-slot`・`barricade-mat-slot`・`fence-n`・`fence-s`・`fence-e`・`fence-w`）
+- apply（`--prune --yes`）は、Slot 3・Component 11 を作り、Component 2 を更新し、Component 3・Slot 8 を消した（asset の取り込みは 0）。apply の後の diff は 0 件（変更なし 1843）。`KisarazuMegaStage` の直下の子は 28 のまま
+- inspect で、作った Component 11 個の `Enabled` がすべて true、衝突判定 4 個（`floor-cylinder-collider`・`stage-base-cylinder-collider`・`arena-ground-collider`・`stage-ramp-deck-collider`）の `Type` が `Static`、`CharacterCollider` が true、半径・高さ・大きさが宣言の値であることを確かめた
+- 一時的な照明は置いていない（照明の演出のライトが点いた状態で撮った）
+- 撮影は `resoloop capture content/main.json --camera <カメラ> --output artifacts/round-stage-<カメラ>.jpg`（`overhead`・`center`・`edge-*`・`corner-*`・`rig-view-arena-s`・`rig-view-corner-sw`・`rig-view-stage`）。スロープは、追跡外の撮影用の文書（`artifacts/round-stage-cameras.json`、カメラだけを書いたもの）の 3 つのカメラでも撮った: `ramp-side`（(−9, 2.2, −29) から (0, 1.0, −28)）、`ramp-front`（(0, 1.7, −40) から (0, 1.8, −25)）、`stage-oblique`（(0, 40, −60) から原点）。画像は Git の追跡外
+
+撮影の所見:
+
+- `overhead`: 柵の線とバリケード帯の黄色の線が消えた。床と地面はどちらも暗い色で、そのままの画像では、円の縁はステージの照明が当たる所でしか見分けにくい。画像の明るさを上げると、照明の当たる床の縁が円に見え、南の縁にスロープが明るい長方形で写る。中心から 15° ごとに、中心から 21〜29 m の間でいちばん強い明るさの段差を測ると、14 の向きで段差が中心から 24.4〜25.5 m にあった（床の高さで 1 px は約 0.25 m）。ほかの 10 の向き（北・南の近くと斜めの 45° の近く）では、21.4 m か 28.5〜29.0 m の段差のほうが強かった。明るさを上げた画像では、この位置に照明の輪の縁が見える
+- `center`: 照明の当たる床の上に、マイクスタンドとモニターが写る。柵は無い
+- `edge-*`・`corner-*`: 縁の 1 m 内側から外を向くので、画面の下は縁の外のアリーナの床（照明が当たる所は灰色）で、柵とバリケード帯が無い。ほかは観客・看板・光の筋
+- `edge-s`: 足元から南へ下るスロープが、アリーナの床に向かって写る
+- `ramp-front`: 円形の台の側面が楕円に見え、その中央にスロープが床の縁までつながる
+- `ramp-side`: 床の縁が曲がって写り、縁からスロープが地面まで下る。上端の段差は見えない（数 cm の差は画像では見えない）
+- `rig-view-corner-sw`: 床の上から、南西のタワーと 2 本のトラスが写る
+- 機材: 四角の縁にあった機材（縁の演出機・フォグマシン・中継カメラ・操作卓）は、この時点では円の外の宙に残り、サブウーファーは台から離れたアリーナの床に残る。`edge-s`・`ramp-front` に、宙に浮いた中継カメラが写る（機材の置き直しで直す）
+
+### 確かめていないこと
+
+- 縁まで歩けること、落ちてアリーナの床で止まること、スロープでステージへ戻れること。衝突判定が付いたこと（`Enabled`・`Type`・`CharacterCollider`・大きさ）は inspect で確かめたが、歩けることは ResoniteLink では試せない。利用者が実機で確かめる
+- `CylinderCollider` の上面が見た目の床の上面（y = 1.8）と同じ高さにあること（上の「床と台」）
+- 夜の見え方: `overhead` のそのままの画像では、円の縁が照明の当たる所でしか見分けにくい
