@@ -88,7 +88,9 @@
                     "NormalScale": 1.0,
                     "TextureScale": [0.5, 0.5],
                     "Metallic": 0.0,
-                    "Smoothness": 0.1
+                    "Smoothness": 0.1,
+                    "EmissiveMap": "$component:tier-concrete-albedo-tex",
+                    "EmissiveColor": [0.8, 0.8, 0.8, 1]
                   }
                 }
               ],
@@ -115,7 +117,7 @@
                 }
               ]
             },
-            {"$prototype": "material", "$with": {"key": "tier-nosing-mat", "name": "Lower tier nosing", "color": [0.32, 0.26, 0.06, 1]}},
+            {"$prototype": "material-emissive", "$with": {"key": "tier-nosing-mat", "name": "Lower tier nosing", "color": [0.32, 0.26, 0.06, 1], "emissive": [0.18, 0.15, 0.035, 1]}},
             {"$prototype": "material-emissive", "$with": {"key": "tier-glow-mat", "name": "Lower tier glow", "color": [0.08, 0.10, 0.12, 1], "emissive": [0.20, 0.38, 0.60, 1]}}
           ]
         },
