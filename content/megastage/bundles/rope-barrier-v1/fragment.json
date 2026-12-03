@@ -1,0 +1,154 @@
+{
+  "assets": {
+    "rope-mesh_RopeBarrierPosts_6404c32e": {
+      "kind": "mesh",
+      "source": "megastage/bundles/rope-barrier-v1/mesh_RopeBarrierPosts_6404c32e.mesh.json"
+    },
+    "rope-mesh_RopeBarrierRopes_dba1a860": {
+      "kind": "mesh",
+      "source": "megastage/bundles/rope-barrier-v1/mesh_RopeBarrierRopes_dba1a860.mesh.json"
+    }
+  },
+  "prototypes": {
+    "rope": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_RopeBarrierPosts_6404c32e",
+            "name": "RopeBarrierPosts"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RopeBarrierPosts_6404c32e",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:rope-mesh_RopeBarrierPosts_6404c32e"
+              }
+            },
+            {
+              "key": "${key}-renderer_RopeBarrierPosts_6404c32e",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RopeBarrierPosts_6404c32e",
+                "Materials": [
+                  "$component:rope-mat_material_StanchionChrome_59834433"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_RopeBarrierRopes_dba1a860",
+            "name": "RopeBarrierRopes"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_RopeBarrierRopes_dba1a860",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:rope-mesh_RopeBarrierRopes_dba1a860"
+              }
+            },
+            {
+              "key": "${key}-renderer_RopeBarrierRopes_dba1a860",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_RopeBarrierRopes_dba1a860",
+                "Materials": [
+                  "$component:rope-mat_material_BarrierRope_e17d706c"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "rope-providers",
+        "name": "rope-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "rope-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "rope-provider_mat_material_StanchionChrome_59834433",
+                "name": "mat_material_StanchionChrome_59834433"
+              },
+              "components": [
+                {
+                  "key": "rope-mat_material_StanchionChrome_59834433",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9063317593127924,
+                      0.9063317593127924,
+                      0.91627355257257,
+                      1.0
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 0.8499999940395355,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "rope-provider_mat_material_BarrierRope_e17d706c",
+                "name": "mat_material_BarrierRope_e17d706c"
+              },
+              "components": [
+                {
+                  "key": "rope-mat_material_BarrierRope_e17d706c",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.701410709184914,
+                      0.2209163599788248,
+                      0.271699755848437,
+                      1.0
+                    ],
+                    "Metallic": 0.0,
+                    "Smoothness": 0.30000001192092896,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

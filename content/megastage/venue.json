@@ -1,8 +1,9 @@
 {
   "include": [
-    "bundles/arena-crowd-v1/fragment.json",
+    "bundles/arena-crowd-v2/fragment.json",
     "bundles/lower-tiers-v1/fragment.json",
-    "bundles/panorama-v1/fragment.json"
+    "bundles/panorama-v1/fragment.json",
+    "bundles/rope-barrier-v1/fragment.json"
   ],
   "assets": {
     "crowd-atlas": {"kind": "texture", "source": "megastage/images/crowd/crowd-atlas.png"},
@@ -258,6 +259,15 @@
               ]
             },
             {"$prototype": "pano", "$with": {"key": "pano-layers", "name": "Panorama layers", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "rope-barrier",
+            "name": "Rope barrier"
+          },
+          "children": [
+            {"$prototype": "rope", "$with": {"key": "rope-barrier-mesh", "name": "Rope barrier", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
           ]
         },
         {

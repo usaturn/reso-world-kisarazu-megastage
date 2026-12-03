@@ -33,6 +33,8 @@ CROWD_MATERIAL_COLOR = (0.5, 0.5, 0.5, 1.0)
 PENLIGHT_MATERIAL_COLOR = (1.0, 1.0, 1.0, 1.0)
 
 RANDOM_SEED = 20261203
+ARENA_RANDOM_SEED = 20261204
+GOLDEN_ANGLE_RAD = math.pi * (3.0 - math.sqrt(5.0))
 
 SECTORS: tuple[str, ...] = ("n", "e", "s", "w")
 SECTOR_START_AZ: dict[str, float] = {
@@ -52,15 +54,35 @@ SCALE_MAX = 1.08
 CARD_BOTTOM_SINK = 0.08
 CARD_YAW_MAX_DEG = 6.0
 
-# Arena layout (offset curves around [-42, 42]^2).
-ARENA_SQUARE_HALF = 42.0
-ARENA_FIRST_OFFSET = 1.3
+# Copies of the v1 arena layout, read only by advance_rng_past_v1_arena so that the lower-tier
+# cards stay identical to v1 while the v2 ARENA_* values below are tuned. Do not tune these.
+# V1_ARENA_CARD_COUNT is the arena card count of the removed arena-crowd-v1 bundle, not a v2 value.
+V1_ARENA_SQUARE_HALF = 42.0
+V1_ARENA_FIRST_OFFSET = 1.3
+V1_ARENA_ROW_STEP = 1.0
+V1_ARENA_COL_STEP = 1.6
+V1_ARENA_JITTER_ALONG = 0.3
+V1_ARENA_JITTER_ACROSS = 0.25
+V1_ARENA_MIN_SQUARE_CHEB = 43.0
+V1_ARENA_MAX_RADIUS = 69.0
+V1_ARENA_CARD_COUNT = 4771
+
+# Arena circular layout around the 25 m radius round stage (outside the r = 27 m rope barrier).
+ARENA_FIRST_RADIUS = 28.5
+ARENA_MIN_VERTEX_RADIUS = 28.0
 ARENA_ROW_STEP = 1.0
 ARENA_COL_STEP = 1.6
 ARENA_JITTER_ALONG = 0.3
 ARENA_JITTER_ACROSS = 0.25
-ARENA_MIN_SQUARE_CHEB = 43.0
 ARENA_MAX_RADIUS = 69.0
+
+# South ramp clearance exclusion zone (Blender coordinates). Keep these values and
+# is_in_exclusion_zone equal to the ones in rope_barrier.py (docs/production.md, the rebuild
+# notes of round-arena).
+EXCLUSION_X_MIN = -3.0
+EXCLUSION_X_MAX = 3.0
+EXCLUSION_Y_MIN = -36.25
+EXCLUSION_Y_MAX = -24.95
 
 # Lower tier crowd layout.
 TIER_ROW_RADIAL_OFFSET = 0.35
@@ -325,6 +347,100 @@ def atlas_cell_uv(cell_index: int, flip_x: bool) -> tuple[float, float, float, f
     return u0, u1, v0, v1
 
 
+def is_in_exclusion_zone(x: float, y: float) -> bool:
+    """Return True if (x, y) lies inside the south ramp clearance rectangle."""
+    return (
+        EXCLUSION_X_MIN <= x <= EXCLUSION_X_MAX
+        and EXCLUSION_Y_MIN <= y <= EXCLUSION_Y_MAX
+    )
+
+
+def footprint_hits_exclusion_zone(points: list[tuple[float, float]]) -> bool:
+    """Return True if the top-view footprint of a convex polygon touches the exclusion zone.
+
+    Unlike is_in_exclusion_zone on each vertex, this also catches an edge that cuts a corner
+    of the zone while every vertex stays outside. Separating axis test on the zone axes and
+    the polygon edge normals; a vertical card collapses to a segment, which the test handles.
+    """
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    if max(xs) < EXCLUSION_X_MIN or min(xs) > EXCLUSION_X_MAX:
+        return False
+    if max(ys) < EXCLUSION_Y_MIN or min(ys) > EXCLUSION_Y_MAX:
+        return False
+
+    zone = (
+        (EXCLUSION_X_MIN, EXCLUSION_Y_MIN),
+        (EXCLUSION_X_MAX, EXCLUSION_Y_MIN),
+        (EXCLUSION_X_MAX, EXCLUSION_Y_MAX),
+        (EXCLUSION_X_MIN, EXCLUSION_Y_MAX),
+    )
+    count = len(points)
+    for i in range(count):
+        ax, ay = points[i]
+        bx, by = points[(i + 1) % count]
+        axis_x, axis_y = ay - by, bx - ax
+        if axis_x == 0.0 and axis_y == 0.0:
+            continue
+        poly_proj = [axis_x * px + axis_y * py for px, py in points]
+        zone_proj = [axis_x * zx + axis_y * zy for zx, zy in zone]
+        if max(poly_proj) < min(zone_proj) or max(zone_proj) < min(poly_proj):
+            return False
+    return True
+
+
+def advance_rng_past_v1_arena(
+    rng: random.Random,
+    penlights_by_cell: dict[int, list[dict[str, float]]],
+) -> int:
+    """Advance rng by the exact v1 arena draws so lower-tier placement stays identical to v1.
+
+    Reads only the V1_ARENA_* copies, so tuning the v2 ARENA_* values does not move the
+    lower-tier cards. Changing the draws here, or the draws in add_card_and_penlights (shared
+    by the arena and the lower tier), moves them without an error as long as the returned
+    card count stays V1_ARENA_CARD_COUNT. After such a change, compare the lower tier with v1
+    again (docs/production.md, the rebuild notes of round-arena).
+    """
+    v1_cards = 0
+    k = 0
+    while True:
+        t_k = V1_ARENA_FIRST_OFFSET + V1_ARENA_ROW_STEP * k
+        if V1_ARENA_SQUARE_HALF + t_k > V1_ARENA_MAX_RADIUS + 1e-9:
+            break
+
+        curve_len = 8.0 * V1_ARENA_SQUARE_HALF + 2.0 * math.pi * t_k
+        n_pts = round(curve_len / V1_ARENA_COL_STEP)
+        step = curve_len / n_pts
+        shift = 0.5 * step if (k % 2 == 1) else 0.0
+
+        for j in range(n_pts):
+            arc_s = j * step + shift
+            (bx, by), (tx, ty), (ox, oy) = sample_rounded_square(
+                V1_ARENA_SQUARE_HALF, t_k, arc_s
+            )
+            d_along = rng.uniform(-V1_ARENA_JITTER_ALONG, V1_ARENA_JITTER_ALONG)
+            d_across = rng.uniform(-V1_ARENA_JITTER_ACROSS, V1_ARENA_JITTER_ACROSS)
+            cx = bx + tx * d_along + ox * d_across
+            cy = by + ty * d_along + oy * d_across
+
+            if math.hypot(cx, cy) > V1_ARENA_MAX_RADIUS:
+                continue
+            if max(abs(cx), abs(cy)) < V1_ARENA_MIN_SQUARE_CHEB:
+                continue
+
+            rng.uniform(SCALE_MIN, SCALE_MAX)
+            rng.uniform(-CARD_YAW_MAX_DEG, CARD_YAW_MAX_DEG)
+            cell_idx = rng.randrange(ATLAS_COLS * ATLAS_ROWS)
+            rng.random()
+            for _anchor in penlights_by_cell[cell_idx]:
+                rng.random()
+            v1_cards += 1
+
+        k += 1
+
+    return v1_cards
+
+
 def build_crowd_and_penlights(
     tiers_mod: ModuleType,
     penlights_by_cell: dict[int, list[dict[str, float]]],
@@ -333,7 +449,14 @@ def build_crowd_and_penlights(
     dict[tuple[str, int], bpy.types.Mesh],
     dict[str, object],
 ]:
-    rng = random.Random(RANDOM_SEED)
+    arena_rng = random.Random(ARENA_RANDOM_SEED)
+    tier_rng = random.Random(RANDOM_SEED)
+    v1_arena_dry_run_cards = advance_rng_past_v1_arena(tier_rng, penlights_by_cell)
+    if v1_arena_dry_run_cards != V1_ARENA_CARD_COUNT:
+        raise RuntimeError(
+            f"v1 arena dry run counted {v1_arena_dry_run_cards} cards, expected "
+            f"{V1_ARENA_CARD_COUNT}; the lower-tier cards would no longer match v1."
+        )
 
     tier_front_r = float(tiers_mod.TIER_FRONT_R)
     tier_front_z = float(tiers_mod.TIER_FRONT_Z)
@@ -372,10 +495,16 @@ def build_crowd_and_penlights(
     cell_counts: dict[int, int] = {i: 0 for i in range(ATLAS_COLS * ATLAS_ROWS)}
     flipped_count = 0
 
-    arena_min_cheb = float("inf")
+    arena_min_center_r = float("inf")
+    arena_min_vert_r = float("inf")
+    arena_penlight_min_vert_r = float("inf")
     arena_max_center_r = 0.0
     arena_max_vert_r = 0.0
     tier_max_vert_r = 0.0
+    arena_exclusion_skipped = 0
+    arena_exclusion_late_skipped = 0
+    arena_exclusion_late_edge_hits = 0
+    arena_exclusion_late_penlight_hits = 0
     arena_bottom_z_errors = 0
     tier_bottom_z_errors = 0
     tier_aisle_violations = 0
@@ -389,9 +518,14 @@ def build_crowd_and_penlights(
         z_base: float,
         expected_z_base: float,
         source: str,
+        rng: random.Random,
+        check_exclusion: bool = False,
     ) -> None:
         nonlocal flipped_count
-        nonlocal arena_min_cheb, arena_max_center_r, arena_max_vert_r, tier_max_vert_r
+        nonlocal arena_min_center_r, arena_min_vert_r, arena_penlight_min_vert_r
+        nonlocal arena_max_center_r, arena_max_vert_r, tier_max_vert_r
+        nonlocal arena_exclusion_skipped, arena_exclusion_late_skipped
+        nonlocal arena_exclusion_late_edge_hits, arena_exclusion_late_penlight_hits
         nonlocal arena_bottom_z_errors, tier_bottom_z_errors, slice_az_violations
 
         dist = math.hypot(cx, cy)
@@ -400,8 +534,6 @@ def build_crowd_and_penlights(
 
         sector, group, az_deg = classify_slice(cx, cy)
         key = (sector, group)
-        if not is_in_slice(az_deg, sector, group):
-            slice_az_violations += 1
 
         scale = rng.uniform(SCALE_MIN, SCALE_MAX)
         width = BASE_CARD_WIDTH * scale
@@ -428,52 +560,26 @@ def build_crowd_and_penlights(
         p_tr = (cx + rx * half_w, cy + ry * half_w, z_base + height)
         p_tl = (cx - rx * half_w, cy - ry * half_w, z_base + height)
 
-        c_bm = crowd_bms[key]
-        c_uv = crowd_uvs[key]
-        v_bl = c_bm.verts.new(p_bl)
-        v_br = c_bm.verts.new(p_br)
-        v_tr = c_bm.verts.new(p_tr)
-        v_tl = c_bm.verts.new(p_tl)
-        face = c_bm.faces.new((v_bl, v_br, v_tr, v_tl))
-        face.smooth = False
+        # Corner check before the cell draw. The full top-view check runs after the penlight
+        # draws (below); moving it here would change how many draws an excluded card consumes
+        # and therefore every later arena card of the committed arena-crowd-v2.
+        if check_exclusion and any(
+            is_in_exclusion_zone(pt[0], pt[1]) for pt in (p_bl, p_br, p_tr, p_tl)
+        ):
+            arena_exclusion_skipped += 1
+            return
 
         cell_idx = rng.randrange(ATLAS_COLS * ATLAS_ROWS)
         flip_x = rng.random() < 0.5
-        cell_counts[cell_idx] += 1
-        if flip_x:
-            flipped_count += 1
 
-        u0, u1, v0, v1 = atlas_cell_uv(cell_idx, flip_x)
-        for loop, uv in zip(face.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
-            loop[c_uv].uv = uv
-
-        max_card_vert_r = max(
-            math.hypot(p_bl[0], p_bl[1]),
-            math.hypot(p_br[0], p_br[1]),
-        )
-        stats = slice_stats[key]
-        stats["total_cards"] += 1
-        if source == "arena":
-            stats["arena_cards"] += 1
-            cheb = max(abs(cx), abs(cy))
-            if cheb < arena_min_cheb:
-                arena_min_cheb = cheb
-            if dist > arena_max_center_r:
-                arena_max_center_r = dist
-            if max_card_vert_r > arena_max_vert_r:
-                arena_max_vert_r = max_card_vert_r
-            if abs(z_base - expected_z_base) > 1e-9:
-                arena_bottom_z_errors += 1
-        else:
-            stats["tier_cards"] += 1
-            if max_card_vert_r > tier_max_vert_r:
-                tier_max_vert_r = max_card_vert_r
-            if abs(z_base - expected_z_base) > 1e-9:
-                tier_bottom_z_errors += 1
-
-        # Penlight quads anchored at raised fists from crowd-atlas.json.
-        p_bm = pen_bms[key]
-        p_uv = pen_uvs[key]
+        penlight_quads: list[
+            tuple[
+                tuple[float, float, float],
+                tuple[float, float, float],
+                tuple[float, float, float],
+                tuple[float, float, float],
+            ]
+        ] = []
         for anchor in penlights_by_cell[cell_idx]:
             if rng.random() >= PENLIGHT_PROBABILITY:
                 continue
@@ -506,7 +612,73 @@ def build_crowd_and_penlights(
             q_br = (px + prx * half_pw, py + pry * half_pw, pz + prz * half_pw)
             q_tr = (q_br[0] + ux * ph, q_br[1] + uy * ph, q_br[2] + uz * ph)
             q_tl = (q_bl[0] + ux * ph, q_bl[1] + uy * ph, q_bl[2] + uz * ph)
+            penlight_quads.append((q_bl, q_br, q_tr, q_tl))
 
+        if check_exclusion:
+            # Full top-view check: the card seen from above collapses to its bottom edge, which
+            # can cut a corner of the zone while all 4 corners stay outside.
+            edge_hit = footprint_hits_exclusion_zone(
+                [(pt[0], pt[1]) for pt in (p_bl, p_br, p_tr, p_tl)]
+            )
+            penlight_hit = any(
+                footprint_hits_exclusion_zone([(pt[0], pt[1]) for pt in quad])
+                for quad in penlight_quads
+            )
+            if edge_hit or penlight_hit:
+                arena_exclusion_late_skipped += 1
+                arena_exclusion_late_edge_hits += int(edge_hit)
+                arena_exclusion_late_penlight_hits += int(penlight_hit)
+                return
+
+        if not is_in_slice(az_deg, sector, group):
+            slice_az_violations += 1
+
+        c_bm = crowd_bms[key]
+        c_uv = crowd_uvs[key]
+        v_bl = c_bm.verts.new(p_bl)
+        v_br = c_bm.verts.new(p_br)
+        v_tr = c_bm.verts.new(p_tr)
+        v_tl = c_bm.verts.new(p_tl)
+        face = c_bm.faces.new((v_bl, v_br, v_tr, v_tl))
+        face.smooth = False
+
+        cell_counts[cell_idx] += 1
+        if flip_x:
+            flipped_count += 1
+
+        u0, u1, v0, v1 = atlas_cell_uv(cell_idx, flip_x)
+        for loop, uv in zip(face.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
+            loop[c_uv].uv = uv
+
+        r_bl = math.hypot(p_bl[0], p_bl[1])
+        r_br = math.hypot(p_br[0], p_br[1])
+        min_card_vert_r = min(r_bl, r_br)
+        max_card_vert_r = max(r_bl, r_br)
+        stats = slice_stats[key]
+        stats["total_cards"] += 1
+        if source == "arena":
+            stats["arena_cards"] += 1
+            if dist < arena_min_center_r:
+                arena_min_center_r = dist
+            if min_card_vert_r < arena_min_vert_r:
+                arena_min_vert_r = min_card_vert_r
+            if dist > arena_max_center_r:
+                arena_max_center_r = dist
+            if max_card_vert_r > arena_max_vert_r:
+                arena_max_vert_r = max_card_vert_r
+            if abs(z_base - expected_z_base) > 1e-9:
+                arena_bottom_z_errors += 1
+        else:
+            stats["tier_cards"] += 1
+            if max_card_vert_r > tier_max_vert_r:
+                tier_max_vert_r = max_card_vert_r
+            if abs(z_base - expected_z_base) > 1e-9:
+                tier_bottom_z_errors += 1
+
+        # Penlight quads anchored at raised fists from crowd-atlas.json.
+        p_bm = pen_bms[key]
+        p_uv = pen_uvs[key]
+        for q_bl, q_br, q_tr, q_tl in penlight_quads:
             pv_bl = p_bm.verts.new(q_bl)
             pv_br = p_bm.verts.new(q_br)
             pv_tr = p_bm.verts.new(q_tr)
@@ -523,37 +695,39 @@ def build_crowd_and_penlights(
             stats["total_penlights"] += 1
             if source == "arena":
                 stats["arena_penlights"] += 1
+                min_pen_r = min(
+                    math.hypot(pt[0], pt[1]) for pt in (q_bl, q_br, q_tr, q_tl)
+                )
+                if min_pen_r < arena_penlight_min_vert_r:
+                    arena_penlight_min_vert_r = min_pen_r
             else:
                 stats["tier_penlights"] += 1
 
-    # 1. Arena cards.
+    # 1. Arena cards (concentric circles around the round stage).
     arena_rows_generated = 0
     k = 0
     while True:
-        t_k = ARENA_FIRST_OFFSET + ARENA_ROW_STEP * k
-        # Minimum distance from origin to the offset curve is ARENA_SQUARE_HALF + t_k.
-        if ARENA_SQUARE_HALF + t_k > ARENA_MAX_RADIUS + 1e-9:
+        r_k = ARENA_FIRST_RADIUS + ARENA_ROW_STEP * k
+        if r_k > ARENA_MAX_RADIUS + 1e-9:
             break
 
         arena_rows_generated += 1
-        curve_len = 8.0 * ARENA_SQUARE_HALF + 2.0 * math.pi * t_k
-        n_pts = round(curve_len / ARENA_COL_STEP)
-        step = curve_len / n_pts
-        shift = 0.5 * step if (k % 2 == 1) else 0.0
+        circumference = 2.0 * math.pi * r_k
+        n_pts = round(circumference / ARENA_COL_STEP)
+        step_rad = (2.0 * math.pi) / n_pts
+        start_az_rad = (k * GOLDEN_ANGLE_RAD) % (2.0 * math.pi)
 
         for j in range(n_pts):
-            arc_s = j * step + shift
-            (bx, by), (tx, ty), (ox, oy) = sample_rounded_square(
-                ARENA_SQUARE_HALF, t_k, arc_s
-            )
-            d_along = rng.uniform(-ARENA_JITTER_ALONG, ARENA_JITTER_ALONG)
-            d_across = rng.uniform(-ARENA_JITTER_ACROSS, ARENA_JITTER_ACROSS)
-            cx = bx + tx * d_along + ox * d_across
-            cy = by + ty * d_along + oy * d_across
+            az_rad = start_az_rad + j * step_rad
+            d_along = arena_rng.uniform(-ARENA_JITTER_ALONG, ARENA_JITTER_ALONG)
+            d_across = arena_rng.uniform(-ARENA_JITTER_ACROSS, ARENA_JITTER_ACROSS)
+
+            r_card = r_k + d_across
+            az_final = az_rad + d_along / r_k
+            cx = r_card * math.sin(az_final)
+            cy = r_card * math.cos(az_final)
 
             if math.hypot(cx, cy) > ARENA_MAX_RADIUS:
-                continue
-            if max(abs(cx), abs(cy)) < ARENA_MIN_SQUARE_CHEB:
                 continue
 
             add_card_and_penlights(
@@ -562,11 +736,13 @@ def build_crowd_and_penlights(
                 z_base=-CARD_BOTTOM_SINK,
                 expected_z_base=-CARD_BOTTOM_SINK,
                 source="arena",
+                rng=arena_rng,
+                check_exclusion=True,
             )
 
         k += 1
 
-    # 2. Lower tier cards.
+    # 2. Lower tier cards (unchanged from v1 via dry-run RNG advance).
     for row in range(row_count):
         rho_i = tier_front_r + row_depth * row + TIER_ROW_RADIAL_OFFSET
         z_i = tier_front_z + row_rise * row
@@ -579,8 +755,8 @@ def build_crowd_and_penlights(
 
         for j in range(n_pts):
             az_rad = j * step_rad + shift_rad
-            d_arc = rng.uniform(-TIER_JITTER_ARC, TIER_JITTER_ARC)
-            d_rad = rng.uniform(-TIER_JITTER_RADIAL, TIER_JITTER_RADIAL)
+            d_arc = tier_rng.uniform(-TIER_JITTER_ARC, TIER_JITTER_ARC)
+            d_rad = tier_rng.uniform(-TIER_JITTER_RADIAL, TIER_JITTER_RADIAL)
 
             r_card = rho_i + d_rad
             az_final = az_rad + d_arc / rho_i
@@ -603,6 +779,8 @@ def build_crowd_and_penlights(
                 z_base=z_base,
                 expected_z_base=z_base,
                 source="tier",
+                rng=tier_rng,
+                check_exclusion=False,
             )
 
     crowd_meshes: dict[tuple[str, int], bpy.types.Mesh] = {}
@@ -630,12 +808,19 @@ def build_crowd_and_penlights(
         pen_meshes[key] = p_mesh
 
     placement_checks = {
+        "v1_arena_dry_run_cards": v1_arena_dry_run_cards,
         "arena_rows_generated": arena_rows_generated,
-        "arena_min_chebyshev": round(arena_min_cheb, 6),
+        "arena_min_center_radius": round(arena_min_center_r, 6),
+        "arena_min_vertex_radius": round(arena_min_vert_r, 6),
+        "arena_penlight_min_vertex_radius": round(arena_penlight_min_vert_r, 6),
         "arena_max_center_radius": round(arena_max_center_r, 6),
         "arena_max_vertex_radius": round(arena_max_vert_r, 6),
         "tier_max_vertex_radius": round(tier_max_vert_r, 6),
         "all_cards_max_vertex_radius": round(max(arena_max_vert_r, tier_max_vert_r), 6),
+        "arena_exclusion_skipped_cards": arena_exclusion_skipped,
+        "arena_exclusion_late_skipped_cards": arena_exclusion_late_skipped,
+        "arena_exclusion_late_edge_hits": arena_exclusion_late_edge_hits,
+        "arena_exclusion_late_penlight_hits": arena_exclusion_late_penlight_hits,
         "arena_bottom_z_errors": arena_bottom_z_errors,
         "tier_bottom_z_errors": tier_bottom_z_errors,
         "tier_aisle_skipped_cards": tier_aisle_skipped,
@@ -670,13 +855,28 @@ def verify_mesh_object(
     slice_az_failed = 0
     z_base_failed = 0
     tier_aisle_failed = 0
+    exclusion_zone_verts = 0
+    min_vert_r = float("inf")
     max_vert_r = 0.0
+    world_xy: list[tuple[float, float]] = []
 
     for vert in mesh.vertices:
         co = mat_w @ vert.co
+        world_xy.append((float(co.x), float(co.y)))
         r = math.hypot(co.x, co.y)
+        if r < min_vert_r:
+            min_vert_r = r
         if r > max_vert_r:
             max_vert_r = r
+        if is_in_exclusion_zone(float(co.x), float(co.y)):
+            exclusion_zone_verts += 1
+
+    mesh.calc_loop_triangles()
+    exclusion_zone_tris = sum(
+        1
+        for tri in mesh.loop_triangles
+        if footprint_hits_exclusion_zone([world_xy[vi] for vi in tri.vertices])
+    )
 
     allowed_tier_z_bases: list[float] = []
     aisle_step = 22.5
@@ -752,6 +952,15 @@ def verify_mesh_object(
         raise RuntimeError(f"{obj.name}: {z_base_failed} cards have unexpected bottom z.")
     if tier_aisle_failed > 0:
         raise RuntimeError(f"{obj.name}: {tier_aisle_failed} tier cards inside aisle clearance.")
+    if exclusion_zone_verts > 0:
+        raise RuntimeError(
+            f"{obj.name}: {exclusion_zone_verts} vertices inside south ramp exclusion zone."
+        )
+    if exclusion_zone_tris > 0:
+        raise RuntimeError(
+            f"{obj.name}: {exclusion_zone_tris} triangles touch the south ramp exclusion zone "
+            "in top view."
+        )
 
     return {
         "object": obj.name,
@@ -759,7 +968,10 @@ def verify_mesh_object(
         "quads": len(mesh.polygons),
         "triangles_expected": len(mesh.polygons) * 2,
         "vertices": len(mesh.vertices),
+        "min_vertex_radius": round(min_vert_r, 6),
         "max_vertex_radius": round(max_vert_r, 6),
+        "exclusion_zone_vertices": exclusion_zone_verts,
+        "exclusion_zone_triangles": exclusion_zone_tris,
         "normal_dot_neg_p_xy_min": round(min_dot, 6),
         "uv_u_range": [round(u_min, 6), round(u_max, 6)],
         "uv_v_range": [round(v_min, 6), round(v_max, 6)],
@@ -828,9 +1040,14 @@ def main() -> None:
     bpy.context.view_layer.update()
 
     # Validate placement invariants before saving.
-    if float(placement_checks["arena_min_chebyshev"]) < ARENA_MIN_SQUARE_CHEB:
+    if float(placement_checks["arena_min_vertex_radius"]) < ARENA_MIN_VERTEX_RADIUS:
         raise RuntimeError(
-            f"Arena min Chebyshev {placement_checks['arena_min_chebyshev']} < {ARENA_MIN_SQUARE_CHEB}"
+            f"Arena min vertex radius {placement_checks['arena_min_vertex_radius']} < {ARENA_MIN_VERTEX_RADIUS}"
+        )
+    if float(placement_checks["arena_penlight_min_vertex_radius"]) < ARENA_MIN_VERTEX_RADIUS:
+        raise RuntimeError(
+            "Arena penlight min vertex radius "
+            f"{placement_checks['arena_penlight_min_vertex_radius']} < {ARENA_MIN_VERTEX_RADIUS}"
         )
     if float(placement_checks["arena_max_vertex_radius"]) >= float(tiers_mod.TIER_FRONT_R):
         raise RuntimeError(
@@ -858,6 +1075,8 @@ def main() -> None:
         "total_triangles": 0,
     }
 
+    total_exclusion_zone_verts = 0
+    total_exclusion_zone_tris = 0
     for sector in SECTORS:
         for group in range(GROUP_COUNT):
             key = (sector, group)
@@ -879,6 +1098,12 @@ def main() -> None:
                 sector=sector,
                 group=group,
                 check_slice_az=False,
+            )
+            total_exclusion_zone_verts += int(c_metrics["exclusion_zone_vertices"]) + int(
+                p_metrics["exclusion_zone_vertices"]
+            )
+            total_exclusion_zone_tris += int(c_metrics["exclusion_zone_triangles"]) + int(
+                p_metrics["exclusion_zone_triangles"]
             )
             if p_obj.parent is not c_obj:
                 raise RuntimeError(f"{p_obj.name} parent is not {c_obj.name}")
@@ -951,14 +1176,28 @@ def main() -> None:
         "collection": COLLECTION_NAME,
         "materials": [m.name for m in bpy.data.materials],
         "seed": RANDOM_SEED,
+        "arena_seed": ARENA_RANDOM_SEED,
         "totals": totals,
         "checks": {
+            "v1_arena_dry_run_cards": placement_checks["v1_arena_dry_run_cards"],
             "arena_rows_generated": placement_checks["arena_rows_generated"],
-            "arena_min_chebyshev": placement_checks["arena_min_chebyshev"],
+            "arena_min_center_radius": placement_checks["arena_min_center_radius"],
+            "arena_min_vertex_radius": placement_checks["arena_min_vertex_radius"],
+            "arena_penlight_min_vertex_radius": placement_checks["arena_penlight_min_vertex_radius"],
             "arena_max_center_radius": placement_checks["arena_max_center_radius"],
             "arena_max_vertex_radius": placement_checks["arena_max_vertex_radius"],
             "tier_max_vertex_radius": placement_checks["tier_max_vertex_radius"],
             "all_cards_max_vertex_radius": placement_checks["all_cards_max_vertex_radius"],
+            "arena_exclusion_skipped_cards": placement_checks["arena_exclusion_skipped_cards"],
+            "arena_exclusion_late_skipped_cards": placement_checks[
+                "arena_exclusion_late_skipped_cards"
+            ],
+            "arena_exclusion_late_edge_hits": placement_checks["arena_exclusion_late_edge_hits"],
+            "arena_exclusion_late_penlight_hits": placement_checks[
+                "arena_exclusion_late_penlight_hits"
+            ],
+            "exclusion_zone_vertices": total_exclusion_zone_verts,
+            "exclusion_zone_triangles": total_exclusion_zone_tris,
             "arena_bottom_z_errors": placement_checks["arena_bottom_z_errors"],
             "tier_bottom_z_errors": placement_checks["tier_bottom_z_errors"],
             "tier_aisle_skipped_cards": placement_checks["tier_aisle_skipped_cards"],
