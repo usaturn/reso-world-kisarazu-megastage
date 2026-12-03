@@ -38,7 +38,7 @@
             "name": "Arena crowd"
           },
           "children": [
-            {"$prototype": "box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
+            {"$prototype": "solid-box", "$with": {"key": "arena-ground", "name": "Ground", "material": "ground-mat", "position": [0, -0.1, 0], "size": [140, 0.2, 140]}},
             {
               "slot": {"key": "crowd-materials", "name": "Crowd materials"},
               "components": [
@@ -258,6 +258,29 @@
               ]
             },
             {"$prototype": "pano", "$with": {"key": "pano-layers", "name": "Panorama layers", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
+          ]
+        },
+        {
+          "slot": {
+            "key": "stage-ramp",
+            "name": "Stage ramp"
+          },
+          "components": [
+            {
+              "key": "stage-ramp-root",
+              "type": "FrooxEngine.ObjectRoot"
+            }
+          ],
+          "children": [
+            {"$prototype": "material-emissive", "$with": {"key": "stage-ramp-mat", "name": "Stage ramp", "color": [0.45, 0.45, 0.48, 1], "emissive": [0.08, 0.09, 0.12, 1]}},
+            {
+              "slot": {"key": "stage-ramp-deck", "name": "Deck", "position": [0, 0.768689, -29.078049], "rotation": [-0.11043153, 0, 0, 0.99388373]},
+              "components": [
+                {"key": "stage-ramp-deck-mesh", "type": "FrooxEngine.BoxMesh", "fields": {"Size": [3, 0.2, 8.5075]}},
+                {"type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:stage-ramp-deck-mesh", "Materials": ["$component:stage-ramp-mat"]}},
+                {"key": "stage-ramp-deck-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [3, 0.2, 8.5075], "CharacterCollider": true}}
+              ]
+            }
           ]
         }
       ]
