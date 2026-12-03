@@ -1,0 +1,164 @@
+{
+  "assets": {
+    "subwoofer-large-tex_base_color_png_color_6a09d90d": {
+      "kind": "texture",
+      "source": "megastage/bundles/subwoofer-large-v1/tex_base_color_png_color_6a09d90d.png"
+    },
+    "subwoofer-large-pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a": {
+      "kind": "texture",
+      "source": "megastage/bundles/subwoofer-large-v1/pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a.png"
+    },
+    "subwoofer-large-tex_normal_png_normal_5aeb17e1": {
+      "kind": "texture",
+      "source": "megastage/bundles/subwoofer-large-v1/tex_normal_png_normal_5aeb17e1.png"
+    },
+    "subwoofer-large-mesh_SubwooferLarge_2bd47a0f": {
+      "kind": "mesh",
+      "source": "megastage/bundles/subwoofer-large-v1/mesh_SubwooferLarge_2bd47a0f.mesh.json"
+    }
+  },
+  "prototypes": {
+    "subwoofer-large": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_SubwooferLarge_2bd47a0f",
+            "name": "SubwooferLarge"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_SubwooferLarge_2bd47a0f",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:subwoofer-large-mesh_SubwooferLarge_2bd47a0f"
+              }
+            },
+            {
+              "key": "${key}-renderer_SubwooferLarge_2bd47a0f",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_SubwooferLarge_2bd47a0f",
+                "Materials": [
+                  "$component:subwoofer-large-mat_material_SubwooferLarge_Material_30f4b7cd"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "subwoofer-large-providers",
+        "name": "subwoofer-large-providers"
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "subwoofer-large-blender_providers",
+            "name": "Blender_Providers"
+          },
+          "children": [
+            {
+              "slot": {
+                "key": "subwoofer-large-provider_tex_base_color_png_color_6a09d90d",
+                "name": "tex_base_color_png_color_6a09d90d"
+              },
+              "components": [
+                {
+                  "key": "subwoofer-large-tex_base_color_png_color_6a09d90d",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:subwoofer-large-tex_base_color_png_color_6a09d90d",
+                    "IsNormalMap": false,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "subwoofer-large-provider_pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a",
+                "name": "pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a"
+              },
+              "components": [
+                {
+                  "key": "subwoofer-large-pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:subwoofer-large-pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a",
+                    "PreferredProfile": "Linear",
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "subwoofer-large-provider_tex_normal_png_normal_5aeb17e1",
+                "name": "tex_normal_png_normal_5aeb17e1"
+              },
+              "components": [
+                {
+                  "key": "subwoofer-large-tex_normal_png_normal_5aeb17e1",
+                  "type": "FrooxEngine.StaticTexture2D",
+                  "fields": {
+                    "URL": "$asset:subwoofer-large-tex_normal_png_normal_5aeb17e1",
+                    "IsNormalMap": true,
+                    "MipMaps": true
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "subwoofer-large-provider_mat_material_SubwooferLarge_Material_30f4b7cd",
+                "name": "mat_material_SubwooferLarge_Material_30f4b7cd"
+              },
+              "components": [
+                {
+                  "key": "subwoofer-large-mat_material_SubwooferLarge_Material_30f4b7cd",
+                  "type": "FrooxEngine.PBS_Metallic",
+                  "fields": {
+                    "AlbedoColor": [
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      0.9999999999999999,
+                      1
+                    ],
+                    "Metallic": 1.0,
+                    "Smoothness": 1.0,
+                    "AlbedoTexture": "$component:subwoofer-large-tex_base_color_png_color_6a09d90d",
+                    "MetallicMap": "$component:subwoofer-large-pbr_mat_material_SubwooferLarge_Material_30f_1ec3dc1a",
+                    "NormalMap": "$component:subwoofer-large-tex_normal_png_normal_5aeb17e1",
+                    "NormalScale": 1.0,
+                    "EmissiveColor": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
