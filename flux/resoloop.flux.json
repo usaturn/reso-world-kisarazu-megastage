@@ -48,7 +48,9 @@
         "Beam5": { "target": "$member:beam-material-5.TintColor", "mode": "drive" },
         "Beam6": { "target": "$member:beam-material-6.TintColor", "mode": "drive" },
         "Beam7": { "target": "$member:beam-material-7.TintColor", "mode": "drive" },
-        "StageLightColor": { "target": "$member:stage-light-color.Value", "mode": "drive" }
+        "StageLightColor": { "target": "$member:stage-light-color.Value", "mode": "drive" },
+        "WashLightColor": { "target": "$member:wash-light-color.Value", "mode": "drive" },
+        "MicSpotColor": { "target": "$member:mic-spot-color.Value", "mode": "drive" }
       }
     },
     {

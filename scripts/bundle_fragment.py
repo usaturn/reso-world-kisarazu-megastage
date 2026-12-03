@@ -5,6 +5,8 @@ Usage:
         [--material NAME=KEY ...] [--relative-report] [--name-key REGEX]
         [--part-key REGEX] [--rotation-param NAME=PARAM ...] [--unmanaged-rotation NAME ...]
         [--unmanaged-position NAME ...] [--children-param NAME=PARAM ...]
+        [--root-unmanaged position|rotation ...] [--root-component KEY=TYPE ...]
+        [--root-field KEY.MEMBER=JSON ...]
 
 Writes <bundle_dir>/fragment.json. The ownership, schemaVersion and root slot
 are dropped; every Slot, Component and asset key gets the prefix "<p>-".
@@ -80,6 +82,29 @@ which may hold "$prototype" rows; [] for none). The Slot must be inside the
 prototype, the only Slot with that name, and have no exported children; PARAM
 follows the --rotation-param rules and differs from the --rotation-param
 parameters. Otherwise the script exits non-zero and writes nothing.
+
+--root-unmanaged FIELD (repeatable, needs --prototype; FIELD is position or
+rotation) takes that transform of the prototype root (the Slot named "${name}"
+that every "$prototype" row places, which the --unmanaged-* options cannot
+select by name) out of the transforms that apply converges, so the Slot can be
+moved at runtime (grabbed or driven) without the next apply writing the
+declared value back. The root gets "managedFields" with the transforms of
+position, rotation and scale that are not given; with both FIELDs only "scale"
+stays. The declared "${position}" and "${rotation}" stay in the prototype. A
+FIELD given twice makes the script exit non-zero and write nothing.
+
+--root-component KEY=TYPE (repeatable, needs --prototype) adds a Component of
+the type TYPE to the prototype root, after its ObjectRoot and the exported root
+Components, in the order given. Its key is "${key}-KEY", so every "$prototype"
+row gets its own. --root-field KEY.MEMBER=JSON (repeatable) puts the JSON value
+(such as true, "NoCollision" or [0.4, 1.6, 0.4]) in the "fields" of that
+Component under MEMBER; the value is written as given, and no prefix is added
+to the references in it. KEY follows the --rotation-param PARAM rules. A KEY
+given twice, a "${key}-KEY" that is already a key of the prototype, a
+--root-field whose KEY no --root-component gives, a MEMBER given twice for one
+KEY, or a value that is not JSON makes the script exit non-zero and write
+nothing. The script does not check TYPE, MEMBER or the value against Resonite;
+look them up with Reflection and validate the result.
 """
 
 from __future__ import annotations
@@ -285,6 +310,57 @@ def set_children_params(
         found[0]["children"] = f"${{{param}}}"
 
 
+def unmanage_root(template: dict[str, Any], fields: list[str]) -> None:
+    """Keep the given transforms of the prototype root out of the transforms that apply manages."""
+    repeated = sorted({f for f in fields if fields.count(f) > 1})
+    if repeated:
+        raise SystemExit(f"--root-unmanaged repeats fields: {repeated}")
+    template["slot"]["managedFields"] = [f for f in ("position", "rotation", "scale") if f not in fields]
+
+
+def parse_root_components(component_specs: list[str], field_specs: list[str]) -> list[dict[str, Any]]:
+    """Turn --root-component KEY=TYPE and --root-field KEY.MEMBER=JSON into Components keyed "${key}-KEY"."""
+    components: dict[str, dict[str, Any]] = {}
+    for spec in component_specs:
+        name, sep, type_name = spec.partition("=")
+        if not sep or not name or not type_name:
+            raise SystemExit(f"--root-component expects KEY=TYPE, got {spec!r}")
+        if not PARAM.match(name):
+            raise SystemExit(f"--root-component {spec}: KEY must use ASCII letters, digits, '-' or '_'")
+        if name in components:
+            raise SystemExit(f"--root-component repeats the key {name!r}")
+        components[name] = {"key": f"${{key}}-{name}", "type": type_name}
+    for spec in field_specs:
+        target, sep, value = spec.partition("=")
+        name, dot, member = target.partition(".")
+        if not sep or not dot or not name or not member:
+            raise SystemExit(f"--root-field expects KEY.MEMBER=JSON, got {spec!r}")
+        if name not in components:
+            raise SystemExit(f"--root-field {target}: no --root-component gives the key {name!r}")
+        fields = components[name].setdefault("fields", {})
+        if member in fields:
+            raise SystemExit(f"--root-field repeats {target}")
+        try:
+            fields[member] = json.loads(value)
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"--root-field {target}: the value is not JSON: {e}") from e
+    return list(components.values())
+
+
+def add_root_components(
+    template: dict[str, Any], shared: list[dict[str, Any]], components: list[dict[str, Any]]
+) -> None:
+    """Append the Components to the prototype root; their keys must be new to the fragment."""
+    taken: set[str] = set()
+    walk_keys(template, taken)
+    for c in shared:
+        walk_keys(c, taken)
+    clash = sorted(c["key"] for c in components if c["key"] in taken)
+    if clash:
+        raise SystemExit(f"--root-component keys collide with other keys: {clash}")
+    template["components"].extend(components)
+
+
 def build(
     doc: dict[str, Any],
     prefix: str,
@@ -296,6 +372,8 @@ def build(
     unmanaged_rotations: list[str] | None = None,
     children_params: list[tuple[str, str]] | None = None,
     unmanaged_positions: list[str] | None = None,
+    root_unmanaged: list[str] | None = None,
+    added_root_components: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     children: list[dict[str, Any]] = doc.get("children", [])
     root_components = doc.get("components", [])
@@ -350,6 +428,10 @@ def build(
         raise SystemExit("--rotation-param needs --prototype")
     if children_params and not prototype:
         raise SystemExit("--children-param needs --prototype")
+    if root_unmanaged and not prototype:
+        raise SystemExit("--root-unmanaged needs --prototype")
+    if added_root_components and not prototype:
+        raise SystemExit("--root-component needs --prototype")
 
     assets = {
         f"{prefix}-{k}": {**v, "source": f"{source_dir}/{v['source']}"} for k, v in doc.get("assets", {}).items()
@@ -380,6 +462,10 @@ def build(
             )
         if children_params:
             set_children_params(template, shared_children, children_params, rotation_params or [])
+        if root_unmanaged:
+            unmanage_root(template, root_unmanaged)
+        if added_root_components:
+            add_root_components(template, shared_children, added_root_components)
         fragment["prototypes"] = {prefix: template}
         fragment["children"] = [
             {"slot": {"key": f"{prefix}-providers", "name": f"{prefix}-providers"}, "children": shared_children}
@@ -531,6 +617,9 @@ def main() -> int:
     parser.add_argument("--unmanaged-rotation", action="append", default=[], metavar="NAME")
     parser.add_argument("--unmanaged-position", action="append", default=[], metavar="NAME")
     parser.add_argument("--children-param", action="append", default=[], metavar="NAME=PARAM")
+    parser.add_argument("--root-unmanaged", action="append", default=[], choices=["position", "rotation"])
+    parser.add_argument("--root-component", action="append", default=[], metavar="KEY=TYPE")
+    parser.add_argument("--root-field", action="append", default=[], metavar="KEY.MEMBER=JSON")
     args = parser.parse_args()
 
     source = args.bundle_dir / "model.apply.json"
@@ -570,6 +659,7 @@ def main() -> int:
         if not sep or not name or not param:
             raise SystemExit(f"--children-param expects NAME=PARAM, got {spec!r}")
         children_params.append((name, param))
+    added_root_components = parse_root_components(args.root_component, args.root_field)
     report_text = None
     if args.relative_report:
         report_text = relativize_report(args.bundle_dir / "report.json", content_root.parent)
@@ -584,6 +674,8 @@ def main() -> int:
         args.unmanaged_rotation,
         children_params,
         args.unmanaged_position,
+        args.root_unmanaged,
+        added_root_components,
     )
     target = args.bundle_dir / "fragment.json"
     target.write_text(json.dumps(fragment, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

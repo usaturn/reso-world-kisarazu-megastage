@@ -23,12 +23,41 @@
         "key": "${key}",
         "name": "${name}",
         "position": "${position}",
-        "rotation": "${rotation}"
+        "rotation": "${rotation}",
+        "managedFields": [
+          "scale"
+        ]
       },
       "components": [
         {
           "key": "${key}-root",
           "type": "FrooxEngine.ObjectRoot"
+        },
+        {
+          "key": "${key}-grabbable",
+          "type": "FrooxEngine.Grabbable",
+          "fields": {
+            "ReparentOnRelease": true,
+            "Scalable": false
+          }
+        },
+        {
+          "key": "${key}-collider",
+          "type": "FrooxEngine.BoxCollider",
+          "fields": {
+            "Type": "NoCollision",
+            "CharacterCollider": false,
+            "Size": [
+              0.429,
+              1.6,
+              0.413
+            ],
+            "Offset": [
+              0,
+              0.8,
+              0
+            ]
+          }
         }
       ],
       "children": [
