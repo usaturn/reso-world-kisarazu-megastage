@@ -1145,7 +1145,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 
 ### ProtoFlux
 
-manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux」）の 3 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
+manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）の 3 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`）として置かれる。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
@@ -1177,7 +1177,7 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 後の子（`show-screens`・`show-crowd`）が manifest に自分のモジュールを足すときの決まり:
 
 - `modules` に自分の行（`name`・`source`・`module`・`bindings`）だけを足す。`parent`・`worldState`・`deployState`・ほかのモジュールの行は変えない
-- モジュールの名前（`module`）を、`parent`（`KisarazuMegaStage`）の子の Slot の名前と重ねない。`deploy-manifest`（resoloop 0.2.0）は、deploy の記録が無いモジュールのとき、`parent` の下の同じ名前の子を、Flux のモジュールかどうか確かめずに置き換えて消す。`validate-manifest` はこの重なりを確かめない。`show-screens` で、module `Screens` が宣言の Slot `screens`（名前 `Screens`）を消した（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」）。Flux-SDK は module の名前とファイル名が同じことを求めるので、ファイル名も同じ名前にする。足す前に `resoloop hierarchy --under <KisarazuMegaStage の ID> --depth 1` で子の名前を確かめる。後の `show-crowd` のモジュールも、この決まりで名前を選ぶ（今の子に `Crowd` は無いが、deploy の前に確かめる）
+- モジュールの名前（`module`）を、`parent`（`KisarazuMegaStage`）の子の Slot の名前と重ねない。`deploy-manifest`（resoloop 0.2.0）は、deploy の記録が無いモジュールのとき、`parent` の下の同じ名前の子を、Flux のモジュールかどうか確かめずに置き換えて消す。`validate-manifest` はこの重なりを確かめない。`show-screens` で、module `Screens` が宣言の Slot `screens`（名前 `Screens`）を消した（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux の事故と復旧」）。Flux-SDK は module の名前とファイル名が同じことを求めるので、ファイル名も同じ名前にする。足す前に `resoloop hierarchy --under <KisarazuMegaStage の ID> --depth 1` で子の名前を確かめる。逆向きの重なり（後の子が宣言で `KisarazuMegaStage` の直下に、既存のモジュールの Slot `Init`・`Lighting`・`ScreenDrive` と同じ名前の Slot を足す）も、deploy のときに同じ置き換えが起きうる（この向きは試していない）ので、宣言に直下の Slot を足す子も、apply の前に同じ hierarchy で名前を見る。後の `show-crowd` のモジュールも、この決まりで名前を選ぶ（今の子に `Crowd` は無いが、deploy の前に確かめる）
 - 設定値は `mode: source` で読む。設定値に書くのは操作したユーザーか、`Init.pg` のようにホストに絞った入口だけにする
 - 1 つの member を駆動するモジュールは 1 つだけにする。ほかのモジュールが駆動する member（上の 29 個）と、宣言が `fields` で管理する member は駆動しない（上の「駆動と宣言の管理」の衝突が戻る）
 - ペンライトの材質 `penlight-material-<g>.TintColor` は `Lighting` だけが駆動する。`show-crowd` がペンライトの明るさを変える（組の位相差の波など）ときは、`$member:penlight-level-<g>.Value` を自分のモジュールの `mode: drive` で駆動する。`Lighting` はこの受け口を `mode: source` で読むだけなので、1 つの member を駆動するモジュールは 1 つのままになり、`lighting` の行も変えなくてよい。`Lighting.pg` は `Clamp01_Float` で 0〜1 に丸めてから掛ける（1 より大きい値と負の値は実機で試していない）
@@ -1244,7 +1244,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 ## スクリーンの演出（show-screens）
 
-ビジョンの枠（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「ビジョンの枠の寸法」）の 4 面に画面の板を置き、ライブ映像のカメラ 5 台・RenderTexture・動画と画像の provider・模様のテクスチャ・動画の音の出口を宣言した。宣言は `content/megastage/screens.json` の `screens` の下（Slot `vision-display`、名前 `Vision display`）。4 面は 1 つの材質 `vision-material` を使い、同じ映像が 4 面に出る。表示（ライブ映像・動画・画像・模様）とカメラの切り替えは、ProtoFlux（`flux/ScreenDrive.pg`、module `ScreenDrive`）が下の「駆動の受け口」を駆動して行う（下の「ProtoFlux」）。型とメンバーは Reflection（`type search`・`type describe`・`type query`）で確かめた。
+ビジョンの枠（[トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「ビジョンの枠の寸法」）の 4 面に画面の板を置き、ライブ映像のカメラ 5 台・RenderTexture・動画と画像の provider・模様のテクスチャ・動画の音の出口を宣言した。宣言は `content/megastage/screens.json` の `screens` の下（Slot `vision-display`、名前 `Vision display`）。4 面は 1 つの材質 `vision-material` を使い、同じ映像が 4 面に出る。表示（ライブ映像・動画・画像・模様）とカメラの切り替えは、ProtoFlux（`flux/ScreenDrive.pg`、module `ScreenDrive`）が下の「駆動の受け口」を駆動して行う（下の「ProtoFlux（show-screens）」）。型とメンバーは Reflection（`type search`・`type describe`・`type query`）で確かめた。
 
 ### 宣言の構成
 
@@ -1283,13 +1283,14 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
   | `Index` | 候補 | 内容 |
   |---|---|---|
   | 0 | `vision-live-texture` | `RenderTextureProvider`。`Size` 1920 × 1080、`Depth` 24、`FilterMode` Bilinear、`WrapModeU/V` Clamp。カメラ 5 台がここに描く |
-  | 1 | `vision-video` | `VideoTextureProvider`。`FilterMode` Bilinear、`WrapModeU/V` Clamp。`URL` は `initialFields` で空（null） |
+  | 1 | `vision-video` | `VideoTextureProvider`。`Enabled` true、`FilterMode` Bilinear、`WrapModeU/V` Clamp（`fields`）。`URL` は `initialFields` で空（null） |
   | 2 | `vision-image` | `StaticTexture2D`。`MipMaps` true、`WrapModeU/V` Clamp。`URL` は `initialFields` で空（null） |
   | 3 | `vision-pattern-texture` | `NoiseTexture`。`Size` 16 × 9、`Seed` 15、`Monochrome` true、`MonochromeMin` (0.6, 0.6, 0.6, 1)・`MonochromeMax` (1, 1, 1, 1)、`FilterMode` Bilinear、`Mipmaps` false、`WrapModeU/V` Clamp |
 
 - 模様のテクスチャは、明るさ 0.6〜1.0 の低いコントラストで、16 × 9 の画素を Bilinear で引き伸ばした、ぼやけた斑の模様（撮影で確かめた）。テクスチャ自体は動かない。色と時間の変化は、`vision-material` の `TintColor` を駆動して付ける（下の「駆動の受け口」）
-- 動画の再生の状態（`Playback`、`SyncPlayback`）は宣言に書けなかった。`initialFields` に書くと、diff の前の検証が `MEMBER_TYPE_UNSUPPORTED`（Setting SyncPlaybackDefinition members is not supported）で止まる。作った直後の実機の値は、observe で play false・loop false・position 0・speed 1。再生とループは ProtoFlux がホストだけで書く（下の「ProtoFlux」）
-- `URL` が空（null）のとき: `Index` を 1（動画）・2（画像）にすると、テクスチャは細かい暗い市松の模様（ほぼ黒）になる（Flux が無い段階の撮影で確かめた）。`ScreenDrive` は、このとき `TintColor` を黒にして、市松の模様を出さない（下の「ProtoFlux」）。読み込めない URL（URL としては読める）のときは、同じ暗い市松の模様が写る（下の「反映と撮影（ProtoFlux）」）
+- 動画の再生の状態（`Playback`、`SyncPlayback`）は宣言に書けなかった。`initialFields` に書くと、diff の前の検証が `MEMBER_TYPE_UNSUPPORTED`（Setting SyncPlaybackDefinition members is not supported）で止まる。作った直後の実機の値は、observe で play false・loop false・position 0・speed 1。再生とループは ProtoFlux がホストだけで書く（下の「ProtoFlux（show-screens）」）
+- `vision-video` の `Enabled`: 宣言に書かずに作ると、作った直後から false だった（Task A の作った直後の inspect `A22-inspect-video.json` と、事故の後に作り直した Component の inspect `C02-inspect-video.json`。ほかの Component は true）。false の間は、URL を渡しても読み込まず、`Playback` の position も 0 のまま進まなかった。利用者の確認（パネルに動画の URL を入れて表示を動画にした）で再生されず、見つかった。宣言の `fields` に `Enabled` true を足した（駆動しない member なので宣言が管理する）。diff は `vision-video` の `Enabled` の更新 1 件だけで、apply の後に true になり、動画が再生された（下の「反映と撮影（show-screens の ProtoFlux）」）。作った直後に false になる原因（resoloop の作り方か、Resonite の Component の既定値か）は調べていない
+- `URL` が空（null）のとき: `Index` を 1（動画）・2（画像）にすると、テクスチャは細かい暗い市松の模様（ほぼ黒）になる（Flux が無い段階の撮影で確かめた）。`ScreenDrive` は、このとき `TintColor` を黒にして、市松の模様を出さない（下の「ProtoFlux（show-screens）」）。読み込めない URL（URL としては読める）のときは、同じ暗い市松の模様が写る（下の「反映と撮影（show-screens の ProtoFlux）」）
 
 ### 音の出口
 
@@ -1319,7 +1320,7 @@ resoloop flux deploy-manifest flux/resoloop.flux.json --url <URL> --json
 
 ### 駆動の受け口
 
-ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` に置いた値か、宣言に書いていない値で、宣言はこれらを管理しない（駆動しても diff に更新が出ない）。初期値のままでは、描くカメラは `cam-north` の 1 台だけで、ライブ映像（`Index` 0）が映り、音は消音になる。今は `ScreenDrive` が `Playback` 以外のすべてを駆動し、`Playback` には書き込む（下の「ProtoFlux」）。
+ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` に置いた値か、宣言に書いていない値で、宣言はこれらを管理しない（駆動しても diff に更新が出ない）。初期値のままでは、描くカメラは `cam-north` の 1 台だけで、ライブ映像（`Index` 0）が映り、音は消音になる。今は `ScreenDrive` が `Playback` 以外のすべてを駆動し、`Playback` には書き込む（下の「ProtoFlux（show-screens）」）。
 
 | 受け口（駆動先） | 型 | 初期値 | 動かすもの | 何から駆動するか |
 |---|---|---|---|---|
@@ -1351,7 +1352,7 @@ ProtoFlux（`ScreenDrive`）と後の子が使う。すべて `initialFields` �
 - カメラの切り替え: `Enabled` を一時的に書き換えて撮った。`cam-top` だけのとき（`artifacts/show-screens-tmp-cam-top-ne.jpg`）は、真上からのステージの床、中央のスポーンの円、その上（北）にマイク、下（南）の端にホログラム投影機が写り、画像の上が北になる。`cam-east` だけのときは西の看板「N◎VA」と観客席、`cam-south` だけのときは北の看板「KISARAZU MEGA STAGE」と観客席、`cam-west` だけのときは東の看板「N◎VA」と観客席が写り、どれも文字は反転していない
 - 一時的に書いた値（`vision-image` の `URL`、`vision-texture-select` の `Index`、カメラ 5 台の `Enabled`）は、撮った後に初期値（`URL` 空、`Index` 0、`cam-north` だけ true）へ戻し、observe で初期値を確かめた。`show-*` の設定値には書いていない（observe で既定値のまま）。戻した後の diff は 0 件
 
-### ProtoFlux
+### ProtoFlux（show-screens）
 
 manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`、`module` `ScreenDrive`）。`KisarazuMegaStage` の直下に Slot `ScreenDrive` として置かれる。module の名前を `Screens` にしなかった理由は、下の「ProtoFlux の事故と復旧」。`flux build` で 140 ノード。表示の切り替え自体は Component（`vision-texture-select` の `AssetMultiplexer`）が行い、Flux は範囲の確かめ・条件・URL の落ち着きの待ち・ホストだけの再生の書き込みを受け持つ（Component だけでは、待ちとホストに絞った書き込みを組めないため）。
 
@@ -1378,7 +1379,7 @@ manifest `flux/resoloop.flux.json` の行 `screens`（`source` `ScreenDrive.pg`�
 URL の扱い:
 
 - string から Uri へは `uri(...)`（`StringToAbsoluteURI` の node。`flux check` の hint で勧められた書き方。入力 `Input` が string、出力が Uri）で直す。`show-screen-source` が 1 のときは動画の provider だけ、2 のときは画像の provider だけに渡し、もう一方と、0・3 のときの両方は null にする（使わない provider に読み込ませない）
-- 実機での扱い（下の「反映と撮影（ProtoFlux）」）: 空の文字列と、URL として読めない文字列（「これは URL ではない」）は null になり、画面は黒になった。null の `show-url` は試していない（パネルからは空の文字列になる。null も null になる見込み）。どれでも、グラフは止まらず、その後の表示とカメラの切り替えが効いた
+- 実機での扱い（下の「反映と撮影（show-screens の ProtoFlux）」）: 空の文字列と、URL として読めない文字列（「これは URL ではない」）は null になり、画面は黒になった。null の `show-url` は試していない（パネルからは空の文字列になる。null も null になる見込み）。どれでも、グラフは止まらず、その後の表示とカメラの切り替えが効いた
 - 日本語を含む URL: パスに日本語を含む URL は、observe で `vision-image.URL`・`vision-video.URL` に日本語のまま表示された（`show-url` と同じ文字列）。Flux ではエスケープしていない（文字列全体をエスケープすると `://` まで変わるため）。読み込むときに `%XX` へ直されるかは確かめていない
 - 長い URL: 1,974 文字の URL が、`vision-image.URL` に同じ長さ・同じ文字列で渡った
 - 入力中の書き戻り: パネルの入力欄を inspect で読んだ。`TextEditor` の `Text` は入力欄の Text（`url-text`）を指し、`ValueCopy<string>`（`url-copy`）が WriteBack で、その `Content` を `show-url` に書き戻す。確定のときだけ書き戻す設定は無い（`FinishHandling` は `LeaveAsIs`。確定の通知 `EditingFinished`・`SubmitPressed` は SyncDelegate で、宣言を変えないと使えない）。このため、打つたびに `show-url` が書き戻ると判断した（構造からの判断で、打って確かめてはいない）。台帳の裁定に従い、`show-url` が 1.5 秒変わらなかったときだけ provider に渡す。待ちは `LocalUpdate`（各ユーザー、毎フレーム）が、ユーザーごとの Store だけに書いて行い、同期する値には書かない。Store の書き込みは dataflow の値を自動では更新しないので、`ContinuouslyChangingObjectRelay<string>` で読む（resoloop の例 `InertialMarker.pg` と同じ形）。打っている途中の URL は読み込まれず、打ち終えてから 1.5 秒後に読み込みが始まる
@@ -1388,9 +1389,9 @@ URL の扱い:
 
 動画の再生の状態（`Playback`）:
 
-- ホストだけが書く。`FireOnObjectValueChange<Uri>` の `OnlyForUser` を `HostUser` にし、ホストの手元の動画の Uri（上の待ちの後の値）が変わったときに、null でなければ `SetLoop`（true）と `Play` を 1 回ずつ実行する。毎フレームは書かない
-- 書く時点は、台帳の裁定の 2 つの候補のうち「URL が動画の provider に渡ったときの変化 1 回」にした。新しい URL のたびに最初から再生でき、グラフが始まるとき（deploy・ワールドを開いたとき）も、待ちの Store が空から始まって Uri が null から変わるので、同じ経路で 1 回書かれる。「play を立てたまま URL を変えても再生が続くか」という確かめていない挙動に頼らない
-- 実機: `.invalid` の動画の URL を渡した後、observe で play true・loop true（position 0）になった。動画の URL が null に戻っても書き戻さないので、play true・loop true のまま残る（今の実機もこの値）。映像と音が実際に再生されるかは確かめていない
+- ホストだけが書く。`FireOnObjectValueChange<Uri>` の `OnlyForUser` を `HostUser` にし、ホストの手元の動画の Uri（上の待ちの後の値）が変わったときに、null でなければ `SetLoop`（true）と `Play` を 1 回ずつ実行する。`uri(...)` は評価のたびに新しい Uri を作るので、変化の通知が毎フレーム発火して `Play` が走り続ける恐れがあった（タスクレビューの指摘）。実機では、URL を変えないまま、`Playback` の position が時刻どおりに進み続け、2 枚の撮影で映像が変わった。deploy の直後には position が 0 に戻ったので `Play` は先頭から再生し直す。このため、`Play` が毎フレーム走ってはいない（下の「反映と撮影（show-screens の ProtoFlux）」）。`FireOnObjectValueChange<Uri>` が Uri を値で比べるのか、ほかの仕組みで発火しないのかは調べていない
+- 書く時点は、台帳の裁定の 2 つの候補のうち「URL が動画の provider に渡ったときの変化 1 回」にした。新しい URL のたびに最初から再生できる。グラフが始まるときは、待ちの Store が空から始まって Uri が null から変わるので、同じ経路で 1 回書かれる。deploy のときは実機で確かめた（deploy の直後に position が 0.25 に戻り、その後は時刻どおりに進んだ）。ワールドを開いたときも同じ経路で 1 回書かれる見込み（開き直しは試していない）。「play を立てたまま URL を変えても再生が続くか」という確かめていない挙動に頼らない
+- 実機: `.invalid` の動画の URL を渡した後、observe で play true・loop true（position 0）になった。動画の URL が null に戻っても書き戻さないので、play true・loop true のまま残る。`Enabled` を直した後、利用者が入れた動画の URL で映像が再生された（下の「反映と撮影（show-screens の ProtoFlux）」）。音は、利用者の状態が消音（`Volume` 0）のままなので確かめていない
 
 模様（3）と色:
 
@@ -1421,10 +1422,10 @@ URL の扱い:
   5. 名前を変えたモジュールを deploy した。`screens` は `update`（`moduleSlotIdBefore` は null）、`init`・`lighting` は `no-op`。hierarchy で、宣言の `Screens` が残り、`ScreenDrive` が新しくできたことを確かめた（`B23`・`B24`）
 - 再発防止: 照明の「ProtoFlux」の、後の子が manifest に自分のモジュールを足すときの決まりに、module の名前を `parent` の子の Slot の名前と重ねない決まりを足した
 
-### 反映と撮影（ProtoFlux）
+### 反映と撮影（show-screens の ProtoFlux）
 
 - `flux validate-manifest`: ok（`init` port 5・binding 5、`lighting` 35・35、`screens` 17・17）。`flux check flux/ScreenDrive.pg --project flux`: 診断 0
-- `flux deploy-manifest`: 復旧の後に 2 回（名前を変えた版と、コメントだけを直した版）。どちらも `init`・`lighting` は `no-op`、`screens` は `update`。2 回目の `moduleSlotIdBefore` は 1 回目の `ScreenDrive` の Slot で、宣言の Slot ではない。`KisarazuMegaStage` の直下は 27（`Screens` と `ScreenDrive` が 1 つずつ）
+- `flux deploy-manifest`: 復旧の後に 3 回（名前を変えた版と、コメントだけを直した版 2 つ。3 回目は利用者の確認の後）。どれも `init`・`lighting` は `no-op`、`screens` は `update`。2 回目からの `moduleSlotIdBefore` は前の `ScreenDrive` の Slot で、宣言の Slot ではない。`KisarazuMegaStage` の直下は 27（`Screens` と `ScreenDrive` が 1 つずつ）
 - deploy の後の inspect: モジュールの入力 7 個の参照先（`Reference`）と、出力 10 個の Drive の先（`FieldDriveBase<T>` の proxy の `Drive`）が、deploy の結果の binding と全部一致し、observe で読んだ設定値と受け口の member の ID とも一致した。`FireOnObjectValueChange<Uri>` の `OnlyForUser` は `HostUser` の node、`Value` は動画の Uri の条件の node につながる。`SetLoop`・`Play` の `Target` は `Playback` を `IPlayable` にした node
 - 宣言の diff は、deploy の後も撮影の後も、作成・更新・削除 0（変更なし 1861）。モジュールの Slot と、駆動された値は diff に出ない
 - 撮影は、台帳の裁定のとおり `show-screen-source`・`show-camera`・`show-url`・`show-mute`・`show-preset` の `Value` を `resoloop component set` で書いて行った（パネルの操作の代わり）。外部の URL は使っていない（ワールドにある看板のテクスチャの `local://` の URL と、`.invalid` のドメインの URL だけ）。画像は `artifacts/show-screens-<名前>.jpg`（Git の追跡外）で、どれも画像を見て確かめた
@@ -1447,10 +1448,17 @@ URL の扱い:
 - `show-url` の 1.5 秒の待ちは、実機では確かめられなかった（`component set` と observe は 1 回にそれぞれ 2〜3 秒かかり、書いた直後に読んでも、待ちが終わった後の値になる）。確かめたのは、inspect で `LocalUpdate` の `OnUpdate` が待ちの処理につながり、`uri(...)` の入力が `ContinuouslyChangingObjectRelay<string>` であることと、グラフを読んだ結論だけ
 - URL の空の値の表し方: 宣言の `initialFields` の null は observe で `"null"` と表示されたが、`ScreenDrive` が駆動した null は、observe の結果に値が無い形で返った。表示が違うので、`initialFields` の null が本当の null かは今も区別できていない。`ScreenDrive` は、null・空の文字列・URL として読めない文字列を、どれも null の Uri として扱う
 - 撮った後に、設定値を既定値（`show-screen-source` 0・`show-camera` 0・`show-url` 空の文字列・`show-mute` true・`show-preset` 0）に戻し、observe で 8 個の設定値が既定値であることと、受け口が初期の状態（`Index` 0、`cam-north` だけ true、URL 2 つが null、`Volume` 0、`TintColor` 白）であることを確かめた。`Playback` は上のとおり play true・loop true のまま。戻した後の宣言の diff は 0 件
+- 利用者の確認の後（`vision-video` の `Enabled` を直した後）: 設定値は利用者が入れた状態（`show-screen-source` 1、外部の動画サイトの URL、消音）のまま書かず、observe と撮影だけで確かめた。撮影は `artifacts/show-screens-video-user-<n>.jpg`・`artifacts/show-screens-video-user-after-deploy-<n>.jpg`（Git の追跡外。動画の中身は利用者が選んだもの）
+  - apply の後: `Enabled` true。`Playback` の position は、約 47 秒の間に 20.9 → 24.2 → 27.4 → 46.3 → 58.4 → 67.9 と時刻どおりに進んだ（`C06`・`C07`・`C09`・`C11`）。約 14 秒あけた 2 枚（`video-user-1`・`-2`）で、4 面に写る動画の場面が変わった
+  - コメントを直した版の deploy（`screens` だけ `update`）の前は position 137.6、deploy の直後は 0.25 で、その後 4.1 → 8.5 → 12.0 → 34.5 と進んだ（`C14`〜`C18`）。約 6 秒あけた 2 枚（`video-user-after-deploy-1`・`-2`）でも場面が変わった
+  - `VideoTitle`・`CurrentPlaybackEngine`・`CurrentClockError` は、直す前も後も observe・inspect で値が返らず（値の無い形）、読めなかった。`Stream` false・`ForcePlaybackEngine` null・`ForceVideoStreamingServiceParsing` false のままで読み込めた
+  - 宣言の diff は apply の後も deploy の後も 0 件。inspect でモジュールの binding 17 個が一致した
 
 ### 確かめていないこと
 
-- 動画の実際の再生と音。`Playback` に play true・loop true が書かれることは確かめたが、映像が映るか、ループするか、`vision-audio` から音が出るか、距離による音量の変わり方は確かめていない（外部の URL を読み込ませていない）。利用者の確認の前の段階
+- 動画の音（利用者の状態が消音のまま）、`vision-audio` の距離による音量の変わり方、動画の終わりでループして先頭に戻るか。映像の再生は、利用者が入れた URL 1 つで確かめた
+- `FireOnObjectValueChange<Uri>` が Uri をどう比べるか（実機で先頭に戻り続けないことだけを確かめた）。ワールドを開き直したときに `Play` が 1 回書かれるか
+- `vision-video` の `Enabled` が作った直後に false だった原因。ほかの Component を足す子でも同じことが起きるか
 - 読み込めた画像・動画から、読み込めない URL に変えたときの見え方は、画像で 1 回だけ見た（直前の表示は残らず、暗い市松の模様）。動画では見ていない
 - null の `show-url`。パネルの入力欄に実際に打ったときの書き戻りと、1.5 秒の待ちの実機での働き
 - 範囲外の `show-screen-source`・`show-camera`・`show-preset` の表示（グラフを読んだ結論だけ）。`AssetMultiplexer` 自体が範囲外の `Index` をどう扱うか（`ScreenDrive` は 0〜3 だけを渡すので、今の構成では範囲外の `Index` は入らない。モジュールを消したときは、最後に駆動した値が残る）
@@ -1460,8 +1468,9 @@ URL の扱い:
 - 2 人以上での見え方（各ユーザーの手元の駆動、ホストだけの `Playback` の書き込みと途中で入ったユーザー、動画の再生位置の同期）、保存して開き直したとき（`initialFields` の値と駆動された値、`Playback` の値、モジュールが残ること、diff 0 件か）
 - `cam-top` の東西の向きは、写った範囲に東西を見分ける目印が無く、画像では確かめていない。上下（北が上）は、マイクとホログラム投影機の位置で確かめた。同じ RenderTexture・材質・板を使う横のカメラの映像が反転していないので、回転の計算（X 軸まわり 90°）と合わせて、左右も反転しない見込み
 
-### 後の子に持ち越すこと
+### 後の子に持ち越すこと（show-screens）
 
 - **`show-sync`**: 上の「確かめていないこと」の 2 人での見え方と、保存して開き直したとき。とくに、2 人目の手元でも同じ表示・カメラになること、ホストが動画の URL を渡したときに 2 人目も再生されること、途中で入ったユーザーの動画の位置、ホストが抜けたときの再生の書き込み（新しいホストで書かれるかは確かめていない）。パネルの入力欄に打ったときの書き戻りと 1.5 秒の待ち。範囲外の `show-screen-source` を書いて、ライブ映像として写ることも確かめる
 - **`finish`**: 負荷（カメラの描画、毎フレームの URL の評価）。`Playback` は宣言で決められず、動画を一度選ぶと play true・loop true のまま残る（ほかの表示では動画の URL が null なので、再生されるものは無い）。パネルの `URL input` の Slot に `TextEditor` が 2 つあり、1 つは `Text` が空で使われていない（`show-panel` の構造の観察。変えていない）
 - **`show-crowd`**: モジュールの名前は、照明の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の子の Slot の名前と重ねない
+- **Component を足す後の子**: 作った直後に inspect で `Enabled` を確かめる（`vision-video` は宣言に書かないと false で作られた）。動かすものなら、宣言の `fields` に `Enabled` true を書く

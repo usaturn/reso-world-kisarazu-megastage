@@ -90,7 +90,7 @@
             {
               "slot": {"key": "vision-video-slot", "name": "Vision video", "position": [0, 26.8, 0]},
               "components": [
-                {"key": "vision-video", "type": "FrooxEngine.VideoTextureProvider", "fields": {"FilterMode": "Bilinear", "WrapModeU": "Clamp", "WrapModeV": "Clamp"}, "initialFields": {"URL": null}},
+                {"key": "vision-video", "type": "FrooxEngine.VideoTextureProvider", "fields": {"Enabled": true, "FilterMode": "Bilinear", "WrapModeU": "Clamp", "WrapModeV": "Clamp"}, "initialFields": {"URL": null}},
                 {
                   "key": "vision-audio",
                   "type": "FrooxEngine.AudioOutput",

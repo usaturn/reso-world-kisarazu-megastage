@@ -21,7 +21,9 @@ module ScreenDrive
 //   docs/production.md).
 // - Only the host writes the video playback (Playback is a synchronized
 //   SyncPlayback): once, each time the video URL that the host passes on
-//   changes to a non-null value. It never writes every frame.
+//   changes to a non-null value. On the live world, with the URL left as it
+//   was, the playback position kept advancing, so the change event does not
+//   fire (and restart the video) every frame (docs/production.md).
 in ScreenSource: int
 in Camera: int
 in Url: string
@@ -85,7 +87,11 @@ where {
     // (docs/production.md; a null show-url was not tried). Only the provider
     // of the selected source gets the URL; the other one gets null and loads
     // nothing.
-    // Read-only default-null Store (never written).
+    // The source of the null Uri. No node gives a null Uri constant (the node
+    // search finds NullString for strings only), and a Store of an object type
+    // starts as null, so this Store is never written: the "Read-only
+    // default-null Store" of the resoloop examples. Do not write to it. Test
+    // for null with IsNull<Uri>, not by comparing with this Store.
     store _noUri: Uri;
     _uri = uri(_url);
     _videoUri = if _src == 1 then _uri else _noUri;
@@ -118,8 +124,8 @@ where {
     ScreenTint = ValueMultiplex<colorX>(Index=_src, Inputs=[_white, _videoTint, _imageTint, _pattern]).Output;
 
     // Video playback: the host only, once per change of the host's video URL
-    // to a non-null value (a new URL, or switching back to the video). It
-    // turns loop on and plays from the start.
+    // to a non-null value (a new URL, switching back to the video, or the
+    // module starting). It turns loop on and calls Play.
     _playable = ObjectCast<SyncPlayback,IPlayable>(Playback);
     _startVideo = impulse {
         if not IsNull<Uri>(_videoUri) then impulse {
