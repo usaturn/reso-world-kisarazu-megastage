@@ -148,5 +148,85 @@
     "texture_resolution": "2k",
     "target_polycount": 6000,
     "size_m": [2.0, 1.32, 0.69]
+  },
+  {
+    "id": "drum-kit",
+    "purpose": "Rock drum kit on the drum riser at the stage center",
+    "in_world": true,
+    "prompt": "A complete five-piece rock drum kit standing on a square black drum rug: one large bass drum facing forward with a plain black front head, a snare drum, two rack toms mounted above the bass drum, one floor tom on three legs, a hi-hat stand with two closed cymbals, one crash cymbal and one ride cymbal on boom stands, and a padded round drum throne at the back, glossy black drum shells with silver chrome hardware, no text or logo anywhere, realistic concert stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 12000,
+    "size_m": [2.2, 1.7, 1.9]
+  },
+  {
+    "id": "electric-guitar",
+    "purpose": "Electric guitar resting on a floor stand around the drum riser",
+    "in_world": true,
+    "prompt": "A solid-body electric guitar standing upright on a black folding floor guitar stand, glossy deep red body with a black pickguard, two pickups, dark fretboard, six strings, plain headstock with no text or logo, stand feet flat on the floor, realistic stage instrument, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 5000,
+    "size_m": [0.45, 1.1, 0.5]
+  },
+  {
+    "id": "electric-bass",
+    "purpose": "Electric bass resting on a floor stand around the drum riser",
+    "in_world": true,
+    "prompt": "A four-string electric bass guitar standing upright on a black folding floor stand, matte dark blue body with a black pickguard, long neck, plain headstock with no text or logo, stand feet flat on the floor, realistic stage instrument, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 5000,
+    "size_m": [0.45, 1.3, 0.5]
+  },
+  {
+    "id": "guitar-amp-stack",
+    "purpose": "Guitar amplifier stack behind the guitar positions",
+    "in_world": true,
+    "prompt": "A full guitar amplifier stack: one black amplifier head with plain silver control knobs on top of two stacked black square speaker cabinets with black cloth grilles, black textured covering with metal corners, no text or logo anywhere, flat bottom, realistic concert stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 3000,
+    "size_m": [0.76, 1.85, 0.4]
+  },
+  {
+    "id": "bass-amp-stack",
+    "purpose": "Bass amplifier rig behind the bass position",
+    "in_world": true,
+    "prompt": "A bass amplifier rig: one black bass amplifier head with plain control knobs on top of one tall black speaker cabinet with eight small speakers behind a black metal grille, metal corners and side handles, no text or logo anywhere, flat bottom, realistic concert stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 3000,
+    "size_m": [0.62, 1.55, 0.5]
+  },
+  {
+    "id": "keyboard-stand",
+    "purpose": "Synthesizer keyboard on a stand around the drum riser",
+    "in_world": true,
+    "prompt": "A stage synthesizer keyboard with seventy-six black and white keys and a dark gray control panel with knobs and a small dark display, sitting on a black X-shaped folding keyboard stand, no text or logo anywhere, stand feet flat on the floor, realistic stage instrument, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 5000,
+    "size_m": [1.25, 1.0, 0.55]
+  },
+  {
+    "id": "pedalboard",
+    "purpose": "Guitar effects pedalboard on the stage floor",
+    "in_world": true,
+    "prompt": "A guitar effects pedalboard: a flat black board with eight small stomp box pedals in two rows in muted colors, each with knobs and a metal footswitch, connected by short black patch cables, no text or logo anywhere, flat bottom, realistic stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 3000,
+    "size_m": [0.8, 0.12, 0.4]
+  },
+  {
+    "id": "equipment-rack",
+    "purpose": "Rolling equipment rack case near the drum riser",
+    "in_world": true,
+    "prompt": "A black rolling road case equipment rack on four casters with the front lid removed, showing stacked rack-mounted audio units with knobs, small lights and switches, metal corners and handles, no text or logo anywhere, realistic concert stage equipment, game asset, clean surfaces, single object",
+    "ai_model": "meshy-7.1",
+    "texture_resolution": "2k",
+    "target_polycount": 3000,
+    "size_m": [0.6, 1.2, 0.6]
   }
 ]
