@@ -1,0 +1,60 @@
+{
+  "assets": {
+    "cable-coil-mesh_CableCoil_759a66e2": {
+      "kind": "mesh",
+      "source": "megastage/bundles/cable-coil-v1/mesh_CableCoil_759a66e2.mesh.json"
+    }
+  },
+  "prototypes": {
+    "cable-coil": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_CableCoil_759a66e2",
+            "name": "CableCoil"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_CableCoil_759a66e2",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:cable-coil-mesh_CableCoil_759a66e2"
+              }
+            },
+            {
+              "key": "${key}-renderer_CableCoil_759a66e2",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_CableCoil_759a66e2",
+                "Materials": [
+                  "$component:band-cable-mat"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "cable-coil-providers",
+        "name": "cable-coil-providers"
+      },
+      "children": []
+    }
+  ]
+}

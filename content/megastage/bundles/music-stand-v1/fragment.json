@@ -1,0 +1,60 @@
+{
+  "assets": {
+    "music-stand-mesh_MusicStand_190a2a2b": {
+      "kind": "mesh",
+      "source": "megastage/bundles/music-stand-v1/mesh_MusicStand_190a2a2b.mesh.json"
+    }
+  },
+  "prototypes": {
+    "music-stand": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_MusicStand_190a2a2b",
+            "name": "MusicStand"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_MusicStand_190a2a2b",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:music-stand-mesh_MusicStand_190a2a2b"
+              }
+            },
+            {
+              "key": "${key}-renderer_MusicStand_190a2a2b",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_MusicStand_190a2a2b",
+                "Materials": [
+                  "$component:band-metal-mat"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "music-stand-providers",
+        "name": "music-stand-providers"
+      },
+      "children": []
+    }
+  ]
+}
