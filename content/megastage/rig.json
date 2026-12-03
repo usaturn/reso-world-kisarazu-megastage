@@ -112,6 +112,30 @@
             {"slot": {"key": "stage-light-5", "name": "Stage light 5", "position": [-22.6049, 21.2, 2.976], "rotation": [0.40010446, 0.59759161, -0.4562317, 0.52407378]}, "components": [{"key": "stage-light-5-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 3.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [1, 0.92, 0.8, 1]}}]}
           ]
         },
+        {
+          "slot": {"key": "wash-lights", "name": "Wash lights"},
+          "components": [
+            {"key": "wash-light-color", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$member:wash-light-0-light.Color", "$member:wash-light-1-light.Color", "$member:wash-light-2-light.Color", "$member:wash-light-3-light.Color", "$member:wash-light-4-light.Color", "$member:wash-light-5-light.Color"]}}
+          ],
+          "children": [
+            {"slot": {"key": "wash-light-0", "name": "Wash light 0", "position": [2.976, 21.2, 22.6049], "rotation": [0.03968908, -0.7931363, 0.60552209, 0.0519863]}, "components": [{"key": "wash-light-0-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]},
+            {"slot": {"key": "wash-light-1", "name": "Wash light 1", "position": [21.0645, 21.2, 8.7252], "rotation": [0.33713271, -0.66088335, 0.50455113, 0.44159131]}, "components": [{"key": "wash-light-1-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]},
+            {"slot": {"key": "wash-light-2", "name": "Wash light 2", "position": [18.0885, 21.2, -13.8798], "rotation": [0.54424046, -0.35154638, 0.26838749, 0.71287139]}, "components": [{"key": "wash-light-2-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]},
+            {"slot": {"key": "wash-light-3", "name": "Wash light 3", "position": [-2.976, 21.2, -22.6049], "rotation": [0.60552209, 0.0519863, -0.03968908, 0.7931363]}, "components": [{"key": "wash-light-3-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]},
+            {"slot": {"key": "wash-light-4", "name": "Wash light 4", "position": [-21.0645, 21.2, -8.7252], "rotation": [0.50455113, 0.44159131, -0.33713271, 0.66088335]}, "components": [{"key": "wash-light-4-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]},
+            {"slot": {"key": "wash-light-5", "name": "Wash light 5", "position": [-18.0885, 21.2, 13.8798], "rotation": [0.26838749, 0.71287139, -0.54424046, 0.35154638]}, "components": [{"key": "wash-light-5-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 6.0, "Range": 55.0, "SpotAngle": 80.0}, "initialFields": {"Color": [0, 0, 0, 1]}}]}
+          ]
+        },
+        {
+          "slot": {"key": "mic-spots", "name": "Mic spots"},
+          "components": [
+            {"key": "mic-spot-color", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<colorX>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$member:mic-spot-0-light.Color", "$member:mic-spot-1-light.Color"]}}
+          ],
+          "children": [
+            {"slot": {"key": "mic-spot-0", "name": "Mic spot 0", "position": [5.694, 21.2, -21.2504], "rotation": [0.29804687, -0.0980879, 0.03080595, 0.94899832], "managedFields": ["position", "scale"]}, "components": [{"key": "mic-spot-0-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 8.0, "Range": 80.0, "SpotAngle": 10.0}, "initialFields": {"Color": [0, 0, 0, 1]}}, {"key": "mic-spot-0-look", "type": "FrooxEngine.LookAt", "fields": {"Target": "$slot:mic-stand"}}]},
+            {"slot": {"key": "mic-spot-1", "name": "Mic spot 1", "position": [-5.694, 21.2, -21.2504], "rotation": [0.29804687, 0.0980879, -0.03080595, 0.94899832], "managedFields": ["position", "scale"]}, "components": [{"key": "mic-spot-1-light", "type": "FrooxEngine.Light", "fields": {"LightType": "Spot", "ShadowType": "None", "Intensity": 8.0, "Range": 80.0, "SpotAngle": 10.0}, "initialFields": {"Color": [0, 0, 0, 1]}}, {"key": "mic-spot-1-look", "type": "FrooxEngine.LookAt", "fields": {"Target": "$slot:mic-stand"}}]}
+          ]
+        },
         {"$prototype": "truss", "$with": {"key": "truss", "name": "Truss", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}},
         {"$prototype": "movinghead", "$with": {"key": "movinghead-0", "name": "MovingHead 0", "position": [0.7689, 21.42, 23.4874], "rotation": [0.01636173, 0, 0.99986614, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-0", "material": "beam-material"}}]}},
         {"$prototype": "movinghead", "$with": {"key": "movinghead-1", "name": "MovingHead 1", "position": [5.3363, 21.42, 22.8861], "rotation": [0.11428696, 0, 0.99344778, 0], "yoke-rotation": [0, 0, 0, 1], "head-rotation": [0.26723838, 0, 0, 0.96363045], "head-children": [{"$prototype": "beam", "$with": {"key": "beam-1", "material": "beam-material-1"}}]}},

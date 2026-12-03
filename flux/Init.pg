@@ -19,8 +19,12 @@ in Camera: int mutable
 in Bpm: float mutable
 
 where {
+    // Ranges (content/megastage/show.json): show-preset 0-7 (6 general wash
+    // and 7 mic spot were added by lighting-presets; it was 0-5 before),
+    // show-brightness 0-1, show-screen-source 0-3, show-camera 0-4,
+    // show-bpm 60-180.
     _fillMissing = impulse {
-        if Preset < 0 or Preset > 5 then Preset <- 0;
+        if Preset < 0 or Preset > 7 then Preset <- 0;
         if not (Brightness >= 0.0 and Brightness <= 1.0) then Brightness <- 1.0;
         if ScreenSource < 0 or ScreenSource > 3 then ScreenSource <- 0;
         if Camera < 0 or Camera > 4 then Camera <- 0;

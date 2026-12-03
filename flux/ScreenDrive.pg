@@ -52,7 +52,7 @@ where {
     // world in Lighting.pg.
     _srcIn = if ScreenSource < 0 or ScreenSource > 3 then 0 else ScreenSource;
     _camIn = if Camera < 0 or Camera > 4 then 0 else Camera;
-    _kIn = if Preset < 0 or Preset > 5 then 0 else Preset;
+    _kIn = if Preset < 0 or Preset > 7 then 0 else Preset;
 
     // Settling. Per-user Stores only; nothing synchronized is written.
     // - show-url: a change restarts a 1.5 s wait, so a URL being typed is not
@@ -148,9 +148,9 @@ where {
     _black = Pack_ColorX(R=0.0, G=0.0, B=0.0, A=1.0);
     _videoTint = if IsNull<Uri>(_videoUri) then _black else _white;
     _imageTint = if IsNull<Uri>(_imageUri) then _black else _white;
-    _patternR = ValueMultiplex<float>(Index=_k, Inputs=[1.0, 1.0, 0.1, 0.2, 0.75, 0.0]).Output;
-    _patternG = ValueMultiplex<float>(Index=_k, Inputs=[0.95, 0.45, 0.4, 1.0, 0.15, 0.0]).Output;
-    _patternB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.08, 1.0, 0.3, 1.0, 0.0]).Output;
+    _patternR = ValueMultiplex<float>(Index=_k, Inputs=[1.0, 1.0, 0.1, 0.2, 0.75, 0.0, 1.0, 1.0]).Output;
+    _patternG = ValueMultiplex<float>(Index=_k, Inputs=[0.95, 0.45, 0.4, 1.0, 0.15, 0.0, 1.0, 0.85]).Output;
+    _patternB = ValueMultiplex<float>(Index=_k, Inputs=[0.85, 0.08, 1.0, 0.3, 1.0, 0.0, 1.0, 0.55]).Output;
     // 0.7853982 rad/s = one cycle per 8 s.
     _patternGain = (0.9 + 0.1 * Cos_Float(WorldTimeFloat * 0.7853982)) * Clamp01_Float(Brightness);
     _pattern = Pack_ColorX(R=_patternR * _patternGain, G=_patternG * _patternGain, B=_patternB * _patternGain, A=1.0);
