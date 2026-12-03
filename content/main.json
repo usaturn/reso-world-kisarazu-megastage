@@ -12,7 +12,8 @@
     "megastage/props.json",
     "megastage/rig.json",
     "megastage/screens.json",
-    "megastage/show.json"
+    "megastage/show.json",
+    "megastage/band.json"
   ],
   "prototypes": {
     "material": {
@@ -762,6 +763,66 @@
         52.3259,
         5.5,
         52.3259
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "band-overview": {
+      "position": [
+        0,
+        7.5,
+        -15.0
+      ],
+      "target": [
+        0,
+        2.3,
+        0
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "band-drums": {
+      "position": [
+        2.8,
+        3.6,
+        6.5
+      ],
+      "target": [
+        0,
+        2.6,
+        0
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "band-ring-e": {
+      "position": [
+        9.85,
+        3.6,
+        1.7
+      ],
+      "target": [
+        3.0,
+        2.3,
+        -0.3
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "band-ring-w": {
+      "position": [
+        -9.85,
+        3.6,
+        1.7
+      ],
+      "target": [
+        -3.0,
+        2.3,
+        -0.3
       ],
       "fieldOfView": 60,
       "width": 1280,

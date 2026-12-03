@@ -1,0 +1,75 @@
+{
+  "include": [
+    "bundles/band-riser-v1/fragment.json",
+    "bundles/music-stand-v1/fragment.json",
+    "bundles/cable-coil-v1/fragment.json",
+    "bundles/drum-kit-v1/fragment.json",
+    "bundles/electric-guitar-v1/fragment.json",
+    "bundles/electric-bass-v1/fragment.json",
+    "bundles/guitar-amp-stack-v1/fragment.json",
+    "bundles/bass-amp-stack-v1/fragment.json",
+    "bundles/keyboard-stand-v1/fragment.json",
+    "bundles/pedalboard-v1/fragment.json",
+    "bundles/equipment-rack-v1/fragment.json",
+    "bundles/chorus-mic-stand-v1/fragment.json"
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "band",
+        "name": "Band"
+      },
+      "components": [
+        {
+          "key": "band-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {"$prototype": "material", "$with": {"key": "band-metal-mat", "name": "Band metal", "color": [0.06, 0.06, 0.065, 1]}},
+        {"$prototype": "material", "$with": {"key": "band-cable-mat", "name": "Band cable", "color": [0.03, 0.03, 0.03, 1]}},
+        {
+          "slot": {"key": "band-riser-collider", "name": "Riser collider", "position": [0, 2.05, 0]},
+          "components": [
+            {"key": "band-riser-collider-cylinder", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 3.0, "Height": 0.5, "Type": "Static", "CharacterCollider": true}}
+          ]
+        },
+        {
+          "slot": {"key": "band-riser-step-collider", "name": "Riser step collider", "position": [0, 1.925, -3.2]},
+          "components": [
+            {"key": "band-riser-step-collider-box", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [1.2, 0.25, 0.6], "Type": "Static", "CharacterCollider": true}}
+          ]
+        },
+        {"$prototype": "band-riser", "$with": {"key": "band-riser", "name": "Drum riser", "position": [0, 1.8, 0], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "drum-kit", "$with": {"key": "band-drum-kit", "name": "Drum kit", "position": [0, 2.3, 0], "rotation": [0, 0, 0, 1.0]}},
+        {"$prototype": "guitar-amp-stack", "$with": {"key": "band-gtr1-amp", "name": "Guitar 1 amp", "position": [3.2174, 1.8, 2.6997], "rotation": [0, -0.90630779, 0, 0.42261826]}},
+        {"$prototype": "electric-guitar", "$with": {"key": "band-gtr1-guitar", "name": "Guitar 1 guitar", "position": [3.5458, 1.8, 4.0196], "rotation": [0, -0.90630779, 0, 0.42261826]}},
+        {"$prototype": "pedalboard", "$with": {"key": "band-gtr1-pedals", "name": "Guitar 1 pedals", "position": [4.5963, 1.8, 3.8567], "rotation": [0, -0.90630779, 0, 0.42261826]}},
+        {"$prototype": "chorus-mic-stand", "$with": {"key": "band-gtr1-mic", "name": "Guitar 1 chorus mic", "position": [5.0559, 1.8, 4.2424], "rotation": [0, -0.34202014, 0, 0.93969262]}},
+        {"$prototype": "stage-monitor", "$with": {"key": "band-gtr1-wedge", "name": "Guitar 1 wedge", "position": [5.6687, 1.8, 4.7566], "rotation": [0, 0.42261826, 0, 0.90630779]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-gtr1-amp-cable", "name": "Guitar 1 amp cable", "position": [4.0688, 1.8, 2.6962], "rotation": [0, 0.42261826, 0, 0.90630779]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-gtr1-pedal-cable", "name": "Guitar 1 pedal cable", "position": [5.0784, 1.8, 3.2822], "rotation": [0, 0.42261826, 0, 0.90630779]}},
+        {"$prototype": "bass-amp-stack", "$with": {"key": "band-bass-amp", "name": "Bass amp", "position": [4.1362, 1.8, -0.7293], "rotation": [0, -0.64278761, 0, 0.76604444]}},
+        {"$prototype": "electric-bass", "$with": {"key": "band-bass-bass", "name": "Bass bass", "position": [5.3584, 1.8, -0.1325], "rotation": [0, -0.64278761, 0, 0.76604444]}},
+        {"$prototype": "pedalboard", "$with": {"key": "band-bass-pedals", "name": "Bass pedals", "position": [5.9088, 1.8, -1.0419], "rotation": [0, -0.64278761, 0, 0.76604444]}},
+        {"$prototype": "chorus-mic-stand", "$with": {"key": "band-bass-mic", "name": "Bass chorus mic", "position": [6.4997, 1.8, -1.1461], "rotation": [0, 0.08715574, 0, 0.9961947]}},
+        {"$prototype": "stage-monitor", "$with": {"key": "band-bass-wedge", "name": "Bass wedge", "position": [7.2876, 1.8, -1.285], "rotation": [0, 0.76604444, 0, 0.64278761]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-bass-amp-cable", "name": "Bass amp cable", "position": [4.6808, 1.8, -1.3838], "rotation": [0, 0.76604444, 0, 0.64278761]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-bass-pedal-cable", "name": "Bass pedal cable", "position": [5.7786, 1.8, -1.7805], "rotation": [0, 0.76604444, 0, 0.64278761]}},
+        {"$prototype": "guitar-amp-stack", "$with": {"key": "band-gtr2-amp", "name": "Guitar 2 amp", "position": [-3.2174, 1.8, 2.6997], "rotation": [0, 0.90630779, 0, 0.42261826]}},
+        {"$prototype": "electric-guitar", "$with": {"key": "band-gtr2-guitar", "name": "Guitar 2 guitar", "position": [-3.5458, 1.8, 4.0196], "rotation": [0, 0.90630779, 0, 0.42261826]}},
+        {"$prototype": "pedalboard", "$with": {"key": "band-gtr2-pedals", "name": "Guitar 2 pedals", "position": [-4.5963, 1.8, 3.8567], "rotation": [0, 0.90630779, 0, 0.42261826]}},
+        {"$prototype": "chorus-mic-stand", "$with": {"key": "band-gtr2-mic", "name": "Guitar 2 chorus mic", "position": [-5.0559, 1.8, 4.2424], "rotation": [0, -0.93969262, 0, 0.34202014]}},
+        {"$prototype": "stage-monitor", "$with": {"key": "band-gtr2-wedge", "name": "Guitar 2 wedge", "position": [-5.6687, 1.8, 4.7566], "rotation": [0, -0.42261826, 0, 0.90630779]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-gtr2-amp-cable", "name": "Guitar 2 amp cable", "position": [-4.0688, 1.8, 2.6962], "rotation": [0, 0.90630779, 0, 0.42261826]}},
+        {"$prototype": "cable-coil", "$with": {"key": "band-gtr2-pedal-cable", "name": "Guitar 2 pedal cable", "position": [-5.0784, 1.8, 3.2822], "rotation": [0, 0.90630779, 0, 0.42261826]}},
+        {"$prototype": "keyboard-stand", "$with": {"key": "band-key1-keyboard", "name": "Keys 1 keyboard", "position": [3.1547, 1.8, -4.5053], "rotation": [0, 0.95371695, 0, 0.3007058]}},
+        {"$prototype": "music-stand", "$with": {"key": "band-key1-stand", "name": "Keys 1 music stand", "position": [2.2126, 1.8, -5.1649], "rotation": [0, 0.23723821, 0, 0.97145151]}},
+        {"$prototype": "keyboard-stand", "$with": {"key": "band-key2-keyboard", "name": "Keys 2 keyboard", "position": [-3.1547, 1.8, -4.5053], "rotation": [0, -0.95371695, 0, 0.3007058]}},
+        {"$prototype": "music-stand", "$with": {"key": "band-key2-stand", "name": "Keys 2 music stand", "position": [-2.2126, 1.8, -5.1649], "rotation": [0, -0.23723821, 0, 0.97145151]}},
+        {"$prototype": "equipment-rack", "$with": {"key": "band-rack-1", "name": "Rack 1", "position": [-4.2411, 1.8, -1.286], "rotation": [0, 0.64278761, 0, 0.76604444]}},
+        {"$prototype": "equipment-rack", "$with": {"key": "band-rack-2", "name": "Rack 2", "position": [-4.4252, 1.8, -0.2421], "rotation": [0, 0.64278761, 0, 0.76604444]}}
+      ]
+    }
+  ]
+}
