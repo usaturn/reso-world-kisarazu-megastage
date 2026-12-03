@@ -70,8 +70,9 @@ where {
     _betaSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 20.0, 30.0, 0.0, 0.0]).Output;
     _phiCentre = ValueMultiplex<float>(Index=_k, Inputs=[40.0, 31.0, -30.0, 45.0, 70.0, 31.0]).Output;
     _phiSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 15.0, 0.0, 0.0]).Output;
-    // rad/s: preset 2 one cycle per 12 s, preset 3 one cycle per 6 s.
-    _moveSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.5235988, 1.0471976, 0.0, 0.0]).Output;
+    // rad/s: preset 2 one cycle per 12 s, preset 3 one cycle per 8 s (round-rig: 6 s gave
+    // 3 eye crossings per second in the 2-layer view on the ring; 8 s gives 2).
+    _moveSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.5235988, 0.7853982, 0.0, 0.0]).Output;
 
     // Beam level. level = LevelBase + LevelWave * (0.5 + 0.5 * cos(LevelSpeed * t - p * LevelStep))
     _levelBase = ValueMultiplex<float>(Index=_k, Inputs=[0.3, 1.0, 1.0, 0.15, 0.1, 0.0]).Output;
