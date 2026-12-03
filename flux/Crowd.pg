@@ -15,12 +15,18 @@ module Crowd
 // the module name.
 //
 // Who runs what:
-// - LocalUpdate runs once per user per frame and writes only the per-user
-//   Store _beat (not synchronized): the beat count, advanced by
-//   DeltaTime * BPM / 60 and brought back into 0..4 (one bar of 4 beats), so
-//   the value stays small and a BPM change changes the speed without a jump.
-//   Each user's count starts at 0 when the graph starts for that user, so
-//   users do not see the same phase.
+// - LocalUpdate runs once per user per frame and writes only per-user Stores
+//   (not synchronized):
+//   - _beat: the beat count, advanced by DeltaTime * BPM / 60 and brought
+//     back into 0..4 (one bar of 4 beats), so the value stays small and a
+//     BPM change changes the speed without a jump. Each user's count starts
+//     at 0 when the graph starts for that user, so users do not see the same
+//     phase.
+//   - The motion switch (show-crowd-motion), settled the same way as the
+//     selection in ScreenDrive.pg: a change restarts a 0.4 s wait, and the
+//     value the outputs use changes at most once per 0.4 s. A quick operator
+//     therefore cannot switch the penlight brightness more than 3 times in
+//     any second (docs/production.md, "観客の動き（show-crowd）").
 // - Every out is a Drive evaluated locally by each user. Nothing here writes
 //   the show settings or any other synchronized value.
 //
@@ -37,8 +43,8 @@ module Crowd
 //   group g one beat after group g-1, so the wave runs clockwise. At 180 BPM
 //   it is 0.75 cycles per second: 1.5 changes (brighter, darker) per second,
 //   half the limit of 3. Do not make it faster without recounting.
-// - show-crowd-motion false: resting position [0, 0, 0], no turn
-//   [0, 0, 0, 1] and penlight level 1.0.
+// - show-crowd-motion false (after the wait above): resting position
+//   [0, 0, 0], no turn [0, 0, 0, 1] and penlight level 1.0.
 in Bpm: float
 in Motion: bool
 
@@ -66,12 +72,38 @@ where {
     // every 1, 2 and 4 beats, so taking 4 off does not move them.
     store _beat: float;
     _next = _beat + DeltaTime * _bpm / 60.0;
-    _advance = impulse {
+
+    // Motion switch, per user (Stores only; nothing synchronized is written).
+    // The Stores hold "switched off" (not Motion), so their starting value
+    // (false) is the default setting (motion on) and the graph does not wait
+    // or change anything when it starts with the default.
+    // - A change of show-crowd-motion restarts a 0.4 s wait.
+    // - The value the outputs use changes only after the wait and at least
+    //   0.4 s after its previous change: at most 3 changes in any second
+    //   (2.5 per second on average), each one a single step of the penlight
+    //   level (docs/production.md). Do not shorten the waits.
+    _offIn = not Motion;
+    store _seenOff: bool;
+    store _offAt: double;
+    store _shownOff: bool;
+    store _shownAt: double;
+
+    // The beat count and the switch do not depend on each other: both run
+    // every frame, one after the other.
+    _update = impulse {
         _beat <- _next - 4.0 * Floor_Float(_next * 0.25);
+        if not (_offIn == _seenOff) then impulse {
+            _seenOff <- _offIn;
+            _offAt <- WorldTimeDouble;
+        } else if not (_shownOff == _seenOff) and WorldTimeDouble - _offAt >= 0.4d and WorldTimeDouble - _shownAt >= 0.4d then impulse {
+            _shownOff <- _seenOff;
+            _shownAt <- WorldTimeDouble;
+        };
     };
-    LocalUpdate(OnUpdate=_advance);
+    LocalUpdate(OnUpdate=_update);
     // Store writes do not invalidate cached dataflow values on their own.
     _b = ContinuouslyChangingValueRelay<float>(_beat);
+    _off = ContinuouslyChangingValueRelay<bool>(_shownOff);
 
     // Angles (rad) of the three waves for group 0.
     _bobAngle = _b * 6.2831855;
@@ -86,7 +118,9 @@ where {
     _waveMid = 0.725;
     _waveHalf = 0.275;
 
-    // Values while show-crowd-motion is false.
+    // The settled motion switch, and the values used while it is off.
+    // Use _on, not Motion, in the blocks below.
+    _on = not _off;
     _rest = Pack_Float3(X=0.0, Y=0.0, Z=0.0);
     _noTurn = Pack_FloatQ(X=0.0, Y=0.0, Z=0.0, W=1.0);
 
@@ -99,25 +133,25 @@ where {
     // _bobDepth * (0.5 * cos - 0.5) is -0.06 * (0.5 - 0.5 * cos).
     // Group 0
     _turn0 = _swayMax * Sin_Float(_swayAngle);
-    Bob0 = if Motion then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle) - 0.5), Z=0.0) else _rest;
-    Sway0 = if Motion then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn0 * 0.5), Z=0.0, W=Cos_Float(_turn0 * 0.5)) else _noTurn;
-    PenlightLevel0 = if Motion then _waveMid + _waveHalf * Cos_Float(_waveAngle) else 1.0;
+    Bob0 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle) - 0.5), Z=0.0) else _rest;
+    Sway0 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn0 * 0.5), Z=0.0, W=Cos_Float(_turn0 * 0.5)) else _noTurn;
+    PenlightLevel0 = if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle) else 1.0;
 
     // Group 1
     _turn1 = _swayMax * Sin_Float(_swayAngle - 0.7853982);
-    Bob1 = if Motion then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 1.5707963) - 0.5), Z=0.0) else _rest;
-    Sway1 = if Motion then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn1 * 0.5), Z=0.0, W=Cos_Float(_turn1 * 0.5)) else _noTurn;
-    PenlightLevel1 = if Motion then _waveMid + _waveHalf * Cos_Float(_waveAngle - 1.5707963) else 1.0;
+    Bob1 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 1.5707963) - 0.5), Z=0.0) else _rest;
+    Sway1 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn1 * 0.5), Z=0.0, W=Cos_Float(_turn1 * 0.5)) else _noTurn;
+    PenlightLevel1 = if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 1.5707963) else 1.0;
 
     // Group 2
     _turn2 = _swayMax * Sin_Float(_swayAngle - 1.5707963);
-    Bob2 = if Motion then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 3.1415927) - 0.5), Z=0.0) else _rest;
-    Sway2 = if Motion then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn2 * 0.5), Z=0.0, W=Cos_Float(_turn2 * 0.5)) else _noTurn;
-    PenlightLevel2 = if Motion then _waveMid + _waveHalf * Cos_Float(_waveAngle - 3.1415927) else 1.0;
+    Bob2 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 3.1415927) - 0.5), Z=0.0) else _rest;
+    Sway2 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn2 * 0.5), Z=0.0, W=Cos_Float(_turn2 * 0.5)) else _noTurn;
+    PenlightLevel2 = if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 3.1415927) else 1.0;
 
     // Group 3
     _turn3 = _swayMax * Sin_Float(_swayAngle - 2.3561945);
-    Bob3 = if Motion then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 4.712389) - 0.5), Z=0.0) else _rest;
-    Sway3 = if Motion then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn3 * 0.5), Z=0.0, W=Cos_Float(_turn3 * 0.5)) else _noTurn;
-    PenlightLevel3 = if Motion then _waveMid + _waveHalf * Cos_Float(_waveAngle - 4.712389) else 1.0;
+    Bob3 = if _on then Pack_Float3(X=0.0, Y=_bobDepth * (0.5 * Cos_Float(_bobAngle - 4.712389) - 0.5), Z=0.0) else _rest;
+    Sway3 = if _on then Pack_FloatQ(X=0.0, Y=Sin_Float(_turn3 * 0.5), Z=0.0, W=Cos_Float(_turn3 * 0.5)) else _noTurn;
+    PenlightLevel3 = if _on then _waveMid + _waveHalf * Cos_Float(_waveAngle - 4.712389) else 1.0;
 }

@@ -1559,11 +1559,11 @@ URL の扱い:
 
 ### ProtoFlux（show-crowd）
 
-manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`module` `Crowd`）。`KisarazuMegaStage` の直下に Slot `Crowd` として置かれる（照明の「ProtoFlux」の決まりのとおり、deploy の前に直下に `Crowd` という名前の子が無いことを hierarchy で確かめた）。`flux build` で 174 ノード。Flux は拍の数の積み上げと波の値の計算を受け持ち、観客の Slot は受け口の `ValueMultiDriver<T>` が、ペンライトの色は `Lighting` が動かす（BPM を変えても跳ばない位相を、同期しないユーザーごとの Store に積み上げるため、Flux にした）。
+manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`module` `Crowd`）。`KisarazuMegaStage` の直下に Slot `Crowd` として置かれる（照明の「ProtoFlux」の決まりのとおり、deploy の前に直下に `Crowd` という名前の子が無いことを hierarchy で確かめた）。`flux build` で 206 ノード（下の「motion の切り替えの待ち」を足す前は 174）。Flux は拍の数の積み上げ、`show-crowd-motion` の待ち、波の値の計算を受け持ち、観客の Slot は受け口の `ValueMultiDriver<T>` が、ペンライトの色は `Lighting` が動かす（BPM を変えても跳ばない位相を、同期しないユーザーごとの Store に積み上げるため、Flux にした）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
-| `crowd` | `Crowd.pg`（module `Crowd`） | データフロー（出力の Drive）と `LocalUpdate` | 各ユーザーが手元で評価する | 入力 2 つ（`show-bpm`・`show-crowd-motion`）は読むだけ。出力 12 個は Drive。Store は 1 つ（拍の数 `_beat`。ユーザーごとの値で同期しない）。同期する値には書かない |
+| `crowd` | `Crowd.pg`（module `Crowd`） | データフロー（出力の Drive）と `LocalUpdate` | 各ユーザーが手元で評価する | 入力 2 つ（`show-bpm`・`show-crowd-motion`）は読むだけ。出力 12 個は Drive。Store は 5 つ（拍の数の `_beat`、motion の切り替えの待ちの `_seenOff`・`_offAt`・`_shownOff`・`_shownAt`。どれもユーザーごとの値で同期しない）。同期する値には書かない |
 
 `bindings` は 14（`source` 2・`drive` 12。1 行に 1 つ。セッションの ID は書かない）:
 
@@ -1607,11 +1607,20 @@ manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`modul
 
 - どの BPM でも上限（1 秒に 3 回）の半分以下。波はなめらか（cos）で、急に切り替わる値は無い
 - 上下と左右は位置と向きの動き（180 BPM で上下は毎秒 3 往復）で、明るさは変えない。ペンライトは観客の Slot の子なので一緒に動く。床や視点は動かさない
-- `show-crowd-motion` を切り替えた時は、その時に 1 回だけ値が変わる（下）
+- `show-crowd-motion` の切り替え: 下の「motion の切り替えの待ち」のとおり、使う値を変えるのは、前に変えてから 0.4 秒たった後だけ。1 回の切り替えで、各組のペンライトの明るさは 1 回だけ段で変わる（波の値と 1.0 の間）。1 人の操作者がパネルのボタンを続けて速く押しても、切り替わりはどの 1 秒の間にも 3 回まで（0・0.4・0.8 秒）、平均で毎秒 2.5 回以下で、上限（1 秒に 3 回）を超えない
+- 数え方: この節は、明るくなる・暗くなるを 1 回ずつ数えている。明暗の 1 往復を 1 回と数えると、切り替えはどの 1 秒にも 1.5 回まで、ペンライトの波は 180 BPM で毎秒 0.75 回で、合わせても 1 秒に 2.25 回で 3 回を超えない（スクリーンの節の「明滅の回数」と同じ形）。明るくなる・暗くなるを 1 回ずつ数えたまま上の上限どうしを足すと 3 回を超える数になる（切り替え 3 回と波の毎秒 1.5 回。false の間は波が止まるので、実際に加わるのは true の間の分だけ）。スクリーンの節と同じく、切り替えと波を合わせるときは往復で数えた
+
+motion の切り替えの待ち（`ScreenDrive.pg` の「選択の待ち」と同じ仕組み）:
+
+- `LocalUpdate`（各ユーザー、毎フレーム）が、`show-crowd-motion` の反対の値（切った状態なら true）をユーザーごとの Store `_seenOff` に写し、変わったらその時刻を `_offAt` に書く。0.4 秒変わらなかったときだけ、出力が使う値 `_shownOff` に移す。`_shownOff` を変えるのは、前に変えてから 0.4 秒たった後だけ（`_shownAt`）。同期する値には書かない。時刻は `WorldTimeDouble`
+- Store は反対の値（切った状態）を持つので、Store の始めの値 false が既定の設定（揺れあり）に当たる。既定の設定のままグラフが始まるとき（deploy のとき、ユーザーが入ったとき）は、待たずに最初から揺れ、値の変化も無い。設定が false のままグラフが始まったときは、最初の 0.4 秒だけ揺れてから止まる（グラフを読んだ結論）
+- 拍の数の積み上げと待ちは互いに依存しないので、1 つの `LocalUpdate` の中で順に行う（実機のグラフで、`LocalUpdate` の `OnUpdate` は `Sequence` につながり、その `Calls` は拍の数の書き込みと、待ちの `If` の順）。12 個の出力の `ValueConditional<T>` の `Condition` は、待った後の値（`_shownOff` を `ContinuouslyChangingValueRelay<bool>` で読み、`NOT_Bool` で反対にした値）につながる
+- 操作から見え方が変わるまで 0.4 秒遅れる。0.4 秒の中で切って戻したとき（2 回押したとき）は、見え方は変わらない
+- 0.4 秒の待ちそのもの（押してから変わるまでの時間、続けて押したときの間隔）は、`component set` と observe が 1 回にそれぞれ数秒かかるので、実機では測れない。上の働きはグラフを読んだ結論で、実機では、false にして 1 秒以上待つと止まった値になり、true に戻して 1 秒以上待つと動くことを確かめた（下の「反映と撮影（show-crowd の ProtoFlux）」）
 
 `show-crowd-motion` と範囲外の BPM:
 
-- false のとき: 上下は (0, 0, 0)、左右は回転なし [0, 0, 0, 1]、ペンライトは 1.0（プリセットの表の色そのまま）。`if Motion then … else …`（`ValueConditional<T>`）で定数に切り替える。拍の数は false の間も積み上げ続けるので、true に戻すと、その時の位相から揺れと波が始まる（切り替えた時に 1 回だけ値が変わる。グラフを読んだ結論で、true に戻した後に動くことは observe で確かめた）
+- false のとき（上の待ちの後）: 上下は (0, 0, 0)、左右は回転なし [0, 0, 0, 1]、ペンライトは 1.0（プリセットの表の色そのまま）。`if _on then … else …`（`ValueConditional<T>`。`_on` は待った後の値）で定数に切り替える。拍の数は false の間も積み上げ続けるので、true に戻すと、その時の位相から揺れと波が始まる（切り替えた時に 1 回だけ値が変わる。グラフを読んだ結論で、true に戻した後に動くことは observe で確かめた）
 - `show-bpm` が 60 より小さい、180 より大きい、NaN のときは 120 として扱う（範囲を比べる式は NaN では成り立たないので、NaN も 120 になる）。`Init.pg` が範囲外の値を直すのは、ホストがワールドを始めるときだけなので、その間の値に備える。実機では 0 を書いて確かめた（下）。NaN と 180 より大きい値は試していない
 - `ValueClamp` は使わず、比べる式で範囲を確かめる（照明の「ProtoFlux」の `ValueClamp<int>` の件）
 
@@ -1626,6 +1635,8 @@ manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`modul
 - `flux deploy-manifest`: `crowd` が `create`（理由「module has no deploy state」。`moduleSlotIdBefore` は無い）、`init`・`lighting`・`screens` は `no-op`。`parentSlotId` は `KisarazuMegaStage`。deploy の後の直下は 28 で、増えたのは `Crowd` だけ、消えた子は無い（`Screens`・`ScreenDrive` などは残った。`B08`）
 - deploy の後の inspect（`B10`）: モジュールの入力 2 個の参照先（`GlobalReference` の `Reference`）と、出力 12 個の Drive の先（`FieldDriveBase<T>` の proxy の `Drive`）が、deploy の結果の binding と全部一致した。`LocalUpdate` の `OnUpdate` は `ValueWrite<float>` につながり、その `Variable` は Store `_beat`（`StoredValue<float>`）。`ContinuouslyChangingValueRelay<float>` の入力も同じ Store
 - 宣言の diff（`studio_worktree.py run` の `--mode diff`）は、deploy の後も、すべての確かめの後も、作成・更新・削除 0（変更なし 1878）。モジュールの Slot と、駆動された値は diff に出ない
+- motion の切り替えの待ちを足した後の反映（`B51`〜`B61`）: `flux check` で診断 0、`flux build` で 206 ノード、`flux validate-manifest` は ok（4 つとも上と同じ数）。反映の前の直下は 28 で、`Crowd` は前の反映で作ったものだけだった。`flux deploy-manifest` で `crowd` が `update`（理由「source or transitive dependency changed」）、ほかの 3 つは `no-op`。直下は 28 のままで、入れ替わったのは `Crowd` の Slot だけ（前の `Crowd` が消え、新しい `Crowd` ができた）
+- 待ちを足した後の inspect（`B58`〜`B60`）: 入力 2 個と出力 12 個の参照先は、deploy の結果の binding と全部一致した。`LocalUpdate` の `OnUpdate` は `Sequence` につながり、その `Calls` は `_beat` への `ValueWrite<float>` と、待ちの `If` の順。`If` の先の `ValueWrite` は、`_seenOff`（`show-crowd-motion` の反対の値）・`_offAt`、`_shownOff`（`_seenOff` の値）・`_shownAt` に書き、どれも `StoredValue<T>`。出力の `ValueConditional<T>` の `Condition`（3 個を読んだ）は、`_shownOff` を読む `ContinuouslyChangingValueRelay<bool>` を `NOT_Bool` で反対にした値につながる。既定値のまま `crowd-drives` と `light-drives` を inspect で読むと、上と同じ式で 1 つの b に合い（残差 3e-9 以下）、動いていた
 
 値の確かめ（既定値 `show-bpm` 120・`show-crowd-motion` true）:
 
@@ -1651,6 +1662,7 @@ manifest `flux/resoloop.flux.json` の行 `crowd`（`source` `Crowd.pg`、`modul
 
 - false にし、約 2 秒待ってから observe で 2 回読むと、12 個の受け口はどれも (0, 0, 0)・[0, 0, 0, 1]・1 だった。撮影の画素の差は上の表のとおりで、揺れているときの差は観客の上に出なくなった
 - true に戻すと、observe の 2 回で値が変わり、範囲の中だった
+- motion の切り替えの待ちを足した後（`B62`〜`B66`）: false を書いたコマンドが終わってから 1.5 秒待って observe で 2 回読むと、12 個の受け口はどれも (0, 0, 0)・[0, 0, 0, 1]・1 だった。true を書いて同じく 1.5 秒待つと、observe の 2 回で値が変わり、範囲の中だった。続けて `crowd-drives` を inspect で読むと、上の式で 1 つの b に合った。待ちの 0.4 秒そのものは測っていない（上の「motion の切り替えの待ち」）
 
 BPM の確かめ（同じく `show-bpm` を一時的に書いた）:
 
@@ -1677,9 +1689,10 @@ BPM の確かめ（同じく `show-bpm` を一時的に書いた）:
 - 保存して開き直したとき: `managedFields` から外した位置と回転、受け口の値、モジュールが残って駆動が続くこと、開き直した後の宣言の diff が 0 件か
 - 新しいワールドで初めて作るとき、位置を `managedFields` から外した Slot に宣言の位置が入るか。回転は照明の「駆動と宣言の管理」で確かめたが、位置では試していない
 - Flux のモジュールを消したとき（または deploy が途中で失敗したとき）の残る値と戻し方。上の「駆動と宣言の管理」の戻し方は、Flux が無い状態で `Value` を書いて確かめたもので、Flux を外した後には試していない
-- 負荷: 受け口 8 個が 16 個の Slot を駆動し、各ユーザーが `Crowd` のグラフ（174 ノード。`LocalUpdate` の Store の書き込み 1 つと Drive 12 個）を毎フレーム評価する。測っていない
+- 負荷: 受け口 8 個が 16 個の Slot を駆動し、各ユーザーが `Crowd` のグラフ（206 ノード。`LocalUpdate` の Store の書き込み（毎フレームの拍の数と、切り替えたときの待ちの Store）と Drive 12 個）を毎フレーム評価する。測っていない
+- motion の切り替えの待ちの時間（押してから見え方が変わるまでの 0.4 秒、続けて押したときに変わる間隔）と、設定が false のままグラフが始まったときに最初の 0.4 秒だけ揺れること。グラフを読んだ結論だけ
 
 ### 後の子に持ち越すこと（show-crowd）
 
 - **`show-sync`**: 上の 2 人での見え方（各ユーザーの手元で揺れとペンライトの波が動き、位相がユーザーごとにそろわなくても見え方として問題が無いか）、パネルの BPM のスライダーをドラッグしたときに揺れが跳ばないこと、保存して開き直したとき（モジュールが残って駆動が続く、受け口の値、宣言の diff 0 件）。範囲外の `show-bpm`（たとえば 0）が 120 として動くことと、開き直して `Init.pg` が 120 に直すことも一緒に確かめる
-- **`finish`**: 負荷（16 個の Slot の駆動と、各ユーザーの毎フレームの評価）。`show-crowd-motion` の切り替えには、照明のプリセットと同じく待ちが無い。速く切り替えると、ペンライトの明るさ（0.45〜1.0 の間の値と 1.0）も同じ速さで変わるので、照明の待ちと一緒に直す
+- **`finish`**: 負荷（16 個の Slot の駆動と、各ユーザーの毎フレームの評価）
