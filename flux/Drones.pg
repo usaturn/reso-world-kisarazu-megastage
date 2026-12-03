@@ -1,0 +1,349 @@
+module Drones
+
+// Security drones (docs/production.md, "警備ドローン（drones）").
+// Flies the 16 drones security-drone-<n> (n = 0..15) of
+// content/megastage/props.json slowly over the arena audience, each on its
+// own path. Drives the receivers drone-pos-<n> (float3, the Position of
+// security-drone-<n>) and drone-rot-<n> (floatQ, its Rotation) under the
+// Slot drone-drivers in Props. Only this module drives them.
+//
+// The module is named Drones: deploy-manifest replaces the child of
+// KisarazuMegaStage that has the module's name, so no declared child of
+// KisarazuMegaStage may be named Drones (docs/production.md, "ProtoFlux").
+// Flux-SDK requires the file name to match the module name.
+//
+// Who runs what: there is no input, no Store, no impulse and no write to a
+// synchronized value. Every output is a Drive that each user evaluates
+// locally from the world time (WorldTimeFloat, as in Lighting.pg), so the
+// users see the same positions without sending them over the network.
+//
+// Path of drone n (Spec 2.4; t is the world time in seconds, angles in rad).
+// Props has no offset, turn or scale, so these are world coordinates:
+//   u     = Om * t + u0
+//   theta = thc + om * t + B * sin(u)      (0 is north +Z, 90 deg is east +X;
+//                                           theta grows clockwise from above)
+//   r     = R + A * sin(m * u + psi)
+//   y     = H + C * sin(nu * t + chi)
+//   Pos   = (r sin theta, y, r cos theta)
+// Heading (Spec 2.5): a turn about Y only (no tilt) that points the front of
+// the drone (its camera side, -Z) along the horizontal velocity. The velocity
+// comes from the derivative of the path, not from a difference:
+//   r'     = A * m * Om * cos(m * u + psi)   (A * m * Om written as one constant)
+//   theta' = om + B * Om * cos(u)             (B * Om written as one constant)
+//   v      = r' (sin theta, cos theta) + r theta' (cos theta, -sin theta)
+//   a      = atan2(-vx, -vz)               (R_y(a) turns -Z to (-sin a, -cos a))
+//   Rot    = [0, sin(a/2), 0, cos(a/2)]
+// The horizontal speed never reaches 0 on these paths, so a is always
+// defined. At a = +-pi the quaternion changes sign, which is the same turn.
+//
+// Values (Spec 2.4; k is the index inside the group):
+//   n      path               R   A  m  psi B      Om    om        thc           u0         H     C    nu       chi
+//   0..3   outer, clockwise   58  0  1  0   0      0     3.0/58    45+90k deg    0          15.0  1.0  2pi/20   k pi/2
+//   4..7   inner, counter     38  0  1  0   0      0     -2.5/38   90k deg       0          12.5  1.0  2pi/16   k pi/2 + pi/4
+//   8..11  figure 8 in place  48  4  2  0   10/48  0.2   0         90k deg       k pi/2     18.0  0.8  2pi/25   k pi/2
+//   12..15 wave loop, clockw. 48  5  1  0   0      4 om  2.0/48    90k+45 deg    4 thc      22.5  1.0  2pi/18   k pi/2 + pi/4
+// Height bands: inner 11.5-13.5, outer 14-16, figure 8 17.2-18.8, wave
+// 21.5-23.5 m. Speeds stay at or below 3.0 m/s horizontally and 0.5 m/s
+// vertically. The clearances from the stage eyes, the truss, the moving
+// lights and their beams, the line arrays, the screens and the other drones
+// were computed for these values (docs/production.md); recompute them before
+// changing a value.
+//
+// The 16 blocks below are copies of one block written out by hand. They
+// differ only in the index n and in the constants of the table above. To
+// change how a drone is computed, edit all 16 blocks the same way. To change
+// a drone's path, edit only its constants and the table. Keep the block
+// count at 16 (one per drone).
+out Pos0: float3
+out Pos1: float3
+out Pos2: float3
+out Pos3: float3
+out Pos4: float3
+out Pos5: float3
+out Pos6: float3
+out Pos7: float3
+out Pos8: float3
+out Pos9: float3
+out Pos10: float3
+out Pos11: float3
+out Pos12: float3
+out Pos13: float3
+out Pos14: float3
+out Pos15: float3
+out Rot0: floatQ
+out Rot1: floatQ
+out Rot2: floatQ
+out Rot3: floatQ
+out Rot4: floatQ
+out Rot5: floatQ
+out Rot6: floatQ
+out Rot7: floatQ
+out Rot8: floatQ
+out Rot9: floatQ
+out Rot10: floatQ
+out Rot11: floatQ
+out Rot12: floatQ
+out Rot13: floatQ
+out Rot14: floatQ
+out Rot15: floatQ
+
+where {
+    // World time in seconds, the same clock as Lighting.pg.
+    _t = WorldTimeFloat;
+
+    // Drone 0
+    _u0 = 0.0 * _t + 0.0;
+    _mu0 = 1.0 * _u0 + 0.0;
+    _th0 = 0.78539816 + 0.051724138 * _t + 0.0 * Sin_Float(_u0);
+    _r0 = 58.0 + 0.0 * Sin_Float(_mu0);
+    _y0 = 15.0 + 1.0 * Sin_Float(0.31415927 * _t + 0.0);
+    _rd0 = 0.0 * Cos_Float(_mu0);
+    _thd0 = 0.051724138 + 0.0 * Cos_Float(_u0);
+    _s0 = Sin_Float(_th0);
+    _c0 = Cos_Float(_th0);
+    Pos0 = Pack_Float3(X=_r0 * _s0, Y=_y0, Z=_r0 * _c0);
+    _vx0 = _rd0 * _s0 + _r0 * _thd0 * _c0;
+    _vz0 = _rd0 * _c0 - _r0 * _thd0 * _s0;
+    _a0 = Atan2_Float(Y=0.0 - _vx0, X=0.0 - _vz0);
+    Rot0 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a0 * 0.5), Z=0.0, W=Cos_Float(_a0 * 0.5));
+
+    // Drone 1
+    _u1 = 0.0 * _t + 0.0;
+    _mu1 = 1.0 * _u1 + 0.0;
+    _th1 = 2.3561945 + 0.051724138 * _t + 0.0 * Sin_Float(_u1);
+    _r1 = 58.0 + 0.0 * Sin_Float(_mu1);
+    _y1 = 15.0 + 1.0 * Sin_Float(0.31415927 * _t + 1.5707963);
+    _rd1 = 0.0 * Cos_Float(_mu1);
+    _thd1 = 0.051724138 + 0.0 * Cos_Float(_u1);
+    _s1 = Sin_Float(_th1);
+    _c1 = Cos_Float(_th1);
+    Pos1 = Pack_Float3(X=_r1 * _s1, Y=_y1, Z=_r1 * _c1);
+    _vx1 = _rd1 * _s1 + _r1 * _thd1 * _c1;
+    _vz1 = _rd1 * _c1 - _r1 * _thd1 * _s1;
+    _a1 = Atan2_Float(Y=0.0 - _vx1, X=0.0 - _vz1);
+    Rot1 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a1 * 0.5), Z=0.0, W=Cos_Float(_a1 * 0.5));
+
+    // Drone 2
+    _u2 = 0.0 * _t + 0.0;
+    _mu2 = 1.0 * _u2 + 0.0;
+    _th2 = 3.9269908 + 0.051724138 * _t + 0.0 * Sin_Float(_u2);
+    _r2 = 58.0 + 0.0 * Sin_Float(_mu2);
+    _y2 = 15.0 + 1.0 * Sin_Float(0.31415927 * _t + 3.1415927);
+    _rd2 = 0.0 * Cos_Float(_mu2);
+    _thd2 = 0.051724138 + 0.0 * Cos_Float(_u2);
+    _s2 = Sin_Float(_th2);
+    _c2 = Cos_Float(_th2);
+    Pos2 = Pack_Float3(X=_r2 * _s2, Y=_y2, Z=_r2 * _c2);
+    _vx2 = _rd2 * _s2 + _r2 * _thd2 * _c2;
+    _vz2 = _rd2 * _c2 - _r2 * _thd2 * _s2;
+    _a2 = Atan2_Float(Y=0.0 - _vx2, X=0.0 - _vz2);
+    Rot2 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a2 * 0.5), Z=0.0, W=Cos_Float(_a2 * 0.5));
+
+    // Drone 3
+    _u3 = 0.0 * _t + 0.0;
+    _mu3 = 1.0 * _u3 + 0.0;
+    _th3 = 5.4977871 + 0.051724138 * _t + 0.0 * Sin_Float(_u3);
+    _r3 = 58.0 + 0.0 * Sin_Float(_mu3);
+    _y3 = 15.0 + 1.0 * Sin_Float(0.31415927 * _t + 4.712389);
+    _rd3 = 0.0 * Cos_Float(_mu3);
+    _thd3 = 0.051724138 + 0.0 * Cos_Float(_u3);
+    _s3 = Sin_Float(_th3);
+    _c3 = Cos_Float(_th3);
+    Pos3 = Pack_Float3(X=_r3 * _s3, Y=_y3, Z=_r3 * _c3);
+    _vx3 = _rd3 * _s3 + _r3 * _thd3 * _c3;
+    _vz3 = _rd3 * _c3 - _r3 * _thd3 * _s3;
+    _a3 = Atan2_Float(Y=0.0 - _vx3, X=0.0 - _vz3);
+    Rot3 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a3 * 0.5), Z=0.0, W=Cos_Float(_a3 * 0.5));
+
+    // Drone 4
+    _u4 = 0.0 * _t + 0.0;
+    _mu4 = 1.0 * _u4 + 0.0;
+    _th4 = 0.0 + -0.065789474 * _t + 0.0 * Sin_Float(_u4);
+    _r4 = 38.0 + 0.0 * Sin_Float(_mu4);
+    _y4 = 12.5 + 1.0 * Sin_Float(0.39269908 * _t + 0.78539816);
+    _rd4 = 0.0 * Cos_Float(_mu4);
+    _thd4 = -0.065789474 + 0.0 * Cos_Float(_u4);
+    _s4 = Sin_Float(_th4);
+    _c4 = Cos_Float(_th4);
+    Pos4 = Pack_Float3(X=_r4 * _s4, Y=_y4, Z=_r4 * _c4);
+    _vx4 = _rd4 * _s4 + _r4 * _thd4 * _c4;
+    _vz4 = _rd4 * _c4 - _r4 * _thd4 * _s4;
+    _a4 = Atan2_Float(Y=0.0 - _vx4, X=0.0 - _vz4);
+    Rot4 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a4 * 0.5), Z=0.0, W=Cos_Float(_a4 * 0.5));
+
+    // Drone 5
+    _u5 = 0.0 * _t + 0.0;
+    _mu5 = 1.0 * _u5 + 0.0;
+    _th5 = 1.5707963 + -0.065789474 * _t + 0.0 * Sin_Float(_u5);
+    _r5 = 38.0 + 0.0 * Sin_Float(_mu5);
+    _y5 = 12.5 + 1.0 * Sin_Float(0.39269908 * _t + 2.3561945);
+    _rd5 = 0.0 * Cos_Float(_mu5);
+    _thd5 = -0.065789474 + 0.0 * Cos_Float(_u5);
+    _s5 = Sin_Float(_th5);
+    _c5 = Cos_Float(_th5);
+    Pos5 = Pack_Float3(X=_r5 * _s5, Y=_y5, Z=_r5 * _c5);
+    _vx5 = _rd5 * _s5 + _r5 * _thd5 * _c5;
+    _vz5 = _rd5 * _c5 - _r5 * _thd5 * _s5;
+    _a5 = Atan2_Float(Y=0.0 - _vx5, X=0.0 - _vz5);
+    Rot5 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a5 * 0.5), Z=0.0, W=Cos_Float(_a5 * 0.5));
+
+    // Drone 6
+    _u6 = 0.0 * _t + 0.0;
+    _mu6 = 1.0 * _u6 + 0.0;
+    _th6 = 3.1415927 + -0.065789474 * _t + 0.0 * Sin_Float(_u6);
+    _r6 = 38.0 + 0.0 * Sin_Float(_mu6);
+    _y6 = 12.5 + 1.0 * Sin_Float(0.39269908 * _t + 3.9269908);
+    _rd6 = 0.0 * Cos_Float(_mu6);
+    _thd6 = -0.065789474 + 0.0 * Cos_Float(_u6);
+    _s6 = Sin_Float(_th6);
+    _c6 = Cos_Float(_th6);
+    Pos6 = Pack_Float3(X=_r6 * _s6, Y=_y6, Z=_r6 * _c6);
+    _vx6 = _rd6 * _s6 + _r6 * _thd6 * _c6;
+    _vz6 = _rd6 * _c6 - _r6 * _thd6 * _s6;
+    _a6 = Atan2_Float(Y=0.0 - _vx6, X=0.0 - _vz6);
+    Rot6 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a6 * 0.5), Z=0.0, W=Cos_Float(_a6 * 0.5));
+
+    // Drone 7
+    _u7 = 0.0 * _t + 0.0;
+    _mu7 = 1.0 * _u7 + 0.0;
+    _th7 = 4.712389 + -0.065789474 * _t + 0.0 * Sin_Float(_u7);
+    _r7 = 38.0 + 0.0 * Sin_Float(_mu7);
+    _y7 = 12.5 + 1.0 * Sin_Float(0.39269908 * _t + 5.4977871);
+    _rd7 = 0.0 * Cos_Float(_mu7);
+    _thd7 = -0.065789474 + 0.0 * Cos_Float(_u7);
+    _s7 = Sin_Float(_th7);
+    _c7 = Cos_Float(_th7);
+    Pos7 = Pack_Float3(X=_r7 * _s7, Y=_y7, Z=_r7 * _c7);
+    _vx7 = _rd7 * _s7 + _r7 * _thd7 * _c7;
+    _vz7 = _rd7 * _c7 - _r7 * _thd7 * _s7;
+    _a7 = Atan2_Float(Y=0.0 - _vx7, X=0.0 - _vz7);
+    Rot7 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a7 * 0.5), Z=0.0, W=Cos_Float(_a7 * 0.5));
+
+    // Drone 8
+    _u8 = 0.2 * _t + 0.0;
+    _mu8 = 2.0 * _u8 + 0.0;
+    _th8 = 0.0 + 0.0 * _t + 0.20833333 * Sin_Float(_u8);
+    _r8 = 48.0 + 4.0 * Sin_Float(_mu8);
+    _y8 = 18.0 + 0.8 * Sin_Float(0.25132741 * _t + 0.0);
+    _rd8 = 1.6 * Cos_Float(_mu8);
+    _thd8 = 0.0 + 0.041666667 * Cos_Float(_u8);
+    _s8 = Sin_Float(_th8);
+    _c8 = Cos_Float(_th8);
+    Pos8 = Pack_Float3(X=_r8 * _s8, Y=_y8, Z=_r8 * _c8);
+    _vx8 = _rd8 * _s8 + _r8 * _thd8 * _c8;
+    _vz8 = _rd8 * _c8 - _r8 * _thd8 * _s8;
+    _a8 = Atan2_Float(Y=0.0 - _vx8, X=0.0 - _vz8);
+    Rot8 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a8 * 0.5), Z=0.0, W=Cos_Float(_a8 * 0.5));
+
+    // Drone 9
+    _u9 = 0.2 * _t + 1.5707963;
+    _mu9 = 2.0 * _u9 + 0.0;
+    _th9 = 1.5707963 + 0.0 * _t + 0.20833333 * Sin_Float(_u9);
+    _r9 = 48.0 + 4.0 * Sin_Float(_mu9);
+    _y9 = 18.0 + 0.8 * Sin_Float(0.25132741 * _t + 1.5707963);
+    _rd9 = 1.6 * Cos_Float(_mu9);
+    _thd9 = 0.0 + 0.041666667 * Cos_Float(_u9);
+    _s9 = Sin_Float(_th9);
+    _c9 = Cos_Float(_th9);
+    Pos9 = Pack_Float3(X=_r9 * _s9, Y=_y9, Z=_r9 * _c9);
+    _vx9 = _rd9 * _s9 + _r9 * _thd9 * _c9;
+    _vz9 = _rd9 * _c9 - _r9 * _thd9 * _s9;
+    _a9 = Atan2_Float(Y=0.0 - _vx9, X=0.0 - _vz9);
+    Rot9 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a9 * 0.5), Z=0.0, W=Cos_Float(_a9 * 0.5));
+
+    // Drone 10
+    _u10 = 0.2 * _t + 3.1415927;
+    _mu10 = 2.0 * _u10 + 0.0;
+    _th10 = 3.1415927 + 0.0 * _t + 0.20833333 * Sin_Float(_u10);
+    _r10 = 48.0 + 4.0 * Sin_Float(_mu10);
+    _y10 = 18.0 + 0.8 * Sin_Float(0.25132741 * _t + 3.1415927);
+    _rd10 = 1.6 * Cos_Float(_mu10);
+    _thd10 = 0.0 + 0.041666667 * Cos_Float(_u10);
+    _s10 = Sin_Float(_th10);
+    _c10 = Cos_Float(_th10);
+    Pos10 = Pack_Float3(X=_r10 * _s10, Y=_y10, Z=_r10 * _c10);
+    _vx10 = _rd10 * _s10 + _r10 * _thd10 * _c10;
+    _vz10 = _rd10 * _c10 - _r10 * _thd10 * _s10;
+    _a10 = Atan2_Float(Y=0.0 - _vx10, X=0.0 - _vz10);
+    Rot10 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a10 * 0.5), Z=0.0, W=Cos_Float(_a10 * 0.5));
+
+    // Drone 11
+    _u11 = 0.2 * _t + 4.712389;
+    _mu11 = 2.0 * _u11 + 0.0;
+    _th11 = 4.712389 + 0.0 * _t + 0.20833333 * Sin_Float(_u11);
+    _r11 = 48.0 + 4.0 * Sin_Float(_mu11);
+    _y11 = 18.0 + 0.8 * Sin_Float(0.25132741 * _t + 4.712389);
+    _rd11 = 1.6 * Cos_Float(_mu11);
+    _thd11 = 0.0 + 0.041666667 * Cos_Float(_u11);
+    _s11 = Sin_Float(_th11);
+    _c11 = Cos_Float(_th11);
+    Pos11 = Pack_Float3(X=_r11 * _s11, Y=_y11, Z=_r11 * _c11);
+    _vx11 = _rd11 * _s11 + _r11 * _thd11 * _c11;
+    _vz11 = _rd11 * _c11 - _r11 * _thd11 * _s11;
+    _a11 = Atan2_Float(Y=0.0 - _vx11, X=0.0 - _vz11);
+    Rot11 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a11 * 0.5), Z=0.0, W=Cos_Float(_a11 * 0.5));
+
+    // Drone 12
+    _u12 = 0.16666667 * _t + 3.1415927;
+    _mu12 = 1.0 * _u12 + 0.0;
+    _th12 = 0.78539816 + 0.041666667 * _t + 0.0 * Sin_Float(_u12);
+    _r12 = 48.0 + 5.0 * Sin_Float(_mu12);
+    _y12 = 22.5 + 1.0 * Sin_Float(0.34906585 * _t + 0.78539816);
+    _rd12 = 0.83333333 * Cos_Float(_mu12);
+    _thd12 = 0.041666667 + 0.0 * Cos_Float(_u12);
+    _s12 = Sin_Float(_th12);
+    _c12 = Cos_Float(_th12);
+    Pos12 = Pack_Float3(X=_r12 * _s12, Y=_y12, Z=_r12 * _c12);
+    _vx12 = _rd12 * _s12 + _r12 * _thd12 * _c12;
+    _vz12 = _rd12 * _c12 - _r12 * _thd12 * _s12;
+    _a12 = Atan2_Float(Y=0.0 - _vx12, X=0.0 - _vz12);
+    Rot12 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a12 * 0.5), Z=0.0, W=Cos_Float(_a12 * 0.5));
+
+    // Drone 13
+    _u13 = 0.16666667 * _t + 9.424778;
+    _mu13 = 1.0 * _u13 + 0.0;
+    _th13 = 2.3561945 + 0.041666667 * _t + 0.0 * Sin_Float(_u13);
+    _r13 = 48.0 + 5.0 * Sin_Float(_mu13);
+    _y13 = 22.5 + 1.0 * Sin_Float(0.34906585 * _t + 2.3561945);
+    _rd13 = 0.83333333 * Cos_Float(_mu13);
+    _thd13 = 0.041666667 + 0.0 * Cos_Float(_u13);
+    _s13 = Sin_Float(_th13);
+    _c13 = Cos_Float(_th13);
+    Pos13 = Pack_Float3(X=_r13 * _s13, Y=_y13, Z=_r13 * _c13);
+    _vx13 = _rd13 * _s13 + _r13 * _thd13 * _c13;
+    _vz13 = _rd13 * _c13 - _r13 * _thd13 * _s13;
+    _a13 = Atan2_Float(Y=0.0 - _vx13, X=0.0 - _vz13);
+    Rot13 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a13 * 0.5), Z=0.0, W=Cos_Float(_a13 * 0.5));
+
+    // Drone 14
+    _u14 = 0.16666667 * _t + 15.707963;
+    _mu14 = 1.0 * _u14 + 0.0;
+    _th14 = 3.9269908 + 0.041666667 * _t + 0.0 * Sin_Float(_u14);
+    _r14 = 48.0 + 5.0 * Sin_Float(_mu14);
+    _y14 = 22.5 + 1.0 * Sin_Float(0.34906585 * _t + 3.9269908);
+    _rd14 = 0.83333333 * Cos_Float(_mu14);
+    _thd14 = 0.041666667 + 0.0 * Cos_Float(_u14);
+    _s14 = Sin_Float(_th14);
+    _c14 = Cos_Float(_th14);
+    Pos14 = Pack_Float3(X=_r14 * _s14, Y=_y14, Z=_r14 * _c14);
+    _vx14 = _rd14 * _s14 + _r14 * _thd14 * _c14;
+    _vz14 = _rd14 * _c14 - _r14 * _thd14 * _s14;
+    _a14 = Atan2_Float(Y=0.0 - _vx14, X=0.0 - _vz14);
+    Rot14 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a14 * 0.5), Z=0.0, W=Cos_Float(_a14 * 0.5));
+
+    // Drone 15
+    _u15 = 0.16666667 * _t + 21.991149;
+    _mu15 = 1.0 * _u15 + 0.0;
+    _th15 = 5.4977871 + 0.041666667 * _t + 0.0 * Sin_Float(_u15);
+    _r15 = 48.0 + 5.0 * Sin_Float(_mu15);
+    _y15 = 22.5 + 1.0 * Sin_Float(0.34906585 * _t + 5.4977871);
+    _rd15 = 0.83333333 * Cos_Float(_mu15);
+    _thd15 = 0.041666667 + 0.0 * Cos_Float(_u15);
+    _s15 = Sin_Float(_th15);
+    _c15 = Cos_Float(_th15);
+    Pos15 = Pack_Float3(X=_r15 * _s15, Y=_y15, Z=_r15 * _c15);
+    _vx15 = _rd15 * _s15 + _r15 * _thd15 * _c15;
+    _vz15 = _rd15 * _c15 - _r15 * _thd15 * _s15;
+    _a15 = Atan2_Float(Y=0.0 - _vx15, X=0.0 - _vz15);
+    Rot15 = Pack_FloatQ(X=0.0, Y=Sin_Float(_a15 * 0.5), Z=0.0, W=Cos_Float(_a15 * 0.5));
+}
