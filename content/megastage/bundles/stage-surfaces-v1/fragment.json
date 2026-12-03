@@ -1,0 +1,118 @@
+{
+  "assets": {
+    "stage-surfaces-mesh_StageBaseSide_49076ee1": {
+      "kind": "mesh",
+      "source": "megastage/bundles/stage-surfaces-v1/mesh_StageBaseSide_49076ee1.mesh.json"
+    },
+    "stage-surfaces-mesh_StageFloorRim_329d1b87": {
+      "kind": "mesh",
+      "source": "megastage/bundles/stage-surfaces-v1/mesh_StageFloorRim_329d1b87.mesh.json"
+    },
+    "stage-surfaces-mesh_StageFloorTop_49848c42": {
+      "kind": "mesh",
+      "source": "megastage/bundles/stage-surfaces-v1/mesh_StageFloorTop_49848c42.mesh.json"
+    }
+  },
+  "prototypes": {
+    "stage-surfaces": {
+      "slot": {
+        "key": "${key}",
+        "name": "${name}",
+        "position": "${position}",
+        "rotation": "${rotation}"
+      },
+      "components": [
+        {
+          "key": "${key}-root",
+          "type": "FrooxEngine.ObjectRoot"
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "${key}-object_StageBaseSide_49076ee1",
+            "name": "StageBaseSide"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_StageBaseSide_49076ee1",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:stage-surfaces-mesh_StageBaseSide_49076ee1"
+              }
+            },
+            {
+              "key": "${key}-renderer_StageBaseSide_49076ee1",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_StageBaseSide_49076ee1",
+                "Materials": [
+                  "$component:stage-base-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_StageFloorRim_329d1b87",
+            "name": "StageFloorRim"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_StageFloorRim_329d1b87",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:stage-surfaces-mesh_StageFloorRim_329d1b87"
+              }
+            },
+            {
+              "key": "${key}-renderer_StageFloorRim_329d1b87",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_StageFloorRim_329d1b87",
+                "Materials": [
+                  "$component:stage-base-mat"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "${key}-object_StageFloorTop_49848c42",
+            "name": "StageFloorTop"
+          },
+          "components": [
+            {
+              "key": "${key}-mesh_StageFloorTop_49848c42",
+              "type": "FrooxEngine.StaticMesh",
+              "fields": {
+                "URL": "$asset:stage-surfaces-mesh_StageFloorTop_49848c42"
+              }
+            },
+            {
+              "key": "${key}-renderer_StageFloorTop_49848c42",
+              "type": "FrooxEngine.MeshRenderer",
+              "fields": {
+                "Mesh": "$component:${key}-mesh_StageFloorTop_49848c42",
+                "Materials": [
+                  "$component:stage-floor-mat"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "stage-surfaces-providers",
+        "name": "stage-surfaces-providers"
+      },
+      "children": []
+    }
+  ]
+}
