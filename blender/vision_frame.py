@@ -236,7 +236,6 @@ def build_vision_screen_mesh() -> tuple[bpy.types.Mesh, dict[str, object]]:
         for dir_name, phi_c_deg in CARDINALS:
             phi_c = math.radians(phi_c_deg)
             phi_start = phi_c - 0.5 * theta
-            phi_end = phi_c + 0.5 * theta
 
             bottom_verts: list[bmesh.types.BMVert] = []
             top_verts: list[bmesh.types.BMVert] = []
