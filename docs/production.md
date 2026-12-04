@@ -4483,7 +4483,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
   - `--strict` の Component の数が 1738 で、`--strict` なしの 1576 と違う理由
   - 「ゆっくりした明滅」は `panel` と同じく 3 行に折り返し、面の上下に約 2.4 単位はみ出す見込み（上下の間隔 6 より小さいので隣の行とは重ならない計算）。撮影では読めた
   - 撮影の画像の URL の行に実機の `show-url` の今の値が写る（画像を貼らない）
-  - 宣言に無い Component（Canvas の BoxCollider、URL の入力欄の 2 つ目の TextEditor）が 2 つあり、保存して開き直した後も diff に出ないかは確かめていない
+  - 宣言に無い Component（Canvas の BoxCollider、URL の入力欄の 2 つ目の TextEditor）が 2 つあり、保存して開き直した後も diff に出ないかは確かめていない（変わったこと: 開き直した後の diff には出なかった。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 - **つかんでいる間の diff・apply:** つかむと Slot の親が手の側の Slot に移る。`panel-portable` もマイクスタンドと同じ形（root に Grabbable、`ReparentOnRelease` true、`managedFields` `["scale"]`、`runtimeRelocatable` なし）なので、つかんでいる間に apply すると、宣言の親（`Show`）へ戻される見込み。`relocationTransform` の既定が `local` なら、手に対する局所の位置のまま移るので、パネルが遠くへ飛ぶ見込み（未確認）。位置と回転は管理の外なので、apply し直しても戻らない。diff・apply は、誰も `panel-portable` をつかんでいないときに行う。宣言に `runtimeRelocatable` は付けていない（付けるかどうかは後の子で検討する。付けるときは、同じ Slot の管理する Component に変わらない `identityFields` が要る）
 - **手で触れて押す経路の誤操作が出たときの直し方の候補（宣言は変えていない）:** `panel-portable-canvas` の `AcceptPhysicalTouch` を false にして、レーザーだけで操作する。または Canvas の当たりからはつかめないようにして、帯だけをつかむ所にする。どちらも、利用者の実機の確認の結果で判断する
 - **この子の対象外:** 複数のユーザーが同時に操作したときの競合、操作できる人の制限、人数分の複製、インベントリへの保存と別のワールドでの利用
@@ -4676,12 +4676,12 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 次に開き直したとき:
 
-- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。apply はしない。2026-12-04 の利用者の決定は、その日の開き直しで戻すことへの決定なので、次に戻すときは、書く前に利用者の許可を得る。許可を得たら、diff の作成・更新・名前の変更・削除がこの 2 件の作成だけで、`recreate`・`relocate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` が出ないときに、誰も入力欄を使っていないときを選んで、上の「戻したこと」の手順で戻す
+- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。apply はしない。2026-12-04 の利用者の決定は、その日の開き直しで戻すことへの決定なので、次に戻すときは、書く前に利用者の許可を得る。許可を得たら、上の「戻したこと」の手順で戻す。戻すのは、diff の作成・更新・名前の変更・削除がこの 2 件の作成だけで、`recreate`・`relocate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` が出ないときに限る。誰も入力欄を使っていないときに行う
   1. `$slot:uix-text-input--url`・`$slot:uix-text-input--pp-url` を inspect（`--members`）し、TextField の ID と、`__text` が空であること、`Editor` が指す TextEditor を確かめる
   2. その TextEditor の `Text` の参照先（子の Slot `Text` にある Text）の ID を確かめる。同じ Slot にある 2 つ目の TextEditor（`Text` が空のもの）は使わない
   3. `component set` で `__text` をその ID にし、inspect で参照先を確かめ、diff が 0 件に戻ることを確かめる
 - ほかの変更が混じっているとき、`__text` が空でないとき、TextField が 1 つの Slot に 1 つでないとき、`Editor` が指す TextEditor の `Text` が空のときは、書かずに止まって報告する
-- recipe・探し直し方の直しは、この子では扱わない。ResoLoop の Issue（usaturn/resoloop の #35）で扱う
+- recipe・探し直し方の直しは、この子では扱わない。ResoLoop の Issue（usaturn/resoloop の #35。recipe `text-input` の入力欄を、開き直した後の diff が作り直そうとしないようにする）で扱う
 
 `finish`（#18）へ引き継ぐもの:
 
