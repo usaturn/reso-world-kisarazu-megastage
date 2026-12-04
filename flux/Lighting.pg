@@ -6,9 +6,11 @@ module Lighting
 // output is a Drive evaluated locally by each user from the world time;
 // nothing here writes synchronized state.
 //
-// Phase p (0-7) is the position along an edge; the 4 moving heads with the
-// same p (one per edge) share the receivers light-yoke-<p> / light-head-<p>
-// and the beam material of phase p.
+// The 32 moving heads hang on the round truss, numbered clockwise seen from
+// above. Phase p (0-7) is the head number mod 8, the position inside each
+// 90-degree quarter of the ring; the 4 moving heads with the same p hang 90
+// degrees apart and share the receivers light-yoke-<p> / light-head-<p> and
+// the beam material of phase p.
 //
 // Angles are in degrees. Yoke: [0, sin(b/2), 0, cos(b/2)], Head:
 // [sin(f/2), 0, 0, cos(f/2)]. The heads hang upside down, so b > 0 turns
@@ -79,7 +81,9 @@ where {
     _betaCentre = ValueMultiplex<float>(Index=_k, Inputs=[180.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).Output;
     _betaFan = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 25.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).Output;
     _betaSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 20.0, 30.0, 0.0, 0.0, 0.0, 0.0]).Output;
-    _phiCentre = ValueMultiplex<float>(Index=_k, Inputs=[40.0, 31.0, -30.0, 45.0, 70.0, 31.0, 31.0, 31.0]).Output;
+    // Preset 4 (76) hangs the beams straight down under the ring, so the curtain stays
+    // outside the console and the operator (docs/production.md, "仕上げの確認（finish）").
+    _phiCentre = ValueMultiplex<float>(Index=_k, Inputs=[40.0, 31.0, -30.0, 45.0, 76.0, 31.0, 31.0, 31.0]).Output;
     _phiSway = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 15.0, 0.0, 0.0, 0.0, 0.0]).Output;
     // rad/s: preset 2 one cycle per 12 s, preset 3 one cycle per 8 s (round-rig: 6 s gave
     // 3 eye crossings per second in the 2-layer view on the ring; 8 s gives 2).
@@ -90,8 +94,8 @@ where {
     _levelWave = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.85, 0.9, 0.0, 0.0, 0.0]).Output;
     // rad/s: preset 3 one cycle per 4 s (chase), preset 4 one cycle per 4 s (pulse).
     _levelSpeed = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 1.5707963, 1.5707963, 0.0, 0.0, 0.0]).Output;
-    // Preset 3 shifts the wave by pi/4 per phase, so the peak runs clockwise along each edge
-    // and moves on to the next phase every 0.5 s.
+    // Preset 3 shifts the wave by pi/4 per phase, so the peak runs clockwise (seen from above)
+    // through each quarter of the ring and moves on to the next phase every 0.5 s.
     _levelStep = ValueMultiplex<float>(Index=_k, Inputs=[0.0, 0.0, 0.0, 0.7853982, 0.0, 0.0, 0.0, 0.0]).Output;
 
     // Beam colour. colour = Base + Rainbow * rainbow(hue), hue = t * pi/4 + p * pi/4 (8 s per turn).
