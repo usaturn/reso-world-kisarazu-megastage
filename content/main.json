@@ -917,6 +917,21 @@
       "fieldOfView": 30,
       "width": 1280,
       "height": 720
+    },
+    "panel-respawn-view": {
+      "position": [
+        -15.8745,
+        3.65,
+        -16.0866
+      ],
+      "target": [
+        -14.5664,
+        3.15,
+        -15.132
+      ],
+      "fieldOfView": 60,
+      "width": 1280,
+      "height": 720
     }
   }
 }

@@ -1,0 +1,60 @@
+module PanelRespawn
+
+// Brings the portable show panel back (docs/production.md,
+// "持ち運び用のパネルの出し直し（panel-respawn）").
+//
+// The declared panel-portable of content/megastage/show.json is kept
+// inactive as a template: panel-respawn-template-active-copy (under panel)
+// drives its IsActive to false. The panel that people carry is a copy of the
+// template that this module makes. The copy is not declared, so deleting it
+// does not make the declaration diff recreate anything.
+//
+// The button on panel (ButtonValueShift<int>) adds 1 to Request
+// (panel-respawn-request). Writing that value with ResoniteLink does the same.
+// On each change, the host alone, in one synchronous impulse:
+// - If Current (panel-respawn-current) is null or removed: duplicates the
+//   template under Show, renames the copy "Panel portable spawned" (so it is
+//   not taken for the template by name or path), activates it, puts it at
+//   the first position and rotation, and stores it in Current.
+// - Otherwise, if somebody holds the copy, does nothing: a grabbed object is
+//   moved under the Holder of the user's hand, below the user's root, so it
+//   has an active user. Nobody's hand loses the panel.
+// - Otherwise puts the copy back under Show (if it was moved under another
+//   Slot) and at the first position and rotation.
+// A press after the first one finds Current set, so it never makes a second
+// copy. Only the host runs this, so two users cannot both duplicate.
+in Request: int
+in Template: Slot element
+in Show: Slot element
+in Current: Slot mutable
+
+where {
+    // The first position and rotation of the portable panel: the right hand
+    // side of the operator, in front of the console (docs/production.md,
+    // "位置と管理の外（portable-panel）").
+    _home = Pack_Float3(-14.49565, 3.15, -15.69773);
+    _homeRot = Pack_FloatQ(0.23911762, 0.36964381, -0.09904576, 0.8923991);
+
+    _place = impulse {
+        SetGlobalPositionRotation(Instance=Current, Position=_home, Rotation=_homeRot);
+    };
+    _recall = impulse {
+        if not (GetParentSlot(Current) == Show) then impulse {
+            SetParent(Instance=Current, NewParent=Show, PreserveGlobalPosition=true);
+            _place;
+        } else _place;
+    };
+    _spawn = impulse {
+        switch DuplicateSlot(Template=Template, OverrideParent=Show) | Next _dup |> impulse {
+            SetSlotName(Instance=_dup.Duplicate, Name="Panel portable spawned");
+            SetSlotActiveSelf(Instance=_dup.Duplicate, Active=true);
+            SetGlobalPositionRotation(Instance=_dup.Duplicate, Position=_home, Rotation=_homeRot);
+            Current <- _dup.Duplicate;
+        };
+    };
+    _respawn = impulse {
+        if IsNull<Slot>(Current) or IsRemoved(ObjectCast<Slot,IWorldElement>(Current)) then _spawn
+        else if IsNull<User>(GetActiveUser(Current)) then _recall;
+    };
+    FireOnValueChange<int>(OnlyForUser=HostUser, Value=Request, OnChanged=_respawn);
+}

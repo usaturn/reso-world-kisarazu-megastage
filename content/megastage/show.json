@@ -894,6 +894,41 @@
                   ]
                 }
               ]
+            },
+            {
+              "slot": {"key": "panel-respawn-button", "name": "Respawn button"},
+              "components": [
+                {"key": "panel-respawn-button-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"AnchorMin": [1, 1], "AnchorMax": [1, 1], "OffsetMin": [-392, -76], "OffsetMax": [-32, -28]}}
+              ],
+              "children": [
+                {
+                  "$recipe": "button",
+                  "$with": {"key": "respawn-button", "rect": {}},
+                  "slot": {"name": "Respawn press"},
+                  "components": [
+                    {"key": "panel-respawn-face", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.16, 0.18, 0.24, 1], "InteractionTarget": true}},
+                    {"key": "panel-respawn-shift", "type": "[FrooxEngine]FrooxEngine.ButtonValueShift<int>", "fields": {"TargetValue": "$member:panel-respawn-request.Value", "Delta": 1, "Min": 0, "Max": 2147483647, "WrapAround": false}}
+                  ],
+                  "children": [
+                    {
+                      "slot": {"key": "panel-respawn-label", "name": "Label"},
+                      "components": [
+                        {"key": "panel-respawn-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [6, 4], "OffsetMax": [-6, -4]}},
+                        {"key": "panel-respawn-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "持ち運び用パネルを出す", "Size": 24, "Color": [1, 1, 1, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {"key": "panel-respawn-logic", "name": "Respawn logic"},
+              "components": [
+                {"key": "panel-respawn-request", "type": "[FrooxEngine]FrooxEngine.ValueField<int>", "initialFields": {"Value": 0}},
+                {"key": "panel-respawn-current", "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"},
+                {"key": "panel-respawn-template-active", "type": "[FrooxEngine]FrooxEngine.ValueField<bool>", "fields": {"Value": false}},
+                {"key": "panel-respawn-template-active-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>", "fields": {"Source": "$member:panel-respawn-template-active.Value", "Target": "$slot-member:panel-portable.IsActive", "WriteBack": false}}
+              ]
             }
           ]
         },
