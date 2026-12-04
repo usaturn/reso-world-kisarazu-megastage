@@ -143,7 +143,8 @@
       "source": "ScreenSpin.pg",
       "module": "ScreenSpin",
       "bindings": {
-        "Rot": { "target": "$member:vision-spin-rot.Value", "mode": "drive" }
+        "Rot": { "target": "$member:vision-spin-rot.Value", "mode": "drive" },
+        "RimRot": { "target": "$member:vision-rim-rot.Value", "mode": "drive" }
       }
     }
   ]
