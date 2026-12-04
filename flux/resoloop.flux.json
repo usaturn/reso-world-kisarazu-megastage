@@ -14,7 +14,8 @@
         "Brightness": { "target": "$member:show-brightness.Value", "mode": "source" },
         "ScreenSource": { "target": "$member:show-screen-source.Value", "mode": "source" },
         "Camera": { "target": "$member:show-camera.Value", "mode": "source" },
-        "Bpm": { "target": "$member:show-bpm.Value", "mode": "source" }
+        "Bpm": { "target": "$member:show-bpm.Value", "mode": "source" },
+        "Volume": { "target": "$member:show-volume.Value", "mode": "source" }
       }
     },
     {
@@ -64,6 +65,7 @@
         "Mute": { "target": "$member:show-mute.Value", "mode": "source" },
         "Preset": { "target": "$member:show-preset.Value", "mode": "source" },
         "Brightness": { "target": "$member:show-brightness.Value", "mode": "source" },
+        "Volume": { "target": "$member:show-volume.Value", "mode": "source" },
         "Playback": { "target": "$member:vision-video.Playback", "mode": "source" },
         "TextureIndex": { "target": "$member:vision-texture-select.Index", "mode": "drive" },
         "CamNorth": { "target": "$member:cam-north-camera.Enabled", "mode": "drive" },

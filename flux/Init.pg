@@ -6,7 +6,7 @@ module Init
 // is in range is never overwritten. OnStart also runs on the host when this
 // graph is created or replaced by a deploy; in-range values stay as they are.
 //
-// The five checks do not depend on each other: each one runs whether or not
+// The six checks do not depend on each other: each one runs whether or not
 // the previous one wrote. They are therefore tried in order (a Sequence),
 // not chained on OnWritten, and no write has a dependent continuation.
 // A NaN float is outside its range (the comparisons are written so that NaN
@@ -17,18 +17,20 @@ in Brightness: float mutable
 in ScreenSource: int mutable
 in Camera: int mutable
 in Bpm: float mutable
+in Volume: float mutable
 
 where {
     // Ranges (content/megastage/show.json): show-preset 0-7 (6 general wash
     // and 7 mic spot were added by lighting-presets; it was 0-5 before),
     // show-brightness 0-1, show-screen-source 0-3, show-camera 0-4,
-    // show-bpm 60-180.
+    // show-bpm 60-180, show-volume 0-1 (added by screen-volume).
     _fillMissing = impulse {
         if Preset < 0 or Preset > 7 then Preset <- 0;
         if not (Brightness >= 0.0 and Brightness <= 1.0) then Brightness <- 1.0;
         if ScreenSource < 0 or ScreenSource > 3 then ScreenSource <- 0;
         if Camera < 0 or Camera > 4 then Camera <- 0;
         if not (Bpm >= 60.0 and Bpm <= 180.0) then Bpm <- 120.0;
+        if not (Volume >= 0.0 and Volume <= 1.0) then Volume <- 1.0;
     };
     OnStart(OnlyHost=true, Trigger=_fillMissing);
 }
