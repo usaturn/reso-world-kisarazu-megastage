@@ -4490,7 +4490,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 ### 後の子に持ち越すこと（portable-panel）
 
-- **`show-sync`（#17）:** diff・apply は誰も `panel-portable` をつかんでいないときに行う。diff に `Panel portable` の親の違い（`relocate`）が出たら apply しない。上の「確かめていないこと（後の子へ）（portable-panel）」の 2 人での操作・保存して開き直した後。`panel-portable` の位置は `managedFields` で管理の外なので、保存した位置が開き直した後に残るかは、このときに確かめる（変わったこと: [同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の diff は、`relocate` が出ない状態で行い、apply はしていない。位置が残るかは、利用者の確認を待つ）
+- **`show-sync`（#17）:** diff・apply は誰も `panel-portable` をつかんでいないときに行う。diff に `Panel portable` の親の違い（`relocate`）が出たら apply しない。上の「確かめていないこと（後の子へ）（portable-panel）」の 2 人での操作・保存して開き直した後。`panel-portable` の位置は `managedFields` で管理の外なので、保存した位置が開き直した後に残るかは、このときに確かめる（変わったこと: [同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の diff は、`relocate` が出ない状態で行い、apply はしていない。位置が残るかは、利用者の確認を待つ。開き直した後は、宣言の位置と違う所にあったが、保存した位置と同じかは確かめていない。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 - **`finish`（#18）:** パネルが 2 つになった分の Slot・Component の数。`limits.expandedNodes` は 24000 で、宣言が超えたら `main.json` のこの値を上げる
 - **`panel` を作り直すとき:** `panel-portable` は `panel` の Component を参照しないので、独立して直せる。8 項目を変えるときは、2 つのパネルの両方を直す
 - **`console` を動かすとき:** `panel` と同じく、`panel-portable` も `console` を動かしても付いてこない（位置と回転は管理の外で、人がつかんで動かす）。動かした後は、`panel-portable` が操作卓の外接する箱と重ならないか、操作卓の局所の位置で確かめる
@@ -4676,12 +4676,12 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 次に開き直したとき:
 
-- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。diff の作成・更新・名前の変更・削除が、この 2 件の作成だけのときは、2026-12-04 の利用者の決定と同じ扱いで、apply せずに上の「戻したこと」の手順で戻す。誰も入力欄を使っていないときに行う
+- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。apply はしない。2026-12-04 の利用者の決定は、その日の開き直しで戻すことへの決定なので、次に戻すときは、書く前に利用者の許可を得る。許可を得たら、diff の作成・更新・名前の変更・削除がこの 2 件の作成だけで、`recreate`・`relocate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` が出ないときに、誰も入力欄を使っていないときを選んで、上の「戻したこと」の手順で戻す
   1. `$slot:uix-text-input--url`・`$slot:uix-text-input--pp-url` を inspect（`--members`）し、TextField の ID と、`__text` が空であること、`Editor` が指す TextEditor を確かめる
   2. その TextEditor の `Text` の参照先（子の Slot `Text` にある Text）の ID を確かめる。同じ Slot にある 2 つ目の TextEditor（`Text` が空のもの）は使わない
   3. `component set` で `__text` をその ID にし、inspect で参照先を確かめ、diff が 0 件に戻ることを確かめる
 - ほかの変更が混じっているとき、`__text` が空でないとき、TextField が 1 つの Slot に 1 つでないとき、`Editor` が指す TextEditor の `Text` が空のときは、書かずに止まって報告する
-- recipe・探し直し方の直しは、この子では扱わない（ResoLoop の側の課題）
+- recipe・探し直し方の直しは、この子では扱わない。ResoLoop の Issue（usaturn/resoloop の #35）で扱う
 
 `finish`（#18）へ引き継ぐもの:
 
@@ -4689,4 +4689,4 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 - `Init.pg` が範囲外の値を直すこと
 - 保存した値と位置が、開き直した後に残ること（保存の前の値・位置を記録してから、保存して開き直す）
 - 開き直した後の歩行・見た目の項目ごとの確認（今回は内訳を聞いていない）と、`ScreenDrive` が駆動した値
-- 開き直すたびに出る、URL の入力欄の TextField の作成 2 件の扱い（上の「次に開き直したとき」）
+- 開き直すたびに出る見込みの、URL の入力欄の TextField の作成 2 件の扱い（上の「次に開き直したとき」。直しは usaturn/resoloop の #35）
