@@ -136,6 +136,12 @@
               ]
             },
             {
+              "slot": {"key": "arena-outer-floor", "name": "Outer floor (collider only)", "position": [0, -0.1, 0]},
+              "components": [
+                {"key": "arena-outer-floor-collider", "type": "FrooxEngine.BoxCollider", "fields": {"Size": [1400, 0.2, 1400], "CharacterCollider": true}}
+              ]
+            },
+            {
               "slot": {"key": "crowd-materials", "name": "Crowd materials"},
               "components": [
                 {
