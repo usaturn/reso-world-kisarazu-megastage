@@ -4664,6 +4664,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 - **asset の URL が `resdb:///` に移って止まったとき（`APPLY_ASSET_MIGRATION_UNVERIFIED`）:** state を消さない・手で書き換えない。変えた `$asset:` の宣言から対応を推測しない。止まった asset の identity を inspect で確かめ、確かめた `resdb:///` の URI を宣言の asset の source に明示してから、diff をやり直す（同梱スキル `resonite-build` の記述）。宣言の変更になるので、直す前に司令塔に報告して止まる。書き込みが途中で止まったときは、checkpoint を残したまま、同じ宣言でやり直す
 - **observe・inspect:** パネルが操作される前に読む。8 つの設定値が保存の前の値のままか（上の「利用者に確かめてほしいこと（show-sync）」の手順 3 で変えた明るさ 0.5・カメラ 2 を含む。範囲内の値。手順 3 で書いた範囲外の値（`show-preset` 9・`show-bpm` 0）を除く。それらは次の項目で確かめる）と、`show-url` が空でないままか（値は写さない）。`KisarazuMegaStage` の直下の子の数と、5 つのモジュールの Slot（`IsActive`）。`drone-pos-0.Value` を 2 回読んで値が変わることと、`vision-material.TintColor` が今の表示に合うこと（ライブ映像なら白）。上の「実機で確かめたこと（show-sync）」の受け口が、今のプリセットの値に従うこと。マイクスタンドと `panel-portable` の位置が、利用者が置いた所のままか
 - **`Init.pg` が範囲外の値を直すことの確かめ:** 範囲外の値を書いてから保存しないと確かめられない。保存の前に（上の手順 3）、エージェントが `component set` で `show-preset` を 9、`show-bpm` を 0 にし（そのときの台帳の裁定で許された場合だけ。この子では `show-bpm` を書いていない）、利用者が保存して開き直した後に、パネルが操作される前に observe で 0・120 に直ったことを確かめる。直っていなければ `Init` の不具合として報告する（`Lighting`・`ScreenDrive`・`Crowd` は範囲外を 0・120 として表示するので、見た目には出にくい）。範囲外の値を書かずに開き直したときは、確かめていないまま残す
+- **変わったこと（panel-respawn）:** [持ち運び用のパネルの出し直し（panel-respawn）](#持ち運び用のパネルの出し直しpanel-respawn)の後、持ち運ぶパネルは宣言の外の `Show/Panel portable spawned`（diff に出ない）で、`panel-portable` は非アクティブのひな形（誰もつかめず、位置も変わらない）になった。上の observe・inspect の位置の確かめと、上の「利用者に確かめてほしいこと（show-sync）」の「持ち運べるパネル」は、ひな形ではなくこの Slot（hierarchy・find で名前から ID を探す）で見る（diff の前の「つかんでいない」の確かめは、マイクスタンドだけでよい。読んだ結論）。開き直したときに `PanelRespawn` の `FireOnValueChange<int>` が発火すると、出したパネルは最初の位置へ呼び戻されるので、手順 4 の「位置が残る」は出したパネルについては成り立たないことがある（発火するかは確かめていない）。下の「次に開き直したとき」の `__text` の戻し方が直すのは宣言の TextField だけ（`$slot:uix-text-input--pp-url` はひな形に解決される）なので、戻した後に、出したパネルの URL の入力欄の TextField の `__text` も inspect で確かめる。空なら、利用者の許可を得て出したパネルを消し、ボタン（または `panel-respawn-request`）で出し直せば、直したひな形から作り直せる（戻す前に出し直すと、`__text` が空のひな形が複製される。どちらも読んだ結論）。今のモジュールの Slot は、上の 5 つと `ScreenSpin`・`PanelRespawn` の 7 つ
 
 ### 利用者の確認の結果（show-sync）
 
@@ -5380,7 +5381,7 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 - deploy の後の inspect: モジュールの入力 4 つの参照先が binding の `targetId` と一致した（`Request` は `panel-respawn-request` の `Value`、`Template` は `panel-portable`、`Show` は `show`、`Current` は `panel-respawn-current` の `Reference`）。`FireOnValueChange<int>` の `OnlyForUser` は `HostUser` の node、`Value` は `Request`、`OnChanged` は最初の `If`
 - deploy のとき、`Request` は 0 のままで、出したパネルはできなかった（`FireOnValueChange<int>` は始まったときに発火しなかった）
 - `KisarazuMegaStage` の直下は deploy の前 45、後 46（`PanelRespawn` が増えた）。ほかの 6 つのモジュールは作り直されていない
-- 反映の時、映すものはライブ映像（`show-screen-source` 0）だった（下の注記）。`ScreenDrive` は `no-op` で、作り直していない
+- 映すものは、反映の前（09:20 台）は動画（`show-screen-source` 1）、1 枚目を出す前（09:30:06）はライブ映像（0）だった。その間に利用者が会場の中でライブ映像に切り替えた（利用者の回答。下の注記）。`ScreenDrive` は `no-op` で、作り直していない
 
 ### 実機の確かめ（panel-respawn）
 
@@ -5411,7 +5412,7 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 
 - 最後に出したパネルの Slot は 109 がすべてアクティブで、Component 324 はすべて `Enabled` true。root の Grabbable は `ReparentOnRelease` true・`Scalable` false、BoxCollider（`Static`、(1200, 800, 0)）もある（ひな形と同じ）
 - **出しても設定値は変わらなかった:** 9 つの設定値を、1 枚目を出す前（09:30:06）と後（09:30:44）、出し直す直前（09:34:04 まで）と後（09:34:06）に observe で読み、どれも同じだった（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` は空でなく、前と同じ文字列（値は写さず、一致したかどうかだけを比べた）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120・`show-volume` 1）。確かめた間、設定値はどれも変わっていないので、ひな形に古い表示の値が残っていた場合に書き戻らないかは確かめられていない（下の「確かめていないこと（panel-respawn）」）
-- **注記（`show-screen-source`）:** 反映前（09:20 台）の observe では `show-screen-source` は 1（動画）で、1 枚目を出す前（09:30:06）には 0 だった。この子は `show-screen-source` を書いていない（`component set` は `panel-respawn-request` だけ、apply は作成だけで更新 0、deploy は `PanelRespawn` の作成だけ）。その間に利用者がパネルで切り替えた見込みで、原因は確かめていない
+- **注記（`show-screen-source`）:** 反映前（09:20 台）の observe では `show-screen-source` は 1（動画）で、1 枚目を出す前（09:30:06）には 0 だった。この子は `show-screen-source` を書いていない（`component set` は `panel-respawn-request` だけ、apply は作成だけで更新 0、deploy は `PanelRespawn` の作成だけ）。その間に利用者が会場の中でライブ映像に切り替えた（利用者の回答）
 - 最後の状態: 出したパネルが 1 枚（最初の位置と回転）、ひな形は非アクティブ、`panel-respawn-request` は 6。撮影と audit の後（09:42:43〜09:42:52）の diff も 0 件（変更なし 2994）で、9 つの設定値は上の値のまま、`KisarazuMegaStage` の直下は 46
 - uix audit（ボタンを足した後）: `resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 8 --max-slots 256` が成功した。指摘 0（観測した Slot は 111。前の 107 から 4 増えた。`truncated` false。`structuralOnly` true・`verification` partial で、操作は確かめていない）。出したパネルも、ID を渡して同じ設定で audit し、指摘 0（観測した Slot 109）。報告は `artifacts/panel-respawn-panel-audit.json`・`artifacts/panel-respawn-spawned-audit.json`（Git の追跡外）
 - validate（`resoloop validate content/main.json`）: ok。Slot 1025 → 1029、Component 1623 → 1634、参照 1467 → 1470、issues 0。`limits.expandedNodes` は変えずに足りた。`--strict`（接続先を渡した）も ok
@@ -5471,8 +5472,8 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 - **ホスト以外が押したとき・2 人以上:** 1 人（このセッションのホスト）だけで確かめた。ほかのユーザーが押したときに、同期した `panel-respawn-request` の変化でホストが処理すること、出したパネルが全員に見えることは確かめていない。ホストが抜けた後に新しいホストで処理されるかも確かめていない
 - **保存して開き直した後:** `panel-respawn-current` が出したパネルを指し続けるか、`FireOnValueChange<int>` が開いたときに発火するか（`Request` が 0 でないと発火する見込み。発火しても、出したパネルが残っていれば呼び戻すだけで、増えない。読んだ結論）、diff 0 件か
 - **出したパネルをつかむ・操作すること:** 中身はひな形と同じ（inspect で数とつなぎ方を確かめた）だが、つかむ・離す・レーザーでの操作は portable-panel の節と同じく確かめていない
-- **ひな形を Resonite の標準の操作で消したとき:** ひな形は宣言の Slot なので、消すと diff に作り直しが出る（読んだ結論）。この子の対象は出したパネルを消した後だけ
-- **利用者が自分で複製したとき:** 出したパネルを Resonite の標準の操作で複製すると、2 枚になる（モジュールは参照の 1 枚だけを扱う。読んだ結論）。Issue の対象はボタンの押し方だけ
+- **ひな形を Resonite の標準の操作で消したとき:** ひな形は宣言の Slot なので、消すと diff に作り直しが出る（読んだ結論）。消すと、モジュールの入力 `Template` は消えた Slot を指したままになる。入力は deploy のときの ID に解決されているので、apply で作り直しても新しい Slot には付け替わらず、出したパネルが無いときに押しても新しいパネルが出ない見込み（読んだ結論。手順は下の「後の子に持ち越すこと（panel-respawn）」）。この子の対象は出したパネルを消した後だけ
+- **利用者が自分で複製したとき:** 出したパネルを Resonite の標準の操作で複製すると、2 枚になる（モジュールは参照の 1 枚だけを扱う。読んだ結論）。出したパネルを消した後に、元に戻す操作（undo）で戻したときも、2 枚になる見込み（消すと `panel-respawn-current` が空になる（実機の observe）ので、戻したパネルを参照が指し直さなければ、次に押すと新しい 1 枚が出る。読んだ結論）。Issue の対象はボタンの押し方だけ
 
 ### 利用者に確かめてほしいこと（panel-respawn）
 
@@ -5482,10 +5483,14 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 4. パネルをつかんで遠くへ持っていき、離した後に押して、右手前に戻ること
 5. パネルを手に持ったまま、もう片方の手でボタンを押して、手からパネルが取り上げられないこと（離した後に押すと戻ること）
 6. 消音を切った状態で、操作卓のパネルで音量などを変えた後にパネルを消して出し直し、設定値が変わらないこと（ひな形の古い値の書き戻りが無いこと）
-7. 保存して開き直した後に押すこと（#18 で扱う）
+7. 出したパネルで 1〜2 項目（例: プリセットと明るさ）を操作して、会場と操作卓のパネルの表示が同じように変わること
+8. 保存して開き直した後に押すこと（#18 で扱う）
 
 ### 後の子に持ち越すこと（panel-respawn）
 
 - **`finish`（#18）:** 2 人での確かめ（ホスト以外が押したとき、2 人が同時に押したとき、出したパネルが全員に同じ位置に見えること）。保存して開き直した後の確かめ（`panel-respawn-current` が残るか、開いたときに呼び戻されるか、2 枚にならないか、diff 0 件か）。ホストが抜けた後の処理。上の「利用者に確かめてほしいこと（panel-respawn）」の結果。パネルが 2 つ（ひな形と出したパネル）になった分の負荷
-- **持ち運び用のパネルの中身を変える子:** 宣言の `panel-portable`（ひな形）を直す。会場にある出したパネルは変わらないので、反映の後に出したパネルを消してボタンで出し直す。`panel-respawn-template-active-copy` を消すと、ひな形がまたアクティブになることがある（駆動を外すと最後の値が残るので、false のまま残る見込み。読んだ結論）
+  - 開き直した後の位置と URL の入力欄（`__text`）は、ひな形ではなく出したパネル（`Show/Panel portable spawned`）で確かめる（[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「開き直した後にエージェントが行うこと（show-sync）」の注記）
+  - 開き直しや deploy し直しで `FireOnValueChange<int>` が発火して、置いた所から呼び戻されることが問題になったときの対策の案: 同期する `panel-respawn-handled`（`ValueField<int>`）を足し、ホストは `Request` が `Handled` と違うときだけ処理して、最後に `Handled` を `Request` にする（開き直し・deploy し直しでは何もしなくなり、同じフレームの複数の変化も通知の回数に左右されなくなる。読んだ結論。この子では入れていない）
+- **持ち運び用のパネルの中身を変える子:** 宣言の `panel-portable`（ひな形）を直す。会場にある出したパネルは変わらないので、反映の後に出したパネルを消してボタンで出し直す。撮影と `uix audit` は、ひな形が非アクティブで写らないので、出し直した後の `Panel portable spawned` の ID を渡して行う（この子でもそうした）。`panel-respawn-template-active`・`panel-respawn-template-active-copy` は消さない。消えたときは diff に作成が出るので、apply で作り直せば駆動が戻る。外れている間のひな形の `IsActive` は、ユーザーごとに false と true が食い違うことがある（駆動した値は各ユーザーの手元で計算され、同期されないため。読んだ結論）
+- **`panel-portable` か `panel-respawn-` で始まる key の Slot・Component を作る・作り直す apply をしたとき:** `PanelRespawn` の入力 4 つは deploy のときの ID に解決されたまま（上の「反映の記録（panel-respawn）」の inspect）で、apply で作り直された物には付け替わらない見込み（読んだ結論）。ひな形だけが作り直されると、出したパネルが無いときに押しても新しいパネルが出ない。`panel-respawn-current` が作り直されると参照が空に戻り、残っている出したパネルを見失って、次に押すと 2 枚目が出る（どちらも読んだ結論。diff には作成か `recreate` が出るので、apply の前に気付ける）。apply の後に、モジュールの入力の参照先が binding の `targetId` と合うかを inspect で確かめ、合わなければ deploy し直す（`deploy-manifest` は source と依存の hash が同じなら `no-op` にするので、参照先の ID が変わっただけで deploy し直されるかは確かめていない。`no-op` のまま合わなければ止まって報告する）。`panel-respawn-current` が作り直されたときは、残っている `Panel portable spawned` を、名前・親が `show`・state に載っていないことで確かめてから消し、押して 1 枚にする
 - **diff・apply をするとき:** ひな形は誰もつかめないので、ひな形の `relocate` は出ない見込み。出したパネルは宣言の外なので、つかんでいても diff に出ない（読んだ結論）
