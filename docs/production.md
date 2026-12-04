@@ -5494,3 +5494,102 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 - **持ち運び用のパネルの中身を変える子:** 宣言の `panel-portable`（ひな形）を直す。会場にある出したパネルは変わらないので、反映の後に出したパネルを消してボタンで出し直す。撮影と `uix audit` は、ひな形が非アクティブで写らないので、出し直した後の `Panel portable spawned` の ID を渡して行う（この子でもそうした）。`panel-respawn-template-active`・`panel-respawn-template-active-copy` は消さない。消えたときは diff に作成が出るので、apply で作り直せば駆動が戻る。外れている間のひな形の `IsActive` は、ユーザーごとに false と true が食い違うことがある（駆動した値は各ユーザーの手元で計算され、同期されないため。読んだ結論）
 - **`panel-portable` か `panel-respawn-` で始まる key の Slot・Component を作る・作り直す apply をしたとき:** `PanelRespawn` の入力 4 つは deploy のときの ID に解決されたまま（上の「反映の記録（panel-respawn）」の inspect）で、apply で作り直された物には付け替わらない見込み（読んだ結論）。ひな形だけが作り直されると、出したパネルが無いときに押しても新しいパネルが出ない。`panel-respawn-current` が作り直されると参照が空に戻り、残っている出したパネルを見失って、次に押すと 2 枚目が出る（どちらも読んだ結論。diff には作成か `recreate` が出るので、apply の前に気付ける）。apply の後に、モジュールの入力の参照先が binding の `targetId` と合うかを inspect で確かめ、合わなければ deploy し直す（`deploy-manifest` は source と依存の hash が同じなら `no-op` にするので、参照先の ID が変わっただけで deploy し直されるかは確かめていない。`no-op` のまま合わなければ止まって報告する）。`panel-respawn-current` が作り直されたときは、残っている `Panel portable spawned` を、名前・親が `show`・state に載っていないことで確かめてから消し、押して 1 枚にする
 - **diff・apply をするとき:** ひな形は誰もつかめないので、ひな形の `relocate` は出ない見込み。出したパネルは宣言の外なので、つかんでいても diff に出ない（読んだ結論）
+
+## 資源の合計（finish）
+
+会場全体の資源を、宣言のファイルと、その中で各子が置いたまとまり（モジュール）ごとに集め、会場全体の合計を出した（Issue #18、子キー `finish`）。前の節の「資源」などに書いた値と、2026-12-04 に実機（`KisarazuMegaStage` の直下の子 46 個、ProtoFlux のモジュール 7 つ）から読んだ値を使った。実機には書き込んでいない。この節は資源の数の記録で、フレーム時間や人数による負荷は測っていない（下の「確かめていないこと（finish）」）。
+
+### 数え方（finish）
+
+- **モジュールの分け方:** `content/main.json` が include する 7 つの宣言のファイル（`stage.json`・`venue.json`・`rig.json`・`props.json`・`screens.json`・`show.json`・`band.json`）ごとに分け、その中を、各子が置いたまとまり（bundle、手続きの mesh、ライト）で分けた。bundle の材質とテクスチャの provider（`<名>-providers`。`KisarazuMegaStage` の直下にある）は、その bundle を置いたモジュールに数えた。2 つのファイルが置く `stage-monitor-v1`（`props.json` に 2 台、`band.json` に 3 台）は、三角形・頂点を置いた所ごとに、テクスチャ・材質を `props.json` に数えた。ProtoFlux のモジュールは別の表にした
+- **値の出所:** 文書の値（前の節に書いてある値）・実機で数えた値（2026-12-04 に `resoloop hierarchy --include-components` で読んだ Component の数）・計算値（この節で計算した値）の 3 つ。下の表の「出所」の列に、三角形・頂点・推定メモリの出所を書く。描く単位・材質・テクスチャの枚数・ライト・カメラは、どの行も実機で数えた値
+- **三角形・頂点:** bundle の `report.json` の `triangles`・`vertices` に、実機で数えた置いた数を掛けた。前の節に合計があるものは、その値と同じになった。手続きの mesh（`BoxMesh`・`ConeMesh`・`CylinderMesh`）は Resonite が作るので、形から三角形だけを見積もった（計算値。箱は 12、光の筋の円錐は側面 24 × 2 = 48、縁は [スクリーンの縁の虹色のリング（screens-rim）](#スクリーンの縁の虹色のリングscreens-rim)の 752 × 5）。その頂点は数えていない（表では「—」）
+- **描く単位:** `MeshRenderer` の数。1 つの `MeshRenderer` が複数の材質で描くもの（下段スタンドは 4 つで材質 3 つ。`report.json` の `drawSections` は 12）は、描く回数がこれより多い
+- **材質:** 材質の Component の数（`PBS_Metallic`・`UnlitMaterial`・`UI_UnlitMaterial`・`Projection360Material`。表では PBS・Unlit・UI_Unlit・Projection360）。同じ材質を共有するものは 1 つと数える
+- **テクスチャの推定メモリ:** 1 枚を、幅 × 高さ × 4 バイト × 4/3（RGBA8 とミップ）で見積もった（前の節と同じ式）。bundle の画像は `report.json` の `rgba8MipBytesEstimate`、宣言の画像は PNG の画素数から計算した。1 MiB は 1,048,576 バイト。同じ bundle を何回置いても 1 組と数える。Resonite は取り込むときに形式を変える（webp と圧縮）ので、実機のメモリは測っていない
+- **ライト・カメラ:** ワールドの中の `FrooxEngine.Light`・`FrooxEngine.Camera`。`content/main.json` の `cameras`（撮影の向きの記録）はワールドに何も作らないので数えない
+- **ProtoFlux:** `resoloop flux build`（`--out` で出力を Git の外に書いた）が出す「Packing N ProtoFlux nodes」の N。実機のモジュールの Slot の直下には、ノードのほかに `Assets: Heap`・`Assets: Templates` があるので、inspect で数えた直下の数は N より 2 つ多い（[動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)の「資源（screen-volume）」の `Init` 62・`ScreenDrive` 214 と、下の表の 60・212 の違い）
+
+### モジュールごとの資源（finish）
+
+| 宣言 | モジュール | 中身（置いた数） | 三角形 | 頂点 | 描く単位 | 材質 | テクスチャ | 推定メモリ | 出所 |
+|---|---|---|---|---|---|---|---|---|---|
+| `stage.json` | ステージの床と台 | `stage-surfaces-v1` × 1 | 640 | 1,331 | 3 | PBS 2 | 4 | 53.3 MiB | 三角形・頂点は文書の値（[床と段の質感（surfaces）](#床と段の質感surfaces)）。メモリは計算値（surfaces の 10 枚 117.3 MiB のうち、2048 × 2048 が 2 枚と 1024 × 1024 が 2 枚） |
+| `venue.json` | アリーナの床 | `arena-ground`（`BoxMesh`）× 1 | 12 | — | 1 | PBS 1 | 2 | 42.7 MiB | 計算値（画像は 2048 × 2048 が 2 枚） |
+| `venue.json` | 観客とペンライト | `arena-crowd-v2` × 1 | 76,984 | 153,968 | 32 | Unlit 5 | 2 | 43.0 MiB | 文書の値（[アリーナの観客とロープ（round-arena）](#アリーナの観客とロープround-arena)、[近景の観客と下段スタンド](#近景の観客と下段スタンド)） |
+| `venue.json` | 下段スタンド | `lower-tiers-v2` × 1 | 55,880 | 99,168 | 4 | PBS 3 | 2 | 10.7 MiB | 三角形・頂点は文書の値（surfaces）。メモリは計算値（1024 × 1024 が 2 枚） |
+| `venue.json` | ロープと支柱 | `rope-barrier-v1` × 1 | 33,744 | 30,994 | 2 | PBS 2 | 0 | 0 | 文書の値（round-arena） |
+| `venue.json` | スロープ | `stage-ramp-deck`（`BoxMesh`）× 1 | 12 | — | 1 | PBS 1 | 2 | 10.7 MiB | 計算値（画像は 1024 × 1024 が 2 枚） |
+| `venue.json` | パノラマ・看板・夜空 | `panorama-v1` × 1 と夜空 | 1,632 | 1,648 | 8 | Unlit 6・Projection360 1 | 7 | 110.7 MiB | 文書の値（[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)） |
+| `rig.json` | トラス | `truss-v2` × 1 | 32,160 | 31,748 | 1 | PBS 1 | 0 | 0 | 文書の値（[円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)） |
+| `rig.json` | ムービングライト | `movinghead-v2` × 32 | 664,032 | 1,068,032 | 96 | PBS 1 | 3 | 16.0 MiB | 文書の値（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)） |
+| `rig.json` | 光の筋 | `beam-mesh`（`ConeMesh`）× 32 | 1,536 | — | 32 | Unlit 8 | 0 | 0 | 計算値 |
+| `props.json` | 機材 | 中継カメラ 4・CO2 8・火炎 8・フォグマシン 4・ホログラム投影機 1・マイクスタンド 1・操作卓 1・火花 8・ステージモニター 2（9 種 37 台） | 261,331 | 476,066 | 37 | PBS 9 | 27 | 192.0 MiB | 計算値（`report.json` × 台数。メモリは操作卓の 64.0 MiB と、ほかの 8 種の 16.0 MiB ずつ。1 種ごとの値は [ステージの機材（Meshy、`<id>-v1`）](#ステージの機材meshyid-v1)の文書の値と同じ） |
+| `props.json` | スピーカー | `line-array-large-v1` × 8・`subwoofer-large-v1` × 24 | 222,624 | 326,288 | 32 | PBS 2 | 6 | 32.0 MiB | 三角形・頂点は文書の値（[スピーカー（speakers）](#スピーカーspeakers)）。メモリは計算値 |
+| `props.json` | 警備ドローン | `security-drone-v1` × 16 | 237,072 | 328,496 | 16 | PBS 1 | 3 | 16.0 MiB | 三角形・頂点は文書の値（[警備ドローン（drones）](#警備ドローンdrones)）。メモリは計算値 |
+| `screens.json` | スクリーンの枠と画像の面 | `vision-frame-v2` × 1 | 8,928 | 12,006 | 2 | PBS 1 | 0 | 0 | 文書の値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)） |
+| `screens.json` | 映すもの | 材質 `vision-material`、ライブ映像のカメラ 5 台 | — | — | 0 | Unlit 1 | 1（ほかに RenderTexture・動画・模様が 1 つずつ） | 7.9 MiB（RenderTexture）と、表示に選んだ画像・動画 | RenderTexture は計算値（1920 × 1080 × 4 バイト。ミップと深度は含めない）。画像・動画は URL によるので未確認 |
+| `screens.json` | 縁のリング | `CylinderMesh` 4・`ConeMesh` 1 | 3,760 | — | 5 | Unlit 1 | 1 | 0.08 MiB | 三角形は文書の値（screens-rim の計算値）。メモリは計算値（1024 × 16） |
+| `show.json` | 演出パネル | 操作卓のパネル・持ち運び用のひな形（非アクティブ）・出したパネル | 未確認 | 未確認 | 0 | UI_Unlit 6 | 0 | 0 | UIX の Canvas が作る mesh は数えていない。Slot はそれぞれ 111・109・109（その Slot を含む。実機で数えた値） |
+| `band.json` | バンド | 13 種 33 個（ステージモニター 3 を含む） | 111,766 | 142,460 | 33 | PBS 11 | 27 | 144.0 MiB | 文書の値（[バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)） |
+
+ライトとカメラ（実機で数えた値）:
+
+| 宣言 | ライト | カメラ |
+|---|---|---|
+| `rig.json` | 14（ステージの床を照らす 6・全体照明 6・マイクスポット 2） | 0 |
+| `screens.json` | 0 | 5（ライブ映像の `cam-north`・`cam-east`・`cam-south`・`cam-west`・`cam-top`。描くのは、ライブ映像のときに選んだ 1 台だけ（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の文書の値）） |
+| ほかの 5 つ | 0 | 0 |
+
+ProtoFlux のモジュール（`flux build` で数えた値。どれも前の節の文書の値と同じ）:
+
+| モジュール | ノード |
+|---|---|
+| `Init` | 60 |
+| `Lighting` | 823 |
+| `ScreenDrive` | 212 |
+| `Crowd` | 282 |
+| `Drones` | 1,073 |
+| `ScreenSpin` | 30 |
+| `PanelRespawn` | 32 |
+| 合計 | 2,512 |
+
+### 会場全体の合計（finish）
+
+| 宣言 | 三角形 | 頂点 | 描く単位 | 材質 | テクスチャ | 推定メモリ | ライト | カメラ |
+|---|---|---|---|---|---|---|---|---|
+| `stage.json` | 640 | 1,331 | 3 | 2 | 4 | 53.3 MiB | 0 | 0 |
+| `venue.json` | 168,264 | 285,778 | 48 | 19 | 15 | 217.7 MiB | 0 | 0 |
+| `rig.json` | 697,728 | 1,099,780 | 129 | 10 | 3 | 16.0 MiB | 14 | 0 |
+| `props.json` | 721,027 | 1,130,850 | 85 | 12 | 36 | 240.0 MiB | 0 | 0 |
+| `screens.json` | 12,688 | 12,006 | 7 | 3 | 2 | 0.08 MiB と RenderTexture 7.9 MiB | 0 | 5 |
+| `show.json` | 未確認 | 未確認 | 0 | 6 | 0 | 0 | 0 | 0 |
+| `band.json` | 111,766 | 142,460 | 33 | 11 | 27 | 144.0 MiB | 0 | 0 |
+| 会場全体 | 1,712,113 | 2,672,205 | 305 | 63 | 87 | 671.1 MiB と RenderTexture 7.9 MiB | 14 | 5 |
+
+- **三角形:** 1,712,113（計算値）。文書の値の合計 1,449,222 と、この節で計算した 262,891（機材 261,331・光の筋 1,536・箱 2 つ 24）。多いのは、ムービングライト（約 38.8%）・機材（約 15.3%）・警備ドローン（約 13.8%）・スピーカー（約 13.0%）（どれも計算値）
+- **頂点:** 2,672,205（計算値。手続きの mesh と UIX のパネルを含まない）
+- **描く単位・材質・テクスチャ:** `MeshRenderer` 305、材質 63（PBS 35・Unlit 21・UI_Unlit 6・Projection360 1）、`StaticTexture2D` 87。ほかに `RenderTextureProvider`・`VideoTextureProvider`・`NoiseTexture` が 1 つずつ（どれも実機で数えた値）
+- **テクスチャの推定メモリ:** 671.1 MiB（703,681,933 バイト。計算値）。内訳は、Meshy の bundle 22 種 66 枚で 400.0 MiB（約 59.6%）、床と段の質感 10 枚で 117.3 MiB、観客とペンライト 2 枚で 43.0 MiB、パノラマ・看板・夜空 7 枚で 110.7 MiB、縁 1 枚で 0.08 MiB。画像ごとの値は、前の節の文書の値と同じ。ほかに、ライブ映像の RenderTexture が 7.9 MiB（計算値）と、表示に選んだ画像・動画（未確認）
+- **ライト・カメラ:** ライト 14、カメラ 5（描くのは 1 台）
+- **ProtoFlux:** 7 つのモジュールで 2,512 ノード
+
+### 変わった値（finish）
+
+前の節の資源の値のうち、後の子が変えたもの。上の表は今の値を使った。
+
+- **ライト:** [照明の演出（show-lighting）](#照明の演出show-lighting)の 6 灯に、[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で全体照明 6 灯とマイクスポット 2 灯を足し、14 灯になった
+- **スピーカー:** props-rig で置いた `line-array-v1`・`subwoofer-v1` を、speakers で `line-array-large-v1` 8 台・`subwoofer-large-v1` 24 台に替えた（三角形 +98,104。speakers の節の値）
+- **警備ドローン:** drones で 16 台を足した（三角形 +237,072）
+- **bundle の作り直し:** `movinghead-v1` → `movinghead-v2`、`arena-crowd-v1` → `arena-crowd-v2`（round-arena）、`lower-tiers-v1` → `lower-tiers-v2`（surfaces）。トラスとビジョンの枠は、props-rig の後に `truss-v2`・`vision-frame-v2` になった（round-rig・round-screens）
+- **演出パネル:** show-panel の 1 枚に、portable-panel で持ち運べるパネルを足し（Slot +103・Component +306）、panel-respawn で持ち運び用のパネルが、ひな形（非アクティブ）と出したパネルの 2 つになった。いま会場にあるパネルの Slot は 3 つ合わせて 329（実機で数えた値）
+- **ProtoFlux:** `Lighting` 755 → 823（lighting-presets）、`ScreenDrive` 197 → 203（lighting-presets）→ 212（screen-volume）、`Init` 50 → 60（screen-volume）、`ScreenSpin` 14 → 30（screens-rim）。`PanelRespawn` 32 は panel-respawn で足した
+- **前の節の合計:** [トラス・ビジョンの枠と機材の配置（props-rig）](#トラスビジョンの枠と機材の配置props-rig)の「三角形 約 115 万・テクスチャ約 256 MiB（この節の物だけ）」と、[遠景のパノラマ・看板・夜空](#遠景のパノラマ看板夜空)の「会場のテクスチャの合計 約 153.7 MiB」は、その時点の、その節の物だけの値。会場全体の今の値は上の表
+
+### 確かめていないこと（finish）
+
+- **実機のメモリ:** GPU に載ったテクスチャ・mesh の大きさは測っていない。取り込みの後の形式（webp と圧縮）による違いも見ていない。mesh のメモリは数えていない
+- **同じ asset が 1 つにまとまるか:** 同じ bundle の `StaticMesh` は、置いた数だけ Component がある（実機で数えた 266）。asset が 1 つだけ読み込まれるかは確かめていない。`chorus-mic-stand-v1` と `mic-stand-v1` が同じ画像を別の asset として持つことも同じ（backband の節）
+- **手続きの mesh と UIX のパネル:** Resonite が作る `BoxMesh`・`ConeMesh`・`CylinderMesh` の頂点と三角形、演出パネルの Canvas が作る mesh は、実機で読んでいない。非アクティブのひな形のパネルは描かれない見込み（読んだ結論）
+- **映すもの:** 表示に選んだ画像・動画のメモリ（URL による）、RenderTexture の形式と深度のバッファ
+- **実行時の負荷:** フレーム時間、毎フレームの ProtoFlux の評価、ライト 14 灯と加算のペンライトの描画、10 人が入ったときの負荷。ResoLoop では読めないので、利用者のふだんの VR の環境での確認で見る
