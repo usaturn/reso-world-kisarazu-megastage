@@ -4498,7 +4498,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 ## 同期と保存後の確認（show-sync）
 
-子 Issue #17（子キー `show-sync`）。利用者は離席中のため、この節は 1 人での構造の確認だけ（エージェントがグラフと宣言を読み、実機を observe・inspect で読んだ）。2 人での確認と、保存して開き直す確認は、利用者の確認を待つ。宣言・`flux/` は変えていない。（変わったこと: 利用者が戻った後、2 人目は用意できず、2 人での確認は行っていない。保存して開き直す確認は利用者が行った。結果は[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
+子 Issue #17（子キー `show-sync`）。利用者は離席中のため、この節は 1 人での構造の確認だけ（エージェントがグラフと宣言を読み、実機を observe・inspect で読んだ）。2 人での確認と、保存して開き直す確認は、利用者の確認を待つ。宣言・`flux/` は変えていない。（変わったこと: 利用者が戻った後、2 人目は用意できず、2 人での確認は行っていない。開き直す確認は利用者が行った（保存したかは聞いていない）。結果は[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 
 この節の書き分け: 「実機で確かめた」は observe・inspect・diff の結果、「読んだ結論」はグラフと宣言を読んだ結論、「計算値」は式から求めた値。どれにも当たらないものは「確かめていない」と書く。
 
@@ -4526,12 +4526,12 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 ### 保存して開き直すとき（show-sync）
 
-読んだ結論と、前の子が実機で確かめたことを分けて書く。開き直しは試していない。（変わったこと: 利用者が保存して開き直した。結果は[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
+読んだ結論と、前の子が実機で確かめたことを分けて書く。開き直しは試していない。（変わったこと: 利用者が開き直した（保存したかは聞いていない）。結果は[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 
 - **設定値:** 8 つとも `initialFields` なので、開き直した後に apply し直しても値を戻さない（開き直した後の diff で作成が 0 件のとき。読んだ結論。re-apply の挙動は portable-panel で、開き直す前の同じセッションの中で実機で確かめた）。保存した値が、同期される `ValueField<T>` の値として保存され、開き直した後に残るかは確かめていない
 - **位置（管理の外）:** マイクスタンドの root と `panel-portable` の Slot は `managedFields` が `["scale"]` で、apply は位置と回転を書かない。apply し直しても戻らないことは、`slot set` で動かして確かめた（[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「つかめるマイクスタンド（lighting-presets）」、[持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)の「反映と撮影（portable-panel）」）。位置と回転は Slot のふつうの同期される値なので、保存した時の値が開き直した後に残る見込み（確かめていない）。つかんでいる間は親が手の側の Slot に移るので、保存は誰もつかんでいないときに行う
 - **`Init.pg`:** 開き直した後、ホストがワールドを始めるときに `OnStart` がホストで 1 回動き、範囲外の値だけを書く。今の値（`show-preset` 7・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-bpm` 120）はどれも範囲内なので、このまま保存して開き直すと、`Init` は何も書かない（読んだ結論）。範囲外を直す書き込みの経路は、まだ一度も通していない（下の「開き直した後にエージェントが行うこと（show-sync）」）
-- **モジュールと駆動:** 5 つのモジュールの Slot は `IsPersistent` true で（hierarchy）、保存に含まれる見込み。駆動された値（受け口・材質の色・観客の位置）は、開き直した後に各ユーザーの手元で計算し直される（読んだ結論）。表示が動画のときは、ホストの手元で待ちの後に動画の Uri が null から変わるので、`Play` が 1 回書かれる見込み（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「動画の再生の状態」）
+- **モジュールと駆動:** 5 つのモジュールの Slot は `IsPersistent` true で（hierarchy）、保存に含まれる見込み（変わったこと: 開き直した後も 5 つとも残っていた。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）。駆動された値（受け口・材質の色・観客の位置）は、開き直した後に各ユーザーの手元で計算し直される（読んだ結論）。表示が動画のときは、ホストの手元で待ちの後に動画の Uri が null から変わるので、`Play` が 1 回書かれる見込み（[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「動画の再生の状態」）
 - **宣言に無い Component:** Canvas が足した BoxCollider と、URL の入力欄の 2 つ目の TextEditor は、今の diff には出ない。開き直した後も出ないかは確かめていない（変わったこと: 開き直した後の diff にも出なかった。代わりに、宣言にある URL の入力欄の TextField 2 つが作成として出た。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 - **asset の URL:** 保存して開き直すと、取り込んだ asset の URL が `local://` から `resdb:///` に移ることがある。state に `assetFields` の記録がある Component では、resoloop が移った URL を保てる（同梱スキル `resonite-build` の記述）。今の state で、asset の URL を持つ Component は StaticMesh 266・StaticTexture2D 86・VideoTextureProvider 1 で、そのうち `assetFields` に URL の記録が無いのは、`vision-image`（StaticTexture2D）と `vision-video`（VideoTextureProvider）の 2 つだけ（state を読んで数えた。書き換えていない）。この 2 つは、宣言では URL を持たず（`initialFields` で null）、URL は `ScreenDrive` が駆動する。このため、開き直した後に記録の無い URL で止まる見込みは低い（読んだ結論）。記録の無い asset の URL が移っていたときは、diff か apply が `APPLY_ASSET_MIGRATION_UNVERIFIED` で、書き込みの前に止まる（スキルの記述は「書き込みの前に止まる」だけで、どのコマンドで出るかは書いていない）。止まったときの手順は下の「開き直した後にエージェントが行うこと（show-sync）」（変わったこと: 開き直した後の diff では `APPLY_ASSET_MIGRATION_UNVERIFIED` は出なかった。apply はしていない）
 
@@ -4585,10 +4585,10 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 - 入室時の WriteBack: 2 人目が入っても、明るさ・BPM・プリセットが初期値に戻らず、`show-url` が空にならないか
 - パネルの各操作（選択肢・スライダー・入力欄・トグル）がもう 1 人にも見えることと、2 つのパネルの表示が食い違わないこと
-- パネルで変えた値の再 apply（保存の前の diff が 0 件か）と、保存して開き直した後の値・位置・diff
-- `Init.pg` が範囲外の値を直すこと（保存の前に `show-preset` 9・`show-bpm` 0 を書く。台帳の裁定で許された場合だけ）
-- マイクスタンドと持ち運べるパネルの位置が 2 人に同じに見えること、開き直した後も残ること、マイクスポットの光が付いてくること
-- 歩行とスポーン（縁から落ちて戻れる、スロープ、ライザーや楽器の中に入り込まない）と見た目（スピーカーの近くからの見え方を含む）を、2 人で見ることと、開き直した後に見ること
+- パネルで変えた値の再 apply（保存の前の diff が 0 件か）と、保存して開き直した後の値・位置・diff（変わったこと: 開き直した後の diff・値・位置は読んだが、保存の前の値・位置を記録していないので、保存したものが残ったかは確かめていない。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
+- `Init.pg` が範囲外の値を直すこと（保存の前に `show-preset` 9・`show-bpm` 0 を書く。台帳の裁定で許された場合だけ）（変わったこと: 範囲外の値を書かずに開き直したので、確かめていない）
+- マイクスタンドと持ち運べるパネルの位置が 2 人に同じに見えること、開き直した後も残ること、マイクスポットの光が付いてくること（変わったこと: 開き直した後、どちらも宣言の位置と違う所にあった。2 人での見え方と光は確かめていない）
+- 歩行とスポーン（縁から落ちて戻れる、スロープ、ライザーや楽器の中に入り込まない）と見た目（スピーカーの近くからの見え方を含む）を、2 人で見ることと、開き直した後に見ること（変わったこと: 開き直した後は、利用者が問題無いと伝えた。見た項目の内訳は聞いていない。2 人では見ていない）
 - ドローンが 2 人に同じ辺りに見えること
 
 任意の確認として一覧に足したもの:
@@ -4601,7 +4601,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 - **範囲外の `show-screen-source`・`show-camera` と、模様（`show-screen-source` 3）での範囲外のプリセットの色:** この子の制約で、書いてよいのは `show-preset` だけだった。グラフでは、範囲外の値と 3 は URL を渡さない（読んだ結論）
 - **`show-bpm` の NaN と 180 を超える値:** 保存の前に書く値は 0 だけにした（パネルのスライダーの範囲は 60〜180）。NaN を ResoniteLink で書けるかは確かめていない。`Init.pg`・`Crowd.pg` は、どちらも「60 以上かつ 180 以下」でないときに 120 にするので、NaN と 180 を超える値は 0 と同じ枝を通る（読んだ結論）
-- **`ScreenDrive`・`Drones`・`Crowd` が動いていること:** `ScreenDrive`・`Drones` は、Slot の `IsActive` までしか確かめていない（駆動された値の変化は見ていない）。`Crowd` は、ペンライトの色が計算値と合ったが、試した 7・9・0 は `Crowd` ではどれもプリセット 0 なので、値の変化は見ていない。プリセットを変えて受け口の値が変わることを見たのは `Lighting` だけ。開き直した後に、エージェントが `Drones`・`ScreenDrive` を見る（下の「開き直した後にエージェントが行うこと（show-sync）」）。`Crowd` は、利用者の確認（パネルの操作で観客が変わること、揺れを ON にしたときの揺れ）で分かる
+- **`ScreenDrive`・`Drones`・`Crowd` が動いていること:** `ScreenDrive`・`Drones` は、Slot の `IsActive` までしか確かめていない（駆動された値の変化は見ていない）。`Crowd` は、ペンライトの色が計算値と合ったが、試した 7・9・0 は `Crowd` ではどれもプリセット 0 なので、値の変化は見ていない。プリセットを変えて受け口の値が変わることを見たのは `Lighting` だけ。開き直した後に、エージェントが `Drones`・`ScreenDrive` を見る（下の「開き直した後にエージェントが行うこと（show-sync）」）。`Crowd` は、利用者の確認（パネルの操作で観客が変わること、揺れを ON にしたときの揺れ）で分かる（変わったこと: 開き直した後、`drone-pos-0` が 2 回の observe で変わり、`Drones` が動いていることを確かめた。`ScreenDrive` の駆動された値は、今の表示では既定の値と区別できず、確かめていない。`Crowd` は今もプリセット 0 の値を見ただけ）
 - **モジュールの Slot の ID の形:** 5 つのモジュールの Slot の ID は、宣言から作った Slot（`Reso_` で始まる）と形が違う（Flux の deploy が作ったもの）。同期と保存への影響は分からない。開き直した後の hierarchy で、5 つが残ることを見る（変わったこと: 開き直した後も 5 つとも残っていた。[利用者の確認の結果（show-sync）](#利用者の確認の結果show-sync)）
 - **Δt の大きさ:** 2 人の手元のワールドの時刻の差は測っていない。上の「ユーザーごとに計算するもの（show-sync）」の食い違いは、Δt 0.1 秒あたりの計算値
 - **ホストが抜けたときの動画の再生の書き込み:** 新しいホストで書かれるかは確かめていない。この子の Spec に入っていない
@@ -4659,22 +4659,34 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 確かめたのは 2026-12-04。利用者はデスクトップで 1 人。
 
-- **2 人での確認:** 行っていない。2 人目を用意できなかったので、1 人での構造の確認だけ（利用者の判断）。上の「利用者に確かめてほしいこと（show-sync）」の手順 1・2 と、「確かめていないこと（show-sync）」の 2 人で見る項目は、確かめていないまま `finish`（#18）へ引き継ぐ
-- **保存して開き直す確認（利用者）:** 利用者がワールドを保存して開き直し、問題は無いと伝えた。見た項目の内訳は聞いていない。手順 3 の準備のうち、明るさ 50%・カメラ 2 は開き直した後の値（下）に出ておらず、範囲外の値は書いていない
+- **2 人での確認:** 行っていない。2 人目を用意できなかったので、1 人での構造の確認だけ（利用者の判断）
+- **開き直す確認（利用者）:** 利用者がワールドを開き直し、問題は無いと伝えた。保存したか、どの保存を開いたか、見た項目の内訳は聞いていない。手順 3 の準備のうち、明るさ 50%・カメラ 2 は開き直した後の値（下）に出ておらず、範囲外の値は書いていない
 - **接続先:** 開き直した後、ResoniteLink のポートが変わった。`resoloop discover` で探し、セッション名 `Mega Stage` で確かめた
 
 開き直した後にエージェントが確かめたこと（実機）:
 
-- **diff（1 回目）:** 作成 2・更新 0・名前の変更 0・削除 0、変更なし 2899。`relocate`・`recreate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` は出なかった。作成の 2 件は、2 つのパネルの URL の入力欄の TextField（`uix-text-input--url-input`・`uix-text-input--pp-url-input`）。apply はしていない（apply すると、TextField が 1 つの Slot に 2 つになる）
-- **作成が出た原因（inspect）:** 開き直した後、Component の ID はすべて振り直されていた。TextField は残っていて、`Editor` も宣言の TextEditor を指していたが、`__text`（入力欄の Text への参照）が空になっていた。resoloop は、ID が変わった Component を state に記録した参照（`Editor`・`__text`）で探し直すので、`__text` が空の TextField を宣言の TextField と見なさなかった。`__text` は recipe `text-input` が書く参照である（同梱スキル `resonite-uix` の recipe の説明）。型の情報（`resoloop type describe`）には保存の対象かの印が無く、`__text` が保存されない値かは確かめていない。宣言から `__text` を外しても、diff は作成 2 件のままだった（state の記録で探すため。試した後に宣言を戻した）
-- **戻したこと:** 利用者の決定で、エージェントが `resoloop component set <TextField の ID> __text <Text の ID> --url ws://localhost:<ポート>` で、2 つの TextField の `__text` を、同じ Slot の TextEditor の `Text` が指す Text（`url-text`・`panel-portable-url-text`）へ戻した。書く前の値は、どちらも空。inspect で `__text`・`Editor` の参照先を確かめ、diff が作成・更新・名前の変更・削除 0、変更なし 2901 に戻った
-- **8 つの設定値（observe）:** `show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120。どれも範囲内。`show-preset`・`show-mute` は、作業の前（上の「実機で確かめたこと（show-sync）」の 7・true）から変わっていた。開き直した後に利用者がパネルを操作したかは確かめていないので、保存した値が残ったことの確かめにはしない
+- **diff（1 回目）:** 作成 2・更新 0・名前の変更 0・削除 0、変更なし 2899。`relocate`・`recreate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` は出なかった。作成の 2 件は、2 つのパネルの URL の入力欄の TextField（`uix-text-input--url-input`・`uix-text-input--pp-url-input`）。apply はしていない（apply すると、TextField が 1 つの Slot に 2 つになる見込み。読んだ結論）
+- **作成が出た理由（inspect と、読んだ結論）:** TextField と TextEditor の ID は、state に記録した ID から振り直されていた。TextField は残っていて、`Editor` も宣言の TextEditor を指していたが、`__text`（入力欄の Text への参照）が空になっていた（inspect）。`__text` が空になった理由は確かめていない。型の情報（`resoloop type describe`）には保存の対象かの印が無く、保存されない値かも分からない。resoloop は、ID が変わった Component を探し直すときに、state に記録した参照（`Editor`・`__text`）の先がすべて合う Component だけを候補にする（ResoLoop のソースを読んだ結論）ので、`__text` が空の TextField を宣言の TextField と見なさなかったと読める。`__text` は、同梱スキル `resonite-uix` の recipe の定義（`recipes/text-input.json`）が TextField の `fields` に書く参照で、state の記録では `$component:url-text`（持ち運べるパネルは `$component:panel-portable-url-text`）を指す。宣言の recipe を同じ key の Component の明示に書き換え、TextField の `fields` から `__text` を外しても、diff は作成 2 件のままだった（state の記録で探すため。試した後に宣言を戻した）
+- **戻したこと:** 利用者の決定で、エージェントが `resoloop component set <TextField の ID> __text <Text の ID> --url ws://localhost:<ポート>` で、2 つの TextField の `__text` を、TextField の `Editor` が指す TextEditor の `Text` の参照先（入力欄の子の Slot `Text` にある Text。`url-text`・`panel-portable-url-text`）へ戻した。書く前の値は、どちらも空。inspect で `__text`・`Editor` の参照先を確かめ、diff が作成・更新・名前の変更・削除 0、変更なし 2901 に戻った
+- **8 つの設定値（observe）:** `show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120。どれも範囲内。`show-preset`・`show-mute` は、作業の前（上の「実機で確かめたこと（show-sync）」の 7・true）から変わっていた。保存したか、どの保存を開いたか、開き直した後に利用者がパネルを操作したかを確かめていないので、保存した値が残ったことの確かめにはしない
 - **モジュール（hierarchy）:** `KisarazuMegaStage` の直下の子は 44 個で、同じ名前の子は無い。5 つのモジュールの Slot は、どれも `IsActive` true
-- **動いていること（observe）:** `drone-pos-0.Value` を 2 回読むと値が変わった。`vision-material.TintColor` は白（表示はライブ映像）。上の「実機で確かめたこと（show-sync）」の受け口 3 つとペンライトの材質の色は、プリセット 0 の計算値と同じだった
+- **値（observe）:** `drone-pos-0.Value` を 2 回読むと値が変わった（`Drones` が動いている）。`vision-material.TintColor` は白で、今の表示（ライブ映像）に合うが、既定の値と区別できないので、`ScreenDrive` が駆動したかは確かめていない。上の「実機で確かめたこと（show-sync）」の受け口 3 つとペンライトの材質の色は、プリセット 0 の計算値と同じだった（`Lighting`・`Crowd` は、プリセット 0 の値だけを見た）
 - **位置（inspect）:** マイクスタンドと `panel-portable` は、どちらも宣言の位置とは違う所にあった。開き直す前の位置は記録していないので、保存した位置と同じかは確かめていない
 - **`Init.pg` が範囲外の値を直すこと:** 範囲外の値を書かずに開き直したので、確かめていない
 
 次に開き直したとき:
 
-- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。開き直した後の diff で、この 2 件だけが出たら、apply せずに上の「戻したこと」と同じ手順で戻し、diff が 0 件に戻ることを確かめる。TextField の ID は `$slot:uix-text-input--url`・`$slot:uix-text-input--pp-url` の inspect（`--members`）で、Text の ID は同じ Slot の TextEditor の `Text` の参照先で確かめる。誰も入力欄を使っていないときに行う
-- recipe・探し直し方の直しは、この子では扱わない
+- 同じ作成 2 件が出る見込み（2 回目の開き直しは確かめていない）。diff の作成・更新・名前の変更・削除が、この 2 件の作成だけのときは、2026-12-04 の利用者の決定と同じ扱いで、apply せずに上の「戻したこと」の手順で戻す。誰も入力欄を使っていないときに行う
+  1. `$slot:uix-text-input--url`・`$slot:uix-text-input--pp-url` を inspect（`--members`）し、TextField の ID と、`__text` が空であること、`Editor` が指す TextEditor を確かめる
+  2. その TextEditor の `Text` の参照先（子の Slot `Text` にある Text）の ID を確かめる。同じ Slot にある 2 つ目の TextEditor（`Text` が空のもの）は使わない
+  3. `component set` で `__text` をその ID にし、inspect で参照先を確かめ、diff が 0 件に戻ることを確かめる
+- ほかの変更が混じっているとき、`__text` が空でないとき、TextField が 1 つの Slot に 1 つでないとき、`Editor` が指す TextEditor の `Text` が空のときは、書かずに止まって報告する
+- recipe・探し直し方の直しは、この子では扱わない（ResoLoop の側の課題）
+
+`finish`（#18）へ引き継ぐもの:
+
+- 2 人での確認（上の「利用者に確かめてほしいこと（show-sync）」の手順 1・2 と、「確かめていないこと（show-sync）」の 2 人で見る項目）
+- `Init.pg` が範囲外の値を直すこと
+- 保存した値と位置が、開き直した後に残ること（保存の前の値・位置を記録してから、保存して開き直す）
+- 開き直した後の歩行・見た目の項目ごとの確認（今回は内訳を聞いていない）と、`ScreenDrive` が駆動した値
+- 開き直すたびに出る、URL の入力欄の TextField の作成 2 件の扱い（上の「次に開き直したとき」）
