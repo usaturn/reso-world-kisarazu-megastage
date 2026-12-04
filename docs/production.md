@@ -957,7 +957,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 | `show-crowd-motion` | `[FrooxEngine]FrooxEngine.ValueField<bool>` | true | 観客の揺れの有無 |
 | `show-bpm` | `[FrooxEngine]FrooxEngine.ValueField<float>` | 120 | 60〜180。観客の揺れの速さ |
 
-（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、9 個目の設定値 `show-volume`（`[FrooxEngine]FrooxEngine.ValueField<float>`、既定値 1.0、0〜1、動画の音量。子 Slot `show-volume-field`・名前 `Volume` で、`show` の子の並びの末尾）を足した）
+（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、9 個目の設定値 `show-volume`（`[FrooxEngine]FrooxEngine.ValueField<float>`、既定値 1.0、0〜1、動画の音量。子 Slot `show-volume-field`・名前 `Volume` で、`show` の子の並びの末尾）を足し、設定値は 9 個になった。上の「8 個」「8 つ」は、この子で作った数）
 
 - 既定値は `initialFields` に書いた（recipe `value-state` と同じ書き方）。Component を作るときだけ値を入れ、apply し直しても今の値を既定値へ戻さない書き方にした（resoloop の文書にある挙動。パネルで値を変えた後の再 apply では確かめていない。下の「確かめていないこと」）。value-state の recipe 自体は key に `-state` が付くので使わず、key は上の名前のまま
 - 値の範囲は、パネルの選択肢の値とスライダーの `Min`・`Max` で決まる範囲で、Component 自体は範囲外の値も持てる。`show-bpm` は小数になる（recipe のスライダーは `Integers` を設定しない）。パネルの数字は整数に丸めて表示する
@@ -1000,7 +1000,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 | 観客 | 揺れ | `toggle`（`crowd-motion`） | `state` に `$member:show-crowd-motion.Value` | 「オン」「オフ」 |
 | 観客 | BPM | `slider`（`bpm`、60〜180、Horizontal） | `ValueCopy<float>`（`bpm-copy`）。WriteBack true | 数字は `bpm-format`（書式 `{0:0}`）。既定値で「120」 |
 
-（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、消音の行（`row-mute`）の子の末尾に、項目の名前「音量」・スライダー（`slider`（`volume`、0〜1、Horizontal）、`volume-copy` が `show-volume.Value` を写す。WriteBack true）・数字（`volume-format`、書式 `{0:0%}`）を足した。行の数と高さは変えていない）
+（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、消音の行（`row-mute`）の子の末尾に、項目の名前「音量」・スライダー（`slider`（`volume`、0〜1、Horizontal）、`volume-copy` が `show-volume.Value` を写す。WriteBack true）・数字（`volume-format`、書式 `{0:0%}`）を足した。行の数と高さは変えていない。つなぐ Component は `panel-logic-volume`（名前 `Volume binding`、`panel-logic` の子の末尾）に置いた。上の `show` の子は、設定値の Slot 9 つ（`show-volume-field` は `panel-portable` の後の末尾）と `panel`・`panel-portable` になった）
 
 - slider と text-input の recipe には `state` の引数が無い（スライダーは自分の `Value`、入力欄は Text の `Content` に値を持つ）。設定値の側を正とするため、`ValueCopy<T>` に WriteBack を付け、設定値からスライダー・Text へ写し、操作で変わった値を設定値へ書き戻す形にした（`resonite-uix` の、WriteBack が要るときは `ValueCopy<T>` を使う、による）。書き戻しが実際の操作で働くかは確かめていない（下の「確かめていないこと」）
 - 選ばれている選択肢の表示: choice の `<key>-selected.Value`（ValueRadio の `CheckVisual` が駆動する）を、recipe `boolean-state`（`panel-logic-preset` などの下。key は選択肢と同じ）で、選択肢の面の Image（`<key>-face`）の `Tint` に写す。選ばれていると青 (0.10, 0.45, 0.85)、ほかは灰色 (0.16, 0.18, 0.24)
@@ -1211,7 +1211,7 @@ manifest `flux/resoloop.flux.json` のモジュールは、この子で足した
 | `show-camera` | 0 未満・4 より大きい | 0 |
 | `show-bpm` | 60〜180 の外。NaN も外とする | 120.0 |
 
-（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、`show-volume` の確かめ（0〜1 の外。NaN も外とする。書く値は 1.0）と入力 `Volume`（`mutable`）を足し、`Init` の入力と binding は 6 つになった）
+（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、`show-volume` の確かめ（0〜1 の外。NaN も外とする。書く値は 1.0）と入力 `Volume`（`mutable`）を足し、`Init` の入力と binding は 6 つになった。上の表の「入力 5 つ」と、下の「5 つの確かめ」「`If` と `ValueWrite` が 5 組」「`Init.pg` は 50」は当時の数で、今は確かめが 6 つ、`flux build` で 60 ノード（実機のグラフの `If`・`ValueWrite` の数は数えていない）。足した確かめも、ほかの 5 つと互いに依存しないので、同じ `Sequence` の最後で試す。`Init` が範囲外の値を直すことは、この子で `show-volume` に 1.5 を書いてから deploy し、1.0 に戻ったことで確かめた（根拠は screen-volume の節の「反映の記録（screen-volume）」。下の「確かめていないこと」の `Init.pg` の項目の 5 つの設定値では、今も試していない））
 
 - `show-url`・`show-mute`・`show-crowd-motion` は範囲が無いので対象にしない（`show-url` の null は `show-screens` が扱う）
 - 5 つの確かめは互いに依存しない（前の値を書いたかどうか、書けたかどうかに関係なく、次の値を確かめる）。このため、同梱スキル `resonite-flux` の「Success-dependent flow」の区別に従い、依存する書き込みを `OnWritten` でつなぐ形ではなく、`Sequence` で順に試す形にした（実機のグラフで `_fillMissing` が `Sequence`、その後に `If` と `ValueWrite` が 5 組）。どの書き込みにも、後に続く処理は無い。根拠にしたのは、`.agents/skills/resonite-flux/SKILL.md` の「Success-dependent flow and dedicated nodes」節の最初の段落で、依存する書き込みは `bind _x = (T <- v).OnWritten;` を既定にし、前の結果に関係なく実行する条件付きの書き込みの順序付けには `Sequence` を使う、という区別。既定の `bind … OnWritten` の形は、5 つが互いに依存しないので採らなかった
@@ -1449,7 +1449,7 @@ URL の扱い:
 
 消音: `vision-audio.Volume` は `show-mute` が true で 0、false で 1（observe で両方を確かめた）。
 
-（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、入力 `Volume`（`$member:show-volume.Value`、`source`）を足し、`AudioVolume` を、`show-mute` が true なら 0、false なら `show-volume` を 0〜1 に丸めた値（NaN は 0）にした。入力は 8 つ、`bindings` は 18 になった。上の「駆動の受け口」の `vision-audio.Volume` の行も、この式で駆動される）
+（変わったこと: [動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)で、入力 `Volume`（`$member:show-volume.Value`、`source`）を足し、`AudioVolume` を、`show-mute` が true なら 0、false なら `show-volume` を 0〜1 に丸めた値（NaN は 0）にした。入力は 8 つ（設定値 7 つと `Playback`。上の表の「入力 7 つのうち設定値 6 つ」から 1 つ増えた）、`bindings` は 18（`source` 8・`drive` 10。上の「17」から 1 つ増えた）になった。上の「音の出口」の `Volume` と「駆動の受け口」の `vision-audio.Volume` の行も、この式で駆動される。上の「`flux build` で 197 ノード」（lighting-presets の後は 203）は当時の数で、今は 212。上の「駆動を外したときに残る値」で、消音を外していたときに残る `Volume` は、1 ではなく最後の音量（`show-volume` を丸めた値）になる）
 
 動画の再生の状態（`Playback`）:
 
@@ -5161,6 +5161,7 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - `Init.pg`: `in Volume: float mutable` と `if not (Volume >= 0.0 and Volume <= 1.0) then Volume <- 1.0;` を、ほかの 5 つと同じ `Sequence` の最後に足した。確かめは 6 つになった
 - manifest: 行 `init` と `screens` の `bindings` に `Volume`（`$member:show-volume.Value`、`source`）を足した
 - `flux check flux/ScreenDrive.pg --project flux`・`flux check flux/Init.pg --project flux`: どちらも診断 0。`flux validate-manifest`: ok（`init` port 6・binding 6、`screens` 18・18、ほかの 4 つは前と同じ）
+- `flux build`（`--out` で出力を Git の外に書いて数えた）: `Init.pg` 50 → 60 ノード、`ScreenDrive.pg` 203 → 212 ノード。前の数は、変える前のソースを同じ方法で数えたもので、前の節の記録（50・203）と同じ
 
 ### 反映の記録（screen-volume）
 
@@ -5185,6 +5186,8 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - `KisarazuMegaStage` の直下は deploy の前も後も 45 個で、名前の集合も同じ（hierarchy）
 - 2 つのパネルの `Mute row` の下の Component（27 個ずつ）は、すべて `Enabled` true（inspect）。参照の先（observe）: `volume-copy` の `Source` は `show-volume` の `Value`、`Target` は `uix-slider--volume-slider` の `Value`、`panel-portable-volume-copy` の `Target` は `uix-slider--pp-volume-slider` の `Value`、`volume-format` の `Text` は `volume-value-text` の `Content`
 - validate（`resoloop validate content/main.json`）: ok。Slot 1012 → 1025、Component 1590 → 1623、参照 1455 → 1467、issues 0。`limits.expandedNodes` は変えずに足りた
+- uix audit（apply の後）: `resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 8 --max-slots 256`（`'$slot:panel-portable'` も同じ）が、どちらも成功した。指摘 0（観測した Slot は `panel` 107・`panel-portable` 109、`truncated` false。`structuralOnly` true・`verification` partial で、操作は確かめていない）。報告は `artifacts/screen-volume-panel-audit.json`・`artifacts/screen-volume-panel-portable-audit.json`（Git の追跡外）
+- `./scripts/verify.sh </dev/null` は終了コード 0
 
 ### 実機の確かめ（screen-volume）
 
@@ -5237,6 +5240,8 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **範囲外の値の確かめは、deploy の前に 1.5 を書いて行った（司令塔の裁定）:** ソースが変わった `Init` は deploy で作り直され、`OnStart` が動いた
 - **確かめた後は、書く前の値に戻した（司令塔の裁定）:** 書く前は消音が切れていた（利用者の状態）ので、既定値の `show-mute` true には戻していない
 - **`show-volume-field` を `show` の子の末尾に置いた（司令塔の裁定）:** 宣言と実機の並びがそろう（実機の `show` の子の最後に `Volume` が作られた）
+- **範囲外の値の表示は丸めない（司令塔の裁定）:** 範囲外の値（1.5・−0.2・NaN）が書かれてから `Init` が動くまで、2 つのパネルの数字が「150%」「-20%」「NaN」をそのまま出すことは受け入れた。音の出口は `ScreenDrive` が丸めるので、音には出ない。誤りなら、表示の書式で丸める（#18 で検討する。下の「後の子に持ち越すこと（screen-volume）」）
+- **音量は会場で 1 つの同期する値（利用者の確認、2026-12-04）:** `show-volume` は全員に同じ値で、ユーザーごとの音量は作らない（Issue の対象外）。自分の聞こえ方は、Resonite 本体の Multimedia の音量で変える（`vision-audio` の `AudioTypeGroup` は Multimedia）。利用者はこの方針で進めることを選んだ
 
 ### 確かめていないこと（screen-volume）
 
@@ -5246,7 +5251,7 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **ワールドを開いたときの `Init`:** `OnStart` が 1.5 を 1.0 に戻したのは deploy で作り直したときだけ。開き直したときは試していない（照明の「ProtoFlux」の `Init` の決まりと同じ経路の見込み）
 - **映すものが動画以外のときの音量:** 確かめた間の表示は動画（1）だけ。音量の式は映すものを読まないので、ほかの表示でも同じ値になる（`ScreenDrive.pg` を読んだ結論）。`show-screen-source` は書いていない
 - **deploy で動画がかけ直されたこと:** 再生位置は読んでいない（`ScreenDrive.pg` と show-screens の節の記録から読んだ結論）
-- **2 人以上での見え方と、保存して開き直したとき:** 確かめたのは 1 人（このセッションのホスト）での値と撮影だけ（Issue の対象外）
+- **2 人以上での見え方と、保存して開き直したとき:** 確かめたのは 1 人（このセッションのホスト）での値と撮影だけ（Issue の対象外）。2 人目が入ったときに、WriteBack で音量が 100% に戻らないかも、読んだだけでは決められない（下の「後の子に持ち越すこと（screen-volume）」）
 - **VR での読みやすさ:** 持ち運び用のパネルのバーは実寸 0.268 m で、手に持って操作しやすいかは見ていない
 - **この子の対象外:** 会場の音響（距離による音の減り方、`MinDistance`・`MaxDistance`）、ユーザーごとの音量、複数の人が同時にバーを動かしたときの競合、映すものが動画のときだけバーを出すこと、動画の再生・一時停止・シーク
 
@@ -5254,4 +5259,6 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 
 - **`panel-respawn`（#50）:** 持ち運び用のパネルのひな形に、消音の行の音量の項目（`panel-portable-row-volume-label`・`pp-volume` のスライダー・`panel-portable-volume-value`）と `panel-portable-logic-volume` を入れる。key の決まりは `panel-portable-`・`pp-` のまま
 - **`finish`（#18）の利用者の確認:** 消音を切った状態でバーを動かし、動画の音の大きさが変わること。2 つのパネルのどちらのバーを動かしても、もう片方のつまみと数字が同じ値に動くこと（2 つのパネルの書き戻し）。バーを両端（0% と 100%）まで動かしたときの音。2 人での同期と、保存して開き直した後の `show-volume` の値と diff
+- **`finish`（#18）の入室時の WriteBack:** 2 人目が入る前に、パネルで音量を 100% 以外（例: 30%）にしておき、2 人目が入った後も `show-volume` と 2 つのパネルの数字が変わらないことを確かめる（[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「設定値を書く経路（show-sync）」の「読むだけでは決められないこと」）。音量のスライダーの `initial` は 1.0 で既定値と同じなので、書き戻りが起きると `show-volume` が 1.0 になり、消音が切れていれば会場の音量が最大になるが、100% のまま 2 人目が入ると値が変わらず、書き戻ったかを見分けられない。show-sync の「利用者に確かめてほしいこと（show-sync）」の手順 1・2 で記録して比べる 8 つの値に `show-volume` を加え、9 つにする
+- **`finish`（#18）で検討すること:** 範囲外の値（1.5・−0.2・NaN）が書かれてから `Init` が動くまで、パネルの数字が「150%」「-20%」「NaN」をそのまま出す（上の「決めたこと（screen-volume）」で受け入れた）。これを表示の書式で丸めるかを検討する
 - **後の子が `ScreenDrive` を変えるとき:** `vision-audio.Volume` は `ScreenDrive` だけが駆動する。音量の式（消音で 0、ほかは `show-volume` を丸めた値、NaN で 0）を保つ
