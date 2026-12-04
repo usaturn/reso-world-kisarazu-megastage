@@ -29,7 +29,9 @@ module ScreenSpin
 // WorldTimeFloat of Lighting.pg and Drones.pg) and frac(t / T) is taken in
 // double before the cast to float, so the angle does not step after the world
 // has been open for a long time. WorldTimeFloat times omega would step by
-// 0.075 deg at one week (604,800 s, where the float step is 0.0625 s).
+// 0.075 deg at one week (604,800 s, where the float step is 0.0625 s), and
+// by more with the rounding of the float angle (up to about 0.11 deg;
+// docs/production.md, "時刻の読み方と桁落ち（screens-spin）").
 // When a wraps from 2 pi to 0 the quaternion changes sign, which is the same
 // turn.
 out Rot: floatQ
