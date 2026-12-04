@@ -22,7 +22,7 @@
 1. `uv run --no-project python scripts/meshy.py plan`: 消費・上限・spec ごとの試行回数を表示する（API に接続しない）。`balance` は残りのクレジットを表示する。
 2. `generate <spec_id>`: preview と refine を続けて作る。上限・試行回数・残高の確認は最初の request の前に行う。
 3. `fetch <spec_id> <attempt>`: 成功した refine の glb とテクスチャを `assets/local/meshy/<spec_id>/a<attempt>/` に保存する（Git に入れない）。5 つのファイル（`model.glb`・`base_color.png`・`metallic.png`・`roughness.png`・`normal.png`）の URL がそろわなければ、ファイルを 1 つも保存せずに止まる。ダウンロードがタイムアウト・切断・読み取りの途中の切断（`IncompleteRead`）で失敗したときは、URL を取り直して 1 回だけやり直す。
-4. 取り込み: `resoloop blender run blender/meshy_import.py --arg=--glb --arg=... --arg=--textures --arg=... --arg=--size --arg=... --arg=--output --arg=... --arg=--name --arg=... --json`（引数は `blender/meshy_import.py` の docstring）→ `resoloop blender export --pack-pbr`（bundle を `content/megastage/bundles/<name>/` に書く）→ `scripts/bundle_fragment.py ... --relative-report`（下の「変換」。`report.json` の絶対パスを相対パスに直す。「2D の層の試作」の「`report.json` の絶対パス」）。
+4. 取り込み: `resoloop blender run blender/meshy_import.py --arg=--glb --arg=... --arg=--textures --arg=... --arg=--size --arg=... --arg=--output --arg=... --arg=--name --arg=... --json`（引数は `blender/meshy_import.py` の docstring）→ `resoloop blender export --pack-pbr`（bundle を `content/megastage/bundles/<name>/` に書く。ここでは引数を略した。`--output`・`--name`・`--parent` を含む全部の引数の例は、[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)の「作り方」の手順 3 と、[ステージの機材（Meshy、`<id>-v1`）](#ステージの機材meshyid-v1)の「作り方」の手順 3）→ `scripts/bundle_fragment.py ... --relative-report`（下の「変換」。`report.json` の絶対パスを相対パスに直す。「2D の層の試作」の「`report.json` の絶対パス」）。
 
 台帳のルール（台帳は上限のガードの入力）:
 
@@ -34,7 +34,7 @@
 
 この試作の bundle `movinghead-v1` は、台座・ヨーク・ヘッドに分けた `movinghead-v2` に置き換えて消した（[ムービングライトの部品（movinghead-v2）](#ムービングライトの部品movinghead-v2)）。消したファイルは commit `495e9b1`（`main` にある）で辿れる。下の変換のコマンドは、bundle を消したので今は動かない。この節のほかの記述は試作の記録として残す。
 
-Meshy で作って Resonite 用に書き出した bundle `content/megastage/bundles/movinghead-v1/` を、断片にしてステージの北東の角に 1 台置いた。
+Meshy で作って Resonite 用に書き出した bundle `content/megastage/bundles/movinghead-v1/` を、断片にしてステージの北東の角に 1 台置いた。（変わったこと: 「北東の角」は、正方形のステージの北東の隅の近く（下の「置き場所」の、壁の内側の面から 2.7 m 内側）のこと。[円形のステージ（round-stage）](#円形のステージround-stage)でステージを円形にし、壁を取り除いたので、今のステージに角と壁は無い。この 1 台も、`movinghead-v2` に置き換えたときに消した）
 
 - 変換: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/movinghead-v1 --prefix movinghead --prototype --relative-report` が `fragment.json` を書き、`report.json` の絶対パスを相対パスに直す。mesh・材質・テクスチャの provider は 1 組だけ（`movinghead-providers`）、Slot と Component は prototype `movinghead` にして、`content/megastage/props.json` が `$prototype` で置く。同じ機材を増やすときは `props.json` に `$prototype` の行を足すだけでよい。asset の `source` は `main.json` からの相対パスで書く（include 先のファイルからの相対ではない）。
 - 置き場所: 位置 (34.5, 1.8, 34.5)。壁の内側の面（x・z = 37.2）から 2.7 m 内側で、底面が床の上面に合う。回転は付けていない。
@@ -1067,7 +1067,7 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 
 ## 照明の演出（show-lighting）
 
-ムービングライト 32 台に光の筋を付け、ステージの床を照らす実際のライトを 6 灯置き、ProtoFlux（`Lighting.pg`）が駆動する受け口を宣言に作った。宣言は `content/megastage/rig.json`（光の筋の prototype `beam`、受け口、光の筋の材質、実際のライト）。ムービングライトの回転とペンライトの色は、駆動できるように apply の管理から外した（ペンライトの色は、後で観客の動きの子 `show-crowd` の `Crowd` が駆動するように移した。`scripts/bundle_fragment.py` の引数 2 つ、`bundles/movinghead-v2/fragment.json` の作り直し、`venue.json` の 4 行）。LED の床は作っていない。
+ムービングライト 32 台に光の筋を付け、ステージの床を照らす実際のライトを 6 灯置き、ProtoFlux（`Lighting.pg`）が駆動する受け口を宣言に作った。宣言は `content/megastage/rig.json`（光の筋の prototype `beam`、受け口、光の筋の材質、実際のライト）。ムービングライトの回転とペンライトの色は、駆動できるように apply の管理から外した（ペンライトの色は、後で観客の動きの子 `show-crowd` の `Crowd` が駆動するように移した。`scripts/bundle_fragment.py` の引数 2 つ、`bundles/movinghead-v2/fragment.json` の作り直し、`venue.json` の 4 行）。LED の床は作っていない。（変わったこと: [円形のトラスと照明（round-rig）](#円形のトラスと照明round-rig)で、トラスを半径 23.5 m のリングにし、ムービングライト 32 台と実際のライト 6 灯をリングに合わせて吊り直した。この節の「4 辺」「辺ごと」の記述と撮影の所見は、正方形のトラスのときのもの。実際のライトは、[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)で 14 灯になった）
 
 ProtoFlux は 2 つのモジュール（`flux/Init.pg`・`flux/Lighting.pg`。manifest は `flux/resoloop.flux.json`）。`Lighting.pg` が `show-preset`・`show-brightness` を読み、6 つのプリセットで受け口 25 個（ステージ照明だけ）を駆動する（lighting-presets で 8 つのプリセット・受け口 27 個にした。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)）。ペンライトは照明から切り離し、[観客の動き（show-crowd）](#観客の動きshow-crowd)の `Crowd` が駆動する（2026-12-03 の利用者の判断）。`Init.pg` は、ワールドを開いたときにホストだけが範囲から外れた設定値を既定値に直す（開き直したときの動作は未確認。下の「確かめていないこと」）。下の「プリセット」「ProtoFlux」「反映と撮影（ProtoFlux）」。
 
@@ -1839,7 +1839,7 @@ BPM の確かめ（切り離す前の版。拍の数の積み上げは今の版�
 ### 落ちたときの扱い
 
 - **アリーナの床:** `venue.json` の `arena-ground` を prototype `box` から `solid-box` にし、`BoxCollider`（key `arena-ground-collider`、140 × 0.2 × 140 m、`CharacterCollider` = true）を付けた。大きさと位置（中心 y −0.1、上面 y = 0）は変えていない。縁から落ちた人が、この上面で止まるようにした（利用者が実機で、縁から落ちてこの床で止まることを確かめた。下の「確かめたこと（利用者の確認）」）
-- **アリーナの床の外（直していない）:** 止まる床は、この 140 m 四方（x・z = −70〜+70）だけ。宣言の JSON で置いた衝突判定は、床 `floor`・台 `stage-base`・`arena-ground`・スロープの 4 つだけで、観客・下段スタンド・機材などの bundle（`fragment.json`）には衝突判定が無い（下段スタンドは「衝突判定は付けない」）。テンプレートの床 `Root/Ground` も消してある（[world-setup.md の「消した Slot」](world-setup.md#消した-slot)）。そのため、アリーナに落ちた人が観客のカードの中を外へ歩き、この正方形の外へ出ると、受け止める床が無く落ち続ける。そこからスロープでは戻れない。壁があった間は歩いてアリーナへ出られなかったので、壁を取り除いたことで届くようになった経路。実機では試していない。直すのは子キー `round-arena`（下の「後の子に持ち越すこと（round-stage）」）
+- **アリーナの床の外（直していない）:** 止まる床は、この 140 m 四方（x・z = −70〜+70）だけ。宣言の JSON で置いた衝突判定は、床 `floor`・台 `stage-base`・`arena-ground`・スロープの 4 つだけで、観客・下段スタンド・機材などの bundle（`fragment.json`）には衝突判定が無い（下段スタンドは「衝突判定は付けない」）。テンプレートの床 `Root/Ground` も消してある（[world-setup.md の「消した Slot」](world-setup.md#消した-slot)）。そのため、アリーナに落ちた人が観客のカードの中を外へ歩き、この正方形の外へ出ると、受け止める床が無く落ち続ける。そこからスロープでは戻れない。壁があった間は歩いてアリーナへ出られなかったので、壁を取り除いたことで届くようになった経路。実機では試していない。直すのは子キー `round-arena`（下の「後の子に持ち越すこと（round-stage）」）（変わったこと: `round-arena` では直さなかった。子キー `finish`（#18）で、見た目の無い衝突判定だけの床 `arena-outer-floor`（1,400 m 四方、上面 y = 0）を `venue.json` に足した。`arena-ground` は変えていない。[アリーナの外の床（finish）](#アリーナの外の床finish)）
 - **スロープ:** `venue.json` の `Venue` の下に、Slot `stage-ramp`（名前 `Stage ramp`、ObjectRoot `stage-ramp-root`）を置いた。南の縁の外（φ = 180°）に 1 本。子は材質の Slot `stage-ramp-mat-slot`（材質 `stage-ramp-mat`）と、板 `stage-ramp-deck`（`BoxMesh`・`MeshRenderer`・`BoxCollider`。`BoxCollider` は `CharacterCollider` = true）
 
 | 項目 | 値 |
@@ -1982,7 +1982,7 @@ bundle の mesh（`*.mesh.json`）の頂点を、上から見た凸包にして�
   - トラスの辺・ムービングライト・`line-array-*`（中心から辺に垂直に 34.91 m）は正方形のまま（直したこと: トラスを半径 23.5 m のリングにし、ムービングライト 32 台を r 23.5 m・11.25° 間隔、`line-array-*` を r 23.41 m のリングの下へ吊り直した）
   - `rig-view-corner-sw` の狙い (−35, 12, −35) は今の南西のタワーを向く。タワーを動かしたら、狙いも直す（直したこと: 狙いを南西の支柱 (−11.75, 12, −20.3516) に向け、位置を (−4.9497, 3.4, −4.9497) へ動かした）
 - **`round-arena`（#30）:**（観客の最前列は `round-arena` で直し、スロープとその前は空けた。アリーナの床の衝突判定と `rig-view-arena-s` は直していない。[アリーナの観客とロープ（round-arena）](#アリーナの観客とロープround-arena)）
-  - アリーナの床の衝突判定は 140 m 四方だけで、その外へ歩くと落ち続ける（上の「落ちたときの扱い」の「アリーナの床の外」）。直し方の候補は、`arena-ground` の衝突判定を、下段スタンドの背の壁（中心から 113.2 m）まで覆う大きさにすること。prototype `solid-box` は見た目の `BoxMesh` と `BoxCollider` に同じ `size` を渡すので、見た目を 140 m のままにするなら、衝突判定は別の宣言にする（直していない: Issue #30 が `arena-ground` の編集を禁止している。直す子は決まっていない）
+  - アリーナの床の衝突判定は 140 m 四方だけで、その外へ歩くと落ち続ける（上の「落ちたときの扱い」の「アリーナの床の外」）。直し方の候補は、`arena-ground` の衝突判定を、下段スタンドの背の壁（中心から 113.2 m）まで覆う大きさにすること。prototype `solid-box` は見た目の `BoxMesh` と `BoxCollider` に同じ `size` を渡すので、見た目を 140 m のままにするなら、衝突判定は別の宣言にする（直していない: Issue #30 が `arena-ground` の編集を禁止している。直す子は決まっていない）（変わったこと: 子キー `finish`（#18）で、別の宣言 `arena-outer-floor`（衝突判定だけ、1,400 m 四方、上面 y = 0）を足して直した。下段スタンドの背の壁にもパノラマの層にも衝突判定が無いので、背の壁（113.2 m）で止めず、外景のパノラマの層（r 600 m）の外まで覆った。[アリーナの外の床（finish）](#アリーナの外の床finish)）
   - 観客の最前列は、取り除いたバリケード帯の正方形（中心から約 43 m）に沿ったまま。そのままの `overhead` では、観客の内側の暗い正方形が円形の床より目立つ（上の「撮影の所見」）（直したこと: アリーナの行を円にし、最前列のカードの中心を r 28.5 m にした（`arena-crowd-v2`）。`overhead` で暗い正方形は見えなくなった）
   - スロープとその前を空ける範囲は、上の「後の子が使う場所」（空けたこと: この範囲に、観客のカード・ペンライト・ロープ・支柱の頂点は 1 つも無い）
   - `rig-view-arena-s` (0, 1.6, −62) は観客の中にあり、手前のカードが視界の下半分をふさぐ（上の「カメラ」）（直していない: `content/main.json` は Issue #30 の担当ファイルではない。観客を詰めた後は、手前のカードがさらに近く写る）
@@ -1999,7 +1999,7 @@ bundle の mesh（`*.mesh.json`）の頂点を、上から見た凸包にして�
 ### 確かめていないこと
 
 - `CylinderCollider` の上面が見た目の床の上面（y = 1.8）と同じ高さにあること（上の「床と台」）。利用者は縁まで歩けて「問題なし」と答えたが、沈み・段差の有無は個別に尋ねていない。上面の高さを値では測っていない
-- アリーナの床の外へ歩いたとき（上の「落ちたときの扱い」の「アリーナの床の外」）。宣言から読んだ結論で、実機では試していない
+- アリーナの床の外へ歩いたとき（上の「落ちたときの扱い」の「アリーナの床の外」）。宣言から読んだ結論で、実機では試していない（変わったこと: `finish`（#18）で外の床を足した。歩いて確かめるのは利用者の確認を待つ。[アリーナの外の床（finish）](#アリーナの外の床finish)の「利用者に確かめてほしいこと（外の床）」）
 - 夜の見え方: `overhead` のそのままの画像では、円の縁が照明の当たる所でしか見分けにくい。機材も、そのままの `overhead` では見分けられない（上の「反映と撮影（機材の置き直し）」）
 - サブウーファーと台の間の約 5 cm は計算値。実機の見た目では、台の側面に接して見える（`rim-n-outside`）
 
@@ -2515,7 +2515,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 - **保存して開き直したとき:** 観客の新しい mesh とロープ・支柱の mesh の URL（今は `local://`）、開き直した後の宣言の diff が 0 件か
 - **負荷:** カード 23,266 枚・ペンライト 15,226 本（1 より大きい色の加算のペンライト）と、三角形の増分 43,496 の描画の負荷は測っていない
 - **近くからの見え方:** 観客の中を歩いたときや、ロープの近くに立ったときの、カードの重なりと画素の粗さ（`rig-view-arena-s` では粗さが目立つ）
-- **アリーナの床の外:** 140 m 四方の外へ歩いたときに落ち続けること（round-stage の「落ちたときの扱い」）。この子では直しておらず、実機でも試していない
+- **アリーナの床の外:** 140 m 四方の外へ歩いたときに落ち続けること（round-stage の「落ちたときの扱い」）。この子では直しておらず、実機でも試していない（変わったこと: `finish`（#18）で外の床を足した。[アリーナの外の床（finish）](#アリーナの外の床finish)）
 
 ### 後の子に持ち越すこと（round-arena）
 
@@ -2527,7 +2527,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 - **`finish`:** 負荷（上の「確かめていないこと（round-arena）」）。観客とロープ・支柱で、三角形が 43,496 増えた
 - **`show-sync`:** 2 人以上での見え方と、保存して開き直したとき（観客の新しい mesh とロープ・支柱を含む）（利用者の確認を待つ: [同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「利用者に確かめてほしいこと（show-sync）」）
 - **直す子が決まっていないもの:**
-  - `arena-ground` の衝突判定: round-stage からの持ち越しの「アリーナの床の衝突判定は 140 m 四方だけ」は、この子では直していない。Issue #30 が `arena-ground` の編集を禁止している。直し方の候補は、round-stage の「後の子に持ち越すこと（round-stage）」の `round-arena` の項目にある
+  - `arena-ground` の衝突判定: round-stage からの持ち越しの「アリーナの床の衝突判定は 140 m 四方だけ」は、この子では直していない。Issue #30 が `arena-ground` の編集を禁止している。直し方の候補は、round-stage の「後の子に持ち越すこと（round-stage）」の `round-arena` の項目にある（変わったこと: 子キー `finish`（#18）で、`arena-ground` は変えずに、衝突判定だけの床 `arena-outer-floor`（1,400 m 四方、上面 y = 0）を足して直した。[アリーナの外の床（finish）](#アリーナの外の床finish)）
   - `rig-view-arena-s`: カメラ (0, 1.6, −62) は観客の中にあり、詰めた後は手前のカードがさらに近く写る。`content/main.json` はこの子の担当ファイルではないので、直していない
   - 宣言の `edge-*`・`corner-*` の狙い: 今の狙いではロープと支柱が写らない。同じ位置から狙いを (0, 0.5, ±32) へ下げた追跡外のカメラでは写ることを確かめた。狙いを下げるなら `content/main.json` の変更になる
 
@@ -3630,7 +3630,7 @@ deploy の後の宣言の diff:
 - **ローターを回さない:** mesh が 1 つで、ローターだけを動かせない。分けるには Blender で mesh を作り直す必要があり、観察できる結果（時間をおいた 2 回の撮影で位置が違うこと）に要らない
 - **飛ぶ範囲はアリーナの上:** 設計では中心から 33〜63 m の内とし、経路は 38〜58 m にした。外向きの光の筋はプリセット 0 だけで、53.9° 下へ向かい、アリーナの床の中心から 38.65 m に当たる。プリセット 1〜7 の円錐は、会場の中心から水平に約 23.57 m より内側にある（計算値。ドローンのいちばん内側の 38 m から、上の「数値の確かめ（drones）」の水平の下限 14.43 m を引いた値）。スクリーンの枠（r 28.70〜29.50、y 27.00〜53.20）・トラス・ラインアレイ（中心から 24.243 m 以内）より外を飛び、下段スタンド（前の壁は r 70 m）の上は飛ばない。光の筋と物からの距離は、上の「数値の確かめ（drones）」で確かめた
 - **観客から見て画像の手前に写ること:** 観客から画像を見る線にかかる所を飛ぶので、観客からはドローンが画像の手前に写ることがある（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子に持ち越すこと（round-screens）」）。ドローンは 0.9 m で、画像は高さ 25.2 m なので、避けるために飛ぶ範囲を狭めない。`rig-view-arena-s` の撮影でも、台 10 がスクリーンの輪の画面の手前に写った
-- **時刻の精度:** `Lighting.pg` と同じ `WorldTimeFloat`（float）を使う。今のワールドの時刻（約 125,300 秒）では、float の刻みは約 0.0078 秒で、外周の 3 m/s で約 0.023 m に当たる。刻みは、131,072 秒（約 36.4 時間）から 0.0156 秒（60 fps の約 1 フレーム）、262,144 秒（約 72.8 時間）から 0.031 秒（約 2 フレーム）、524,288 秒（約 145.6 時間）から 0.0625 秒になる（1,000,000 秒で 0.0625 秒、約 0.19 m）。`Drones.pg` の float の計算を写して外周の台を 60 fps で 2 秒（120 フレーム）計算すると（計算値）、125,300 秒・131,072 秒では動かないフレームは無く、262,144 秒では 56 フレーム、360,000 秒（100 時間）では 67 フレーム、1,000,000 秒では 94 フレームで動かない。1 回の動きは最大 0.085 m（125,300 秒）、0.113 m（131,072〜360,000 秒）、0.227 m（1,000,000 秒）で、角度の計算の float の丸めも加わる。約 72.8 時間より長く開いたままのワールドでは、動きが段になって見える見込み。照明と同じ扱いで、直さない。直すなら double の時刻に替える（`finish`（#18）の候補）
+- **時刻の精度:** `Lighting.pg` と同じ `WorldTimeFloat`（float）を使う。今のワールドの時刻（約 125,300 秒）では、float の刻みは約 0.0078 秒で、外周の 3 m/s で約 0.023 m に当たる。刻みは、131,072 秒（約 36.4 時間）から 0.0156 秒（60 fps の約 1 フレーム）、262,144 秒（約 72.8 時間）から 0.031 秒（約 2 フレーム）、524,288 秒（約 145.6 時間）から 0.0625 秒になる（1,000,000 秒で 0.0625 秒、約 0.19 m）。`Drones.pg` の float の計算を写して外周の台を 60 fps で 2 秒（120 フレーム）計算すると（計算値）、125,300 秒・131,072 秒では動かないフレームは無く、262,144 秒では 56 フレーム、360,000 秒（100 時間）では 67 フレーム、1,000,000 秒では 94 フレームで動かない。1 回の動きは最大 0.085 m（125,300 秒）、0.113 m（131,072〜360,000 秒）、0.227 m（1,000,000 秒）で、角度の計算の float の丸めも加わる。刻みが 60 fps の約 1 フレームになる約 36.4 時間（131,072 秒）から、動きが段になって見え始める見込みで、約 72.8 時間（262,144 秒）からは動かないフレームも出る（上の模擬の計算値。今の時刻でも 1 回の動きは最大 0.085 m で、外周の 3 m/s の 1 フレーム分（約 0.05 m）より大きい）。照明と同じ扱いで、直さない。直すなら double の時刻に替える（`finish`（#18）の候補）
 - **受け口を子の Slot に 1 つずつ置いた:** 設計では `drone-drivers` の 1 つの Slot に 32 個を並べる形だったが、validate が `APPLY_COMPONENT_IDENTITY_RISK` の警告を 2 件出した（同じ型の 16 個が 1 つの Slot にあり、再接続や並べ替えの後に key だけでは Component を特定できない）。この文書の決まり（同じ型の Component を 1 つの Slot に 2 つ以上置かない。[材質](#材質)）に合わせ、`venue.json` の `crowd-drives`（[観客の動き（show-crowd）](#観客の動きshow-crowd)）と同じ形で、子の Slot `drone-pos-<n>-slot`・`drone-rot-<n>-slot` に 1 つずつ置いた（司令塔の裁定）。Component の key・型・`Drives`・`initialFields` は設計のままで、bindings に影響しない。分けた後の validate・`--strict`・diff に警告は出ない
 - **`overhead` で見分けられないこと:** `overhead` ではドローンが約 4 px で、目では見分けられない。観察できる結果は `rig-view-arena-s`・`center`・`drones-view` で満たし、`overhead` では差の検出で予想の軌跡の上に点がある。既存のカメラは変えない（司令塔の裁定）
 - **`drones-view` で 4 台以上が写るのは時間の 70.6%:** 撮影の 2 回とも、予想では枠に 4 台入っていた（目ではっきり見分けられたのは 2 台と 3 台。ほかの台は観客席・看板の前や光の筋に重なる）。配置の形から、いつも 4 台以上にはできない（司令塔の裁定。回す角を 75° にすると約 80%）
@@ -4660,7 +4660,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 ### 開き直した後にエージェントが行うこと（show-sync）
 
 - **接続先:** Resonite を起動し直すとポートが変わることがあるので、`resoloop discover` で探し、セッション名と `KisarazuMegaStage` の中身で確かめる
-- **diff:** 誰もマイクスタンドと `panel-portable` をつかんでいないことを利用者に確かめてから、ワークスペースの main worktree で `studio_worktree.py run` の `--mode diff` を実行する。作成・更新・名前の変更・削除・作り直し（`recreate`）が 0 件で、`STABLE_COMPONENT_AMBIGUOUS` が出ないことを確かめる。`relocate`（`Mic stand`・`Panel portable` の親の違い）が出たら、apply せずに止まる。`STABLE_COMPONENT_AMBIGUOUS` が出たら、apply せず、state を変えずに止まって報告する（同梱スキル `resonite-build` にある、state をバックアップしてキーを消す手順は行わない）。そのほかの変更が出たときも、apply せずに中身を報告する（変わったこと: 1 回目の開き直しでは、URL の入力欄の TextField 2 つの作成が出た。この 2 件だけが出たときの戻し方は、下の「利用者の確認の結果（show-sync）」の「次に開き直したとき」）
+- **diff:** 誰もマイクスタンドと `panel-portable` をつかんでいないことを利用者に確かめてから（変わったこと: panel-respawn の後は、`panel-portable` は非アクティブのひな形で誰もつかめないので、確かめるのはマイクスタンドだけ。下の「変わったこと（panel-respawn）」）、ワークスペースの main worktree で `studio_worktree.py run` の `--mode diff` を実行する。作成・更新・名前の変更・削除・作り直し（`recreate`）が 0 件で、`STABLE_COMPONENT_AMBIGUOUS` が出ないことを確かめる。`relocate`（`Mic stand`・`Panel portable` の親の違い）が出たら、apply せずに止まる。`STABLE_COMPONENT_AMBIGUOUS` が出たら、apply せず、state を変えずに止まって報告する（同梱スキル `resonite-build` にある、state をバックアップしてキーを消す手順は行わない）。そのほかの変更が出たときも、apply せずに中身を報告する（変わったこと: 1 回目の開き直しでは、URL の入力欄の TextField 2 つの作成が出た。この 2 件だけが出たときの戻し方は、下の「利用者の確認の結果（show-sync）」の「次に開き直したとき」）
 - **asset の URL が `resdb:///` に移って止まったとき（`APPLY_ASSET_MIGRATION_UNVERIFIED`）:** state を消さない・手で書き換えない。変えた `$asset:` の宣言から対応を推測しない。止まった asset の identity を inspect で確かめ、確かめた `resdb:///` の URI を宣言の asset の source に明示してから、diff をやり直す（同梱スキル `resonite-build` の記述）。宣言の変更になるので、直す前に司令塔に報告して止まる。書き込みが途中で止まったときは、checkpoint を残したまま、同じ宣言でやり直す
 - **observe・inspect:** パネルが操作される前に読む。8 つの設定値が保存の前の値のままか（上の「利用者に確かめてほしいこと（show-sync）」の手順 3 で変えた明るさ 0.5・カメラ 2 を含む。範囲内の値。手順 3 で書いた範囲外の値（`show-preset` 9・`show-bpm` 0）を除く。それらは次の項目で確かめる）と、`show-url` が空でないままか（値は写さない）。`KisarazuMegaStage` の直下の子の数と、5 つのモジュールの Slot（`IsActive`）。`drone-pos-0.Value` を 2 回読んで値が変わることと、`vision-material.TintColor` が今の表示に合うこと（ライブ映像なら白）。上の「実機で確かめたこと（show-sync）」の受け口が、今のプリセットの値に従うこと。マイクスタンドと `panel-portable` の位置が、利用者が置いた所のままか
 - **`Init.pg` が範囲外の値を直すことの確かめ:** 範囲外の値を書いてから保存しないと確かめられない。保存の前に（上の手順 3）、エージェントが `component set` で `show-preset` を 9、`show-bpm` を 0 にし（そのときの台帳の裁定で許された場合だけ。この子では `show-bpm` を書いていない）、利用者が保存して開き直した後に、パネルが操作される前に observe で 0・120 に直ったことを確かめる。直っていなければ `Init` の不具合として報告する（`Lighting`・`ScreenDrive`・`Crowd` は範囲外を 0・120 として表示するので、見た目には出にくい）。範囲外の値を書かずに開き直したときは、確かめていないまま残す
@@ -4734,7 +4734,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 `screens-rim` が縁を逆向きに回すとき（読んだ結論。作っていない）:
 
-- 同じ T と同じ時刻の読み方で、角度の符号を逆にする: a_rim(t) = −a(t)、回転 [0, −sin(a/2), 0, cos(a/2)]。スクリーンと縁の見かけの角速度の差は 2.4°/s（計算値）
+- 同じ T と同じ時刻の読み方で、角度の符号を逆にする: a_rim(t) = −a(t)、回転 [0, −sin(a/2), 0, cos(a/2)]。スクリーンと縁の見かけの角速度の差は 2.4°/s（計算値）（変わったこと: 縁は同じ T ではなく、1 周 15 秒・毎秒 24° で逆向きに回した。下の注記）
 - 縁の Slot を `vision` の子に置くと、`vision` の回転が加わるので、縁の Slot には −2a を与えることになる。`vision` の外に置けば −a のまま
 - `vision-spin-rot.Value` を別のモジュールから駆動しない（1 つの member を駆動するモジュールは 1 つだけ）。縁の受け口は別の key で足す
 
@@ -4751,7 +4751,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 ### 時刻の読み方と桁落ち（screens-spin）
 
 - `WorldTimeFloat`（`Lighting.pg`・`Drones.pg` の時刻）をそのまま ω 倍すると、時刻の float の刻みが角度の刻みになる。刻みは 131,072 秒（約 36.4 時間）から 0.0156 秒、262,144 秒（約 72.8 時間）から 0.031 秒、524,288 秒（約 145.6 時間）から 0.0625 秒で、0.0625 秒は 0.075° に当たる（[警備ドローン（drones）](#警備ドローンdrones)の「決めたこと（drones）」の時刻の精度と同じ数え方）
-- `ScreenSpin.pg` は、時刻を `WorldTimeDouble` で読み、t / T を double で求め、`Floor_Double` で引いた小数部分（0〜1）を `Cast_double_To_float` で float にし、π を掛けて a/2 にする。float にする値はいつも 0〜1 なので、その刻みは 2^−24 以下（角度にして約 0.00002°）。π を掛けた a/2 の float の丸めも加わり、1 フレームの差の誤差は、1 周のどの位相でも 0.000037° 以下（計算値。下の表の後）
+- `ScreenSpin.pg` は、時刻を `WorldTimeDouble` で読み、t / T を double で求め、`Floor_Double` で引いた小数部分（0〜1）を `Cast_double_To_float` で float にし、π を掛けて a/2 にする。float にする値はいつも 0〜1 なので、その刻みは 2^−24 以下（角度にして約 0.00002°）。π を掛けた a/2 の float の丸めも加わり、1 フレームの差の誤差は、1 周（300 秒）を 10 秒ずつ 30 の窓に分けて 90 fps のフレームで見た最大で 0.000037°（計算値。下の表の後）
 - 計算値: `ScreenSpin.pg` の式を double と float の型のとおりに写し、90 fps で隣り合うフレームの角度の差を、10 秒（900 フレーム）ずつ求めた（計算のスクリプトは Git に入れていない）。比べた式は `WorldTimeFloat` × ω
 
 | t（秒） | `ScreenSpin.pg` の式: 1 フレームの角度の差 | ω / 90 との差の最大 | 比べた式: 1 フレームの角度の差 | 比べた式で動かないフレーム |
@@ -4846,7 +4846,7 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 
 - x・z の成分は 4 つの値とも 0（傾きは無い）
 - 2 回の差（読んだ時刻は、各コマンドの始まりと終わりの中点とした）: 受け口は 85.051° で、ω × 70.864 秒 = 85.037° との差は +0.014°。`vision` は 85.367° で、ω × 71.010 秒 = 85.212° との差は +0.155°。どちらも許す差の 2° の内
-- 同じ読み取りの中で、`vision` の a は受け口の a より約 1.9°（1 回目）・2.2°（2 回目）大きい。inspect は observe の約 1.6・1.8 秒後に読むので、その分（1.2°/s × 1.6・1.8 秒 = 1.95°・2.13°）と合う
+- 同じ読み取りの中で、`vision` の a は受け口の a より約 1.9°（1 回目）・2.2°（2 回目）大きい。inspect は observe の 1.625・1.775 秒後（各コマンドの始まりと終わりの中点の差）に読むので、その分（1.2°/s × 1.625・1.775 秒 = 1.95°・2.13°）と合う
 - この前に読んだ 1 回（05:48:32.51 からの observe。受け口の a = 295.369°）から上の 1 回目までの 58.493 秒で、差は 70.166°。ω × 58.493 秒 = 70.192° と、0.025° の差で合った
 - 回らないもの（実機）: 撮影の後の hierarchy で、`Screens` と、その下で `vision` の外にある Slot 12 個（`Vision display`・`Vision assets`・`Vision sources`、音の出口 `Vision video`、`Live cameras` と `Camera N`・`E`・`S`・`W`・`top`、受け口の 2 つ）と、`Rig` とその直下の 38 個（`Truss`・ムービングライト 32 台の root を含む）の位置と回転は、deploy の前と同じだった。ドローン 16 台の Slot の親は `Props`（回転なし）で、回転は Y 軸まわりだけ（`Drones` が駆動する）
 
@@ -4892,7 +4892,7 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 
 後の子が使う値は、上の「後の子が使う値（screens-spin）」の表にある。
 
-- **`screens-rim`:** 縁を逆向きに回すときは、同じ T と時刻の読み方で a の符号を逆にする（上の表の後の項目）。`vision-spin-rot` の `Value` を別のモジュールから駆動しない
+- **`screens-rim`:** 縁を逆向きに回すときは、同じ T と時刻の読み方で a の符号を逆にする（上の表の後の項目）。`vision-spin-rot` の `Value` を別のモジュールから駆動しない（変わったこと: `screens-rim` は、同じ時刻の読み方で、T を 15 秒（毎秒 24°。スクリーンの 20 倍）にして逆向きに回し、別の受け口 `vision-rim-rot` を駆動した。`vision-spin-rot` は駆動していない。[スクリーンの縁の虹色のリング（screens-rim）](#スクリーンの縁の虹色のリングscreens-rim)）
 - **`finish`（#18）:** 2 人での見え方（同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残って回り続けることと宣言の diff が 0 件であること、負荷、長い時間開いたときの動き、表示の切り替え（動画・画像・模様）で回っている間も 8 面に映ること（上の「確かめていないこと（screens-spin）」）。作り直された 5 つのモジュールのうち、観客の動き（`Crowd`）と、設定値を変えたときの動き（上の「作り直された 5 つのモジュール（screens-spin）」）
 - **スクリーンの方位を使う子:** 継ぎ目と面の中心の方位は、時刻とともに変わる（φ + a(t)）。止まっていた方位を前提にした値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」の方位、「カメラ（round-screens）」の撮影用のカメラの「写る面」の表）は、そのときの a(t) だけずれる
 - **ワールドを開き直した後の deploy（`screens-rim`・`finish`（#18）など、deploy する子）:** 開き直した後に初めて deploy するときは、ソースを変えていなくても、すべてのモジュールが `update` になって作り直される見込み（上の「作り直された 5 つのモジュール（screens-spin）」）。作り直されると、`Init` の `OnStart` がホストで動き、`ScreenDrive`・`Crowd` の Store が初期値に戻る見込み。作り直されてよいかを deploy の前に確かめ、作り直した後は、この子と同じく、モジュールの `IsActive`・`Enabled`、Drive の参照の先、受け口の値を読んで確かめる
@@ -5381,7 +5381,7 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 - deploy の後の inspect: モジュールの入力 4 つの参照先が binding の `targetId` と一致した（`Request` は `panel-respawn-request` の `Value`、`Template` は `panel-portable`、`Show` は `show`、`Current` は `panel-respawn-current` の `Reference`）。`FireOnValueChange<int>` の `OnlyForUser` は `HostUser` の node、`Value` は `Request`、`OnChanged` は最初の `If`
 - deploy のとき、`Request` は 0 のままで、出したパネルはできなかった（`FireOnValueChange<int>` は始まったときに発火しなかった）
 - `KisarazuMegaStage` の直下は deploy の前 45、後 46（`PanelRespawn` が増えた）。ほかの 6 つのモジュールは作り直されていない
-- 映すものは、反映の前（09:20 台）は動画（`show-screen-source` 1）、1 枚目を出す前（09:30:06）はライブ映像（0）だった。その間に利用者が会場の中でライブ映像に切り替えた（利用者の回答。下の注記）。`ScreenDrive` は `no-op` で、作り直していない
+- 映すものは、反映の前（09:20 台）は動画（`show-screen-source` 1）、1 枚目を出す前（09:30:06）はライブ映像（0）だった。利用者の回答は「ライブ映像にさっき変えました。」（切り替えたのがこの 2 つの時刻の間であることは、observe の値から読んだ結論。下の注記）。`ScreenDrive` は `no-op` で、作り直していない
 
 ### 実機の確かめ（panel-respawn）
 
@@ -5412,7 +5412,7 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 
 - 最後に出したパネルの Slot は 109 がすべてアクティブで、Component 324 はすべて `Enabled` true。root の Grabbable は `ReparentOnRelease` true・`Scalable` false、BoxCollider（`Static`、(1200, 800, 0)）もある（ひな形と同じ）
 - **出しても設定値は変わらなかった:** 9 つの設定値を、1 枚目を出す前（09:30:06）と後（09:30:44）、出し直す直前（09:34:04 まで）と後（09:34:06）に observe で読み、どれも同じだった（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` は空でなく、前と同じ文字列（値は写さず、一致したかどうかだけを比べた）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120・`show-volume` 1）。確かめた間、設定値はどれも変わっていないので、ひな形に古い表示の値が残っていた場合に書き戻らないかは確かめられていない（下の「確かめていないこと（panel-respawn）」）
-- **注記（`show-screen-source`）:** 反映前（09:20 台）の observe では `show-screen-source` は 1（動画）で、1 枚目を出す前（09:30:06）には 0 だった。この子は `show-screen-source` を書いていない（`component set` は `panel-respawn-request` だけ、apply は作成だけで更新 0、deploy は `PanelRespawn` の作成だけ）。その間に利用者が会場の中でライブ映像に切り替えた（利用者の回答）
+- **注記（`show-screen-source`）:** 反映前（09:20 台）の observe では `show-screen-source` は 1（動画）で、1 枚目を出す前（09:30:06）には 0 だった。この子は `show-screen-source` を書いていない（`component set` は `panel-respawn-request` だけ、apply は作成だけで更新 0、deploy は `PanelRespawn` の作成だけ）。利用者の回答は「ライブ映像にさっき変えました。」（切り替えたのがこの間であることは、observe の値と、この子が書いていないことから読んだ結論）
 - 最後の状態: 出したパネルが 1 枚（最初の位置と回転）、ひな形は非アクティブ、`panel-respawn-request` は 6。撮影と audit の後（09:42:43〜09:42:52）の diff も 0 件（変更なし 2994）で、9 つの設定値は上の値のまま、`KisarazuMegaStage` の直下は 46
 - uix audit（ボタンを足した後）: `resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 8 --max-slots 256` が成功した。指摘 0（観測した Slot は 111。前の 107 から 4 増えた。`truncated` false。`structuralOnly` true・`verification` partial で、操作は確かめていない）。出したパネルも、ID を渡して同じ設定で audit し、指摘 0（観測した Slot 109）。報告は `artifacts/panel-respawn-panel-audit.json`・`artifacts/panel-respawn-spawned-audit.json`（Git の追跡外）
 - validate（`resoloop validate content/main.json`）: ok。Slot 1025 → 1029、Component 1623 → 1634、参照 1467 → 1470、issues 0。`limits.expandedNodes` は変えずに足りた。`--strict`（接続先を渡した）も ok
@@ -5506,7 +5506,7 @@ manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRe
 - **三角形・頂点:** bundle の `report.json` の `triangles`・`vertices` に、実機で数えた置いた数を掛けた。前の節に合計があるものは、その値と同じになった。手続きの mesh（`BoxMesh`・`ConeMesh`・`CylinderMesh`）は Resonite が作るので、形から三角形だけを見積もった（計算値。箱は 12、光の筋の円錐は側面 24 × 2 = 48、縁は [スクリーンの縁の虹色のリング（screens-rim）](#スクリーンの縁の虹色のリングscreens-rim)の 752 × 5）。その頂点は数えていない（表では「—」）
 - **描く単位:** `MeshRenderer` の数。1 つの `MeshRenderer` が複数の材質で描くもの（下段スタンドは 4 つで材質 3 つ。`report.json` の `drawSections` は 12）は、描く回数がこれより多い
 - **材質:** 材質の Component の数（`PBS_Metallic`・`UnlitMaterial`・`UI_UnlitMaterial`・`Projection360Material`。表では PBS・Unlit・UI_Unlit・Projection360）。同じ材質を共有するものは 1 つと数える
-- **テクスチャの推定メモリ:** 1 枚を、幅 × 高さ × 4 バイト × 4/3（RGBA8 とミップ）で見積もった（前の節と同じ式）。bundle の画像は `report.json` の `rgba8MipBytesEstimate`、宣言の画像は PNG の画素数から計算した。1 MiB は 1,048,576 バイト。同じ bundle を何回置いても 1 組と数える。Resonite は取り込むときに形式を変える（webp と圧縮）ので、実機のメモリは測っていない
+- **テクスチャの推定メモリ:** 1 枚を、幅 × 高さ × 4 バイト × 4/3（RGBA8 とミップ）で見積もった（前の節と同じ式）。bundle の画像は `report.json` の `rgba8MipBytesEstimate`、宣言の画像は PNG の画素数から計算した。1 MiB は 1,048,576 バイト。同じ bundle を何回置いても 1 組と数える。Resonite は取り込むときに形式を変える（webp と圧縮）ので、実機のメモリは測っていない。表の MiB は、行ごとのバイト数の合計から丸めた値なので、丸めた行の値を足すと 0.1 MiB ずれることがある（`venue.json` の 6 行の和は 217.8 で、合計の行は 217.7。床と段の質感の画像を持つ 4 行（`stage.json`・アリーナの床・下段スタンド・スロープ）の和は 117.4 で、surfaces の 10 枚の値は 117.3）
 - **ライト・カメラ:** ワールドの中の `FrooxEngine.Light`・`FrooxEngine.Camera`。`content/main.json` の `cameras`（撮影の向きの記録）はワールドに何も作らないので数えない
 - **ProtoFlux:** `resoloop flux build`（`--out` で出力を Git の外に書いた）が出す「Packing N ProtoFlux nodes」の N。実機のモジュールの Slot の直下には、ノードのほかに `Assets: Heap`・`Assets: Templates` があるので、inspect で数えた直下の数は N より 2 つ多い（[動画の音量のバー（screen-volume）](#動画の音量のバーscreen-volume)の「資源（screen-volume）」の `Init` 62・`ScreenDrive` 214 と、下の表の 60・212 の違い）
 
@@ -5565,12 +5565,12 @@ ProtoFlux のモジュール（`flux build` で数えた値。どれも前の節
 | `screens.json` | 12,688 | 12,006 | 7 | 3 | 2 | 0.08 MiB と RenderTexture 7.9 MiB | 0 | 5 |
 | `show.json` | 未確認 | 未確認 | 0 | 6 | 0 | 0 | 0 | 0 |
 | `band.json` | 111,766 | 142,460 | 33 | 11 | 27 | 144.0 MiB | 0 | 0 |
-| 会場全体 | 1,712,113 | 2,672,205 | 305 | 63 | 87 | 671.1 MiB と RenderTexture 7.9 MiB | 14 | 5 |
+| 会場全体（三角形・頂点は演出パネルを除く） | 1,712,113 | 2,672,205 | 305 | 63 | 87 | 671.1 MiB と RenderTexture 7.9 MiB | 14 | 5 |
 
-- **三角形:** 1,712,113（計算値）。文書の値の合計 1,449,222 と、この節で計算した 262,891（機材 261,331・光の筋 1,536・箱 2 つ 24）。多いのは、ムービングライト（約 38.8%）・機材（約 15.3%）・警備ドローン（約 13.8%）・スピーカー（約 13.0%）（どれも計算値）
+- **三角形:** 1,712,113（計算値。`show.json` の演出パネルの UIX の mesh（未確認）を含まないので、演出パネルの分を除いた値）。文書の値の合計 1,449,222 と、この節で計算した 262,891（機材 261,331・光の筋 1,536・箱 2 つ 24）。多いのは、ムービングライト（約 38.8%）・機材（約 15.3%）・警備ドローン（約 13.8%）・スピーカー（約 13.0%）（どれも計算値）
 - **頂点:** 2,672,205（計算値。手続きの mesh と UIX のパネルを含まない）
 - **描く単位・材質・テクスチャ:** `MeshRenderer` 305、材質 63（PBS 35・Unlit 21・UI_Unlit 6・Projection360 1）、`StaticTexture2D` 87。ほかに `RenderTextureProvider`・`VideoTextureProvider`・`NoiseTexture` が 1 つずつ（どれも実機で数えた値）
-- **テクスチャの推定メモリ:** 671.1 MiB（703,681,933 バイト。計算値）。内訳は、Meshy の bundle 22 種 66 枚で 400.0 MiB（約 59.6%）、床と段の質感 10 枚で 117.3 MiB、観客とペンライト 2 枚で 43.0 MiB、パノラマ・看板・夜空 7 枚で 110.7 MiB、縁 1 枚で 0.08 MiB。画像ごとの値は、前の節の文書の値と同じ。ほかに、ライブ映像の RenderTexture が 7.9 MiB（計算値）と、表示に選んだ画像・動画（未確認）
+- **テクスチャの推定メモリ:** 671.1 MiB（703,681,933 バイト。計算値）。内訳は、Meshy の bundle 22 種 66 枚で 400.0 MiB（約 59.6%）、床と段の質感 10 枚で 117.3 MiB、観客とペンライト 2 枚で 43.0 MiB、パノラマ・看板・夜空 7 枚で 110.7 MiB、縁 1 枚で 0.08 MiB。画像ごとの値は、前の節の文書の値と同じ。この内訳は 86 枚で、`StaticTexture2D` 87 の残りの 1 つは、画像を映すときの `vision-image`（`screens.json` の「映すもの」の行。`URL` は初めは空で、表示に選んだ画像を読み込む）。そのメモリは選んだ画像によるので、671.1 MiB に入れていない（未確認）。ほかに、ライブ映像の RenderTexture が 7.9 MiB（計算値）と、表示に選んだ画像・動画（未確認）
 - **ライト・カメラ:** ライト 14、カメラ 5（描くのは 1 台）
 - **ProtoFlux:** 7 つのモジュールで 2,512 ノード
 
@@ -5593,3 +5593,82 @@ ProtoFlux のモジュール（`flux build` で数えた値。どれも前の節
 - **手続きの mesh と UIX のパネル:** Resonite が作る `BoxMesh`・`ConeMesh`・`CylinderMesh` の頂点と三角形、演出パネルの Canvas が作る mesh は、実機で読んでいない。非アクティブのひな形のパネルは描かれない見込み（読んだ結論）
 - **映すもの:** 表示に選んだ画像・動画のメモリ（URL による）、RenderTexture の形式と深度のバッファ
 - **実行時の負荷:** フレーム時間、毎フレームの ProtoFlux の評価、ライト 14 灯と加算のペンライトの描画、10 人が入ったときの負荷。ResoLoop では読めないので、利用者のふだんの VR の環境での確認で見る
+
+## アリーナの外の床（finish）
+
+歩いてアリーナの床（`arena-ground`、140 m 四方）の外へ出ても落ち続けないように、見た目の無い衝突判定だけの床を足した（Issue #18、子キー `finish`）。Issue #18 のコメント（2026-12-03）の利用者の受け入れの確認「歩行は、見えない壁が無い前提で確かめる（落ちても落ち続けず、ステージへ戻れる）」のため。[円形のステージ（round-stage）](#円形のステージround-stage)の「落ちたときの扱い」の「アリーナの床の外（直していない）」と、round-stage・round-arena が「直す子が決まっていない」とした持ち越しを、この節で直した。`arena-ground` の宣言と見た目は変えていない。Meshy・ProtoFlux は使っていない（消費 0、deploy なし）。
+
+### 宣言（外の床）
+
+`content/megastage/venue.json` の `arena-crowd`（名前 `Arena crowd`）の子に、`arena-ground` の次に 1 つ足した。
+
+| 項目 | 値 |
+|---|---|
+| Slot | key `arena-outer-floor`、名前 `Outer floor (collider only)`、位置 (0, −0.1, 0)、回転なし |
+| Component | key `arena-outer-floor-collider`。`FrooxEngine.BoxCollider` で、`Size` [1400, 0.2, 1400]、`CharacterCollider` true。`Type`・`Offset` は書いていない（既定の `Static`・(0, 0, 0)） |
+| 上下の範囲 | y −0.2〜0。上面 y = 0 は `arena-ground` の上面と同じ |
+| 水平の範囲 | x・z = −700〜+700 |
+| 見た目 | mesh も `MeshRenderer` も無い |
+
+- 実機では、`Arena crowd` の子の並びの最後（`Crowd drives` の後）にできた（hierarchy）。apply は新しい Slot を親の子の並びの最後に作り、diff は並びを比べないので、宣言の並び（`arena-ground` の次）と違っても diff には出ない
+
+### 大きさの決め方（外の床）
+
+宣言を読んで決めた（読んだ結論）。
+
+- **衝突判定のある物:** 歩いて乗れる衝突判定は、ステージの床と台（半径 25 m）、`arena-ground`（140 m 四方）、スロープ、ドラムライザーとその段だけ（`content/` の宣言と bundle の断片を読んだ）。下段スタンド（前の壁 r 70 m・高さ 2.4 m、背の壁 r 113.2 m・高さ 22.4 m）、看板（r 113.8 m）、上段スタンドと屋根の縁のパノラマの層（r 114.5 m）、外景のパノラマの層（r 600 m・高さ 0〜471.24 m）、観客、ロープと支柱には衝突判定が無く、どれも歩いて通り抜けられる
+- **背の壁で止めない理由:** [円形のステージ（round-stage）](#円形のステージround-stage)の「後の子に持ち越すこと（round-stage）」の候補は、下段スタンドの背の壁（中心から 113.2 m）までを覆う大きさだった。背の壁にも、その外のパノラマの層にも衝突判定が無いので、そこで床を終えると、背の壁を通り抜けた所で落ちる
+- **決めた大きさ:** 宣言の物でいちばん外にあるのは、外景のパノラマの層（r 600 m）。その内側をすべて受け止めるように、層の外へ 100 m 出した 1,400 m 四方にした。北・東・南・西の向きでは層の外へ 100 m、斜めの向きでは約 390 m まで床がある（計算値）
+- **受け止めない所:** 外景の層の外は、会場の絵（パノラマ）の外で、層の裏側と夜空だけが見える。床の端は、ステージの縁から 675 m 以上先にある。その外は受け止めない（落ち続ける）。飛行・ノークリップでステージの外へ出ることと同じく、受け入れの確認の対象の外とした
+- **前の床との比べ:** ワールドのテンプレートの床（`Root/Ground`。消した）も、1000 × 0 × 1000 m の `BoxCollider` だった（[world-setup.md の「消した Slot」](world-setup.md#消した-slot)）
+- **高さ:** 上面 y = 0 は `arena-ground` の上面（中心 y −0.1、厚さ 0.2 m）と同じ。140 m 四方の内側では 2 つの衝突判定が重なるが、上面の高さが同じなので、歩き心地は変わらない見込み。ステージの台（y 0〜1.5）とは、`arena-ground` と同じく y = 0 で接するだけ。スロープの下端は前から `arena-ground` の下に埋めてあり、その関係も変わらない。サブウーファー・ロープの支柱・観客は y = 0 の上に置いてある
+- **下段スタンドの所:** 段・通路の階段に衝突判定は無いので、下段スタンドの所では、段の見た目の中の y = 0 を歩く。140 m 四方の角（斜めの向きで中心から約 99 m）までは前から同じだった。段の上を歩けるようにはしていない
+- **ほかの物への影響:** 衝突判定だけなので、見た目と撮影は変わらない。`IgnoreRaycasts` は既定の false なので、140 m 四方の外の地面（y = 0）にもレーザーが当たるようになる。つかめる物（マイクスタンド・持ち運び用のパネル）と、空を飛ぶ物（ドローン）には、関係しない見込み
+
+### 反映の記録（外の床）
+
+ワークスペースの main worktree から `studio_worktree.py run` で行った（`--prune` なし）。時刻は手元の UTC（2026-12-04）で、各コマンドが終わった時刻。
+
+| 段階 | 時刻 | 結果 |
+|---|---|---|
+| 反映前の diff（宣言を変える前） | 12:01:10 | 作成・更新・名前の変更・削除 0（変更なし 2994） |
+| apply の前の diff | 12:01:32 | 作成 2（Slot `Outer floor (collider only)` と Component `arena-outer-floor-collider`。どちらも `Root/KisarazuMegaStage/Venue/Arena crowd/` の下）。更新・名前の変更・削除 0、変更なし 2994。`relocate`・`recreate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` は無く、2 つのパネルの URL の入力欄の TextField は変更なし |
+| apply | 12:03:00 | Slot 1・Component 1 を作った。更新 0。asset は取り込まず、169 を前のまま使った |
+| apply の後の diff | 12:03:09 | 0 件（変更なし 2996） |
+
+- inspect（apply の後）: Slot は `Arena crowd` の子で、位置 (0, −0.1, 0)・回転 (0, 0, 0, 1)・scale (1, 1, 1)・`IsActive` true。Component は `BoxCollider` の 1 つだけで、`Enabled` true、`Size` (1400, 0.2, 1400)、`CharacterCollider` true、`Type` `Static`、`Offset` (0, 0, 0)、`IgnoreRaycasts` false
+- 親の `Arena crowd`・`Venue`・`KisarazuMegaStage` は、どれも位置 (0, 0, 0)・回転なし・scale 1（inspect）。床の上面は世界の y = 0（計算値）
+- 撮影はしていない（衝突判定は写らない）
+
+### 確かめていないこと（外の床）
+
+- **歩いたとき:** エージェントは歩けないので、140 m 四方の外・下段スタンドの背の壁の外・パノラマの層の外で止まること、そこからステージへ戻れることは、実機で試していない（下の「利用者に確かめてほしいこと（外の床）」）
+- **重なる所の歩き心地:** 140 m 四方の内側で 2 つの衝突判定が重なる所の歩き心地（上面が同じなので変わらない見込み）
+- **下段スタンドの中の見え方:** 段の見た目の中を歩いたときの見え方
+- **保存して開き直したとき:** 足した Slot と Component が残ること（ほかの宣言の物と同じ扱いの見込み）
+- **負荷:** 大きい箱の衝突判定 1 つの物理の負荷は測っていない
+
+### 利用者に確かめてほしいこと（外の床）
+
+利用者がふだん使う VR の環境で、見えない壁が無い前提で、歩いて確かめる（飛行・ノークリップは使わない）。
+
+1. ステージの縁から落ちて、アリーナの床で止まる（前と同じ）
+2. アリーナの観客の中を外へ歩き、下段スタンドの前の壁（中心から 70 m）を越えても落ちない。前の床（140 m 四方）は、北・東・南・西の向きでは中心から 70 m、斜めの向き（北東など）では約 99 m までだった
+3. （任意。遠いので、途中で戻ってよい）下段スタンドの背の壁（中心から 113.2 m）と、その後ろの看板・パノラマを通り抜けても、落ちずに立っていられる
+4. 外へ出た所から、ステージの南のスロープ（中心から南へ 25〜33 m）まで歩いて戻り、ステージの床に上れる
+5. 歩いている間に、引っかかる・沈む・跳ねるなど、前の床と違う歩き心地が無い
+
+## Meshy の消費の合計（finish）
+
+台帳 `assets/meshy/ledger.jsonl` から数えた、木更津メガステージで使った Meshy のクレジットの合計（計算値。2026-12-04 に台帳を読んだ。この子では Meshy を使っていない）。
+
+| 項目 | 値 |
+|---|---|
+| 消費の合計 | 840 クレジット（目標 1,500・上限 2,000 の内。`assets/meshy/budget.json` の `target`・`cap`） |
+| 内訳 | preview 28 回で 560、refine 28 回で 280 |
+| request の数 | 56（28 の試行 × preview・refine）。どれも最後の行の `status` が `SUCCEEDED` |
+| spec の数 | 23（`assets/meshy/models.json` の 23 件すべてに、台帳の行がある） |
+| 台帳の行 | 168（request ごとに `REQUESTING`・`CREATED`・`SUCCEEDED` の 3 行） |
+
+- 数え方: `scripts/meshy.py` の上限の判定（`spent`）と同じ。`spec_id`・`attempt`・`request` の組ごとに最後の行を取り、`consumed_credits` があればその値、無ければ `estimated_credits`（見込み）を足す。今の台帳では、どの組も最後の行に `consumed_credits` があるので、`consumed_credits` の合計と同じ値になる
+- 前の節の値: [バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)の「モデルの一覧（backband）」の「消費の照合」の累計 840 と同じ。台帳を変えた最後の commit は backband（#41）の生成で、その後の子は台帳に行を足していない（`git log` で確かめた）
