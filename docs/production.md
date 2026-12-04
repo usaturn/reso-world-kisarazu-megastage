@@ -4380,13 +4380,13 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 - Grabbable は root の `panel-portable` に付けたので、つかむと Canvas ごと動く。この形のため、検証の `uix audit '$slot:panel-portable'` と `capture --frame '$slot:panel-portable'` がそのまま Canvas を指す
 - 型・メンバーは Reflection（`type describe`）で確かめた。Grabbable に形や大きさのメンバーは無い。BoxCollider は `Offset`・`Type`・`Mass`・`CharacterCollider`・`IgnoreRaycasts`・`Size` を持ち、`ColliderType` の enum は 11 個（`NoCollision` 0・`Static` 1 など）でマイクスタンドの節と同じ。Canvas は当たりに関わるメンバーとして `AcceptRemoteTouch`・`AcceptPhysicalTouch`・`AcceptExistingTouch`・`IgnoreTouchesFromBehind`・`BlockAllInteractions`・`LaserPassThrough` と、collider を指す `Collider` を持つ
 - **Canvas の当たり（inspect で確かめたこと）:** `panel` の Slot には、宣言に無い BoxCollider（`Type` `Static`、`CharacterCollider` false、`IgnoreRaycasts` false、`Size` (1200, 800, 0)、`Offset` (0, 0, 0)）がある。Canvas の `Collider` メンバーが指す collider を Canvas が自分の Slot に足し、`Size` を Canvas の大きさに駆動していると読んだ。`panel-portable` でも、apply の直後の inspect で、root の Slot に同じ値の BoxCollider が Canvas によって足されたことを確かめた（宣言には無く、diff にも出ない）。Canvas の当たりのメンバーは `AcceptRemoteTouch` true・`AcceptPhysicalTouch` true・`IgnoreTouchesFromBehind` true・`LaserPassThrough` false・`BlockAllInteractions` false（`panel` と同じ）
-- **Spec の 2 つの場合のうち、「Canvas の collider からもつかめる場合」とした:** Canvas の collider は Grabbable と同じ Slot にあるので、つかむ物は当たった collider の Slot から Grabbable を探して決まると読めば（マイクスタンドの節と同じ読み方）、面のどこからでもつかめる見込み。Resonite ではつかむ入力（グリップ）とボタンを押す入力（トリガー）は別のボタンなので、つかんでいる手で誤ってボタンを押すことは起きにくいと読んだ。このため、帯を目印として残し、Canvas の当たりを外す仕組みは足していない。**つかめる範囲は実機で確かめていない。** 帯は目印にとどまり、面のどこをつかめるかは Canvas の `Static` の collider によると読んだだけである。帯の `NoCollision` の collider がレーザーを受けるかも確かめていない
+- **Spec の 2 つの場合のうち、「Canvas の collider からもつかめる場合」とした:** Canvas の collider は Grabbable と同じ Slot にあるので、つかむ物は当たった collider の Slot から Grabbable を探して決まると読めば（マイクスタンドの節と同じ読み方）、面のどこからでもつかめる見込み。Resonite ではつかむ入力（グリップ）とボタンを押す入力（トリガー）は別のボタンなので、レーザーで操作するときは、つかんでいる手で誤ってボタンを押すことは起きにくいと読んだ。ただし Canvas の `AcceptPhysicalTouch` が true で、Grabbable の `AllowOnlyPhysicalGrab` は false なので、手を近づけてつかむこともできる。手で面をつかんだときに指が触れたボタン・選択肢・スライダーが反応するか（手で触れて押す経路）は確かめていない。このため、帯を目印として残し、Canvas の当たりを外す仕組みは足していない。**つかめる範囲は実機で確かめていない。** 帯は目印にとどまり、面のどこをつかめるかは Canvas の `Static` の collider によると読んだだけである。帯の `NoCollision` の collider がレーザーを受けるかも確かめていない
 - 帯の collider を Canvas の面の前後にまたがる厚さにしたのは、前からレーザーを当てたときに、帯の所で Canvas の面より先に帯の collider に当たるようにするため（意図）。帯から 10 単位以上離れた要素に、帯の collider の下の面が当たるのは、面の法線から約 63° より傾けて、上から浅い角度（面から約 27° 以下）で当てたときだけ（計算値: 前へ 5 単位出た collider の下の面の端と、10 単位下の要素の点を結ぶ線で tan θ = 10 / 5）
-- **帯の collider が `NoCollision` なのは、アバターがぶつからないようにするため:** マイクスタンドの節で、`NoCollision` の collider のアイテムがつかめると判断した根拠（同じセッションの画像のアイテムが同じ形）を、そのまま引いた。実機でつかんではいない
+- **帯の collider が `NoCollision` なのは、アバターがぶつからないようにするため:** マイクスタンドの節で、`NoCollision` の collider のアイテムがつかめると判断した根拠（同じセッションの画像のアイテムが同じ形）を、そのまま引いた。実機でつかんではいない。面全体を覆う Canvas の collider は `Static` だが、`CharacterCollider` が false（`panel` と同じ）なので、これもアバターはぶつからない見込み（未確認）
 
 ### 位置と管理の外（portable-panel）
 
-- `panel-portable` の Slot に `managedFields` `["scale"]` を書き、位置と回転を apply の管理から外した（`mic-stand` の root と同じ形）。宣言の `position`・`rotation` は、新しく作るときの値になる見込み（新しく作って確かめてはいない）
+- `panel-portable` の Slot に `managedFields` `["scale"]` を書き、位置と回転を apply の管理から外した（`mic-stand` の root と同じ形）。宣言の `position`・`rotation` は、最初の apply で新しく作ったときに宣言の値になったことを inspect で確かめた（下の「反映と撮影（portable-panel）」の表）。消して作り直したときは確かめていない
 - **最初の位置:** 操作卓（key `console`、世界の (−14.8492, 1.8, −14.8492)、yaw 45°）の、操作する人（局所の (0, 1.65, −0.75) のあたり）の右手の側（局所の +X）。腰から胸の高さに浮かせ、表を操作する人の側へ向け、上を奥へ少し倒す。局所の (+0.85, **1.35**, −0.35) で、局所から世界へは[パネルの位置](#パネルの位置)の式（cos 45° = 0.70710678）で直した
   - X = −14.8492 + 0.70710678 × 0.85 + 0.70710678 × (−0.35) = −14.49565
   - Y = 1.8 + 1.35 = 3.15
@@ -4473,7 +4473,7 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 
 ### 確かめていないこと（後の子へ）（portable-panel）
 
-- **実機でつかむ・離す・レーザーで操作すること（利用者の確認）:** ResoniteLink ではつかめず、UIX のボタンも押せない。確かめる項目: パネルをつかんで動かせるか、面のどこからつかめるか（帯の所だけか、面のどこでもか。上の「つかむ所（portable-panel）」は Canvas の collider によると読んだだけ）、つかんでいる手で誤ってボタンやスライダーが動かないか、離したとき（`ReparentOnRelease` による）に元の親へ戻るか、アバターが帯の collider にぶつからないか、レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、片方のパネルの操作でもう片方の表示が変わること。2 つのパネルの一致は、`component set` で設定値を書いて確かめただけ
+- **実機でつかむ・離す・レーザーで操作すること（利用者の確認）:** ResoniteLink ではつかめず、UIX のボタンも押せない。確かめる項目: パネルをつかんで動かせるか、面のどこからつかめるか（帯の所だけか、面のどこでもか。上の「つかむ所（portable-panel）」は Canvas の collider によると読んだだけ）、手で面をつかんだときに、指が触れたボタン・選択肢・スライダーが動かないか（帯をつかんだときと、操作の行の上をつかんだときの両方。レーザーでつかむ場合と、手を近づけてつかむ場合を分ける）、離したとき（`ReparentOnRelease` による）に元の親へ戻るか、アバターがパネル（Canvas の `Static` の collider と帯の collider）にぶつからないか、レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、片方のパネルの操作でもう片方の表示が変わること。2 つのパネルの一致は、`component set` で設定値を書いて確かめただけ
 - **`show-sync`（#17）:** 2 人での操作と、2 つのパネルの同期。保存して開き直した後の `panel-portable` の位置と値、diff が 0 件か。パネルを操作して値を変えた後の再 apply の diff が 0 件で値が残るか（上の再 apply は、操作ではなく `component set` で書いた値で確かめた）。1 人がつかんでいる間に、ほかの人が操作したとき
 - **負荷（`finish`、#18）:** パネルが 2 つになり、Slot が 103・Component が 306 増えた。負荷は測っていない
 - **手に持ったときの読みやすさ:** 実寸 0.6 × 0.4 m、`Size` 22 の選択肢が約 11 mm で、30〜50 cm で読めるか。撮影の画像で判断しただけで、VR では見ていない
@@ -4484,11 +4484,13 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
   - 「ゆっくりした明滅」は `panel` と同じく 3 行に折り返し、面の上下に約 2.4 単位はみ出す見込み（上下の間隔 6 より小さいので隣の行とは重ならない計算）。撮影では読めた
   - 撮影の画像の URL の行に実機の `show-url` の今の値が写る（画像を貼らない）
   - 宣言に無い Component（Canvas の BoxCollider、URL の入力欄の 2 つ目の TextEditor）が 2 つあり、保存して開き直した後も diff に出ないかは確かめていない
+- **つかんでいる間の diff・apply:** つかむと Slot の親が手の側の Slot に移る。`panel-portable` もマイクスタンドと同じ形（root に Grabbable、`ReparentOnRelease` true、`managedFields` `["scale"]`、`runtimeRelocatable` なし）なので、つかんでいる間に apply すると、宣言の親（`Show`）へ戻される見込み。`relocationTransform` の既定が `local` なら、手に対する局所の位置のまま移るので、パネルが遠くへ飛ぶ見込み（未確認）。位置と回転は管理の外なので、apply し直しても戻らない。diff・apply は、誰も `panel-portable` をつかんでいないときに行う。宣言に `runtimeRelocatable` は付けていない（付けるかどうかは後の子で検討する。付けるときは、同じ Slot の管理する Component に変わらない `identityFields` が要る）
+- **手で触れて押す経路の誤操作が出たときの直し方の候補（宣言は変えていない）:** `panel-portable-canvas` の `AcceptPhysicalTouch` を false にして、レーザーだけで操作する。または Canvas の当たりからはつかめないようにして、帯だけをつかむ所にする。どちらも、利用者の実機の確認の結果で判断する
 - **この子の対象外:** 複数のユーザーが同時に操作したときの競合、操作できる人の制限、人数分の複製、インベントリへの保存と別のワールドでの利用
 
 ### 後の子に持ち越すこと（portable-panel）
 
-- **`show-sync`（#17）:** 上の「確かめていないこと（後の子へ）（portable-panel）」の 2 人での操作・保存して開き直した後。`panel-portable` の位置は `managedFields` で管理の外なので、保存した位置が開き直した後に残るかは、このときに確かめる
+- **`show-sync`（#17）:** diff・apply は誰も `panel-portable` をつかんでいないときに行う。diff に `Panel portable` の親の違い（`relocate`）が出たら apply しない。上の「確かめていないこと（後の子へ）（portable-panel）」の 2 人での操作・保存して開き直した後。`panel-portable` の位置は `managedFields` で管理の外なので、保存した位置が開き直した後に残るかは、このときに確かめる
 - **`finish`（#18）:** パネルが 2 つになった分の Slot・Component の数。`limits.expandedNodes` は 24000 で、宣言が超えたら `main.json` のこの値を上げる
 - **`panel` を作り直すとき:** `panel-portable` は `panel` の Component を参照しないので、独立して直せる。8 項目を変えるときは、2 つのパネルの両方を直す
 - **`console` を動かすとき:** `panel` と同じく、`panel-portable` も `console` を動かしても付いてこない（位置と回転は管理の外で、人がつかんで動かす）。動かした後は、`panel-portable` が操作卓の外接する箱と重ならないか、操作卓の局所の位置で確かめる
