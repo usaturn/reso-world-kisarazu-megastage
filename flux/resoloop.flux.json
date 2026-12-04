@@ -148,6 +148,17 @@
         "Rot": { "target": "$member:vision-spin-rot.Value", "mode": "drive" },
         "RimRot": { "target": "$member:vision-rim-rot.Value", "mode": "drive" }
       }
+    },
+    {
+      "name": "panel-respawn",
+      "source": "PanelRespawn.pg",
+      "module": "PanelRespawn",
+      "bindings": {
+        "Request": { "target": "$member:panel-respawn-request.Value", "mode": "source" },
+        "Template": { "target": "$slot:panel-portable", "mode": "source" },
+        "Show": { "target": "$slot:show", "mode": "source" },
+        "Current": { "target": "$member:panel-respawn-current.Reference", "mode": "source" }
+      }
     }
   ]
 }
