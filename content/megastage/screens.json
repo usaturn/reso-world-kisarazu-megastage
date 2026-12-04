@@ -2,6 +2,9 @@
   "include": [
     "bundles/vision-frame-v2/fragment.json"
   ],
+  "assets": {
+    "vision-rim-hue": {"kind": "texture", "source": "megastage/images/rim/rim-hue.png"}
+  },
   "prototypes": {
     "live-camera": {
       "slot": {"key": "${key}", "name": "${name}", "position": "${position}", "rotation": "${rotation}"},
@@ -118,6 +121,39 @@
           "slot": {"key": "vision-spin-drivers", "name": "Vision spin drivers"},
           "children": [
             {"slot": {"key": "vision-spin-rot-slot", "name": "Vision spin rot"}, "components": [{"key": "vision-spin-rot", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:vision.Rotation"]}}]}
+          ]
+        },
+        {
+          "slot": {"key": "vision-rim", "name": "Vision rim", "position": [0, 0, 0], "rotation": [0, 0, 0, 1], "managedFields": ["position", "scale"]},
+          "children": [
+            {
+              "slot": {"key": "vision-rim-assets", "name": "Vision rim assets"},
+              "children": [
+                {
+                  "slot": {"key": "vision-rim-material-slot", "name": "Vision rim material"},
+                  "components": [
+                    {"key": "vision-rim-tex", "type": "FrooxEngine.StaticTexture2D", "fields": {"URL": "$asset:vision-rim-hue", "MipMaps": true, "WrapModeU": "Repeat", "WrapModeV": "Clamp"}},
+                    {"key": "vision-rim-material", "type": "FrooxEngine.UnlitMaterial", "fields": {"Texture": "$component:vision-rim-tex", "TintColor": [0.8, 0.8, 0.8, 1], "TextureScale": [2, 1], "TextureOffset": [0, 0], "BlendMode": "Opaque", "Sidedness": "Double"}}
+                  ]
+                },
+                {"slot": {"key": "vision-rim-mesh-in-slot", "name": "Vision rim mesh in"}, "components": [{"key": "vision-rim-mesh-in", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 28.68, "Height": 0.5, "Sides": 376, "Caps": false, "UVScale": [1, 1]}}]},
+                {"slot": {"key": "vision-rim-mesh-out-slot", "name": "Vision rim mesh out"}, "components": [{"key": "vision-rim-mesh-out", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 29.52, "Height": 0.5, "Sides": 376, "Caps": false, "UVScale": [1, 1]}}]},
+                {"slot": {"key": "vision-rim-mesh-under-slot", "name": "Vision rim mesh under"}, "components": [{"key": "vision-rim-mesh-under", "type": "FrooxEngine.ConeMesh", "fields": {"Height": 0.001, "RadiusBase": 28.68, "RadiusTop": 29.52, "Sides": 376, "Caps": false, "UVScale": [1, 1]}}]},
+                {"slot": {"key": "vision-rim-mesh-in-bottom-slot", "name": "Vision rim mesh in bottom"}, "components": [{"key": "vision-rim-mesh-in-bottom", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 28.68, "Height": 0.525, "Sides": 376, "Caps": false, "UVScale": [1, 1]}}]},
+                {"slot": {"key": "vision-rim-mesh-out-bottom-slot", "name": "Vision rim mesh out bottom"}, "components": [{"key": "vision-rim-mesh-out-bottom", "type": "FrooxEngine.CylinderMesh", "fields": {"Radius": 29.52, "Height": 0.525, "Sides": 376, "Caps": false, "UVScale": [1, 1]}}]}
+              ]
+            },
+            {"slot": {"key": "vision-rim-top-in", "name": "Vision rim top in", "position": [0, 52.95, 0]}, "components": [{"key": "vision-rim-top-in-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-rim-mesh-in", "Materials": ["$component:vision-rim-material"], "ShadowCastMode": "Off"}}]},
+            {"slot": {"key": "vision-rim-top-out", "name": "Vision rim top out", "position": [0, 52.95, 0]}, "components": [{"key": "vision-rim-top-out-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-rim-mesh-out", "Materials": ["$component:vision-rim-material"], "ShadowCastMode": "Off"}}]},
+            {"slot": {"key": "vision-rim-bottom-in", "name": "Vision rim bottom in", "position": [0, 27.2375, 0]}, "components": [{"key": "vision-rim-bottom-in-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-rim-mesh-in-bottom", "Materials": ["$component:vision-rim-material"], "ShadowCastMode": "Off"}}]},
+            {"slot": {"key": "vision-rim-bottom-out", "name": "Vision rim bottom out", "position": [0, 27.2375, 0]}, "components": [{"key": "vision-rim-bottom-out-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-rim-mesh-out-bottom", "Materials": ["$component:vision-rim-material"], "ShadowCastMode": "Off"}}]},
+            {"slot": {"key": "vision-rim-under", "name": "Vision rim under", "position": [0, 26.98, 0]}, "components": [{"key": "vision-rim-under-renderer", "type": "FrooxEngine.MeshRenderer", "fields": {"Mesh": "$component:vision-rim-mesh-under", "Materials": ["$component:vision-rim-material"], "ShadowCastMode": "Off"}}]}
+          ]
+        },
+        {
+          "slot": {"key": "vision-rim-drivers", "name": "Vision rim drivers"},
+          "children": [
+            {"slot": {"key": "vision-rim-rot-slot", "name": "Vision rim rot"}, "components": [{"key": "vision-rim-rot", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:vision-rim.Rotation"]}}]}
           ]
         }
       ]
