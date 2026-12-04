@@ -1190,7 +1190,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 
 ### ProtoFlux
 
-manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)で `drones`（module `Drones`）を足し、5 つになった。直下の Slot は `Drones`。その節の「ProtoFlux（drones）」）。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
+manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)で `drones`（module `Drones`）を足し、5 つになった。直下の Slot は `Drones`。その節の「ProtoFlux（drones）」）（変わったこと: [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)で `screen-spin`（module `ScreenSpin`）を足し、6 つになった。直下の Slot は `ScreenSpin`。その節の「ProtoFlux（screens-spin）」）。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
@@ -2648,7 +2648,7 @@ studio worktree の root で、次の順に実行する（`blender/local/` は G
 
 1. `resoloop blender run blender/vision_frame.py --arg=--output --arg=blender/local/vision_frame.blend --json`
 2. `resoloop blender export blender/local/vision_frame.blend --output content/megastage/bundles/vision-frame-v2 --name VisionFrame --parent KisarazuMegaStage --collection VisionFrame --json`
-3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 --prefix vision-frame --prototype --material VisionScreen=vision-material --relative-report`
+3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 --prefix vision-frame --prototype --material VisionScreen=vision-material --relative-report`（変わったこと: [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の後は、`vision` の回転を ProtoFlux が駆動するので、`--root-unmanaged rotation` も付ける。付けないと root の回転を宣言が管理する形に戻り、diff に毎回 `vision` の更新が出る。その節の「断片の作り直し方（screens-spin）」）
 4. `resoloop validate content/megastage/bundles/vision-frame-v2/model.apply.json --json` が `ok: true`。絶対パスの grep（「2D の層の試作」の「`report.json` の絶対パス」）と、50 MB を超えるファイルが無いことの確認
 
 作り直すときの注意:
@@ -4764,7 +4764,20 @@ manifest `flux/resoloop.flux.json` の行 `screen-spin`（`source` `ScreenSpin.p
 - 1 つの member を駆動するモジュールは 1 つだけ。`vision-spin-rot` の `Value` は `ScreenSpin` だけが駆動し、`ScreenSpin` はほかのモジュールの受け口を駆動しない
 - `flux validate-manifest` は ok（`init` port 5・binding 5、`lighting` 29・29、`screens` 17・17、`crowd` 15・15、`drones` 32・32、`screen-spin` 1・1）。`flux check flux/ScreenSpin.pg --project flux` は診断 0
 - 最初の deploy（宣言の apply の後）: `screen-spin` が `create`（理由「module has no deploy state」。`moduleSlotIdBefore` は無い）。ほかの 5 つ（`init`・`lighting`・`screens`・`crowd`・`drones`）は、前例の `no-op` ではなく `update`（理由「source or transitive dependency changed」）になり、モジュールの Slot が作り直された（理由は下の「決めたこと（screens-spin）」）。bindings はすべて member に解決され、`screen-spin` の `Rot` は floatQ の `vision-spin-rot` の `Value` に解決された
-- 最初の deploy の後（実機）: `KisarazuMegaStage` の直下は 45 個になり、増えたのは `ScreenSpin` だけで、消えた子は無い（hierarchy）。6 つのモジュールの Slot は、どれも `IsActive` true。`ScreenSpin` の下の Component 18 個は、すべて `Enabled` true で、非アクティブな Slot は `Assets: Templates` の 1 つだけ（`Drones` と同じ形）。出力の Drive の参照の先は、deploy の結果の binding の `targetId` と一致した（inspect）
+- 最初の deploy の後（実機）: `KisarazuMegaStage` の直下は 45 個になり、増えたのは `ScreenSpin` だけで、消えた子は無い（hierarchy）。6 つのモジュールの Slot は、どれも `IsActive` true。`ScreenSpin` の下の Slot は 19 個、Component は 26 個（`Assets: Templates` の下を含む。inspect の `--depth 4`）で、Component はすべて `Enabled` true、非アクティブな Slot は `Assets: Templates` の 1 つだけ（`Drones` と同じ形）。出力の Drive の参照の先は、deploy の結果の binding の `targetId` と一致した（inspect）。作り直された 5 つのモジュールは、下の「作り直された 5 つのモジュール（screens-spin）」
+
+### 作り直された 5 つのモジュール（screens-spin）
+
+- **起きたこと（実機）:** 最初の deploy で、`init`・`lighting`・`screens`・`crowd`・`drones` の 5 つが、前例の `no-op` ではなく `update`（理由「source or transitive dependency changed」）になり、モジュールの Slot が作り直された（Slot の ID が変わった）。5 つのソースと manifest のその行は変えていない（`git status`）。消えた子は無く、bindings はすべて解決され、deploy は成功した
+- **理由（ResoLoop のソースを読んだ結論）:** `src/RLoop.Flux/FluxManifestOrchestrator.cs` では、deploy の状態に記録するハッシュは、ソースのハッシュに、解決した binding（target の ID を含む）を足して求め、記録と違えば作り直す。[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)でワールドを開き直した後、target の ID が振り直されたので（例: state に記録した `vision` の ID と、今の実機の ID は違う）、5 つとも変わったと見なされた見込み。読んだソースが、使った CLI（0.2.0）と同じ版かは確かめていない
+- **作り直しの後に確かめたこと（実機。どれも読むだけで、書き込みはしていない）:**
+  - モジュール（hierarchy・inspect の `--depth 4 --members`）: 6 つのモジュールの Slot は、どれも親が `KisarazuMegaStage`、`IsActive` true。非アクティブな Slot は、どのモジュールも `Assets: Templates` の 1 つだけ。Component の `Enabled` は 6 つとも全部 true（`Init` 79・`Lighting` 947・`ScreenDrive` 280・`Crowd` 350・`Drones` 1209・`ScreenSpin` 26 個）。直下の子の数は `Init` 52・`Lighting` 825・`ScreenDrive` 205・`Crowd` 284・`Drones` 1075 で、[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「実機で確かめたこと（show-sync）」（作り直しの前）と同じ
+  - Drive の参照: 各モジュールの下の Drive の参照の先は、deploy の結果の drive の binding の `targetId` と全部一致した（`Lighting` 27・`ScreenDrive` 10・`Crowd` 12・`Drones` 32・`ScreenSpin` 1。`Init` は drive が無い）
+  - 照明（`Lighting`）: 受け口 27 個（`light-yoke-<p>`・`light-head-<p>` の `Value`、`beam-material`・`beam-material-<p>` の `TintColor`、`stage-light-color`・`wash-light-color`・`mic-spot-color` の `Value`）を、06:00:46 と 06:01:13（UTC）から 2 回 observe した。今のプリセットは 0（明るさ 1）で、`Lighting.pg` のプリセット 0 には時刻で変わる値が無い（首振りの速さ・明るさの波・虹色が 0）ので、2 回とも同じ値だった。値はプリセット 0 の計算値と合った: ヨーク 8 つが [0, 1, 0, −4.37 × 10⁻⁸]（β = 180°）、ヘッド 8 つが [0.34202012, 0, 0, 0.9396926]（φ = +40°）、光の筋の色 8 つが (0.165, 0.15675, 0.14025)（色 × 0.3 × 0.55）、実際のライトが (1, 0.95, 0.85)、床のライトとマイクスポットが (0, 0, 0)。プリセット 0 では、作り直した `Lighting` が駆動している値と、前の駆動の最後の値が残っている場合とを、値からは見分けられない。駆動していることは、上の Drive の参照の一致で確かめた
+  - ドローン（`Drones`）: `drone-pos-0`・`-4`・`-8`・`-12` を、06:00:55 と 06:01:22（UTC）から 2 回 observe した。4 台とも位置が変わった（2 回の間の距離は 74.0・58.5・10.0・51.7 m）。外周の台 0 と内周の台 4 は、2 回とも中心から 58.000 m・38.000 m で、方位の差（+79.29°・−100.72°）を「経路（drones）」の角速度で割った経過時間は 26.75 秒・26.72 秒で、読んだ時刻の差（約 26.8 秒）と合う（計算値）
+  - スクリーン（`ScreenDrive`）: 下の「反映と撮影（screens-spin）」の撮影で、8 面に今の表示（ライブ映像）が写った
+  - 設定値: 下の「決めたこと（screens-spin）」の observe（8 つとも、show-sync の開き直した後の値と同じ）
+- **確かめていないこと:** 観客の動き（`Crowd`。`show-crowd-motion` が false なので動きが見えず、書いていない）と、設定値を変えたときの動き（プリセット・表示・カメラなど。`Lighting` の時刻で変わる値も、プリセット 0 では見えない）。`ScreenDrive`・`Crowd` の Store（ユーザーごとの値）は、作り直しで初期値に戻った見込み（読んだ結論）。`finish`（#18）に持ち越す（下の「後の子に持ち越すこと（screens-spin）」）
 
 ### 断片の作り直し方（screens-spin）
 
@@ -4843,7 +4856,7 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **時刻を `WorldTimeDouble` で読んだ:** 長い時間がたったワールドで角度がかくつかないようにするため（設計の決定。司令塔の裁定）。`Lighting.pg`・`Drones.pg` の `WorldTimeFloat` と違う。上の「時刻の読み方と桁落ち（screens-spin）」
 - **小数部分は `Floor_Double` で引いた:** frac(t / T) を、t / T から `Floor_Double` の値を引いて求めた。`Repeat01_Double` もあるが、`flux node describe` で分かるのは入力（`Value: double`）だけで、何を返すかを確かめていないため
 - **カメラを足していない:** 既存の `overhead`・`screens-view-center-n`・`-stage-ne` で、継ぎ目のずれが見えた（司令塔の裁定）
-- **ほかの 5 つのモジュールが作り直されたこと:** deploy で、`init`・`lighting`・`screens`・`crowd`・`drones` が、前例の `no-op` ではなく `update` になり、モジュールの Slot が作り直された。ResoLoop のソース（`FluxManifestOrchestrator.cs`）を読んだ結論では、deploy の状態に記録するハッシュは、ソースのハッシュに、解決した binding（target の ID を含む）を足して求める。[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)でワールドを開き直した後、target の ID が振り直されたので（例: state に記録した `vision` の ID と、今の実機の ID は違う）、5 つとも変わったと見なされた見込み。読んだソースが、使った CLI（0.2.0）と同じ版かは確かめていない。5 つのソースは変えていない（`git status`）。作り直しの後の確かめ（実機）: 直下の子は 45 個で、増えたのは `ScreenSpin` だけ。bindings はすべて解決され、deploy は成功した。`Init` の `OnStart` は作り直しでもホストで動くが、範囲内の値は書かない（`Init.pg` の冒頭のコメント）。deploy の後の observe で、設定値 8 つは `show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120 で、show-sync の開き直した後の値と同じだった（deploy の前には読んでいない）
+- **ほかの 5 つのモジュールが作り直されたことを受け入れた:** deploy で 5 つが `update` になって作り直された（上の「作り直された 5 つのモジュール（screens-spin）」）。宣言の diff が 0 件で、消えた子が無く、bindings が解決され、設定値が記録どおりだったので、受け入れた（司令塔の裁定）。`Init` の `OnStart` は作り直しでもホストで動くが、範囲内の値は書かない（`Init.pg` の冒頭のコメント）。deploy の後の observe で、設定値 8 つは `show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120 で、show-sync の開き直した後の値と同じだった（deploy の前には読んでいない）
 
 ### 確かめていないこと（screens-spin）
 
@@ -4852,7 +4865,8 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **負荷:** 14 ノードのグラフと、毎フレームの `vision` の回転の更新の負荷は測っていない
 - **見た人の感じ方:** 外向きの面の速さ 0.62 m/s・角速度 1.2°/s で、VR で酔いやすくないか、映像が見にくくないかは、人が見て確かめていない
 - **止まっていた向きで計算した値:** [警備ドローン（drones）](#警備ドローンdrones)の「数値の確かめ（drones）」の、ビジョンの枠と画像の面の mesh までの最小距離（13.9466 m）は、止まっていた向きで計算した。枠の外形（360° のリング）は回しても同じなので、外形までの距離は変わらない（読んだ結論）が、mesh の頂点までの距離は計算し直していない。ライブ映像のカメラ 4 台の視野に枠と画像の面が入らないこと（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）も、いちばん低い頂点の高さ（y 27.00 は全周にある）から変わらない見込みで、計算し直していない
-- **作り直された 5 つのモジュールの動き:** 撮影でライブ映像（`ScreenDrive`）と光の筋（`Lighting`）が写り、ドローン（`Drones`）の回転が変わっていることは見た。観客の動き（`Crowd`）と、設定値を変えたときの動きは確かめていない
+- **作り直された 5 つのモジュールの動き:** 観客の動き（`Crowd`）と、設定値を変えたときの動き（`Lighting` の時刻で変わる値を含む）は確かめていない（上の「作り直された 5 つのモジュール（screens-spin）」）
+- **撮影の方位のずれ:** `overhead` から測った継ぎ目の方位が、読み取りから求めた値より約 1.1° 大きい理由（撮った瞬間・画像の向きの決まり）は確かめていない（上の「反映と撮影（screens-spin）」）
 - **この子の対象外:** パネルからの停止・速さの変更、スクリーンの形・半径・高さ・枚数の変更、10 人を超える負荷（Issue の対象外）
 
 ### 後の子に持ち越すこと（screens-spin）
@@ -4860,6 +4874,6 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 後の子が使う値は、上の「後の子が使う値（screens-spin）」の表にある。
 
 - **`screens-rim`:** 縁を逆向きに回すときは、同じ T と時刻の読み方で a の符号を逆にする（上の表の後の項目）。`vision-spin-rot` の `Value` を別のモジュールから駆動しない
-- **`finish`（#18）:** 2 人での見え方（同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残って回り続けることと宣言の diff が 0 件であること、負荷、長い時間開いたときの動き
+- **`finish`（#18）:** 2 人での見え方（同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残って回り続けることと宣言の diff が 0 件であること、負荷、長い時間開いたときの動き。作り直された 5 つのモジュールのうち、観客の動き（`Crowd`）と、設定値を変えたときの動き（上の「作り直された 5 つのモジュール（screens-spin）」）
 - **スクリーンの方位を使う子:** 継ぎ目と面の中心の方位は、時刻とともに変わる（φ + a(t)）。止まっていた方位を前提にした値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」の方位、「カメラ（round-screens）」の撮影用のカメラの「写る面」の表）は、そのときの a(t) だけずれる
-- **ワールドを開き直した後の deploy:** 開き直した後に初めて deploy するときは、ソースを変えていなくても、全部のモジュールが `update` になって作り直される見込み（上の「決めたこと（screens-spin）」）。作り直されてよいかを、deploy の前に確かめる
+- **ワールドを開き直した後の deploy（`screens-rim`・`finish`（#18）など、deploy する子）:** 開き直した後に初めて deploy するときは、ソースを変えていなくても、すべてのモジュールが `update` になって作り直される見込み（上の「作り直された 5 つのモジュール（screens-spin）」）。作り直されると、`Init` の `OnStart` がホストで動き、`ScreenDrive`・`Crowd` の Store が初期値に戻る見込み。作り直されてよいかを deploy の前に確かめ、作り直した後は、この子と同じく、モジュールの `IsActive`・`Enabled`、Drive の参照の先、受け口の値を読んで確かめる
