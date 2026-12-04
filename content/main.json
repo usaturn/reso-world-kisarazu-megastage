@@ -842,6 +842,51 @@
       "fieldOfView": 60,
       "width": 1280,
       "height": 720
+    },
+    "screens-rim-close-in-bottom": {
+      "position": [
+        0,
+        27.25,
+        25.7
+      ],
+      "target": [
+        0,
+        27.25,
+        28.8
+      ],
+      "fieldOfView": 30,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-rim-close-out-bottom": {
+      "position": [
+        0,
+        27.25,
+        32.5
+      ],
+      "target": [
+        0,
+        27.25,
+        29.4
+      ],
+      "fieldOfView": 30,
+      "width": 1280,
+      "height": 720
+    },
+    "screens-rim-close-in-top": {
+      "position": [
+        0,
+        52.95,
+        25.7
+      ],
+      "target": [
+        0,
+        52.95,
+        28.8
+      ],
+      "fieldOfView": 30,
+      "width": 1280,
+      "height": 720
     }
   }
 }
