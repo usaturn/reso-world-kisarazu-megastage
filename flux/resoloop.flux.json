@@ -137,6 +137,14 @@
         "Rot14": { "target": "$member:drone-rot-14.Value", "mode": "drive" },
         "Rot15": { "target": "$member:drone-rot-15.Value", "mode": "drive" }
       }
+    },
+    {
+      "name": "screen-spin",
+      "source": "ScreenSpin.pg",
+      "module": "ScreenSpin",
+      "bindings": {
+        "Rot": { "target": "$member:vision-spin-rot.Value", "mode": "drive" }
+      }
     }
   ]
 }

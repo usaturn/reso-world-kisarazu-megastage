@@ -1190,7 +1190,7 @@ resoloop 0.2.0 で、宣言が管理する値を native の driver が駆動し�
 
 ### ProtoFlux
 
-manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)で `drones`（module `Drones`）を足し、5 つになった。直下の Slot は `Drones`。その節の「ProtoFlux（drones）」）。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
+manifest `flux/resoloop.flux.json` のモジュールは、この子で足した 2 つ（`init`・`lighting`）と、`show-screens` が足した `screens`（module `ScreenDrive`、[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」）、`show-crowd` が足した `crowd`（module `Crowd`、[観客の動き（show-crowd）](#観客の動きshow-crowd)の「ProtoFlux（show-crowd）」）の 4 つ。どれも `parent` の `$slot:root`（`KisarazuMegaStage`）の直下に、module と同じ名前の Slot（`Init`・`Lighting`・`ScreenDrive`・`Crowd`）として置かれる（変わったこと: [警備ドローン（drones）](#警備ドローンdrones)で `drones`（module `Drones`）を足し、5 つになった。直下の Slot は `Drones`。その節の「ProtoFlux（drones）」）（変わったこと: [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)で `screen-spin`（module `ScreenSpin`）を足し、6 つになった。直下の Slot は `ScreenSpin`。その節の「ProtoFlux（screens-spin）」）。宣言には無い Slot なので、宣言の diff には出ない（下の「反映と撮影（ProtoFlux）」）。試し書きの `Main.pg` は消した（deploy したことは無かった）。
 
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
@@ -2535,7 +2535,7 @@ bundle の mesh（`*.mesh.json`。頂点は Resonite の座標で、y が上）�
 |---|---|
 | 枚数と形 | 曲面（円筒の一部）のスクリーン 4 枚。1 枚に内向きと外向きの画像の面があり、画像の面は合わせて 8 面 |
 | 中心の方位 | φ_c = 0°（北）・90°（東）・180°（南）・270°（西） |
-| 継ぎ目の方位 | φ = 45° + 90°k（北東・南東・南西・北西の 4 か所） |
+| 継ぎ目の方位 | φ = 45° + 90°k（北東・南東・南西・北西の 4 か所）（変わったこと: [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)で、`vision` が回るようになった。継ぎ目と面の中心の方位は、ここの値に、時刻とともに増える角度 a(t)（1 周 300 秒、上から見て時計回り）を足した値になる） |
 | 内向きの画像の面 | r 28.80 m。1 面の弧 44.80 m（角度 44.8 / 28.8 rad = 89.127°。φ_c ± 44.563°）。継ぎ目の幅は弧で 0.439 m |
 | 外向きの画像の面 | r 29.40 m。1 面の弧 44.80 m（角度 44.8 / 29.4 rad = 87.308°。φ_c ± 43.654°）。継ぎ目の幅は弧で 1.382 m |
 | 画像の高さ | y 27.50〜52.70（25.20 m）。内向きと外向きで同じ |
@@ -2648,7 +2648,7 @@ studio worktree の root で、次の順に実行する（`blender/local/` は G
 
 1. `resoloop blender run blender/vision_frame.py --arg=--output --arg=blender/local/vision_frame.blend --json`
 2. `resoloop blender export blender/local/vision_frame.blend --output content/megastage/bundles/vision-frame-v2 --name VisionFrame --parent KisarazuMegaStage --collection VisionFrame --json`
-3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 --prefix vision-frame --prototype --material VisionScreen=vision-material --relative-report`
+3. 断片にして、`report.json` の絶対パスを相対パスに直す（commit の前に必ず）: `uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 --prefix vision-frame --prototype --material VisionScreen=vision-material --relative-report`（変わったこと: [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の後は、`vision` の回転を ProtoFlux が駆動するので、`--root-unmanaged rotation` も付ける。付けないと root の回転を宣言が管理する形に戻り、diff に毎回 `vision` の更新が出る見込み。その節の「断片の作り直し方（screens-spin）」）
 4. `resoloop validate content/megastage/bundles/vision-frame-v2/model.apply.json --json` が `ok: true`。絶対パスの grep（「2D の層の試作」の「`report.json` の絶対パス」）と、50 MB を超えるファイルが無いことの確認
 
 作り直すときの注意:
@@ -4690,3 +4690,194 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 - 保存した値と位置が、開き直した後に残ること（保存の前の値・位置を記録してから、保存して開き直す）
 - 開き直した後の歩行・見た目の項目ごとの確認（今回は内訳を聞いていない）と、`ScreenDrive` が駆動した値
 - 開き直すたびに出る見込みの、URL の入力欄の TextField の作成 2 件の扱い（上の「次に開き直したとき」。直しは usaturn/resoloop の #35）
+
+## 上空のスクリーンの回転（screens-spin）
+
+上空のスクリーン（Slot `vision`。bundle `vision-frame-v2` の枠 `VisionFrame` と画像の面 `VisionScreen`）を、会場の中心を通る鉛直の軸のまわりに、上から見て時計回りに 1 周 300 秒でゆっくり回した（Issue #49、子キー `screens-spin`）。回転は、ProtoFlux（`flux/ScreenSpin.pg`、module `ScreenSpin`）がワールドの時刻から各ユーザーの手元で計算し、`Screens` の下の受け口を通して `vision` の回転を駆動する。形は[警備ドローン（drones）](#警備ドローンdrones)と同じ。Meshy は使っていない（消費 0）。
+
+- **宣言で変えたもの:** `content/megastage/screens.json`（`Screens` の最後の子に、受け口をまとめる Slot `vision-spin-drivers` を足した）、`content/megastage/bundles/vision-frame-v2/fragment.json`（`scripts/bundle_fragment.py` の既存の引数 `--root-unmanaged rotation` を足して作り直した）
+- **ProtoFlux で変えたもの:** `flux/ScreenSpin.pg`（新しく作った）、`flux/resoloop.flux.json`（`screen-spin` の行を足した）
+- **変えていないもの:** `screens.json` の `vision` の行（`$with` の `rotation` [0, 0, 0, 1] は、新しく作るときの値として残した）、`vision-display` の下（材質・映すもの・音の出口・ライブ映像のカメラ `cam-*`）、`blender/vision_frame.py`、`vision-frame-v2` の mesh・`model.apply.json`・`report.json`、`flux/` のほかの `.pg` と manifest のほかの行、`content/main.json`（カメラと `limits`）、ほかの宣言のファイル、`scripts/`
+- 角度 φ は北（+Z）から東（+X）へ測り（ほかの節と同じ）、回転は [x, y, z, w]。t はワールドの時刻（秒）
+
+### 後の子が使う値（screens-spin）
+
+子キー `screens-rim`（縁を逆向きに回す）・`finish`（#18）と、スクリーンの方位を使う子が使う。
+
+| 項目 | 値 |
+|---|---|
+| 回るもの | Slot `vision`（名前 `Center hung vision`、`Screens` の下）。子の `VisionFrame`・`VisionScreen` は、`vision` の中では回転なしのまま、`vision` と一緒に回る |
+| 軸 | `vision` の原点を通る Y 軸。`Screens` と `vision` の位置は (0, 0, 0)、`Screens` の回転は無いので、会場の中心を通る鉛直の軸 |
+| 周期と角速度 | T = 300 秒（1 周）、ω = 2π / 300 rad/s = 1.2°/s |
+| 向き | 上から見て時計回り（北 +Z から東 +X へ。φ が増える向き） |
+| 角度 | a(t) = 2π × frac(t / T)（frac は小数部分。t = 0 で 0） |
+| 回転 | [0, sin(a/2), 0, cos(a/2)]（Y 軸まわりだけ） |
+| 時刻の読み方 | `WorldTimeDouble` で読み、t / T の小数部分を double のまま求めてから float にする（下の「時刻の読み方と桁落ち（screens-spin）」） |
+| 継ぎ目と面の中心の方位 | 継ぎ目は φ = 45° + 90°k + a(t)、面の中心は φ_c + a(t)（φ_c = 0°・90°・180°・270°）。止まっていたときの値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」）に a(t) を足す |
+| 速さ | 内向きの面（r 28.80）で 0.603 m/s、外向きの面（r 29.40）で 0.616 m/s、枠の外側（r 29.50）で 0.618 m/s（計算値） |
+| 管理の外の値 | `vision` の root の回転。root の `managedFields` は `position`・`scale` だけで、apply は回転を書かない |
+| 受け口をまとめる Slot | key `vision-spin-drivers`（名前 `Vision spin drivers`）。`Screens` の最後の子 |
+| 向きの受け口 | `$member:vision-spin-rot.Value`。Component `vision-spin-rot`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`）を、`vision-spin-drivers` の子の Slot `vision-spin-rot-slot`（名前 `Vision spin rot`）に置いた。`Drives`（`fields`）は `$slot-member:vision.Rotation` の 1 つ。`Value` は `initialFields` で [0, 0, 0, 1] |
+| モジュール | manifest の行 `screen-spin`（`source` `ScreenSpin.pg`、`module` `ScreenSpin`）。入力は無い。出力は `Rot`（floatQ）の 1 つで、binding は `$member:vision-spin-rot.Value` を `mode` `drive` で駆動する。この `Value` は `ScreenSpin` だけが駆動する |
+| 回らないもの | `vision-display` の下（`vision-material` などの映すもの、音の出口 `vision-video-slot`、ライブ映像のカメラ `cam-*`）、トラス、ムービングライト、ドローン。どれも `vision` の外にある（hierarchy） |
+
+`screens-rim` が縁を逆向きに回すとき（読んだ結論。作っていない）:
+
+- 同じ T と同じ時刻の読み方で、角度の符号を逆にする: a_rim(t) = −a(t)、回転 [0, −sin(a/2), 0, cos(a/2)]。スクリーンと縁の見かけの角速度の差は 2.4°/s（計算値）
+- 縁の Slot を `vision` の子に置くと、`vision` の回転が加わるので、縁の Slot には −2a を与えることになる。`vision` の外に置けば −a のまま
+- `vision-spin-rot.Value` を別のモジュールから駆動しない（1 つの member を駆動するモジュールは 1 つだけ）。縁の受け口は別の key で足す
+
+### 式と向き（screens-spin）
+
+- a(t) = 2π × frac(t / T)、T = 300 秒。t = 0 で a = 0 で、宣言の `rotation` [0, 0, 0, 1] と同じ（φ0 = 0）
+- 回転 [0, sin(a/2), 0, cos(a/2)]。Y 軸まわりに a 回すと、+Z が (sin a, cos a) へ移る（[警備ドローン（drones）](#警備ドローンdrones)の「向き（drones）」と同じ決まり）ので、a が増えると北が東の側へ回り、上から見て時計回りになる
+- 向きは撮影でも確かめた: 真上から撮る `overhead` の画像で、継ぎ目の方位が画像の上から時計回りに増えた（下の「反映と撮影（screens-spin）」）
+- a が 2π から 0 に戻るとき、四元数の符号が変わる（[0, 0, 0, −1] から [0, 0, 0, 1] へ）が、同じ回転なので、回転は途切れない
+- 明るさは変えない。継ぎ目がある方位を通るのは 75 秒に 1 回（継ぎ目 4 か所、1.2°/s。計算値）で、点滅にはならない
+
+### 時刻の読み方と桁落ち（screens-spin）
+
+- `WorldTimeFloat`（`Lighting.pg`・`Drones.pg` の時刻）をそのまま ω 倍すると、時刻の float の刻みが角度の刻みになる。刻みは 131,072 秒（約 36.4 時間）から 0.0156 秒、262,144 秒（約 72.8 時間）から 0.031 秒、524,288 秒（約 145.6 時間）から 0.0625 秒で、0.0625 秒は 0.075° に当たる（[警備ドローン（drones）](#警備ドローンdrones)の「決めたこと（drones）」の時刻の精度と同じ数え方）
+- `ScreenSpin.pg` は、時刻を `WorldTimeDouble` で読み、t / T を double で求め、`Floor_Double` で引いた小数部分（0〜1）を `Cast_double_To_float` で float にし、π を掛けて a/2 にする。float にする値はいつも 0〜1 なので、その刻みは 2^−24 以下（角度にして約 0.00002°）。π を掛けた a/2 の float の丸めも加わり、1 フレームの差の誤差は、1 周のどの位相でも 0.000037° 以下（計算値。下の表の後）
+- 計算値: `ScreenSpin.pg` の式を double と float の型のとおりに写し、90 fps で隣り合うフレームの角度の差を、10 秒（900 フレーム）ずつ求めた（計算のスクリプトは Git に入れていない）。比べた式は `WorldTimeFloat` × ω
+
+| t（秒） | `ScreenSpin.pg` の式: 1 フレームの角度の差 | ω / 90 との差の最大 | 比べた式: 1 フレームの角度の差 | 比べた式で動かないフレーム |
+|---|---|---|---|---|
+| 0 | 0.013332〜0.013335° | 0.000002° | 0.013332〜0.013335° | 0 / 900 |
+| 86,400（24 時間） | 0.013332〜0.013335° | 0.000002° | 0.006993〜0.020983° | 0 / 900 |
+| 604,800（1 週間） | 0.013332〜0.013335° | 0.000002° | 0〜0.111907° | 740 / 900 |
+| 1,000,000 | 0.013315〜0.013351° | 0.000019° | 0〜0.111910° | 793 / 900 |
+
+- ω / 90 = 0.013333°。`ScreenSpin.pg` の式の刻みの誤差は、どの時刻でも 0.001° 以下だった。a が 2π から 0 に戻るフレーム（604,800 秒の近く）でも、差は 0.013323° だった
+- 86,400・604,800 は T の整数倍なので、表のこの 2 行の 10 秒は、t = 0 の行と同じ位相（frac 0〜0.033）しか見ていない。位相を変えると誤差は大きくなり、a/2 が π に近い所（290・86,690・604,795・605,090 秒からの 10 秒）で 0.000029°、86,400 秒からの 1 周を 10 秒ずつ 30 の窓で見た最大は 0.000037°（計算値）。0.001° 以下は変わらない
+- 比べた式の 1 週間での刻みの最大（0.1119°）が 0.075° より大きいのは、時刻の刻みに、float の角度（約 12,667 rad）の丸めが加わるため（計算値）
+
+### ProtoFlux（screens-spin）
+
+manifest `flux/resoloop.flux.json` の行 `screen-spin`（`source` `ScreenSpin.pg`、`module` `ScreenSpin`）。`KisarazuMegaStage` の直下に Slot `ScreenSpin` として置かれる。ノードは 14 個（deploy の後の inspect で数えた。モジュールの Slot の直下は、ノード 14 と `Assets: Heap`・`Assets: Templates` の 16）。
+
+| name | source | 入口 | 処理するユーザー | 値の種類 |
+|---|---|---|---|---|
+| `screen-spin` | `ScreenSpin.pg`（module `ScreenSpin`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力は無い。出力 1 つは Drive。Local・Store・impulse は無く、同期する値には書かない |
+
+- 使ったノード: `WorldTimeDouble`・`Floor_Double`・`Cast_double_To_float`・`Sin_Float`・`Cos_Float`・`Pack_FloatQ` と、double・float の四則（`resoloop flux node search`・`flux node describe` で確かめた）。式と向きは `ScreenSpin.pg` の冒頭のコメントに書いた
+- モジュールの名前: [照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の直下に `ScreenSpin` という名前の Slot を宣言で足さない。Flux-SDK はファイル名とモジュールの名前が同じことを求めるので、ファイル名も `ScreenSpin.pg` にした。最初の deploy の前に、直下の子が 44 個で、`ScreenSpin` という名前の子が無いことを hierarchy で確かめた
+- 1 つの member を駆動するモジュールは 1 つだけ。`vision-spin-rot` の `Value` は `ScreenSpin` だけが駆動し、`ScreenSpin` はほかのモジュールの受け口を駆動しない
+- `flux validate-manifest` は ok（`init` port 5・binding 5、`lighting` 29・29、`screens` 17・17、`crowd` 15・15、`drones` 32・32、`screen-spin` 1・1）。`flux check flux/ScreenSpin.pg --project flux` は診断 0
+- 最初の deploy（宣言の apply の後）: `screen-spin` が `create`（理由「module has no deploy state」。`moduleSlotIdBefore` は無い）。ほかの 5 つ（`init`・`lighting`・`screens`・`crowd`・`drones`）は、前例の `no-op` ではなく `update`（理由「source or transitive dependency changed」）になり、モジュールの Slot が作り直された（理由は下の「決めたこと（screens-spin）」）。bindings はすべて member に解決され、`screen-spin` の `Rot` は floatQ の `vision-spin-rot` の `Value` に解決された
+- 最初の deploy の後（実機）: `KisarazuMegaStage` の直下は 45 個になり、増えたのは `ScreenSpin` だけで、消えた子は無い（hierarchy）。6 つのモジュールの Slot は、どれも `IsActive` true。`ScreenSpin` の下の Slot は 19 個、Component は 26 個（`Assets: Templates` の下を含む。inspect の `--depth 4`）で、Component はすべて `Enabled` true、非アクティブな Slot は `Assets: Templates` の 1 つだけ（`Drones` と同じ形）。出力の Drive の参照の先は、deploy の結果の binding の `targetId` と一致した（inspect）。作り直された 5 つのモジュールは、下の「作り直された 5 つのモジュール（screens-spin）」
+- コメントだけを直した後の deploy（最終レビューの指摘で、`ScreenSpin.pg` の冒頭のコメントの時刻の精度の文を直したとき。変えた行がコメントだけであることは `git diff` で確かめた）: `screen-spin` だけが `update`（理由「source or transitive dependency changed」）で、ほかの 5 つは `no-op`（理由「source and transitive dependency hashes match deploy state」。モジュールの Slot の ID は前と後で同じ）。`ScreenSpin` の Slot は作り直され（ID が変わった）、`KisarazuMegaStage` の直下は 45 個のまま（名前の集合も同じ。hierarchy）。新しい `ScreenSpin` は `IsActive` true で、直下 16・Slot 19・Component 26（すべて `Enabled` true）、Drive の参照の先は `vision-spin-rot` の `Value`（binding の `targetId` と一致。inspect）。直した後も、受け口の値は変わり続けた（observe 2 回で、1.72 秒に 2.04°。ω × 1.72 秒 = 2.06°）
+
+### 作り直された 5 つのモジュール（screens-spin）
+
+- **起きたこと（実機）:** 最初の deploy で、`init`・`lighting`・`screens`・`crowd`・`drones` の 5 つが、前例の `no-op` ではなく `update`（理由「source or transitive dependency changed」）になり、モジュールの Slot が作り直された（Slot の ID が変わった）。5 つのソースと manifest のその行は変えていない（`git diff`）。消えた子は無く、bindings はすべて解決され、deploy は成功した。同じセッションでの 2 回目の deploy（コメントだけを直した後）では、5 つとも `no-op` だった（上の「ProtoFlux（screens-spin）」）
+- **理由（ResoLoop のソースを読んだ結論）:** `src/RLoop.Flux/FluxManifestOrchestrator.cs` では、deploy の状態に記録するハッシュは、ソースのハッシュに、解決した binding（target の ID を含む）を足して求め、記録と違えば作り直す。記録した親の Slot の ID が今の親と違うときと、（モジュールの Slot を探し直す手段が無いときは）記録したセッションの ID が今と違うときも作り直す。理由の文字列「source or transitive dependency changed」は、記録があるときの作り直しのどれにも同じものが出る。[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)でワールドを開き直した後、target の ID が振り直された（例: state に記録した `vision` の ID と、今の実機の ID は違う）。親の Slot の ID とセッションの ID も変わった見込みで、どの条件で作り直しになったかは、deploy の前の記録を残していないので分からない。読んだソースが、使った CLI（0.2.0）と同じ版かは確かめていない
+- **作り直しの後に確かめたこと（実機。どれも読むだけで、書き込みはしていない）:**
+  - モジュール（hierarchy・inspect の `--depth 4 --members`）: 6 つのモジュールの Slot は、どれも親が `KisarazuMegaStage`、`IsActive` true。非アクティブな Slot は、どのモジュールも `Assets: Templates` の 1 つだけ。Component の `Enabled` は 6 つとも全部 true（`Init` 79・`Lighting` 947・`ScreenDrive` 280・`Crowd` 350・`Drones` 1209・`ScreenSpin` 26 個）。直下の子の数は `Init` 52・`Lighting` 825・`ScreenDrive` 205・`Crowd` 284・`Drones` 1075 で、[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「実機で確かめたこと（show-sync）」（作り直しの前）と同じ
+  - Drive の参照: 各モジュールの下の Drive の参照の先は、deploy の結果の drive の binding の `targetId` と全部一致した（`Lighting` 27・`ScreenDrive` 10・`Crowd` 12・`Drones` 32・`ScreenSpin` 1。`Init` は drive が無い）
+  - 照明（`Lighting`）: 受け口 27 個（`light-yoke-<p>`・`light-head-<p>` の `Value`、`beam-material`・`beam-material-<p>` の `TintColor`、`stage-light-color`・`wash-light-color`・`mic-spot-color` の `Value`）を、06:00:46 と 06:01:13（UTC）から 2 回 observe した。今のプリセットは 0（明るさ 1）で、`Lighting.pg` のプリセット 0 には時刻で変わる値が無い（首振りの速さ・明るさの波・虹色が 0）ので、2 回とも同じ値だった。値はプリセット 0 の計算値と合った: ヨーク 8 つが [0, 1, 0, −4.37 × 10⁻⁸]（β = 180°）、ヘッド 8 つが [0.34202012, 0, 0, 0.9396926]（φ = +40°）、光の筋の色 8 つが (0.165, 0.15675, 0.14025)（色 × 0.3 × 0.55）、実際のライトが (1, 0.95, 0.85)、床のライトとマイクスポットが (0, 0, 0)。プリセット 0 では、作り直した `Lighting` が駆動している値と、前の駆動の最後の値が残っている場合とを、値からは見分けられない。駆動していることは、上の Drive の参照の一致で確かめた
+  - ドローン（`Drones`）: `drone-pos-0`・`-4`・`-8`・`-12` を、06:00:55 と 06:01:22（UTC）から 2 回 observe した。4 台とも位置が変わった（2 回の間の距離は 74.0・58.5・10.0・51.7 m）。外周の台 0 と内周の台 4 は、2 回とも中心から 58.000 m・38.000 m で、方位の差（+79.29°・−100.72°）を「経路（drones）」の角速度で割った経過時間は 26.75 秒・26.72 秒で、読んだ時刻の差（約 26.8 秒）と合う（計算値）
+  - スクリーン（`ScreenDrive`）: 下の「反映と撮影（screens-spin）」の撮影で、8 面に今の表示（ライブ映像）が写った
+  - 設定値: 下の「決めたこと（screens-spin）」の observe（8 つとも、show-sync の開き直した後の値と同じ）
+- **確かめていないこと:** 観客の動き（`Crowd`。`show-crowd-motion` が false なので動きが見えず、書いていない）と、設定値を変えたときの動き（プリセット・表示・カメラなど。`Lighting` の時刻で変わる値も、プリセット 0 では見えない）。`ScreenDrive`・`Crowd` の Store（ユーザーごとの値）は、作り直しで初期値に戻った見込み（読んだ結論）。`finish`（#18）に持ち越す（下の「後の子に持ち越すこと（screens-spin）」）
+
+### 断片の作り直し方（screens-spin）
+
+`vision-frame-v2` を書き出し直したときは、[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「作り直し方（round-screens）」の手順 3 の代わりに、studio worktree の root で次のコマンドを実行する。
+
+```bash
+uv run --no-project python scripts/bundle_fragment.py content/megastage/bundles/vision-frame-v2 \
+    --prefix vision-frame --prototype --material VisionScreen=vision-material \
+    --relative-report --root-unmanaged rotation
+```
+
+- 手順 3 の引数に `--root-unmanaged rotation` を足しただけ。`--material VisionScreen=vision-material` を落とさない。`--root-unmanaged` の説明は[つかめるマイクスタンド（lighting-presets）](#つかめるマイクスタンドlighting-presets)
+- 作り直した結果（`git diff`）: 変わったのは `fragment.json` だけで、prototype の root に `managedFields`（`position`・`scale`）が足された。`model.apply.json`・`report.json`・mesh は変わらなかった。`VisionScreen` の `MeshRenderer` の `Materials` は `$component:vision-material` だけを指す
+- 手順 3 の行のまま実行すると、root の `managedFields` が消え、受け口が駆動する回転を宣言が管理する形に戻る。その場合は、diff に毎回 `vision` の更新が出て、apply は値を戻せない見込み（[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」）
+
+### 反映と撮影（screens-spin）
+
+手順: 宣言を先に apply して受け口を作り、その後に Flux を deploy する（binding の target が解決できるように。drones と同じ）。
+
+1. 宣言: ワークスペースの main worktree で `studio_worktree.py run` の `--mode diff` で期待どおりかを見て、`--mode apply` で反映し、もう一度 `--mode diff` で 0 件を確かめる。消すものが無いので、`--prune` は付けていない
+2. Flux: studio worktree の root で `resoloop flux validate-manifest flux/resoloop.flux.json --json`、`resoloop flux check flux/ScreenSpin.pg --project flux --json`、`resoloop flux deploy-manifest flux/resoloop.flux.json --url ws://localhost:<ポート> --json`
+
+反映の前の確かめ（実機）: 宣言の diff は作成・更新・名前の変更・削除 0（変更なし 2901）。`KisarazuMegaStage` の直下は 44 個で、`ScreenSpin` は無い（hierarchy）。`vision` の回転は [0, 0, 0, 1]、子は `VisionFrame`・`VisionScreen` の 2 つだけ（inspect）。`Screens` の位置・回転・倍率は、原点・回転なし・1（hierarchy）。
+
+| 段階 | 宣言の diff と結果 |
+|---|---|
+| apply の前の diff | 作成 3（Slot `Screens/Vision spin drivers`・`Vision spin drivers/Vision spin rot`、Component `vision-spin-rot`）。更新・名前の変更・削除 0、警告なし、変更なし 2901。すべて `Root/KisarazuMegaStage/Screens/` の下。`vision` の管理の変更（`managedFields` から回転を外したこと）は、今の回転が宣言と同じなので、diff には出なかった |
+| apply | Slot 2・Component 1 を作った。更新 0 |
+| apply の後の diff | 0 件（変更なし 2904） |
+| Flux の deploy の後の diff | 0 件（変更なし 2904）。駆動される `vision` の回転と受け口の `Value` は diff に出ない |
+| 撮影の後の diff | 0 件（変更なし 2904） |
+| コメントだけを直した後の deploy の後の diff（最後） | 0 件（変更なし 2904） |
+
+- 受け口の Slot の並び（実機）: `Vision spin drivers` は、`Screens` の子の並びの最後（`Center hung vision`・`Vision display` の後）に作られ、宣言の並びと同じになった
+- inspect（deploy の前）: `vision-spin-rot` の `Enabled` は true、`Value` は [0, 0, 0, 1]、`Drives` は 1 要素で、`vision` の Slot の `Rotation` の member を指す
+- validate の数（`resoloop validate content/main.json`）: Slot 995 → 997、Component 1576 → 1577、参照 1441 → 1442。issues 0。`--strict` も ok。`limits.expandedNodes` は変えずに足りた
+
+Flux の deploy は上の「ProtoFlux（screens-spin）」。
+
+実機の読み取り（deploy の後。時刻は手元の UTC、2026-12-04）: 1 回の読み取りは、`$member:vision-spin-rot.Value` の observe と、`$slot:vision` の inspect（`vision` の Slot と子の回転）。
+
+| | 1 回目 | 2 回目 |
+|---|---|---|
+| observe の時刻 | 05:49:31.03〜05:49:32.68 | 05:50:41.88〜05:50:43.56 |
+| 受け口の `Value` | [0, 0.04829066, 0, 0.9988333]（a = 5.536°） | [0, 0.71071905, 0, 0.70347595]（a = 90.587°） |
+| inspect の時刻 | 05:49:32.68〜05:49:34.28 | 05:50:43.56〜05:50:45.43 |
+| `vision` の回転 | [0, 0.065016516, 0, 0.9978842]（a = 7.456°） | [0, 0.72430843, 0, 0.68947613]（a = 92.823°） |
+| `VisionFrame`・`VisionScreen` の回転 | [0, 0, 0, 1] | [0, 0, 0, 1] |
+
+- x・z の成分は 4 つの値とも 0（傾きは無い）
+- 2 回の差（読んだ時刻は、各コマンドの始まりと終わりの中点とした）: 受け口は 85.051° で、ω × 70.864 秒 = 85.037° との差は +0.014°。`vision` は 85.367° で、ω × 71.010 秒 = 85.212° との差は +0.155°。どちらも許す差の 2° の内
+- 同じ読み取りの中で、`vision` の a は受け口の a より約 1.9°（1 回目）・2.2°（2 回目）大きい。inspect は observe の約 1.6・1.8 秒後に読むので、その分（1.2°/s × 1.6・1.8 秒 = 1.95°・2.13°）と合う
+- この前に読んだ 1 回（05:48:32.51 からの observe。受け口の a = 295.369°）から上の 1 回目までの 58.493 秒で、差は 70.166°。ω × 58.493 秒 = 70.192° と、0.025° の差で合った
+- 回らないもの（実機）: 撮影の後の hierarchy で、`Screens` と、その下で `vision` の外にある Slot 12 個（`Vision display`・`Vision assets`・`Vision sources`、音の出口 `Vision video`、`Live cameras` と `Camera N`・`E`・`S`・`W`・`top`、受け口の 2 つ）と、`Rig` とその直下の 38 個（`Truss`・ムービングライト 32 台の root を含む）の位置と回転は、deploy の前と同じだった。ドローン 16 台の Slot の親は `Props`（回転なし）で、回転は Y 軸まわりだけ（`Drones` が駆動する）
+
+撮影: `resoloop capture content/main.json --camera <カメラ> --output artifacts/screens-spin-<カメラ>-<n>.jpg --url ws://localhost:<ポート>`（画像は Git の追跡外）。表示は今の設定のまま（ライブ映像。`show-screen-source` 0、`show-camera` 0）で、書き込みはしていない。既存のカメラで継ぎ目のずれが見えたので、カメラは足していない。
+
+| カメラ | 撮り始めた時刻（UTC） | 見えたこと |
+|---|---|---|
+| `overhead`（1 枚目） | 05:49:34.30 | 真上から、スクリーンの輪の継ぎ目 4 か所が、短い放射の暗い線に写る。継ぎ目の方位は、画像の上から時計回りに 58.0° + 90°k |
+| `overhead`（2 枚目） | 05:50:04.09 | 継ぎ目の方位は 93.7° + 90°k（画像の上・右・下・左の近く） |
+| `screens-view-center-n`（1・2 枚目） | 05:49:39.96・05:50:09.66 | ステージの中心から北の内向きの面を見上げる。1 枚目は継ぎ目が中央の少し左と右の上に、2 枚目は中央の少し右と左の上にあり、右へ（北から東の向きへ）動いた。面にはライブ映像（床・観客・光の筋）が欠けずに写る |
+| `screens-view-stage-ne`（1・2 枚目） | 05:49:46.12・05:50:15.75 | 南西の内向きの面を見上げる。継ぎ目 2 本が右へ動いた。トラス・ラインアレイ・光の筋・背景の看板は、2 枚で同じ所に写る |
+| `screens-view-stage-sw` | 05:50:21.94 | 北東の内向きの面。ライブ映像が欠けずに写る |
+| `screens-view-arena-ne` | 05:50:28.15 | 外から、外向きの 2 面と、下の開口から向こう側の内向きの面。どれもライブ映像が欠けずに写り、継ぎ目は細い縦の帯 |
+| `screens-view-arena-sw` | 05:50:34.65 | 同じく、外向きの 2 面と向こう側の内向きの面 |
+
+- 継ぎ目の方位の測り方（計算）: `overhead` は会場の中心の真上から真下を見るので、画像の中心が会場の中心になる。中心から 150〜200 画素の輪の上で、方位ごとの明るさの平均を 0.1° ごとに取り、90° ずつ重ねて最も暗い方位を継ぎ目とした（計算のスクリプトは Git に入れていない）
+- 2 枚の差は 35.7° で、ω × 29.75 秒（2 枚の撮影の中点の差）= 35.70° と合う。4 か所の継ぎ目は 90° ごとに同じ形なので、差が 45° を超えると見分けられない。このため 30 秒あけて撮った。試しに撮った 1 枚（05:49:06.21、24.3° + 90°k）から 1 枚目までも、差 33.7° が ω × 28.05 秒 = 33.66° と合った
+- 継ぎ目の方位は、読み取りから求めた値（45° + a(t)。撮影の中点の時刻で 56.9°・92.6°）より、2 枚とも約 1.1° 大きい。capture が撮った瞬間がコマンドの約 5.6 秒の中のどこかは分からない。画像の上を北、右を東として比べた（`overhead` の画像の向きの決まりは確かめていない。画像の上から時計回りに増えたことは、上から見て時計回りに回ったことと同じ）
+- 8 面: 内向きの 4 面は `screens-view-stage-ne`・`-stage-sw`・`-center-n` と `-arena-*` の下の開口から、外向きの 4 面は `screens-view-arena-ne`・`-sw` で見た。今の表示（ライブ映像）が、どの面にも欠けずに写った
+
+### 決めたこと（screens-spin）
+
+- **受け口の Slot を `Screens` の子の並びの最後に足した:** 司令塔の裁定（`vision` と同じ階層に、`drone-drivers` と同じ形で置く。並びの末尾か `vision` の直後かは、既存の Slot の順番を崩さない方を選ぶ）で、末尾にした。apply は新しい Slot を親の子の並びの最後に作る（実機の hierarchy）ので、末尾に書けば宣言の並びと実機の並びがそろい、既存の 2 つの Slot（`vision`・`vision-display`）の並びの位置も変わらない。`vision` の直後に書くと、宣言では `Vision display` の前、実機では後になる見込み。state は Slot を key ごとに ID とパス（名前の列）で記録している（state を読んだ）ので、並びの位置は照合に使われない見込み（読んだ結論。`vision` の直後に書いた diff は試していない）。`drone-drivers`（`Props` の最後の子）と同じ置き方
+- **受け口を子の Slot に置いた:** Component は 1 つなので、同じ型の Component が 1 つの Slot に並ぶ `APPLY_COMPONENT_IDENTITY_RISK`（「決めたこと（drones）」の理由）は起きないが、`drone-drivers` と同じ形（まとめる Slot と、受け口ごとの子の Slot）にした。後の子が同じ型の受け口を足すときに、同じ形で足せる
+- **時刻を `WorldTimeDouble` で読んだ:** 長い時間がたったワールドで角度がかくつかないようにするため（設計の決定。司令塔の裁定）。`Lighting.pg`・`Drones.pg` の `WorldTimeFloat` と違う。上の「時刻の読み方と桁落ち（screens-spin）」
+- **小数部分は `Floor_Double` で引いた:** frac(t / T) を、t / T から `Floor_Double` の値を引いて求めた。`Repeat01_Double` もあるが、`flux node describe` で分かるのは入力（`Value: double`）だけで、何を返すかを確かめていないため
+- **カメラを足していない:** 既存の `overhead`・`screens-view-center-n`・`-stage-ne` で、継ぎ目のずれが見えた（司令塔の裁定）
+- **ほかの 5 つのモジュールが作り直されたことを受け入れた:** deploy で 5 つが `update` になって作り直された（上の「作り直された 5 つのモジュール（screens-spin）」）。宣言の diff が 0 件で、消えた子が無く、bindings が解決され、設定値が記録どおりだったので、受け入れた（司令塔の裁定）。`Init` の `OnStart` は作り直しでもホストで動くが、範囲内の値は書かない（`Init.pg` の冒頭のコメント）。deploy の後の observe で、設定値 8 つは `show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120 で、show-sync の開き直した後の値と同じだった（deploy の前には読んでいない）
+
+### 確かめていないこと（screens-spin）
+
+- **2 人以上での見え方と、保存して開き直したとき:** 各ユーザーが手元でワールドの時刻から計算するので、ワールドの時刻が全員で同じなら、全員に同じ角度に見える見込み。確かめたのは 1 人（このセッションのホスト）での値と撮影だけ。開き直した後に `ScreenSpin` が残って回り続けることと、そのときの宣言の diff も確かめていない（Issue の対象外）
+- **長い時間開いたときの実機の動き:** 桁落ちは計算値だけ。`WorldTimeDouble` の値そのものは読んでいない（回転からは、t を 300 秒で割った余りしか分からない）
+- **負荷:** 14 ノードのグラフと、毎フレームの `vision` の回転の更新の負荷は測っていない
+- **見た人の感じ方:** 外向きの面の速さ 0.62 m/s・角速度 1.2°/s で、VR で酔いやすくないか、映像が見にくくないかは、人が見て確かめていない
+- **止まっていた向きで計算した値:** [警備ドローン（drones）](#警備ドローンdrones)の「数値の確かめ（drones）」の、ビジョンの枠と画像の面の mesh までの最小距離（13.9466 m）は、止まっていた向きで計算した。枠の外形（360° のリング）は回しても同じなので、外形までの距離は変わらない（読んだ結論）が、mesh の頂点までの距離は計算し直していない。ライブ映像のカメラ 4 台の視野に枠と画像の面が入らないこと（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「カメラ（round-screens）」）も、いちばん低い頂点の高さ（y 27.00 は全周にある）から変わらない見込みで、計算し直していない
+- **作り直された 5 つのモジュールの動き:** 観客の動き（`Crowd`）と、設定値を変えたときの動き（`Lighting` の時刻で変わる値を含む）は確かめていない（上の「作り直された 5 つのモジュール（screens-spin）」）
+- **表示の切り替え（`show-screen-source`）:** 回っている間の撮影は、ライブ映像（`show-screen-source` 0）だけで、動画・画像・模様では撮っていない（この子では `show-screen-source` を書かない）。8 面は 1 つの材質 `vision-material` を共有する。表示の切り替えで `ScreenDrive` が替えるのは、その材質のテクスチャ（`vision-texture-select` の `Index`）と色、動画・画像の URL で、`vision` の Slot には触れない。回転は `vision` の Slot の回転なので、どの表示でも回っている間に 8 面に映る見込み（`screens.json`・`ScreenDrive.pg`・manifest を読んだ結論）
+- **撮影の方位のずれ:** `overhead` から測った継ぎ目の方位が、読み取りから求めた値より約 1.1° 大きい理由（撮った瞬間・画像の向きの決まり）は確かめていない（上の「反映と撮影（screens-spin）」）
+- **この子の対象外:** パネルからの停止・速さの変更、スクリーンの形・半径・高さ・枚数の変更、10 人を超える負荷（Issue の対象外）
+
+### 後の子に持ち越すこと（screens-spin）
+
+後の子が使う値は、上の「後の子が使う値（screens-spin）」の表にある。
+
+- **`screens-rim`:** 縁を逆向きに回すときは、同じ T と時刻の読み方で a の符号を逆にする（上の表の後の項目）。`vision-spin-rot` の `Value` を別のモジュールから駆動しない
+- **`finish`（#18）:** 2 人での見え方（同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残って回り続けることと宣言の diff が 0 件であること、負荷、長い時間開いたときの動き、表示の切り替え（動画・画像・模様）で回っている間も 8 面に映ること（上の「確かめていないこと（screens-spin）」）。作り直された 5 つのモジュールのうち、観客の動き（`Crowd`）と、設定値を変えたときの動き（上の「作り直された 5 つのモジュール（screens-spin）」）
+- **スクリーンの方位を使う子:** 継ぎ目と面の中心の方位は、時刻とともに変わる（φ + a(t)）。止まっていた方位を前提にした値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」の方位、「カメラ（round-screens）」の撮影用のカメラの「写る面」の表）は、そのときの a(t) だけずれる
+- **ワールドを開き直した後の deploy（`screens-rim`・`finish`（#18）など、deploy する子）:** 開き直した後に初めて deploy するときは、ソースを変えていなくても、すべてのモジュールが `update` になって作り直される見込み（上の「作り直された 5 つのモジュール（screens-spin）」）。作り直されると、`Init` の `OnStart` がホストで動き、`ScreenDrive`・`Crowd` の Store が初期値に戻る見込み。作り直されてよいかを deploy の前に確かめ、作り直した後は、この子と同じく、モジュールの `IsActive`・`Enabled`、Drive の参照の先、受け口の値を読んで確かめる

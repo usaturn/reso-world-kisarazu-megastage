@@ -15,7 +15,11 @@
         "key": "${key}",
         "name": "${name}",
         "position": "${position}",
-        "rotation": "${rotation}"
+        "rotation": "${rotation}",
+        "managedFields": [
+          "position",
+          "scale"
+        ]
       },
       "components": [
         {

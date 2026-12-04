@@ -1,0 +1,47 @@
+module ScreenSpin
+
+// Turning of the screens over the arena (docs/production.md,
+// "上空のスクリーンの回転（screens-spin）").
+// Turns the Slot vision of content/megastage/screens.json (Center hung vision:
+// the frame VisionFrame and the picture faces VisionScreen of the bundle
+// vision-frame-v2) slowly about the vertical axis through the centre of the
+// venue. Drives the receiver vision-spin-rot (floatQ, the Rotation of vision)
+// under the Slot vision-spin-drivers in Screens. Only this module drives it.
+//
+// The module is named ScreenSpin: deploy-manifest replaces the child of
+// KisarazuMegaStage that has the module's name, so no declared child of
+// KisarazuMegaStage may be named ScreenSpin (docs/production.md, "ProtoFlux").
+// Flux-SDK requires the file name to match the module name.
+//
+// Who runs what: there is no input, no Store, no impulse and no write to a
+// synchronized value. The output is a Drive that each user evaluates locally
+// from the world time, so every user should see the same angle as long as the
+// world time is the same for all users (not checked with two users).
+//
+// Angle (t is the world time in seconds, T = 300 s for one turn,
+// omega = 2 pi / T rad/s = 1.2 deg/s):
+//   a   = 2 pi * frac(t / T)           (0 at t = 0)
+//   Rot = [0, sin(a/2), 0, cos(a/2)]   (a turn about Y only, no tilt)
+// Direction: clockwise seen from above. A turn of a about Y moves +Z (north)
+// to (sin a, cos a), toward +X (east): the direction in which the angles
+// phi and theta of docs/production.md grow (as in Drones.pg).
+// Precision: the time is read as a double (WorldTimeDouble, not the
+// WorldTimeFloat of Lighting.pg and Drones.pg) and frac(t / T) is taken in
+// double before the cast to float, so the angle does not step after the world
+// has been open for a long time. WorldTimeFloat times omega would step by
+// 0.075 deg at one week (604,800 s, where the float step is 0.0625 s), and
+// by more with the rounding of the float angle (up to about 0.11 deg;
+// docs/production.md, "時刻の読み方と桁落ち（screens-spin）").
+// When a wraps from 2 pi to 0 the quaternion changes sign, which is the same
+// turn.
+out Rot: floatQ
+
+where {
+    // t / T in double.
+    _q = WorldTimeDouble / 300.0d;
+    // frac(t / T) in 0..1, taken in double and then cast to float.
+    _f = Cast_double_To_float(_q - Floor_Double(_q));
+    // a / 2 = pi * frac(t / T).
+    _h = 3.1415927 * _f;
+    Rot = Pack_FloatQ(X=0.0, Y=Sin_Float(_h), Z=0.0, W=Cos_Float(_h));
+}
