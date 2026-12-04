@@ -113,6 +113,12 @@
               ]
             }
           ]
+        },
+        {
+          "slot": {"key": "vision-spin-drivers", "name": "Vision spin drivers"},
+          "children": [
+            {"slot": {"key": "vision-spin-rot-slot", "name": "Vision spin rot"}, "components": [{"key": "vision-spin-rot", "type": "[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>", "initialFields": {"Value": [0, 0, 0, 1]}, "fields": {"Drives": ["$slot-member:vision.Rotation"]}}]}
+          ]
         }
       ]
     }
