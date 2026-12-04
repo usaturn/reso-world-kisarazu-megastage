@@ -4336,6 +4336,8 @@ bundle の mesh（`content/megastage/bundles/<id>-v1/*.mesh.json`）の頂点を
 
 子 Issue #34（子キー `portable-panel`）。操作卓のパネル（`panel`）とは別に、つかんで持ち運べる演出パネル（`panel-portable`）を作った。担当は Claude Code で、宣言と反映までを行った。宣言は `content/megastage/show.json` の Slot `show` の子（`panel` の後ろ）に足し、`content/main.json` は `limits.expandedNodes` とカメラ 1 つだけを変えた。どちらのパネルも同じ設定値（`show-*`）を読むので、片方で操作するともう片方の表示も変わる。
 
+変わったこと: [持ち運び用のパネルの出し直し（panel-respawn）](#持ち運び用のパネルの出し直しpanel-respawn)で、`panel-portable` を非アクティブのひな形にした（`panel-portable` の宣言は変えず、`panel` の下の `ValueCopy<bool>` が `IsActive` を false に駆動する）。会場で持ち運ぶのは、操作卓のパネルのボタンでモジュール `PanelRespawn` がひな形から複製したパネル（名前 `Panel portable spawned`、宣言の管理の外）で、この節の中身・つかみ方・つなぎ方はそのパネルにも当てはまる。
+
 ### 後の子が使う名前と値（portable-panel）
 
 | 項目 | 値 |
@@ -5262,3 +5264,228 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **`finish`（#18）の入室時の WriteBack:** 2 人目が入る前に、パネルで音量を 100% 以外（例: 30%）にしておき、2 人目が入った後も `show-volume` と 2 つのパネルの数字が変わらないことを確かめる（[同期と保存後の確認（show-sync）](#同期と保存後の確認show-sync)の「設定値を書く経路（show-sync）」の「読むだけでは決められないこと」）。音量のスライダーの `initial` は 1.0 で既定値と同じなので、書き戻りが起きると `show-volume` が 1.0 になり、消音が切れていれば会場の音量が最大になるが、100% のまま 2 人目が入ると値が変わらず、書き戻ったかを見分けられない。show-sync の「利用者に確かめてほしいこと（show-sync）」の手順 1・2 で記録して比べる 8 つの値に `show-volume` を加え、9 つにする
 - **`finish`（#18）で検討すること:** 範囲外の値（1.5・−0.2・NaN）が書かれてから `Init` が動くまで、パネルの数字が「150%」「-20%」「NaN」をそのまま出す（上の「決めたこと（screen-volume）」で受け入れた）。これを表示の書式で丸めるかを検討する
 - **後の子が `ScreenDrive` を変えるとき:** `vision-audio.Volume` は `ScreenDrive` だけが駆動する。音量の式（消音で 0、ほかは `show-volume` を丸めた値、NaN で 0）を保つ
+
+## 持ち運び用のパネルの出し直し（panel-respawn）
+
+操作卓の演出パネル（`panel`）の見出しの行の右上に、ボタン「持ち運び用パネルを出す」を足した（Issue #50、子キー `panel-respawn`）。持ち運び用の演出パネルが消されていれば新しく 1 枚出し、残っていれば増やさずに最初の位置と回転へ戻す。宣言の `panel-portable` は非アクティブのひな形にし、利用者が持ち運ぶのは、ひな形をモジュールが複製したパネル（宣言の管理の外）にした。処理はホストだけが ProtoFlux のモジュール `PanelRespawn` で行う。Meshy は使っていない（消費 0）。
+
+- **宣言で変えたもの:** `content/megastage/show.json`（`panel` の root の子の末尾に Slot 2 つ（ボタンと `Respawn logic`）とその下）、`content/main.json`（カメラ `panel-respawn-view` を 1 つ）
+- **ProtoFlux で変えたもの:** `flux/PanelRespawn.pg`（新しい module `PanelRespawn`）、`flux/resoloop.flux.json`（行 `panel-respawn`）
+- **変えていないもの:** `panel-portable` とその下の宣言（key・中身・`managedFields` `["scale"]`）、9 個の設定値、`panel` の 9 項目のつなぎ方・行の高さ・間隔と、`panel` の位置と回転、`flux/` のほかの `.pg` と manifest のほかの行、`limits.expandedNodes`、ほかの宣言のファイル、`scripts/`
+
+### 後の子が使う名前と値（panel-respawn）
+
+| 項目 | 値 |
+|---|---|
+| ボタンの Slot | `panel-respawn-button`（名前 `Respawn button`）。`panel` の root の子で、`panel-content` の縦のレイアウトの外。RectTransform `panel-respawn-button-rect` は `AnchorMin`・`AnchorMax` (1, 1)、`OffsetMin` (−392, −76)、`OffsetMax` (−32, −28)（Canvas の右上の角からの位置。幅 360・高さ 48） |
+| ボタンの中身 | 子に recipe `button`（`$with` の key `respawn-button`、`rect` は `{}` で親いっぱい）。生成される Slot は `uix-button--respawn-button`（名前 `Respawn press`）、Component は `uix-button--respawn-button-rect`・`uix-button--respawn-button-button`。同じ Slot に、面 `panel-respawn-face`（Image、`Tint` (0.16, 0.18, 0.24, 1)、`InteractionTarget` true）と `panel-respawn-shift`（`ButtonValueShift<int>`）を足した。文字は子 `panel-respawn-label`（名前 `Label`）の `panel-respawn-label-text`（「持ち運び用パネルを出す」、`Size` 24、白、中央） |
+| 呼び出しの値 | `panel-respawn-request`（`[FrooxEngine]FrooxEngine.ValueField<int>`、既定値 0 を `initialFields` に書いた）。読むときは `$member:panel-respawn-request.Value`。押すたびに 1 増える。Slot `panel-respawn-logic`（名前 `Respawn logic`、`panel` の root の子の末尾） |
+| 参照 | `panel-respawn-current`（`ReferenceField<Slot>`、値は宣言しない）。`$member:panel-respawn-current.Reference` が出したパネルを指す。Slot は `panel-respawn-logic` |
+| ひな形を非アクティブにする Component | `panel-respawn-template-active`（`ValueField<bool>`、`fields` で false）と `panel-respawn-template-active-copy`（`ValueCopy<bool>`、`Source` はその `Value`、`Target` は `$slot-member:panel-portable.IsActive`、`WriteBack` false）。Slot は `panel-respawn-logic` |
+| ひな形 | `panel-portable`（名前 `Panel portable`、key は前のまま）。非アクティブで、見えず、つかめず、操作できない |
+| 出したパネル | 名前 `Panel portable spawned`、親は `show`（名前 `Show`）。宣言に無く、key も state も無い。中身はひな形と同じ（Slot 109・Component 324、inspect） |
+| 最初の位置と回転 | 世界の (−14.49565, 3.15, −15.69773)、[0.23911762, 0.36964381, −0.09904576, 0.8923991]（[持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)の「位置と管理の外（portable-panel）」と同じ値。`PanelRespawn.pg` に定数で書いた） |
+| モジュール | `flux/PanelRespawn.pg`（module `PanelRespawn`）、manifest の行 `panel-respawn`。`KisarazuMegaStage` の直下に Slot `PanelRespawn` として置かれる（直下の子は 45 → 46） |
+| カメラ | `panel-respawn-view`（下の「撮影（panel-respawn）」） |
+
+- 後の子が `show` の子を数えるときは、出したパネルが 1 つ増える（宣言の子は 11 のまま。実機の子は 12）
+- 後の子が持ち運び用のパネルの中身を変えるときは、宣言の `panel-portable` を直す。今会場にある出したパネルは変わらないので、消してからボタンで出し直す（読んだ結論）
+
+### 仕組み（panel-respawn）
+
+- **ひな形を非アクティブにする書き方:** 宣言の Slot には active を書く項目が無い（`resoloop schema describe slot` の項目は `name`・`parent`・`position`・`rotation`・`scale`・`key`・`managedFields`・`preserveWorldTransform`・`migrateFrom`・`relocationTransform`・`runtimeRelocatable`）。そこで、`panel` の下の `ValueCopy<bool>` が、false の `ValueField<bool>` を `panel-portable` の `IsActive` へ駆動する形にした（ResoLoop の UIX スキルの recipe の説明が、タブのページの表示を `$slot-member:<key>.IsActive` の駆動で切り替え、駆動する Component を消すページの外に置く形を示している）。駆動する Component をひな形の外（`panel` の下）に置いたのは、ひな形の中に置くと複製にも写り、複製の中の写しが複製の `IsActive` を false に駆動し続けて、出したパネルをアクティブにできないため（読んだ結論。複製は、木の中を指す参照を複製の側へ付け替える。出したパネルの参照のうち、ひな形の中を指すものが 0 件であることは inspect で確かめた）
+- このため、反映前の diff は計画の想定（`panel-portable` の更新と `panel` の下の作成）と違い、`panel` の下の作成だけになった。`panel-portable` の宣言は 1 行も変えていない
+- **出したパネル:** ひな形の複製で、親は `show`。複製の後に名前を `Panel portable spawned` に変える。hierarchy・find で探すときや、開き直した後に resoloop が path で照合するときに、ひな形（`Show/Panel portable`）と取り違えないため。中の Slot の名前（`Assets`・`Logic`・`Backdrop`・`Grip`・`Content` とその下）はひな形と同じ
+- **ひな形の位置は使わない:** 出すたびに、モジュールが最初の位置と回転に置く。実機のひな形は、最初の位置と違う所（(−14.501229, 3.269303, −15.680419)、y 軸まわりの回転だけ。observe の値）にある。前の子の後に誰かがつかんで動かしたものと読んだ。位置と回転は前から管理の外で、見えないので、直していない
+- **参照の持ち方:** `panel-respawn-current` の `Reference` に、出したパネルの Slot を持つ。値は `fields` に書かないので、apply は書かない（diff にも出ない）。出したパネルを消すと、observe で `Reference` の値が無い形（null）になった
+- **ボタン:** `panel-respawn-shift`（`ButtonValueShift<int>`）が、押すたびに `panel-respawn-request` に `Delta` 1 を足す。`Min` 0・`Max` 2147483647・`WrapAround` false を書いた。範囲を書かないと `Min`・`Max` がどちらも 0 のままで、範囲で丸める作りなら値が 0 から動かないおそれがあるため（`ButtonValueShift` が `WrapAround` false のときに範囲で丸めるかは確かめていない。apply の後の observe で、書いた値になったことだけを確かめた）
+- **`component set` で同じ処理を呼べる:** `panel-respawn-request` の `Value` を書けば、ボタンを押したのと同じく、ホストのモジュールが処理する（下の「実機の確かめ（panel-respawn）」）
+
+### ボタンの置き場所（panel-respawn）
+
+- 縦のレイアウトの外（`panel` の root の子）に置いた理由: 中身に行を足す余地が無く（apply は新しい Slot を親の子の末尾に作るので、`panel-content` に足すと BPM の行の下になる）
+- 位置（計算値。Canvas の単位）: `panel-content` は Canvas の端から左右 32・上下 24 の内側で、見出しの行は Canvas の上の端から 24〜80。ボタンは高さ 48 で見出しの行の中央にそろえ（上の端から 28〜76）、右の端を `panel-content` の右の端（右の端から 32）にそろえた。見出し「演出パネル」（`Size` 40、左寄せ、5 文字で約 200）の右の端からボタンの左の端までは約 700 空く。照明の見出しの行（上の端から 90〜134）とは 14 離れる
+- 文字は `Size` 24。11 文字で約 264 で、ボタンの内側（左右の余白 6 を引いた 348）に収まる（計算値）。撮影で、欠けずに 1 行で読めた
+- 面の色は、選ばれていない選択肢と同じ灰色。押したときの見た目の変化は足していない（recipe の `ColorDrivers` は空で、ほかの選択肢と同じ）
+- 持ち運び用のパネル（ひな形）の側には足していない
+
+### ProtoFlux（panel-respawn）
+
+manifest の行 `panel-respawn`（`source` `PanelRespawn.pg`、`module` `PanelRespawn`）。module の名前は、照明の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の子の Slot の名前と重ねない（最初の deploy の前に、hierarchy で `PanelRespawn` という子が無いことを確かめた）。
+
+| name | source | 入口 | 処理するユーザー | 値の種類 |
+|---|---|---|---|---|
+| `panel-respawn` | `PanelRespawn.pg`（module `PanelRespawn`） | `FireOnValueChange<int>`（`Value` は `Request`、`OnlyForUser` = `HostUser`） | ホストだけ | 入力 4 つ。`Request` は読むだけ、`Template`・`Show` は Slot の参照、`Current` はホストが書く（同期する参照）。出力・駆動・Store は無い。Slot の複製・名前・アクティブ・位置と回転・親の書き込みは、同期する変更 |
+
+`bindings` は 4（すべて `source`）:
+
+| key | target | Flux の型 |
+|---|---|---|
+| `Request` | `$member:panel-respawn-request.Value` | `int` |
+| `Template` | `$slot:panel-portable` | `Slot element` |
+| `Show` | `$slot:show` | `Slot element` |
+| `Current` | `$member:panel-respawn-current.Reference` | `Slot mutable`（ResoLoop の例 `SharedInertialMarker.pg` の `User mutable` を `ReferenceField<User>` の `$member:<key>.Reference` につなぐ形と同じ） |
+
+押したときの処理（ホスト。`FireOnValueChange<int>` の `OnChanged` は SyncImpulse で、複製から参照の書き込みまでを 1 つのきっかけの中で順に行う）:
+
+1. `Current` が null か、`IsRemoved` が true なら出し直す: `DuplicateSlot`（`Template` を `OverrideParent` = `Show` へ）→ `SetSlotName`（`Panel portable spawned`）→ `SetSlotActiveSelf`（true）→ `SetGlobalPositionRotation`（最初の位置と回転）→ `Current` に書く
+2. そうでなく、`GetActiveUser`（出したパネル）が null でなければ（誰かの手かアバターの下にある）、何もしない
+3. そうでなければ呼び戻す: 親が `Show` でなければ `SetParent`（`Show`、`PreserveGlobalPosition` true）してから、`SetGlobalPositionRotation`（最初の位置と回転）。親が `Show` なら位置と回転だけを書く
+
+- 使った node は、`resoloop flux node search`・`describe` で型を確かめた: `DuplicateSlot`（入力 `Template`・`OverrideParent`・`Next`、出力 `Duplicate`）、`SetSlotName`、`SetSlotActiveSelf`、`SetGlobalPositionRotation`（`Instance`・`Position`・`Rotation`）、`SetParent`（`Instance`・`NewParent`・`PreserveGlobalPosition`）、`GetParentSlot`、`GetActiveUser`（Slot から User）、`IsNull<T>`、`IsRemoved`（`IWorldElement`）、`FireOnValueChange<T>`（`OnlyForUser`・`Value`・`OnChanged`）、`HostUser`
+- `IsRemoved` は `IWorldElement` を受けるので、`ObjectCast<Slot,IWorldElement>` を通した（Slot をそのまま渡すと `flux check` が型の誤りにした）
+- 生成されたつなぎ方は、`flux build` の出力を `flux-sdk parse-record` で JSON にして確かめた: `FireOnValueChange<int>` → `If`（`IsNull<Slot>` or `IsRemoved`）→ 真なら `DuplicateSlot` → `Next` の `Sequence`（`SetSlotName`・`SetSlotActiveSelf`・`SetGlobalPositionRotation`・`ObjectWrite<FrooxEngineContext,Slot>`）。偽なら `If`（`IsNull<User>`）→ 真なら `If`（親が `Show` でない）→ `Sequence`（`SetParent`・`SetGlobalPositionRotation`）か `SetGlobalPositionRotation`。参照の書き込みは代入の書き方（`Current <- ...`）で、context つきの `ObjectWrite` が選ばれた
+- 書き込みの成否では分けていない（`Sequence`）。後に続く書き込みは成否に依らないため。参照の書き込みが失敗すると、次の押下でもう 1 枚出る（読んだ結論。失敗は起きていない）
+- 連打: 1 回目の処理で `Current` が書かれるので、2 回目からは呼び戻しになり、増えない。ホストの同じフレームに 2 回以上の変化が届いた場合は、変化の通知が 1 回になる見込み（読んだ結論）
+- `flux check flux/PanelRespawn.pg --project flux`: 診断 0。`flux validate-manifest`: ok（`panel-respawn` port 4・binding 4、ほかの 6 つは前と同じ）。`flux build`（`--out` で出力を Git の外に書いた）: 32 ノード
+
+### 手に持っている間（panel-respawn）
+
+- 決定（計画のとおり）: 呼び戻さない。判定は「出したパネルにアクティブなユーザーがいる」（`GetActiveUser` が null でない）にした
+- 根拠（読んだ結論と実機の hierarchy）: つかんだ物は、手の Grabber の `Holder` の下へ移る。実機で、ユーザーの root の Slot（`UserRoot` を持つ）の下に、`Left Hand/Holder`・`Right Hand/Holder` と、アバターの手の `GrabArea Anchor/Grabber/Holder`（どれも `GrabbableReparentBlock` を持つ）があることを確かめた。Slot のアクティブなユーザーは、親をたどって見つけた `UserRoot` のユーザーなので、つかまれている間は null でなくなる。会場（`Show` やほかの物）の下にあるときは null
+- Grabbable の「つかまれている」を読む node（`IsGrabbableGrabbed`、入力は `IGrabbable`）はあるが、出したパネルの Grabbable を取り出す node（Slot から Component を探すもの）が node search で見つからなかった（`Component` で検索して出たのは `DestroyComponent`・`DuplicateComponent`・`GetComponentEnabled`・`GetUserFromComponent`・`SetComponentEnabled` だけ）。出したパネルは宣言に無いので、manifest でもつなげない。このため使っていない
+- 親で判定する形（親が `Show` でなければ何もしない）にはしていない。下の「ほかの物の下に入ったとき」（呼び戻す）と区別できるため
+- 手に持っていなくても、ユーザーの下にあれば（アバターに付けたなど）何もしない
+- 手から離すと、`ReparentOnRelease` true によって元の親（`Show`）へ戻る見込み（portable-panel の節の読み方と同じ。出したパネルの Grabbable は `ReparentOnRelease` true、`_lastParent` は `Show`。inspect）。その後に押せば呼び戻せる
+- 実機ではつかめないので、つかんだ状態での判定は確かめていない（下の「利用者に確かめてほしいこと（panel-respawn）」）
+
+### 宣言の管理の外にしたもの（panel-respawn）
+
+- 出したパネル（Slot・Component とも）。state に ID が 1 つも載っていないことを、消す前に確かめた（Slot 109・Component 324 の ID 433 個を state のファイルと照らして 0 件）
+- `panel-respawn-current` の `Reference` の値（`fields` に書かない）
+- `panel-respawn-request` の値（`initialFields` だけ。apply は作るときだけ 0 を書く）
+- ひな形の位置と回転（portable-panel のときから `managedFields` `["scale"]`）
+
+### 消した後の diff に出るもの（panel-respawn）
+
+- 出したパネルを `resoloop slot delete` で消した後の diff は 0 件で、持ち運び用のパネルを作り直す変更は出なかった。出し直した後も 0 件。出した後・呼び戻した後も 0 件（下の「反映の記録（panel-respawn）」）
+- diff はひな形を state の ID で照合し、出したパネル（ひな形と同じ Component の並び、違う名前）を照合に使わなかった。`STABLE_COMPONENT_AMBIGUOUS`・`relocate`・`recreate`・想定外の更新は、どの段階でも出なかった
+- 開き直した後（セッションが変わった後）は、resoloop が保存した path で照合し直す。出したパネルの path は `Show/Panel portable spawned` で、ひな形の `Show/Panel portable` と重ならない（読んだ結論。開き直しては確かめていない）
+
+### 反映の記録（panel-respawn）
+
+時刻は手元の UTC（2026-12-04）。
+
+| 段階 | 時刻 | 結果 |
+|---|---|---|
+| 反映前の diff | 09:19:44〜09:19:51 | 作成・更新・名前の変更・削除 0（変更なし 2979） |
+| apply の前の diff | 09:25:39〜09:25:47 | 作成 15（Slot 4・Component 11）。更新・名前の変更・削除 0。すべて `Root/KisarazuMegaStage/Show/Panel/` の下（`Respawn button` とその下、`Respawn logic`）。`relocate`・`recreate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` は無く、2 つのパネルの URL の入力欄の TextField は変更なし。誰も持ち運び用のパネルを持っていなかった（`relocate` なし） |
+| apply | 09:25:54〜09:27:17 | Slot 4・Component 11 を作った。更新 0 |
+| apply の後の diff | 09:27:21〜09:27:28 | 0 件（変更なし 2994） |
+| `flux deploy-manifest` | 09:28:02〜09:28:51 | `panel-respawn` が `create`（理由「module has no deploy state」、`moduleSlotIdBefore` は null）。`init`・`lighting`・`screens`・`crowd`・`drones`・`screen-spin` は `no-op`（理由「source and transitive dependency hashes match deploy state」、Slot の ID は前と同じ）。bindings 4 つはすべて解決された |
+| deploy の後の diff | 09:29:28〜09:29:37 | 0 件（変更なし 2994） |
+| 出した後・呼び戻した後・消した後・出し直した後の diff | 09:30:58〜09:34:33 の 4 回 | どれも 0 件（変更なし 2994） |
+
+- apply の後の inspect: ひな形の `IsActive` は false。`panel-respawn-template-active-copy` の `Target` は `panel-portable` の `IsActive` の field を指す。足した Component はすべて `Enabled` true。`panel-respawn-shift` は `TargetValue` が `panel-respawn-request` の `Value`、`Delta` 1・`Min` 0・`Max` 2147483647・`WrapAround` false・`MaxIsExclusive` false
+- deploy の後の inspect: モジュールの入力 4 つの参照先が binding の `targetId` と一致した（`Request` は `panel-respawn-request` の `Value`、`Template` は `panel-portable`、`Show` は `show`、`Current` は `panel-respawn-current` の `Reference`）。`FireOnValueChange<int>` の `OnlyForUser` は `HostUser` の node、`Value` は `Request`、`OnChanged` は最初の `If`
+- deploy のとき、`Request` は 0 のままで、出したパネルはできなかった（`FireOnValueChange<int>` は始まったときに発火しなかった）
+- `KisarazuMegaStage` の直下は deploy の前 45、後 46（`PanelRespawn` が増えた）。ほかの 6 つのモジュールは作り直されていない
+- 反映の時、映すものはライブ映像（`show-screen-source` 0）だった（下の注記）。`ScreenDrive` は `no-op` で、作り直していない
+
+### 実機の確かめ（panel-respawn）
+
+ボタンの代わりに、`resoloop component set` で `panel-respawn-request` の `Value` だけを書いた（Component の ID は observe の出力から取った）。動かしたのは、この子が出したパネルの位置と回転だけ（`resoloop slot set`）。消したのは、この子が出したパネルだけ（`resoloop slot delete`）。
+
+| 段階 | 操作と時刻 | 結果 |
+|---|---|---|
+| 1. ひな形が見えない | apply・deploy の後の撮影（09:29:40〜09:29:55） | 操作卓の右手前に持ち運び用のパネルが写らない。hierarchy でひな形は非アクティブ |
+| 2. 出す | `Value` を 0 → 1（09:30:37） | `show` の下に `Panel portable spawned` が 1 つでき、アクティブ。位置 (−14.49565, 3.15, −15.69773)、回転 (0.23911762, 0.3696438, −0.09904576, 0.8923991)、scale 0.0005（inspect）。`Current` がその Slot を指す。`show` の子は 11 → 12。diff 0 件 |
+| 3. 持ち去りの代わり | 出したパネルを (−13.49565, 3.15, −15.69773)・回転 (0, −0.25881907, 0, 0.96592593) へ動かした（09:31:47）。`Value` を 2（09:32:03） | 同じ ID のまま、最初の位置と回転へ戻った（09:32:06 の inspect）。`show` の子は 12 のまま、`Panel portable` という名前の Slot はひな形と出したパネルの 2 つだけ（find）。diff 0 件 |
+| 4. 連打の代わり | `Value` を 3・4・5（09:32:53・09:32:55・09:32:57） | 出したパネルは 1 枚のまま（同じ ID、最初の位置）。`show` の子は 12 |
+| 5. 消して出し直す | 消す前に、ID が `Current` と同じ、名前 `Panel portable spawned`、親が `show`、state に載っていないことを確かめた。`slot delete`（09:33:29）。`Value` を 6（09:34:04） | 消した後、`Current` は null になり、diff は 0 件。6 を書くと新しい ID の `Panel portable spawned` が 1 つ、最初の位置と回転にでき、`Current` がそれを指した。diff 0 件 |
+| 6. 9 項目のつなぎ方 | 最後に出したパネルを inspect（`--depth 10 --members`） | 下の表 |
+
+最後に出したパネルの、設定値を指す参照（inspect）。`panel-portable` と同じつなぎ方で、ひな形の中を指す参照は 0 件。ほかに外を指す参照は、Grabbable の `_lastParent`（`Show`）、文字の Font、材質の shader だけ。
+
+| 設定値 | 参照しているもの |
+|---|---|
+| `show-preset` | `ValueRadio<int>.TargetValue` 8 |
+| `show-brightness` | `ValueCopy<float>.Source`・`ValueTextFormatDriver<float>.Source` |
+| `show-screen-source` | `ValueRadio<int>.TargetValue` 4 |
+| `show-camera` | `ValueRadio<int>.TargetValue` 5 |
+| `show-url` | `ValueCopy<string>.Source` |
+| `show-mute` | `ButtonToggle.TargetValue`・`ValueCopy<bool>.Source` |
+| `show-crowd-motion` | `ButtonToggle.TargetValue`・`ValueCopy<bool>.Source` |
+| `show-bpm` | `ValueCopy<float>.Source`・`ValueTextFormatDriver<float>.Source` |
+| `show-volume` | `ValueCopy<float>.Source`・`ValueTextFormatDriver<float>.Source` |
+
+- 最後に出したパネルの Slot は 109 がすべてアクティブで、Component 324 はすべて `Enabled` true。root の Grabbable は `ReparentOnRelease` true・`Scalable` false、BoxCollider（`Static`、(1200, 800, 0)）もある（ひな形と同じ）
+- **出しても設定値は変わらなかった:** 9 つの設定値を、1 枚目を出す前（09:30:06）と後（09:30:44）、出し直す直前（09:34:04 まで）と後（09:34:06）に observe で読み、どれも同じだった（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` は空でなく、前と同じ文字列（値は写さず、一致したかどうかだけを比べた）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120・`show-volume` 1）。確かめた間、設定値はどれも変わっていないので、ひな形に古い表示の値が残っていた場合に書き戻らないかは確かめられていない（下の「確かめていないこと（panel-respawn）」）
+- **注記（`show-screen-source`）:** 反映前（09:20 台）の observe では `show-screen-source` は 1（動画）で、1 枚目を出す前（09:30:06）には 0 だった。この子は `show-screen-source` を書いていない（`component set` は `panel-respawn-request` だけ、apply は作成だけで更新 0、deploy は `PanelRespawn` の作成だけ）。その間に利用者がパネルで切り替えた見込みで、原因は確かめていない
+- 最後の状態: 出したパネルが 1 枚（最初の位置と回転）、ひな形は非アクティブ、`panel-respawn-request` は 6。撮影と audit の後（09:42:43〜09:42:52）の diff も 0 件（変更なし 2994）で、9 つの設定値は上の値のまま、`KisarazuMegaStage` の直下は 46
+- uix audit（ボタンを足した後）: `resoloop uix audit '$slot:panel' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 8 --max-slots 256` が成功した。指摘 0（観測した Slot は 111。前の 107 から 4 増えた。`truncated` false。`structuralOnly` true・`verification` partial で、操作は確かめていない）。出したパネルも、ID を渡して同じ設定で audit し、指摘 0（観測した Slot 109）。報告は `artifacts/panel-respawn-panel-audit.json`・`artifacts/panel-respawn-spawned-audit.json`（Git の追跡外）
+- validate（`resoloop validate content/main.json`）: ok。Slot 1025 → 1029、Component 1623 → 1634、参照 1467 → 1470、issues 0。`limits.expandedNodes` は変えずに足りた。`--strict`（接続先を渡した）も ok
+- `./scripts/verify.sh </dev/null` は終了コード 0
+
+### 撮影（panel-respawn）
+
+`content/main.json` の `cameras` に `panel-respawn-view` を足した。操作卓を操作する人の少し後ろ・右・上から、`panel`（左）と、出したパネルの最初の位置（右手前）を 1 枚に写す。
+
+| カメラ | 位置 | 狙い | fov | 写すもの |
+|---|---|---|---|---|
+| `panel-respawn-view` | (−15.8745, 3.65, −16.0866) | (−14.5664, 3.15, −15.132) | 60（1280 × 720） | 操作卓、`panel`（ボタンを含む）、出したパネル |
+
+- 位置は操作卓の局所の (0.15, 1.85, −1.6)、狙いは局所の (0.4, 1.35, 0.0) を、[パネルの位置](#パネルの位置)の式で直した計算値。2 つのパネルの四隅を写したときに画面の中に入ること、カメラが操作卓の外接する箱の外（局所の z −1.6、y 1.85）にあることを計算で確かめた。1 回目の撮影で写ったので、値は変えていない
+
+画像は `artifacts/`（Git の追跡外）。URL の行に実機の `show-url` の値が写るので、PR や文書に貼らない。
+
+| 画像（`artifacts/panel-respawn-...`） | 撮り終えた時刻（ファイルの更新時刻） | 見えたこと |
+|---|---|---|
+| `1-template-hidden-portable-panel-view.jpg`・`1-template-hidden-panel-respawn-view.jpg` | 09:29:47・09:29:55 | 操作卓と `panel` だけが写り、右手前に持ち運び用のパネルは無い。`panel` の見出しの行の右に「持ち運び用パネルを出す」のボタンが読める |
+| `2-spawned-portable-panel-view.jpg`・`2-spawned-panel-respawn-view.jpg` | 09:31:22・09:31:30 | 操作卓の右手前に、帯「つかむ所」のある持ち運び用のパネルが 1 枚浮く。操作卓の画面と `panel` に重ならない |
+| `2-spawned-front.jpg`（`--frame` に出したパネルの ID、`--view front`） | 09:31:39 | 帯、見出し「演出パネル（持ち運び）」、9 項目（音量を含む）が欠けずに読める。客電・ライブ映像・北が青、明るさ 100%、消音「オフ」、音量 100%、揺れ「オフ」、BPM 120 |
+| `3-moved-portable-panel-view.jpg` | 09:32:03 | 動かした後。最初の位置には何も無く、右奥にパネルの背面（暗い面）が写る |
+| `3-recalled-portable-panel-view.jpg` | 09:32:31 | 呼び戻した後。最初の位置にパネルが 1 枚だけ写る |
+| `6-panel-front.jpg`（`--frame '$slot:panel' --view front`） | 09:35:08 | ボタン「持ち運び用パネルを出す」は見出し「演出パネル」と同じ高さの右の端にあり、見出し・照明の見出し・プリセットの行と重ならずに読める。9 項目は前と同じ位置 |
+| `6-spawned-front.jpg` | 09:35:17 | 出し直したパネル。表示は `6-panel-front.jpg` の操作卓のパネルと同じ値（選ばれた選択肢、100%・100%・120、消音・揺れ「オフ」、URL の行） |
+| `6-final-portable-panel-view.jpg`・`6-final-panel-respawn-view.jpg` | 09:35:26・09:35:35 | 最後の状態。操作卓の右手前にパネルが 1 枚 |
+
+### 資源（panel-respawn）
+
+| 項目 | 値 |
+|---|---|
+| 宣言の Slot・Component | Slot 4・Component 11（validate の差。ボタンの Slot 3・Component 7、`Respawn logic` の Slot 1・Component 4） |
+| 参照 | 3（validate の差。`panel-respawn-shift.TargetValue`、`panel-respawn-template-active-copy` の `Source`・`Target`） |
+| ProtoFlux | ノード 32（`flux build`）。モジュールの Slot の直下は 34（ノードと `Assets: Heap`・`Assets: Templates`。inspect） |
+| 実機の持ち運び用のパネル | ひな形（非アクティブ）と出したパネルが Slot 109・Component 324 ずつ。この子の前は 1 つ（アクティブ）だったので、出したパネルの分だけ増えた |
+| mesh・材質・テクスチャ | 増えていない |
+| Meshy | 使っていない。消費 0 |
+
+### 決めたこと（panel-respawn）
+
+- **ひな形の非アクティブは、`panel` の下の `ValueCopy<bool>` で駆動する:** 宣言に active の項目が無いため（上の「仕組み（panel-respawn）」）。計画で想定した「`panel-portable` の更新」は出ず、作成だけになった
+- **ボタンは、`panel-respawn-button`（位置を決める Slot）の子に recipe `button` を置く形にした:** recipe が作る Slot の key は `uix-button--respawn-button` になるので、`panel-respawn-` で始まる Slot をボタンの外枠にした。外枠が右上に固定した RectTransform を持ち、recipe の Slot は外枠いっぱいに広がる
+- **`ButtonValueShift<int>` の範囲を書いた:** `Min` 0・`Max` 2147483647・`WrapAround` false（上の「仕組み（panel-respawn）」）
+- **出したパネルの名前は `Panel portable spawned`:** ひな形の名前に 1 語足して、hierarchy で並んだときに関係が分かるようにした
+- **手に持っている判定は `GetActiveUser`:** Grabbable を読めないため（上の「手に持っている間（panel-respawn）」）
+- **処理の順:** 複製 → 名前 → アクティブ → 位置と回転 → 参照の書き込み（計画の順に、名前の変更を足した）
+- **カメラ `panel-respawn-view` を足した:** `portable-panel-view` は操作卓の左後ろから写すので、右後ろから操作する人に近い向きで写すカメラを足した
+
+### 確かめていないこと（panel-respawn）
+
+- **ボタンを実際に押すこと:** ResoniteLink では UIX のボタンを押せない。`ButtonValueShift<int>` が押すたびに `panel-respawn-request` を 1 増やすか（範囲の丸めを含む）は確かめていない。確かめたのは、`Value` を書いたときにモジュールが処理することだけ
+- **手に持っている間に押したとき:** ResoniteLink ではつかめない。つかんだパネルの `GetActiveUser` が null でなくなること、呼び戻さないことは、hierarchy と読んだ結論だけ
+- **ほかの物の下に入ったとき（親が `Show` でないとき）の呼び戻し:** `slot set` では親を変えられないので、`SetParent` の経路は試していない（生成されたつなぎ方を読んだだけ）
+- **同じフレームの連打:** `component set` は 1 回に約 2 秒かかるので、確かめた連打は約 2 秒おきの 3 回。同じフレームに届いた変化の扱いは読んだ結論
+- **ひな形に古い値が残っていたときの書き戻り:** 確かめた間、設定値はどれも変わらなかったので、ひな形（非アクティブ）の表示が設定値の変化に追いつかないとき、複製の `ValueCopy`（WriteBack）が古い値を設定値へ書き戻すかは確かめていない。複製の直後に `ValueCopy` が `Source` から `Target` へ写し直すので、書き戻らない見込み（読んだ結論）
+- **ホスト以外が押したとき・2 人以上:** 1 人（このセッションのホスト）だけで確かめた。ほかのユーザーが押したときに、同期した `panel-respawn-request` の変化でホストが処理すること、出したパネルが全員に見えることは確かめていない。ホストが抜けた後に新しいホストで処理されるかも確かめていない
+- **保存して開き直した後:** `panel-respawn-current` が出したパネルを指し続けるか、`FireOnValueChange<int>` が開いたときに発火するか（`Request` が 0 でないと発火する見込み。発火しても、出したパネルが残っていれば呼び戻すだけで、増えない。読んだ結論）、diff 0 件か
+- **出したパネルをつかむ・操作すること:** 中身はひな形と同じ（inspect で数とつなぎ方を確かめた）だが、つかむ・離す・レーザーでの操作は portable-panel の節と同じく確かめていない
+- **ひな形を Resonite の標準の操作で消したとき:** ひな形は宣言の Slot なので、消すと diff に作り直しが出る（読んだ結論）。この子の対象は出したパネルを消した後だけ
+- **利用者が自分で複製したとき:** 出したパネルを Resonite の標準の操作で複製すると、2 枚になる（モジュールは参照の 1 枚だけを扱う。読んだ結論）。Issue の対象はボタンの押し方だけ
+
+### 利用者に確かめてほしいこと（panel-respawn）
+
+1. 操作卓のパネルのボタン「持ち運び用パネルを出す」をレーザーで押して、持ち運び用のパネルが操作卓の右手前に 1 枚だけあること（今は出したパネルが 1 枚ある。押すと最初の位置に戻る）
+2. ボタンを続けて速く押しても 1 枚のままであること
+3. 持ち運び用のパネルを Resonite の標準の操作で消した直後に押して、新しい 1 枚が右手前に出ること
+4. パネルをつかんで遠くへ持っていき、離した後に押して、右手前に戻ること
+5. パネルを手に持ったまま、もう片方の手でボタンを押して、手からパネルが取り上げられないこと（離した後に押すと戻ること）
+6. 消音を切った状態で、操作卓のパネルで音量などを変えた後にパネルを消して出し直し、設定値が変わらないこと（ひな形の古い値の書き戻りが無いこと）
+7. 保存して開き直した後に押すこと（#18 で扱う）
+
+### 後の子に持ち越すこと（panel-respawn）
+
+- **`finish`（#18）:** 2 人での確かめ（ホスト以外が押したとき、2 人が同時に押したとき、出したパネルが全員に同じ位置に見えること）。保存して開き直した後の確かめ（`panel-respawn-current` が残るか、開いたときに呼び戻されるか、2 枚にならないか、diff 0 件か）。ホストが抜けた後の処理。上の「利用者に確かめてほしいこと（panel-respawn）」の結果。パネルが 2 つ（ひな形と出したパネル）になった分の負荷
+- **持ち運び用のパネルの中身を変える子:** 宣言の `panel-portable`（ひな形）を直す。会場にある出したパネルは変わらないので、反映の後に出したパネルを消してボタンで出し直す。`panel-respawn-template-active-copy` を消すと、ひな形がまたアクティブになることがある（駆動を外すと最後の値が残るので、false のまま残る見込み。読んだ結論）
+- **diff・apply をするとき:** ひな形は誰もつかめないので、ひな形の `relocate` は出ない見込み。出したパネルは宣言の外なので、つかんでいても diff に出ない（読んだ結論）
