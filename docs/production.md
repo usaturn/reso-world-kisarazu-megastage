@@ -4727,6 +4727,8 @@ Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前
 - 縁の Slot を `vision` の子に置くと、`vision` の回転が加わるので、縁の Slot には −2a を与えることになる。`vision` の外に置けば −a のまま
 - `vision-spin-rot.Value` を別のモジュールから駆動しない（1 つの member を駆動するモジュールは 1 つだけ）。縁の受け口は別の key で足す
 
+（変わったこと: [スクリーンの縁の虹色のリング（screens-rim）](#スクリーンの縁の虹色のリングscreens-rim)で、縁のリング `vision-rim` を `vision` の外（`Screens` の子）に置き、同じ T と時刻の読み方で a_rim = −a として回した。受け口は別の key の `vision-rim-rot` で、`vision-spin-rot` は変えていない。その節の「後の子が使う値（screens-rim）」）
+
 ### 式と向き（screens-spin）
 
 - a(t) = 2π × frac(t / T)、T = 300 秒。t = 0 で a = 0 で、宣言の `rotation` [0, 0, 0, 1] と同じ（φ0 = 0）
@@ -4759,6 +4761,8 @@ manifest `flux/resoloop.flux.json` の行 `screen-spin`（`source` `ScreenSpin.p
 | name | source | 入口 | 処理するユーザー | 値の種類 |
 |---|---|---|---|---|
 | `screen-spin` | `ScreenSpin.pg`（module `ScreenSpin`） | 無い（データフローだけ。出力の Drive が消費者） | 各ユーザーが手元で評価する | 入力は無い。出力 1 つは Drive。Local・Store・impulse は無く、同期する値には書かない |
+
+（変わったこと: [スクリーンの縁の虹色のリング（screens-rim）](#スクリーンの縁の虹色のリングscreens-rim)で、出力 `RimRot`（floatQ。binding は `$member:vision-rim-rot.Value` を `mode` `drive` で駆動）を足し、出力は Drive 2 つになった。`Rot` とその計算は変えていない。ノードは 22 個。その節の「回転の式と仕組み（screens-rim）」）
 
 - 使ったノード: `WorldTimeDouble`・`Floor_Double`・`Cast_double_To_float`・`Sin_Float`・`Cos_Float`・`Pack_FloatQ` と、double・float の四則（`resoloop flux node search`・`flux node describe` で確かめた）。式と向きは `ScreenSpin.pg` の冒頭のコメントに書いた
 - モジュールの名前: [照明の演出（show-lighting）](#照明の演出show-lighting)の「ProtoFlux」の決まりのとおり、`KisarazuMegaStage` の直下に `ScreenSpin` という名前の Slot を宣言で足さない。Flux-SDK はファイル名とモジュールの名前が同じことを求めるので、ファイル名も `ScreenSpin.pg` にした。最初の deploy の前に、直下の子が 44 個で、`ScreenSpin` という名前の子が無いことを hierarchy で確かめた
@@ -4881,3 +4885,196 @@ Flux の deploy は上の「ProtoFlux（screens-spin）」。
 - **`finish`（#18）:** 2 人での見え方（同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残って回り続けることと宣言の diff が 0 件であること、負荷、長い時間開いたときの動き、表示の切り替え（動画・画像・模様）で回っている間も 8 面に映ること（上の「確かめていないこと（screens-spin）」）。作り直された 5 つのモジュールのうち、観客の動き（`Crowd`）と、設定値を変えたときの動き（上の「作り直された 5 つのモジュール（screens-spin）」）
 - **スクリーンの方位を使う子:** 継ぎ目と面の中心の方位は、時刻とともに変わる（φ + a(t)）。止まっていた方位を前提にした値（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」の方位、「カメラ（round-screens）」の撮影用のカメラの「写る面」の表）は、そのときの a(t) だけずれる
 - **ワールドを開き直した後の deploy（`screens-rim`・`finish`（#18）など、deploy する子）:** 開き直した後に初めて deploy するときは、ソースを変えていなくても、すべてのモジュールが `update` になって作り直される見込み（上の「作り直された 5 つのモジュール（screens-spin）」）。作り直されると、`Init` の `OnStart` がホストで動き、`ScreenDrive`・`Crowd` の Store が初期値に戻る見込み。作り直されてよいかを deploy の前に確かめ、作り直した後は、この子と同じく、モジュールの `IsActive`・`Enabled`、Drive の参照の先、受け口の値を読んで確かめる
+
+## スクリーンの縁の虹色のリング（screens-rim）
+
+上空のスクリーンの上下の縁（枠の上下の帯。y 27.00〜27.50・52.70〜53.20）に、虹色に光る 360° のリングを置き、スクリーンと同じ角速度で逆向き（上から見て反時計回り、1 周 300 秒）に回した（Issue #51、子キー `screens-rim`）。リングの形は Resonite の手続きの mesh（`CylinderMesh`）で、虹色は横の向きに色相が一周する画像（`content/megastage/images/rim/rim-hue.png`。Codex が作った。作り方と検査は同じディレクトリの `README.md`）を貼った。回転は、[上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の `ScreenSpin` に出力を 1 つ足し、`Screens` の下の受け口を通して駆動する。Meshy は使っていない（消費 0）。
+
+- **宣言で変えたもの:** `content/megastage/screens.json`（`assets` に `vision-rim-hue` を足し、`Screens` の子の並びの末尾に、リングの Slot `vision-rim` と、受け口をまとめる Slot `vision-rim-drivers` を足した）、`content/main.json`（撮影用のカメラ `screens-rim-close-in-bottom`・`screens-rim-close-out-bottom`・`screens-rim-close-in-top` を足した）
+- **ProtoFlux で変えたもの:** `flux/ScreenSpin.pg`（出力 `RimRot` と冒頭のコメントを足した）、`flux/resoloop.flux.json`（`screen-spin` の行の `bindings` に `RimRot` を足した）
+- **画像（Codex）:** `content/megastage/images/rim/rim-hue.png`・`README.md`
+- **変えていないもの:** `screens.json` の `vision` の行と `vision-spin-` の行、`vision-display` の下（材質・映すもの・音の出口・ライブ映像のカメラ `cam-*`）、bundle `vision-frame-v2` と `blender/vision_frame.py`、`ScreenSpin.pg` の出力 `Rot` とその計算・時刻の読み方、`flux/` のほかの `.pg` と manifest のほかの行、ほかの宣言のファイル、`content/main.json` の `limits`、`scripts/`
+- 角度 φ は北（+Z）から東（+X）へ測り（ほかの節と同じ）、回転は [x, y, z, w]。t はワールドの時刻（秒）
+
+### 後の子が使う値（screens-rim）
+
+子キー `finish`（#18）と、スクリーンのまわりに物を置く・飛ばす子が使う。
+
+| 項目 | 値 |
+|---|---|
+| 回るもの | Slot `vision-rim`（名前 `Vision rim`）。`Screens` の子で、並びは `vision`・`vision-display`・`vision-spin-drivers` の後。位置 (0, 0, 0)。`vision` の子ではない |
+| 子の Slot | `vision-rim-assets`（名前 `Vision rim assets`。下に `vision-rim-material-slot`・`vision-rim-mesh-in-slot`・`vision-rim-mesh-out-slot`）と、描く Slot `vision-rim-top-in`・`vision-rim-top-out`（位置 (0, 52.95, 0)）・`vision-rim-bottom-in`・`vision-rim-bottom-out`（位置 (0, 27.25, 0)）。どれも回転なし |
+| 形と寸法 | 円筒の面 4 枚（ふた無し）。内側（ステージの側）は r 28.68（枠の内側のふち r 28.70 の 0.02 m 内側）、外側（観客の側）は r 29.52（枠の外側のふち r 29.50 の 0.02 m 外側）。高さは帯と同じ 0.50 m で、上は y 52.70〜53.20、下は y 27.00〜27.50 |
+| mesh | `FrooxEngine.CylinderMesh` の 2 つ。`vision-rim-mesh-in`（`Radius` 28.68）と `vision-rim-mesh-out`（`Radius` 29.52）。どちらも `Height` 0.5・`Sides` 376（枠と同じ分割）・`Caps` false・`UVScale` [1, 1]。上下で同じ mesh を使う |
+| 外形 | 枠・画像の面・リングを合わせた外形は r 28.68〜29.52、y 27.00〜53.20 の 360° のリング（計算値。枠だけの外形 r 28.70〜29.50 より、内と外に 0.02 m ずつ広い） |
+| 色 | テクスチャ `vision-rim-tex`（`StaticTexture2D`。asset `vision-rim-hue`、`WrapModeU` Repeat・`WrapModeV` Clamp・`MipMaps` true）。材質 `vision-rim-material`（`UnlitMaterial`。`TintColor` [0.8, 0.8, 0.8, 1]・`TextureScale` [2, 1]・`TextureOffset` [0, 0]・`BlendMode` Opaque・`Sidedness` Double）。周を 2 回で色相が 2 周する（赤 → 黄 → 緑 → 水色 → 青 → 紫 → 赤 の並びが 180° ごと） |
+| 明るさ | `TintColor` 0.8 のまま変えない。`show-brightness` にも照明のプリセットにも合わせない（下の「色と明るさ（screens-rim）」） |
+| 周期と角速度 | T = 300 秒、ω = 1.2°/s（スクリーンと同じ） |
+| 向き | 上から見て反時計回り（スクリーンと逆。φ が減る向き） |
+| 角度と回転 | a_rim(t) = −a(t)、a(t) = 2π × frac(t / T)。回転 [0, −sin(a/2), 0, cos(a/2)]（Y 軸まわりだけ） |
+| スクリーンとの見かけの角速度の差 | 2.4°/s（計算値） |
+| 管理の外の値 | `vision-rim` の回転。`managedFields` は `position`・`scale` だけで、apply は回転を書かない |
+| 受け口をまとめる Slot | key `vision-rim-drivers`（名前 `Vision rim drivers`）。`Screens` の最後の子 |
+| 向きの受け口 | `$member:vision-rim-rot.Value`。Component `vision-rim-rot`（`[FrooxEngine]FrooxEngine.ValueMultiDriver<floatQ>`）を、`vision-rim-drivers` の子の Slot `vision-rim-rot-slot`（名前 `Vision rim rot`）に置いた。`Drives`（`fields`）は `$slot-member:vision-rim.Rotation` の 1 つ。`Value` は `initialFields` で [0, 0, 0, 1] |
+| モジュール | manifest の行 `screen-spin`（module `ScreenSpin`）の出力 `RimRot`（floatQ）。binding は `$member:vision-rim-rot.Value` を `mode` `drive` で駆動する。この `Value` は `ScreenSpin` だけが駆動する |
+
+### 形と位置（screens-rim）
+
+- 縁 1 本（上・下）ごとに、帯の内側と外側に円筒の面を 1 枚ずつ置いた。内側の面はステージの側から、外側の面は観客の側から見える。帯の面から 0.02 m 離したのは、同じ面の描き合い（ちらつき）を避けるため。撮影でちらつきは見えなかったので、0.02 m のまま変えていない
+- ふた（上下の円の面）は付けていない。画像の面（y 27.50〜52.70）の高さに、リングの頂点は無い（下の計算）
+- `CylinderMesh` は、Slot の原点を中心に、局所の Y 軸に沿って上下に `Height` の半分ずつの円筒を作る（実機の撮影で確かめた: 近くのカメラ `screens-rim-close-*` は、リングの面から 2.98 m の所から、帯の高さの中心を水平に、縦の画角 30° で見る。リングは 3 つの画像とも縦の中央（中心の行 359.5、画像の中心と同じ）に、高さ 226・226・224 画素で写った。0.50 m を 2.98 m 先から見た計算値は 225 画素で、中心がずれていれば上下にずれて写る）。このため描く Slot の y を帯の中心（27.25・52.95）にした
+- UV の u は円筒の周に沿う（実機の撮影で確かめた: 色相が周に沿って変わり、高さの向きには変わらない）。周の向きの u がどちらに増えるかは確かめていない（回転の向きの確かめには要らない）
+- リングを `vision` の子にしなかったのは、`vision` の回転が加わって −2a を与えることになるため（[上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の「後の子が使う値（screens-spin）」の後の項目）。受け口を `vision-rim` の中に置かないのは、受け口ごと回るため（司令塔の裁定）
+
+頂点の範囲（計算値。`CylinderMesh` は頂点を半径 `Radius` の正 376 角形の上に置くとした。頂点の位置は実機で読んでいない）:
+
+| 確かめたこと | 結果 |
+|---|---|
+| 内側のリングと枠の内側のふち | リングの頂点の r 28.6800、辺の中点 28.6790。枠の内側のふち（r 28.70、376 区間）は辺の中点で 28.6990 まで内側へ入る。すき間の最小は 0.0190 m で、触れない |
+| 外側のリングと枠の外側のふち | リングの辺の中点の r 29.5190（頂点 29.52）。枠の外側のふちは頂点の 29.5000 が最大。すき間の最小は 0.0190 m で、触れない |
+| 高さ | 下のリングは y 27.00〜27.50、上のリングは y 52.70〜53.20。帯の範囲の中で、画像の面の高さ（27.50〜52.70）には頂点が無い |
+| `drones` の飛ぶ範囲（中心から 38〜58 m、y 11.5〜23.5） | リングは r 28.679〜29.52、y 27.00〜53.20 で、半径でも高さでも重ならない |
+
+リングが帯から出た分だけ、画像の面の手前に来る範囲が増える量（計算値。目の高さは、ステージの中心で床から 1.6 m（y 3.4）、アリーナで床から 1.6 m（y 1.6）。帯の面（r 28.70・29.50、y の範囲は帯と同じ）とリングの面（r 28.68・29.52）を通る線が画像の面に届く高さを比べた。計算のスクリプトは Git に入れていない）:
+
+| 見る位置と面 | 帯が隠す画像の高さ | リングが隠す画像の高さ | 増える量 |
+|---|---|---|---|
+| ステージの中心から内向きの面の下端 | 27.50〜27.584 | 27.50〜27.601 | 0.017 m |
+| アリーナ r 35 から近い外向きの面の下端 | 27.50〜27.971 | 27.50〜28.067 | 0.096 m |
+| アリーナ r 35 から向こう側の内向きの面の下端 | 27.50〜27.541 | 27.50〜27.549 | 0.008 m |
+| アリーナ r 60 から近い外向きの面の下端 | 27.50〜27.585 | 27.50〜27.602 | 0.017 m |
+| アリーナ r 60 から向こう側の内向きの面の下端 | 27.50〜27.529 | 27.50〜27.535 | 0.006 m |
+
+- 上の表は、目と会場の中心を通る面の上の値。上の縁は、どの目の位置でも目より高いので、線は上へ抜け、帯もリングも画像の面の上端を隠さない
+- 見る向きのすべて（方位 0.2° ごと、画像の上下の端から 1.5 m の範囲を高さ 0.002 m ごと）で数えると、リングが新たに隠す面積は、帯が隠す面積の 19〜25%: ステージの中心から内向きの面で 2.90 m²（帯は 15.20 m²）、ステージの縁（r 24、目の高さ 3.4）から 5.65 m²（27.76 m²）、アリーナ r 35 から内向きの面で 4.24 m²（17.19 m²）・外向きの面で 3.70 m²（14.95 m²）、r 60 から 2.18 m²（8.92 m²）・2.23 m²（11.13 m²）。見える幅で割った平均の高さは 0.016〜0.110 m で、画像の高さ 25.2 m の 0.5% 以下。枠の継ぎ目の縦の帯は数えていない
+- 撮影では、画像の面の手前にリングが写るのは帯と同じ所だけで、画像の面は欠けなかった（下の「反映と撮影（screens-rim）」）
+
+### 色と明るさ（screens-rim）
+
+- **画像:** `rim-hue.png` は 1024 × 16 画素、RGB 8 bit、sRGB、261 バイト。列ごとに色相が一周し（彩度 0.85、明度 1.0）、右端が左端につながる。縦はどの行も同じ（`README.md`）
+- **周を回る回数:** 材質の `TextureScale` [2, 1] で 2 回にした（周の長さ約 180 m に色相の 2 周。1 周は 90° の弧の 2 つ分）。テクスチャの `WrapModeU` を Repeat にしたので、u が 1 を超えても色相が続く。撮影で、周の全体に色相が 2 周して写り、継ぎ目の線や色の飛びは見えなかった。`WrapModeV` は Clamp（縦はどの行も同じなので、繰り返さない）
+- **材質:** `UnlitMaterial` は照明の影響を受けないので、夜（プリセット 0）でも全体照明（プリセット 6）でも同じ明るさに写る。両面を描く（`Sidedness` Double）。撮影の近くのカメラで、帯の中央の色は彩度 0.85〜0.87・明度 0.81〜0.82 で、プリセット 0 と 6 で同じだった（`TintColor` 0.8 × 画像の明度 1.0）
+- **明るさは HDR にしない:** `TintColor` は [0.8, 0.8, 0.8, 1]。画像の面（`vision-material`、白）より暗い。撮影では、縁は細い線に写り、画像の面より目立ちすぎなかったので、変えていない
+- **`show-brightness` に合わせない:** `ScreenDrive.pg` は、`show-brightness` を模様（`show-screen-source` 3）の `TintColor` にだけ掛け、ライブ映像・動画・画像（0〜2。既定は 0）の `vision-material` の `TintColor` は白のまま（`ScreenDrive.pg` を読んだ結論。[スクリーンの演出（show-screens）](#スクリーンの演出show-screens)の「ProtoFlux（show-screens）」の「`show-brightness` は模様にだけ掛ける」とも同じ）。既定の表示では画像の面の明るさを変えないので、リングも変えない（司令塔の裁定）。`ScreenSpin` に入力を足していない
+- **点滅しない:** 明るさは時刻で変えない。決まった方位で見た色は、回転で流れて色相が 150 秒に 1 周する（周 180° ごとに色相が 1 周し、1.2°/s で回るため。計算値）。1 秒に 3 回の点滅より、はるかに遅い
+
+### 回転の式と仕組み（screens-rim）
+
+- a_rim(t) = −a(t)、a(t) = 2π × frac(t / T)、T = 300 秒。回転 [0, −sin(a/2), 0, cos(a/2)]。Y 軸まわりに −a 回すと、+Z が (−sin a, cos a) へ移るので、上から見て反時計回り
+- `ScreenSpin.pg` は、スクリーンの `Rot` と同じ a/2（`_h`）から、`RimRot = Pack_FloatQ(X=0.0, Y=0.0 - Sin_Float(_h), Z=0.0, W=Cos_Float(_h))` を作る。`Rot` の行と時刻の読み方（`WorldTimeDouble` と `Floor_Double`）は変えていない。式と向きは冒頭のコメントに書いた
+- 長い時間がたったワールドの時刻: `RimRot` は `Rot` と同じ `_h` の符号を変えただけなので、1 フレームの差の誤差は `Rot` と同じ（[上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の「時刻の読み方と桁落ち（screens-spin）」の計算値。0.001° 以下）（`ScreenSpin.pg` を読んだ結論）
+- deploy の後の `ScreenSpin` のノードは 22 個（14 個から、`Sin_Float`・`Cos_Float`・引き算・定数 3 つ・`Pack_FloatQ`・出力の 8 個が増えた。inspect）。`Sin_Float`・`Cos_Float` は `Rot` と `RimRot` で別のノードになった
+- 1 つの member を駆動するモジュールは 1 つだけ。`vision-rim-rot` の `Value` は `ScreenSpin` だけが駆動する
+
+### 反映と撮影（screens-rim）
+
+手順: 宣言を先に apply して受け口を作り、その後に Flux を deploy する（binding の target が解決できるように。screens-spin と同じ）。
+
+1. 宣言: ワークスペースの main worktree で `studio_worktree.py run` の `--mode diff` で期待どおりかを見て、`--mode apply` で反映し、もう一度 `--mode diff` で 0 件を確かめる。消すものが無いので、`--prune` は付けていない
+2. Flux: studio worktree の root で `resoloop flux validate-manifest flux/resoloop.flux.json --json`、`resoloop flux check flux/ScreenSpin.pg --project flux --json`、`resoloop flux deploy-manifest flux/resoloop.flux.json --url ws://localhost:<ポート> --json`
+
+反映の前の確かめ（実機）: 宣言の diff は作成・更新・名前の変更・削除 0（変更なし 2904）。`KisarazuMegaStage` の直下は 45 個、`Screens` の子は `Center hung vision`・`Vision display`・`Vision spin drivers` の 3 つ（hierarchy）。
+
+| 段階 | 宣言の diff と結果 |
+|---|---|
+| apply の前の diff | 作成 21（asset 1 `vision-rim-hue`、Slot 11（`Screens/Vision rim` とその下の 8、`Screens/Vision rim drivers` と `Vision rim rot`）、Component 9（`vision-rim-tex`・`vision-rim-material`・mesh 2・`MeshRenderer` 4・`vision-rim-rot`））。更新・名前の変更・削除 0、警告なし、変更なし 2904。すべて `Root/KisarazuMegaStage/Screens/` の下と asset |
+| apply | asset 1 を取り込み、Slot 11・Component 9 を作った。更新 0 |
+| apply の後の diff | 0 件（変更なし 2925） |
+| Flux の deploy の後の diff | 0 件（変更なし 2925）。駆動される `vision-rim` の回転と受け口の `Value` は diff に出ない |
+| 撮影とプリセットを戻した後の diff（最後） | 0 件（変更なし 2925） |
+
+- 受け口の Slot の並び（実機）: `Vision rim`・`Vision rim drivers` は、`Screens` の子の並びの最後（`Vision spin drivers` の後）に、この順で作られ、宣言の並びと同じになった
+- inspect（deploy の前）: 9 個の Component の `Enabled` は true。`vision-rim-rot` の `Value` は [0, 0, 0, 1]、`Drives` は 1 要素で、`vision-rim` の Slot の `Rotation` の member を指す。4 つの `MeshRenderer` は `Materials` が `vision-rim-material` の 1 つで、`Mesh` は内側の 2 つが `vision-rim-mesh-in`、外側の 2 つが `vision-rim-mesh-out`、`ShadowCastMode` は Off。テクスチャの URL は `local://` に取り込まれた。`StaticTexture2D` の `CrunchCompressed` は true（型の既定。宣言に書いていない）
+- validate の数（`resoloop validate content/main.json`）: Slot 997 → 1008、Component 1577 → 1586、参照 1442 → 1453。issues 0。`--strict` も ok。`limits.expandedNodes` は変えずに足りた
+- `flux validate-manifest` は ok（`screen-spin` は port 2・binding 2。ほかの 5 つは前と同じ）。`flux check flux/ScreenSpin.pg --project flux` は診断 0
+- deploy: `screen-spin` が `update`（理由「source or transitive dependency changed」）。ほかの 5 つ（`init`・`lighting`・`screens`・`crowd`・`drones`）は `no-op`（理由「source and transitive dependency hashes match deploy state」。モジュールの Slot の ID は前と後で同じ）。bindings はすべて member に解決され、`RimRot` は floatQ の `vision-rim-rot` の `Value` に、`Rot` は前と同じ `vision-spin-rot` の `Value` に解決された
+- deploy の後（実機）: `KisarazuMegaStage` の直下は 45 個のまま（名前の集合も同じ。hierarchy）。作り直された `ScreenSpin` は `IsActive` true で、直下は 24（ノード 22 と `Assets: Heap`・`Assets: Templates`）、その下の Slot は 26・Component は 31（root を除く。inspect の `--depth 4`）。Component はすべて `Enabled` true、非アクティブな Slot は `Assets: Templates` の 1 つだけ。2 つの Drive の参照の先は、deploy の結果の binding の `targetId` と一致した（inspect）
+
+実機の読み取り（deploy の後。時刻は手元の UTC、2026-12-04）: 1 回の読み取りは、`$member:vision-rim-rot.Value` と `$member:vision-spin-rot.Value` の observe、`$slot:vision-rim` の inspect、`$slot:vision` の inspect の順。角度は 2 atan2(y, w)（上から見て時計回りを正）。
+
+| | 1 回目 | 2 回目 |
+|---|---|---|
+| observe の時刻 | 06:48:35.67〜06:48:37.71 | 06:49:42.90〜06:49:45.51 |
+| `vision-rim-rot` の `Value` | [0, −0.5060398, 0, −0.86251014]（−299.199°） | [0, −0.17810352, 0, 0.98401177]（−20.519°） |
+| `vision-spin-rot` の `Value` | [0, 0.5031758, 0, −0.8641841]（299.579°） | [0, 0.18161833, 0, 0.9833691]（20.928°） |
+| `vision-rim` の inspect の時刻 | 06:48:37.71〜06:48:39.35 | 06:49:45.51〜06:49:47.62 |
+| `vision-rim` の回転 | [0, −0.48862806, 0, −0.8724923]（−301.499°） | [0, −0.20319253, 0, 0.9791389]（−23.447°） |
+| `vision` の inspect の時刻 | 06:48:39.35〜06:48:41.12 | 06:49:47.62〜06:49:49.65 |
+| `vision` の回転 | [0, 0.47209477, 0, −0.8815478]（303.659°） | [0, 0.22399274, 0, 0.97459084]（25.887°） |
+
+- x・z の成分は 8 つの値とも 0（傾きは無い）。`VisionFrame`・`VisionScreen` の回転は 2 回とも [0, 0, 0, 1]
+- 2 回の差（読んだ時刻は、各コマンドの始まりと終わりの中点とした）: `vision-rim-rot` は −81.320° で、ω × 67.516 秒 = 81.019° との差は 0.301°。`vision-spin-rot` は +81.349° で、差は 0.330°。`vision-rim` は −81.948° で、ω × 68.034 秒 = 81.640° との差は 0.308°。`vision` は +82.228° で、ω × 68.403 秒 = 82.083° との差は 0.145°。どれも許す差の 2° の内で、リングとスクリーンの変化の符号は逆
+- 同じ observe の中で、2 つの受け口から求めた a は 0.38°（1 回目）・0.41°（2 回目）違った。observe が 2 つの member を読む時刻の違い（約 0.3 秒）の見込み（確かめていない）
+
+撮影: `resoloop capture content/main.json --camera <カメラ> --output artifacts/screens-rim-<段階>-<カメラ>.jpg --url ws://localhost:<ポート>`（画像は Git の追跡外）。表示は今の設定のまま（ライブ映像。`show-screen-source` 0、`show-camera` 0）。書き込みは、プリセット 6 の撮影のための `show-preset` の `Value` だけ（下）。
+
+| 画像（`artifacts/screens-rim-...`） | 撮り始めた時刻（UTC） | 見えたこと |
+|---|---|---|
+| `predeploy-screens-view-center-n`（deploy の前、リングは止まっている） | 06:46:54.68 | 上下の縁に虹色の細い線が写り、色相が周に沿って変わる（UV が周に沿う） |
+| `p0-1-<4 つのカメラ>`（プリセット 0） | 06:49:14.54〜06:49:32.65 | 内からは内側のリング、外からは外側のリングと、下の開口から向こう側の内側のリングが、上下とも虹色に写る |
+| `p0-close-screens-rim-close-in-bottom`・`-close-out-bottom`・`-close-in-top` | 06:50:39.25・06:50:45.48・06:50:51.50 | リングが帯をちょうど覆う。下の縁ではリングの上に、上の縁ではリングの下に、画像の面が欠けずに続く。ちらつきの模様は無い |
+| `p0-a-<5 つのカメラ>` と `p0-b-<5 つのカメラ>`（プリセット 0） | a: 06:51:17.09〜06:51:42.80、b: 06:51:49.83〜06:52:17.79（同じカメラの 2 枚の撮り始めた時刻の差は 32.7〜35.0 秒） | 下の項目 |
+| `p6-a-<5 つのカメラ>` と `p6-b-<5 つのカメラ>`（プリセット 6） | a: 06:53:44.92〜06:54:09.90、b: 06:54:16.61〜06:54:43.91（同じカメラの 2 枚の撮り始めた時刻の差は 31.7〜34.0 秒） | 下の項目 |
+
+5 つのカメラは `overhead`・`screens-view-center-n`・`screens-view-stage-ne`・`screens-view-arena-ne`・`screens-rim-close-in-bottom`。
+
+- **`overhead` で測った向き（計算）:** 画像の中心から 150〜230 画素の輪の上で、彩度 0.55・明度 0.45 を超える画素（リング）の色相を方位 1° ごとに平均し、2 枚の間でいちばんよく重なる回し方を求めた。継ぎ目は [上空のスクリーンの回転（screens-spin）](#上空のスクリーンの回転screens-spin)の「反映と撮影（screens-spin）」と同じ測り方（彩度 0.35 未満の画素）。画像の上を北、右を東とし、時計回りを正とした（計算のスクリプトは Git に入れていない）
+
+| 組 | 2 枚の間（撮影の中点の差） | ω × 間 | リングの色の並び | スクリーンの継ぎ目 |
+|---|---|---|---|---|
+| プリセット 0（`p0-a`・`p0-b`） | 32.84 秒 | 39.41° | −40.0°（反時計回り） | +39.4°（時計回り） |
+| プリセット 6（`p6-a`・`p6-b`） | 32.15 秒 | 38.58° | −39.0°（反時計回り） | +39.2°（時計回り） |
+
+- リングの色の並びは 180° ごとに同じなので 90° 未満の、継ぎ目は 90° ごとに同じなので 45° 未満のずれでないと向きを見分けられない。このため、同じカメラの 2 枚を 35 秒以内に撮った
+- `screens-view-center-n`（ステージの中心から北の内向きの面を見上げる）: 2 枚で、下の縁の色の並びが左へ（例: 黄の所が x 約 620 から 560 へ）、画像の面の継ぎ目が右へ（x 約 680 から 870 へ）動いた。逆向き。プリセット 6 でも同じ
+- `screens-view-stage-ne`（内から南西を見上げる）: 下の縁の色の並びが左へ動いた。継ぎ目は 2 枚の間の回転（約 41°）が 45° に近く、画像では向きを見分けていない
+- `screens-view-arena-ne`（外から）: 近い外向きの面の継ぎ目が左へ、上の縁の外側のリングの色の並びが右へ動いた。逆向き。下の開口から、向こう側の内側のリングも虹色に写った
+- `screens-rim-close-in-bottom`（北の下の縁の内側を、帯の高さから見る）: 帯の中央の色相が、プリセット 0 で 21.5° から 299.7°（−81.8°）、プリセット 6 で 30.5° から 308.5°（−82.0°）に変わった。2 枚の間（撮影の中点の差）は 34.62 秒・33.91 秒で、リングが 41.54°・40.69° 回り、色相が周 180° で 1 周することから求めた 83.1°・81.4° と、1.3° 以内で合う（計算値）
+- 画像の面: どの画像でも、画像の面は欠けずに写り、リングは上下の縁の細い線に写った。夜（プリセット 0）は画像の面が灰色、全体照明（プリセット 6）は白に近く、どちらでもリングは画像の面より目立ちすぎなかった
+- ちらつき: リングと帯が重なる所に、描き合いの細かい模様は写らなかった（静止画で見た。下の「確かめていないこと（screens-rim）」）
+- プリセット 6 の書き込み: 06:53:35 の observe で `show-preset` は 0（書く前の値）。06:53:37 に `resoloop component set` で `show-preset` の `Value` を 6 にし（Component の ID は observe の全文から取った）、observe で 6 と、`stage-light-color` が (1, 0.97, 0.92)（プリセット 6 の値）であることを確かめた。撮った後、06:54:57 に 0 に戻し、observe で、8 つの設定値が書く前と同じ（`show-preset` 0・`show-brightness` 1・`show-screen-source` 0・`show-camera` 0・`show-url` 空でない（値は写さない）・`show-mute` false・`show-crowd-motion` false・`show-bpm` 120）で、`stage-light-color` が (1, 0.95, 0.85)（プリセット 0 の値）に戻ったことを確かめた。その後の diff は 0 件
+- 撮影で、周を回る回数（2）・明るさ（`TintColor` 0.8）・帯からの距離（0.02 m）は変えていない
+
+### 資源（screens-rim）
+
+| 項目 | 値 |
+|---|---|
+| mesh | `CylinderMesh` 2 つ（手続きの mesh。ファイルは無い）。三角形は 1 つで 752（側面 376 × 2、ふた無し。計算値。Resonite が作るので数えていない）。4 つの `MeshRenderer` で描くので、描く三角形は 3,008（計算値） |
+| 描く単位 | 4（`MeshRenderer` 4 つ、材質 1 つ） |
+| 材質 | `UnlitMaterial` 1 つ（4 枚で共有） |
+| テクスチャ | `StaticTexture2D` 1 つ（1024 × 16 画素、ファイル 261 バイト） |
+| Slot・Component | Slot 11・Component 9（validate の差） |
+| ProtoFlux | `ScreenSpin` のノードが 14 から 22 に増えた |
+| ファイル | 増えたのは画像と `README.md` の 2 つ（Codex）。どれも 50 MB 未満 |
+| Meshy | 使っていない。消費 0 |
+
+### 決めたこと（screens-rim）
+
+- **虹色を画像にした:** 手続きのグラデーションのテクスチャ `GradientStripTexture` は、型の情報の取得で失敗したので使わなかった（`resoloop type query` は `REFLECTION_CHECK_FAILED`、差分のコードは `COMPONENT_TYPE_NOT_FOUND`。この型を含む宣言の `resoloop type check --manifest` は `APPLY_VALIDATION_FAILED`（`COMPONENT_TYPE_NOT_FOUND`））。mesh は手続きの `CylinderMesh` のまま、虹色は Codex が作った画像にした（司令塔の裁定）
+- **周を回る回数を材質の `TextureScale` で決めた:** 4 枚が 1 つの材質を共有するので、値が 1 か所で済む。`CylinderMesh` の `UVScale` は [1, 1] にした（2 つの mesh の両方を直す必要が無いように）
+- **受け口を `vision-rim` の外に置いた:** `vision-rim` の中に置くと受け口ごと回るため、受け口だけをまとめる Slot `vision-rim-drivers` を、`vision-spin-drivers` と同じ形で `Screens` の子の並びの末尾に足した（司令塔の裁定）。apply は新しい Slot を親の子の並びの最後に作るので、宣言と実機の並びがそろう
+- **テクスチャ・材質・mesh を `vision-rim` の下に置いた:** 回る Slot の下でも、テクスチャ・材質・mesh は描く形に関わらない。同じ型の Component を 1 つの Slot に 2 つ以上置かない決まり（[材質](#材質)）に合わせ、mesh 2 つと `MeshRenderer` 4 つは Slot を分けた
+- **`show-brightness` に合わせない:** 上の「色と明るさ（screens-rim）」（司令塔の裁定）
+- **`ShadowCastMode` を Off にした:** 照明の Light は影を落とさない（`ShadowType` None）ので見た目は変わらない見込み。光の筋（`beam-<i>-renderer`）と同じ
+- **カメラを 3 つ足した:** 既存のカメラ（ステージの中心から約 38 m 先など）では、リングの高さ 0.50 m のずれ（`CylinderMesh` の原点の位置）を見分けられないため。`screens-rim-close-in-bottom`（(0, 27.25, 25.7) から (0, 27.25, 28.8) へ）、`screens-rim-close-out-bottom`（(0, 27.25, 32.5) から (0, 27.25, 29.4) へ）、`screens-rim-close-in-top`（(0, 52.95, 25.7) から (0, 52.95, 28.8) へ）。どれも `fieldOfView` 30、1280 × 720
+
+### 確かめていないこと（screens-rim）
+
+- **模様の表示とプリセット 5 での明るさ:** 模様の表示（`show-screen-source` 3）で `show-brightness` を下げたときと、プリセット 5（模様の代表の色が黒）では、画像の面が暗くなり、リング（`TintColor` 0.8）が画像の面より明るくなり得る（`ScreenDrive.pg` を読んだ結論。撮っていない。この子では `show-screen-source` と `show-brightness` を書かない）
+- **ほかのプリセットと明るさ:** 撮ったのはプリセット 0 と 6（明るさ 1）だけ。リングは Unlit で、照明の影響を受けないので、ほかのプリセットと明るさでも同じ明るさに写る見込み（読んだ結論）
+- **ちらつき:** 静止画で、描き合いの模様が無いことを見ただけ。動いている間の見え方と、VR の表示・ほかの距離や角度からの見え方は確かめていない
+- **頂点の位置と三角形の数:** `CylinderMesh` が作る頂点が半径 `Radius` の上にあることと、三角形の数は、実機で読んでいない（上の計算はその前提）
+- **隠れる範囲の増える量:** 計算値だけ。撮影では、画像の面が欠けないことを見たが、増えた量は測っていない
+- **テクスチャの圧縮:** `CrunchCompressed` は型の既定の true のまま。撮影で、色の段や塊は見えなかったが、圧縮しない場合と比べていない
+- **2 人以上での見え方と、保存して開き直したとき:** 確かめたのは 1 人（このセッションのホスト）での値と撮影だけ。開き直した後に `ScreenSpin` が残って縁も回り続けることと、そのときの宣言の diff も確かめていない（Issue の対象外）
+- **負荷:** 4 つの `MeshRenderer`（描く三角形 3,008。計算値）と、毎フレームの `vision-rim` の回転の更新の負荷は測っていない
+- **見た人の感じ方:** スクリーンと縁が逆に回る（見かけの差 2.4°/s）ことで、VR で酔いやすくないか、見にくくないかは、人が見て確かめていない
+- **この子の対象外:** パネルから縁の色・回転を操作すること、照明のプリセットに合わせて縁の色を変えること、10 人を超える負荷（Issue の対象外）
+
+### 後の子に持ち越すこと（screens-rim）
+
+後の子が使う値は、上の「後の子が使う値（screens-rim）」の表にある。
+
+- **`finish`（#18）:** 2 人での見え方（縁もスクリーンも同じ角度に見えるか）、保存して開き直した後に `ScreenSpin` が残り、縁とスクリーンが回り続けることと宣言の diff が 0 件であること、負荷（`MeshRenderer` 4 つ・描く三角形 3,008（計算値））、模様の表示とプリセット 5 でリングが画像の面より明るくなり得ること（上の「確かめていないこと（screens-rim）」）
+- **スクリーンのまわりに物を置く・飛ばす子:** 枠と画像の面に、リングを足した外形は r 28.68〜29.52、y 27.00〜53.20（[円形のスクリーン（round-screens）](#円形のスクリーンround-screens)の「後の子が使う値（round-screens）」の枠の外形より、内と外に 0.02 m 広い）
+- **縁の明るさを表示に合わせるとき:** 模様の表示だけで明るさに合わせるには、`ScreenSpin` に `show-screen-source` と `show-brightness` の入力を足し、`vision-rim-material` の `TintColor` を `initialFields` に移して駆動する（宣言が `fields` で管理する値を駆動すると、[照明の演出（show-lighting）](#照明の演出show-lighting)の「駆動と宣言の管理」の衝突になる）。この子では作っていない
