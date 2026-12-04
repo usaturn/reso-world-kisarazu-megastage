@@ -9,8 +9,8 @@ module ScreenSpin
 // under the Slot vision-spin-drivers in Screens. Only this module drives it.
 // Also turns the Slot vision-rim (the rainbow rings on the upper and lower
 // edges of the screens; docs/production.md, "スクリーンの縁の虹色のリング
-// （screens-rim）") the other way at the same speed. Drives the receiver
-// vision-rim-rot (floatQ, the Rotation of vision-rim) under the Slot
+// （screens-rim）") the other way at twenty times the speed. Drives the
+// receiver vision-rim-rot (floatQ, the Rotation of vision-rim) under the Slot
 // vision-rim-drivers in Screens. Only this module drives it.
 //
 // The module is named ScreenSpin: deploy-manifest replaces the child of
@@ -30,9 +30,13 @@ module ScreenSpin
 // Direction: clockwise seen from above. A turn of a about Y moves +Z (north)
 // to (sin a, cos a), toward +X (east): the direction in which the angles
 // phi and theta of docs/production.md grow (as in Drones.pg).
-// Rim rings: RimRot = [0, -sin(a/2), 0, cos(a/2)], a turn of -a about Y with
-// the same a: counter-clockwise seen from above, at the same 1.2 deg/s.
-// vision-rim is not a child of vision, so its turn is -a and not -2a.
+// Rim rings (T_rim = 15 s for one turn, twenty times the speed of the
+// screens):
+//   b      = 2 pi * frac(t / T_rim)              (0 at t = 0)
+//   RimRot = [0, -sin(b/2), 0, cos(b/2)]         (a turn of -b about Y)
+// Counter-clockwise seen from above, at 24 deg/s; 25.2 deg/s against the
+// screens. vision-rim is not a child of vision, so its turn is -b and the
+// turn of vision is not added. The time is read in the same way as for Rot.
 // Precision: the time is read as a double (WorldTimeDouble, not the
 // WorldTimeFloat of Lighting.pg and Drones.pg) and frac(t / T) is taken in
 // double before the cast to float, so the angle does not step after the world
@@ -53,6 +57,10 @@ where {
     // a / 2 = pi * frac(t / T).
     _h = 3.1415927 * _f;
     Rot = Pack_FloatQ(X=0.0, Y=Sin_Float(_h), Z=0.0, W=Cos_Float(_h));
-    // The same a / 2 with the opposite sign for the rim rings.
-    RimRot = Pack_FloatQ(X=0.0, Y=0.0 - Sin_Float(_h), Z=0.0, W=Cos_Float(_h));
+    // Rim rings: t / T_rim in double, frac(t / T_rim) cast to float, and
+    // b / 2 = pi * frac(t / T_rim), turned the other way (-b).
+    _qRim = WorldTimeDouble / 15.0d;
+    _fRim = Cast_double_To_float(_qRim - Floor_Double(_qRim));
+    _hRim = 3.1415927 * _fRim;
+    RimRot = Pack_FloatQ(X=0.0, Y=0.0 - Sin_Float(_hRim), Z=0.0, W=Cos_Float(_hRim));
 }
