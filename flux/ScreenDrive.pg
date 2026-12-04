@@ -4,7 +4,8 @@ module ScreenDrive
 // Reads the show settings of content/megastage/show.json and drives the
 // receivers that content/megastage/screens.json declares for the four
 // screens: the texture multiplexer, the five live cameras, the video and
-// image URLs, the video sound and the colour of vision-material.
+// image URLs, the video sound (show-mute and show-volume) and the colour of
+// vision-material.
 //
 // The module is named ScreenDrive, not Screens: deploy-manifest replaces the
 // child of KisarazuMegaStage that has the module's name, and the declared
@@ -33,6 +34,7 @@ in Url: string
 in Mute: bool
 in Preset: int
 in Brightness: float
+in Volume: float
 in Playback: SyncPlayback element
 
 out TextureIndex: int
@@ -132,8 +134,13 @@ where {
     VideoUrl = _videoUri;
     ImageUrl = _imageUri;
 
-    // show-mute (default true) silences the video.
-    AudioVolume = if Mute then 0.0 else 1.0;
+    // show-mute (default true) silences the video, whatever show-volume is.
+    // Otherwise show-volume (0-1, default 1.0) sets the level: above 1 gives
+    // 1.0, below 0 gives 0.0. A NaN volume gives 0.0 (the comparison fails),
+    // so an unexpected value never makes the sound loud; Init writes 1.0 the
+    // next time it runs.
+    _volume = if not (Volume >= 0.0) then 0.0 else if Volume > 1.0 then 1.0 else Volume;
+    AudioVolume = if Mute then 0.0 else _volume;
 
     // Colour of the four screens (multiplied with the texture).
     // 0 live picture: white. 1 video, 2 image: white, or black while the URL

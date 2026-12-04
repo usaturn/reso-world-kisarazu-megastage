@@ -216,6 +216,13 @@
                     {"key": "bpm-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-bpm.Value", "Target": "$member:uix-slider--bpm-slider.Value", "WriteBack": true}},
                     {"key": "bpm-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-bpm.Value", "Format": "{0:0}", "Text": "$member:bpm-value-text.Content"}}
                   ]
+                },
+                {
+                  "slot": {"key": "panel-logic-volume", "name": "Volume binding"},
+                  "components": [
+                    {"key": "volume-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-volume.Value", "Target": "$member:uix-slider--volume-slider.Value", "WriteBack": true}},
+                    {"key": "volume-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-volume.Value", "Format": "{0:0%}", "Text": "$member:volume-value-text.Content"}}
+                  ]
                 }
               ]
             },
@@ -747,6 +754,47 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "slot": {"key": "row-volume-label", "name": "Volume label"},
+                      "components": [
+                        {"key": "row-volume-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "row-volume-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "音量", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "row-volume-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 120, "PreferredWidth": 120, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "slider",
+                      "$with": {"key": "volume", "rect": {}, "min": 0, "max": 1, "initial": 1.0, "direction": "Horizontal", "anchorOffset": [0, 0.5], "handle": "volume-handle-rect"},
+                      "slot": {"name": "Volume slider"},
+                      "components": [
+                        {"key": "volume-hit", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0, 0, 0, 0], "InteractionTarget": true}},
+                        {"key": "volume-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "volume-track", "name": "Track"},
+                          "components": [
+                            {"key": "volume-track-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"AnchorMin": [0, 0.5], "AnchorMax": [1, 0.5], "OffsetMin": [0, -4], "OffsetMax": [0, 4]}},
+                            {"key": "volume-track-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.3, 0.33, 0.4, 1], "InteractionTarget": false}}
+                          ]
+                        },
+                        {
+                          "slot": {"key": "volume-handle", "name": "Handle"},
+                          "components": [
+                            {"key": "volume-handle-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [-14, -20], "OffsetMax": [14, 20]}},
+                            {"key": "volume-handle-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.95, 0.75, 0.25, 1], "InteractionTarget": false}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {"key": "volume-value", "name": "Volume value"},
+                      "components": [
+                        {"key": "volume-value-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "volume-value-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 26, "Color": [1.0, 0.85, 0.45, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "volume-value-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 110, "PreferredWidth": 110, "FlexibleWidth": 0}}
+                      ]
                     }
                   ]
                 },
@@ -1014,6 +1062,13 @@
                   "components": [
                     {"key": "panel-portable-bpm-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-bpm.Value", "Target": "$member:uix-slider--pp-bpm-slider.Value", "WriteBack": true}},
                     {"key": "panel-portable-bpm-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-bpm.Value", "Format": "{0:0}", "Text": "$member:panel-portable-bpm-value-text.Content"}}
+                  ]
+                },
+                {
+                  "slot": {"key": "panel-portable-logic-volume", "name": "Volume binding"},
+                  "components": [
+                    {"key": "panel-portable-volume-copy", "type": "[FrooxEngine]FrooxEngine.ValueCopy<float>", "fields": {"Source": "$member:show-volume.Value", "Target": "$member:uix-slider--pp-volume-slider.Value", "WriteBack": true}},
+                    {"key": "panel-portable-volume-format", "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>", "fields": {"Source": "$member:show-volume.Value", "Format": "{0:0%}", "Text": "$member:panel-portable-volume-value-text.Content"}}
                   ]
                 }
               ]
@@ -1563,6 +1618,47 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "slot": {"key": "panel-portable-row-volume-label", "name": "Volume label"},
+                      "components": [
+                        {"key": "panel-portable-row-volume-label-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "panel-portable-row-volume-label-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Content": "音量", "Size": 26, "Color": [0.85, 0.88, 0.93, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "panel-portable-row-volume-label-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 120, "PreferredWidth": 120, "FlexibleWidth": 0}}
+                      ]
+                    },
+                    {
+                      "$recipe": "slider",
+                      "$with": {"key": "pp-volume", "rect": {}, "min": 0, "max": 1, "initial": 1.0, "direction": "Horizontal", "anchorOffset": [0, 0.5], "handle": "panel-portable-volume-handle-rect"},
+                      "slot": {"name": "Volume slider"},
+                      "components": [
+                        {"key": "panel-portable-volume-hit", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0, 0, 0, 0], "InteractionTarget": true}},
+                        {"key": "panel-portable-volume-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 0, "PreferredWidth": 0, "FlexibleWidth": 1, "UseZeroMetrics": true}}
+                      ],
+                      "children": [
+                        {
+                          "slot": {"key": "panel-portable-volume-track", "name": "Track"},
+                          "components": [
+                            {"key": "panel-portable-volume-track-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"AnchorMin": [0, 0.5], "AnchorMax": [1, 0.5], "OffsetMin": [0, -4], "OffsetMax": [0, 4]}},
+                            {"key": "panel-portable-volume-track-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.3, 0.33, 0.4, 1], "InteractionTarget": false}}
+                          ]
+                        },
+                        {
+                          "slot": {"key": "panel-portable-volume-handle", "name": "Handle"},
+                          "components": [
+                            {"key": "panel-portable-volume-handle-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform", "fields": {"OffsetMin": [-14, -20], "OffsetMax": [14, 20]}},
+                            {"key": "panel-portable-volume-handle-image", "type": "[FrooxEngine]FrooxEngine.UIX.Image", "fields": {"Tint": [0.95, 0.75, 0.25, 1], "InteractionTarget": false}}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "slot": {"key": "panel-portable-volume-value", "name": "Volume value"},
+                      "components": [
+                        {"key": "panel-portable-volume-value-rect", "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform"},
+                        {"key": "panel-portable-volume-value-text", "type": "[FrooxEngine]FrooxEngine.UIX.Text", "fields": {"Size": 26, "Color": [1.0, 0.85, 0.45, 1], "HorizontalAlign": "Center", "VerticalAlign": "Middle"}},
+                        {"key": "panel-portable-volume-value-size", "type": "[FrooxEngine]FrooxEngine.UIX.LayoutElement", "fields": {"MinWidth": 110, "PreferredWidth": 110, "FlexibleWidth": 0}}
+                      ]
                     }
                   ]
                 },
@@ -1663,6 +1759,12 @@
                 }
               ]
             }
+          ]
+        },
+        {
+          "slot": {"key": "show-volume-field", "name": "Volume"},
+          "components": [
+            {"key": "show-volume", "type": "[FrooxEngine]FrooxEngine.ValueField<float>", "initialFields": {"Value": 1.0}}
           ]
         }
       ]
