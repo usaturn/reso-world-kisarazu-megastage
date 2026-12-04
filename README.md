@@ -10,8 +10,8 @@ Resonite のワールド「木更津メガステージ」の制作リポジト�
 
 | もの | 今の配置 | 記録 |
 |---|---|---|
-| ステージ | 直径 50 m の円形の床（上面 y = 1.8 m）と台。柵・見えない壁は無い。中央にドラムライザーとバックバンドの楽器・機材 | [円形のステージ（round-stage）](docs/production.md#円形のステージround-stage)、[バックバンドの楽器と機材（backband）](docs/production.md#バックバンドの楽器と機材backband) |
-| 落ちたとき | 縁から落ちるとアリーナの床で止まり、南のスロープでステージへ戻れる。アリーナの床（140 m 四方）の外も、見た目の無い衝突判定だけの床（1,400 m 四方）が受け止める | [アリーナの外の床（finish）](docs/production.md#アリーナの外の床finish) |
+| ステージ | 直径 50 m の円形の床（上面 y = 1.8 m）と台。柵・見えない壁は無い。床・台・スロープ・アリーナの床・下段スタンドには素材の分かる繰り返しのテクスチャを貼り、下段スタンドの通路 16 本は細かい階段にした。中央にドラムライザーとバックバンドの楽器・機材 | [円形のステージ（round-stage）](docs/production.md#円形のステージround-stage)、[床と段の質感（surfaces）](docs/production.md#床と段の質感surfaces)、[バックバンドの楽器と機材（backband）](docs/production.md#バックバンドの楽器と機材backband) |
+| 落ちたとき | 縁から落ちるとアリーナの床で止まり、南のスロープでステージへ戻れる（利用者が歩いて確かめた。2026-12-03）。アリーナの床（140 m 四方）の外には、見た目の無い衝突判定だけの床（1,400 m 四方）を足した。利用者が歩いて、下段スタンドの前の壁（中心から 70 m）を越えても落ちないことと、そこから南のスロープでステージへ戻れることを確かめた（2026-12-04）。下段スタンドの背の壁（中心から 113.2 m）より外を歩いたかは確かめていない | [アリーナの外の床（finish）](docs/production.md#アリーナの外の床finish)、[仕上げの確認（finish）](docs/production.md#仕上げの確認finish) |
 | スポーン | ステージの南、中心 (0, 1.81, −17)・半径 2.5 m の円（宣言の外の設定） | [world-setup.md の「南への移動（2026-12-04）」](docs/world-setup.md#南への移動2026-12-04) |
 | ステージの縁と上空 | 床の縁の近くに演出機・フォグマシン・中継カメラ・操作卓、台のすぐ外にサブウーファー 24 台。上空の半径 23.5 m のリングのトラスに、ムービングライト 32 台とラインアレイ 8 台 | [円形のトラスと照明（round-rig）](docs/production.md#円形のトラスと照明round-rig)、[スピーカー（speakers）](docs/production.md#スピーカーspeakers) |
 | スクリーン | 中心の上空に曲面のスクリーン 4 枚（画像の面は内向きと外向きの 8 面）。1 周 300 秒で回り、上下の縁の虹色のリングが逆向きに 1 周 15 秒で回る | [円形のスクリーン（round-screens）](docs/production.md#円形のスクリーンround-screens)、[上空のスクリーンの回転（screens-spin）](docs/production.md#上空のスクリーンの回転screens-spin)、[スクリーンの縁の虹色のリング（screens-rim）](docs/production.md#スクリーンの縁の虹色のリングscreens-rim) |
@@ -33,7 +33,7 @@ Resonite のワールド「木更津メガステージ」の制作リポジト�
 
 ## 制作の手順
 
-制作は、agent-workspace（AW）に登録した上で、このリポジトリ専用の常設 studio worktree（AW の `.claude/worktrees/studio-resonite-acceptance-world`）で行う。用意と初回の state の結び付けは [常設 studio worktree での制作](docs/studio.md#制作開始)。`resoloop diff`・`resoloop apply` は直接実行せず、AW の `studio_worktree.py run` を使う。接続先は `resoloop discover` で探し、セッション名を確かめる（ワールドを開き直すとポートが変わることがある）。
+制作は、agent-workspace（AW）に登録した上で、このリポジトリ専用の常設 studio worktree（AW の `.claude/worktrees/studio-resonite-acceptance-world`）で行う。用意と初回の state の結び付けは [常設 studio worktree での制作](docs/studio.md#制作開始)。初期化済みなので `resoloop init` は実行し直さない。state の結び付けと復旧は、[常設 studio worktree での制作](docs/studio.md) と AW の規則に従う。`resoloop diff`・`resoloop apply` は直接実行せず、AW の `studio_worktree.py run` を使う。接続先は `resoloop discover` で探し、セッション名を確かめる（ワールドを開き直すとポートが変わることがある）。
 
 1. **宣言:** `content/main.json`・`content/megastage/*.json` を書き、studio worktree の root で `resoloop validate content/main.json` を通す。Meshy・Blender のモデルは bundle に書き出し、`scripts/bundle_fragment.py` で断片にして include する（[Meshy のモデルの作り方](docs/production.md#meshy-のモデルの作り方)）
 2. **diff:** AW の root で、反映の前に範囲を読む。変更が `KisarazuMegaStage` の下だけで、意図したものだけであることを確かめる
@@ -67,7 +67,7 @@ API キーは環境変数だけから読む（変数の名前と手順は [Meshy
 
 - `assets/meshy/budget.json`: `cap` は累計の上限（2,000 クレジット）で、`generate` はこれを超える request を出さない。`target` は目標（1,500）。`max_attempts` は spec ごとの試行の上限（3）
 - `assets/meshy/ledger.jsonl`: 1 行が 1 つの記録で、追記だけする（手で直さず、行を消さない）。`spec_id` は `models.json` の `id`、`attempt` は試行の番号、`request` は `preview`（20 クレジット）か `refine`（10 クレジット）、`task_id` は Meshy の task、`status` は `REQUESTING`（送る前）・`CREATED`（受け付けられた）・`SUCCEEDED` など、`estimated_credits` は見込み、`consumed_credits` は Meshy が返した消費（未確定なら null）、`at` は書いた時刻
-- 合計の出し方: `spec_id`・`attempt`・`request` の組ごとに最後の行を取り、`consumed_credits` があればその値、無ければ `estimated_credits` を足す（`scripts/meshy.py` の上限の判定と同じ）。`uv run --no-project python scripts/meshy.py plan` は API に接続せずに、この合計と spec ごとの試行の回数を表示する
+- 合計の出し方: `spec_id`・`attempt`・`request` の組ごとに最後の行を取り、`consumed_credits` があればその値、無ければ `estimated_credits` を足す（`scripts/meshy.py` の上限の判定と同じ）。`uv run --script scripts/meshy.py plan` は API に接続せずに、この合計と spec ごとの試行の回数を表示する
 - 今の合計: 840 クレジット（2026-12-04。56 の request、23 の spec。[Meshy の消費の合計（finish）](docs/production.md#meshy-の消費の合計finish)）
 
 ## Claude Code・Antigravity・Codex の分担
@@ -88,8 +88,8 @@ API キーは環境変数だけから読む（変数の名前と手順は [Meshy
 1. **オフライン:** studio worktree の root で `./scripts/verify.sh </dev/null`（`git diff --check`、ignore の対象なのに追跡しているファイルの検査、`resoloop validate`、同梱スキルの同期の検査、`scripts/test_meshy.py`）。通っても、実機の見た目・操作・保存して開き直した後の動きは確かめていない
 2. **反映の前の diff:** 上の「制作の手順」の 2。変更が意図した物だけで、`relocate`・`recreate`・`STABLE_COMPONENT_AMBIGUOUS`・`APPLY_ASSET_MIGRATION_UNVERIFIED` が出ないことを確かめる。マイクスタンドをつかんでいる人がいると `relocate` が出るので、apply しない。開き直した後に出る既知の変更と、そのときにエージェントが行うことは [同期と保存後の確認（show-sync）](docs/production.md#開き直した後にエージェントが行うことshow-sync) にある
 3. **撮影:** 上の「制作の手順」の 5。各節の「反映と撮影」に、撮ったカメラと所見を書く
-4. **利用者の VR の確認:** 利用者がふだん使う VR の環境で、歩行（落ちても戻れる）・見た目・パネルの操作・演出の快適さを確かめる。各節の「利用者に確かめてほしいこと」に項目を書く（例: [アリーナの外の床（finish）の「利用者に確かめてほしいこと（外の床）」](docs/production.md#利用者に確かめてほしいこと外の床)）
+4. **利用者の VR の確認:** 利用者がふだん使う VR の環境で、歩行（落ちても戻れる）・見た目・パネルの操作・演出の快適さを確かめる。各節の「利用者に確かめてほしいこと」に項目を書く（例: [アリーナの外の床（finish）の「利用者に確かめてほしいこと（外の床）」](docs/production.md#利用者に確かめてほしいこと外の床)）。2026-12-04 に頼んだ 8 項目と結果は [仕上げの確認（finish）](docs/production.md#仕上げの確認finish) にある。2 人での確認と、10 人が同時に入った状態の負荷は、確かめていない。プリセット「ゆっくりした明滅」の光の幕を操作卓から外した後の見え方と操作のしやすさは、利用者の確認を待っている
 
 ## 負荷の目安
 
-会場全体の三角形・頂点・材質・テクスチャの推定メモリ・ライト・カメラ・ProtoFlux のノード数は、[資源の合計（finish）](docs/production.md#資源の合計finish) にある（三角形 約 171 万、テクスチャの推定メモリ 約 671 MiB、ライト 14、カメラ 5、ProtoFlux 2,512 ノード。どれも宣言と記録から数えた値で、フレーム時間や人数による負荷は測っていない）。
+会場全体の三角形・頂点・材質・テクスチャの推定メモリ・ライト・カメラ・ProtoFlux のノード数は、[資源の合計（finish）](docs/production.md#資源の合計finish) にある（三角形 約 171 万（演出パネルを除く）、テクスチャの推定メモリ 約 671 MiB、ライト 14、カメラ 5、ProtoFlux 2,512 ノード）。三角形とテクスチャの推定メモリは記録と計算から出した値、ライトとカメラは実機で数えた値、ProtoFlux のノードは `resoloop flux build` で数えた値。フレーム時間と人数による負荷は測っていない。利用者がふだんの VR の環境で、照明のプリセット「虹色の追いかけ」と観客の揺れを動かした状態の酔いやすさ・見にくさ・重さを見て、問題なしと答えた（[仕上げの確認（finish）](docs/production.md#仕上げの確認finish) の確認 1）。10 人が同時に入った状態は確かめていない。
