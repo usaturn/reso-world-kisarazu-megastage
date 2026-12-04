@@ -972,13 +972,13 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
   | `show-crowd-motion` | `show-crowd-motion-field` | `Crowd motion` |
   | `show-bpm` | `show-bpm-field` | `BPM` |
 
-- 宣言の JSON のノード数が既定の上限（10000）を超えたので（`show.json` を足して 11992。設定値を子 Slot へ移した後は 12039）、`content/main.json` に `limits.expandedNodes` 20000 を置いた。`limits` は include をまとめた後の文書全体に 1 つだけ効く設定なので、入口の `main.json` に置く。include したファイルに書いたときの扱い（複数のファイルに書いたときにどの値が効くか）は確かめていない。このため、この子の `main.json` の変更は `include` の 1 行のほかに `limits` の 1 項目になった。上げるときは `main.json` のこの値を変え、include するファイルには `limits` を書かない
+- 宣言の JSON のノード数が既定の上限（10000）を超えたので（`show.json` を足して 11992。設定値を子 Slot へ移した後は 12039）、`content/main.json` に `limits.expandedNodes` 20000 を置いた。`limits` は include をまとめた後の文書全体に 1 つだけ効く設定なので、入口の `main.json` に置く。include したファイルに書いたときの扱い（複数のファイルに書いたときにどの値が効くか）は確かめていない。このため、この子の `main.json` の変更は `include` の 1 行のほかに `limits` の 1 項目になった。上げるときは `main.json` のこの値を変え、include するファイルには `limits` を書かない（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)で、展開後のノード数が 21634 になって 20000 を超えたので、`limits.expandedNodes` を 24000 に上げた）
 
 ### パネル
 
 宣言の形は `content/megastage/show.json` にある。Slot の木の要点（key と名前）:
 
-- `show`（`Show`）: Component は持たない。子は設定値の Slot 8 つ（上の「設定値」の表）と `panel`
+- `show`（`Show`）: Component は持たない。子は設定値の Slot 8 つ（上の「設定値」の表）と `panel`（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)で、`panel` の後ろに子 `panel-portable` を足した）
 - `panel`（名前 `Panel`）: `show` の子で、パネルの root。RectTransform `panel-rect`・Canvas `panel-canvas`（`Size` 1200 × 800、`UnitScale` 1、`PixelScale` 1）・ObjectRoot `panel-root`。Slot の scale は 0.001 で、1 単位が 1 mm、大きさは 1.2 × 0.8 m。resoloop が `AI_GeneratedContent` を付けた
 - `panel-assets`（`Assets`）: 背景の材質 2 つ。`panel-front-material`（`[FrooxEngine]FrooxEngine.UI_UnlitMaterial`、`Sidedness` Front）と `panel-rear-material`（`Sidedness` Back）。どちらも `ZWrite` On・`ZTest` LessOrEqual・`OffsetFactor` 1・`OffsetUnits` 100
 - `panel-backdrop`（`Backdrop`）: 背景の Image（材質は front）。子の `panel-backdrop-rear`（`Backdrop rear`）が、裏から見たときの背面（材質は rear）。どちらも `InteractionTarget` false
@@ -1055,11 +1055,11 @@ Slot `show`（名前 `Show`、`KisarazuMegaStage` の直下、位置 [0, 0, 0]�
 - **`show-lighting`**: `show-preset`（プリセット 0〜5 の中身）と `show-brightness`（明るさ）を読んで照明を動かす。`show-brightness` はスライダーをドラッグしている間、連続して変わる見込み（未確認）。`Init.pg` での欠けの補い（値が無いとき・範囲外のとき）
 - **`show-screens`**: `show-screen-source`（表示の 4 つ）、`show-camera`（カメラ 5 つ、`cam-*`）、`show-url`、`show-mute`。パネルからは空の文字列になるが、ほかの手段で書かれると null もありうる。長い URL・日本語の URL の実際の入力と読み込み。WriteBack の形なので、`show-url` は入力中に 1 文字ごとに書き戻る見込みが高い（TextEditor は打つたびに Text の `Content` を書き換えると考えられる。未確認）。そのまま provider の URL に渡すと途中までの URL を読み込もうとするので、確定の操作か、変化が落ち着くのを待つ処理を考える
 - **`show-crowd`**: `show-crowd-motion`（揺れの有無）と `show-bpm`（小数のまま来る）。`show-bpm` はスライダーをドラッグしている間、連続して変わる見込み（未確認）。BPM と時刻の積で位相を出すと、BPM を変えるたびに揺れが跳ぶので、変化が落ち着くのを待つか、位相をつなぐ処理を考える
-- **`show-sync`**: パネルの実機の操作と、2 人での同期。確かめる項目: レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、WriteBack で設定値へ書き戻ること、パネルで値を変えた後の再 apply の diff が 0 件で値が残ること、保存して開き直した後の diff が 0 件で `STABLE_COMPONENT_AMBIGUOUS` が出ないこと
-- **宣言のノード数**: `content/main.json` の `limits.expandedNodes`（20000）。後の子の宣言で超えたら、`main.json` のこの値を上げる（自分のファイルに `limits` を書かない）
+- **`show-sync`**: パネルの実機の操作と、2 人での同期。確かめる項目: レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、WriteBack で設定値へ書き戻ること、パネルで値を変えた後の再 apply の diff が 0 件で値が残ること、保存して開き直した後の diff が 0 件で `STABLE_COMPONENT_AMBIGUOUS` が出ないこと（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)で、操作卓の `panel` のほかに持ち運べる `panel-portable` を足した。2 つのパネルの同期と、`panel-portable` の位置が開き直した後に残るかも、この子で確かめる）
+- **宣言のノード数**: `content/main.json` の `limits.expandedNodes`（20000）。後の子の宣言で超えたら、`main.json` のこの値を上げる（自分のファイルに `limits` を書かない）（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)で 24000 に上げた）
 - **`show` の ObjectRoot**: `show` には ObjectRoot を付けていない（設定値を持つ Slot で、アイテムの境界ではない。パネルの root `panel` には `panel-root` がある）。`rig`・`screens`・`props` と揃えて付けるかは、後の子で判断する
-- **`console` を動かすとき**: `panel` は世界の座標で置いたので、`console` を動かしても付いてこない。動かすときは、上の「パネルの位置」の式で `panel` の位置と回転を直す
-- **resoloop を上げるとき**: パネルは、入っている CLI（resoloop 0.2.0）の recipe から作られる（`$recipe` を直接使い、書き出した写しを持たない）。CLI を上げたら、パネルの diff に作り直し（`recreate`）が出ないかを確かめる
+- **`console` を動かすとき**: `panel` は世界の座標で置いたので、`console` を動かしても付いてこない。動かすときは、上の「パネルの位置」の式で `panel` の位置と回転を直す（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)で足した `panel-portable` も世界の座標で置いてあり、位置と回転は管理の外なので、`console` を動かしても付いてこない。人がつかんで動かせる）
+- **resoloop を上げるとき**: パネルは、入っている CLI（resoloop 0.2.0）の recipe から作られる（`$recipe` を直接使い、書き出した写しを持たない）。CLI を上げたら、パネルの diff に作り直し（`recreate`）が出ないかを確かめる（変わったこと: [持ち運べる演出パネル（portable-panel）](#持ち運べる演出パネルportable-panel)の `panel-portable` も同じ recipe から作られるので、同じ確かめが要る）
 
 ## 照明の演出（show-lighting）
 
@@ -4323,3 +4323,175 @@ bundle の mesh（`content/megastage/bundles/<id>-v1/*.mesh.json`）の頂点を
 - **今あるカメラと確かめの点:** `center` は、ドラムセットの演者の座る所からの絵になり、北のボーカルのマイクスタンドと `stage-monitor-w/e` はドラムセットの陰で見えない。`screens-view-center-n`、スクリーンのライブ映像（横の 4 台と `cam-top`）、`lighting-view-mic` は撮り直していない（計算値は上の「カメラ（backband）」）。[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の床のむらの 33 点のうち、中心の点はライザーとドラムセットの上になり、半径 6 m の点のうち φ 45°・90°・135°・225°・315° の 5 点は、楽器と機材の mesh の頂点から 0.22〜0.49 m（計算値）。測り直すときは、物にかかる点を替える
 - **`resoloop discover`:** 0 件で、セッション名を discover では確かめられなかった（URL と hierarchy の中身で確かめた）
 - **この子の対象外:** 楽器を鳴らすこと・つかんで動かすこと・演奏の動き、演奏する人物のモデル、今ある機材の置き直し、音楽の再生と会場の音響、10 人を超える負荷
+
+## 持ち運べる演出パネル（portable-panel）
+
+子 Issue #34（子キー `portable-panel`）。操作卓のパネル（`panel`）とは別に、つかんで持ち運べる演出パネル（`panel-portable`）を作った。担当は Claude Code で、宣言と反映までを行った。宣言は `content/megastage/show.json` の Slot `show` の子（`panel` の後ろ）に足し、`content/main.json` は `limits.expandedNodes` とカメラ 1 つだけを変えた。どちらのパネルも同じ設定値（`show-*`）を読むので、片方で操作するともう片方の表示も変わる。
+
+### 後の子が使う名前と値（portable-panel）
+
+| 項目 | 値 |
+|---|---|
+| Slot の key・名前 | `panel-portable`・`Panel portable`（`show` の子。`KisarazuMegaStage` の直下の子の数は 44 のまま） |
+| 置き場所 | 操作卓の右手の側の、操作卓の外の手前。世界の (−14.49565, 3.15, −15.69773)（下の「位置と管理の外（portable-panel）」） |
+| 大きさ | Canvas `Size` 1200 × 800、Slot の scale 0.0005（1 単位が 0.5 mm）で 0.6 × 0.4 m。`panel` の半分 |
+| Component の key | root: `panel-portable-rect`（RectTransform）・`panel-portable-canvas`（Canvas）・`panel-portable-root`（ObjectRoot）・`panel-portable-grabbable`（Grabbable） |
+| key の決まり | Slot と Component の key は `panel-portable-` で始める（`panel` の木の `panel-` で始まる key は `panel-portable-` に替え、それ以外は頭に `panel-portable-` を付けた。例: `panel-logic-preset` → `panel-portable-logic-preset`、`row-preset` → `panel-portable-row-preset`） |
+| recipe の `$with` の key | 頭に `pp-` を付ける（`pp-preset-0`〜`pp-preset-7`・`pp-brightness`・`pp-source-0`〜`pp-source-3`・`pp-camera-0`〜`pp-camera-4`・`pp-url`・`pp-mute`・`pp-crowd-motion`・`pp-bpm`）。生成される key は `uix-choice--pp-preset-0`・`uix-slider--pp-brightness-slider` のようになり、`panel` の `uix-choice--preset-0` と重ならない |
+
+- 付け替えた key どうしが重ならないこと、付け替えた key が `show.json` の既存の key（`panel` を含む）と 1 つも同じでないことを、宣言を作ったときに確かめた
+- 後の子が `panel-portable` の下に足すときも、key は `panel-portable-`、`$with` の key は `pp-` で始める
+- 見出しは「演出パネル（持ち運び）」。文字の大きさ・行の高さは `panel` と同じ Canvas の単位のままで、実寸は半分になる（`Size` 22 の選択肢は約 11 mm。手に持って 30〜50 cm で読む前提の見込みで、読めるかは確かめていない）
+
+### パネルの木とつなぎ方（portable-panel）
+
+中身は、[演出の設定値と操作パネル（show-panel）](#演出の設定値と操作パネルshow-panel)の「パネル」と、[全体照明とマイクスポット（lighting-presets）](#全体照明とマイクスポットlighting-presets)の「パネル（lighting-presets）」と同じ 8 項目・同じ選択肢・同じつなぎ方（recipe・`ValueCopy<T>`・強調表示の `boolean-state`・消音と揺れの `ValueMultiDriver<bool>`）。選ばれた選択肢の青 (0.10, 0.45, 0.85)・灰色 (0.16, 0.18, 0.24)、文字の大きさと色も同じ。`panel` との違いは次の表のとおり。
+
+| 項目 | `panel` | `panel-portable` |
+|---|---|---|
+| Slot の scale | 0.001 | 0.0005 |
+| Slot の `managedFields` | 無し | `["scale"]`（位置と回転を apply の管理から外す） |
+| root の Component | RectTransform・Canvas・ObjectRoot | 同じ 3 つと Grabbable |
+| 子 Slot の順 | `Assets`・`Logic`・`Backdrop`・`Content` | `Assets`・`Logic`・`Backdrop`・`Grip`（つかむ所の帯。新しい）・`Content` |
+| 見出し | 「演出パネル」 | 「演出パネル（持ち運び）」 |
+| `Content` の余白（`OffsetMin`・`OffsetMax`） | (32, 24)・(−32, −24) | (32, 20)・(−32, −92) |
+| `Content` の VerticalLayout の `Spacing` | 10 | 6 |
+| 見出しの行の高さ（`MinHeight`・`PreferredHeight`） | 56 | 52 |
+| まとまりの見出し（照明・スクリーン・観客）の行の高さ | 44 | 40 |
+
+- 帯の分だけ中身の上の余白が 24 → 92 になり、`panel` の行の高さと間隔のまま（12 行で 738）では中身の高さ 688（800 − 92 − 20）に入らないので、上の 4 つの値だけを詰めた。操作の行（プリセット 68・明るさ 52・映すもの 56・カメラ 56・URL 52・消音 52・揺れ 52・BPM 52）の高さは変えず、ボタン・スライダーの当たりの大きさは `panel` と同じ。合計は 52 + 40 × 3 + 68 + 52 + 56 + 56 + 52 + 52 + 52 + 52 + 間隔 6 × 11 = 678（計算値）で、余りは 10
+- **同じ設定値を読む:** 2 つのパネルは、どちらも同じ `show-*` の Component（`$member:show-preset.Value` など）を読む。プリセット・映すもの・カメラ・消音・揺れの選択肢とトグルは `state` に同じ設定値を指し、明るさ・BPM・URL は `ValueCopy<T>`（WriteBack true）が同じ設定値から別々の写し先（それぞれのパネルのスライダー・Text）へ写す。写し先は重ならない
+- **`panel` の Component を参照しない:** 背景の材質も `panel-portable-front-material`・`panel-portable-rear-material` として、`panel` と同じ値で別に作った。`panel-portable` の下の参照は、`panel-portable-`・`pp-`・`show-`・`uix-…--pp-` のどれかで始まるものだけで、`panel` の key や Component を指すものは 0 件（宣言を作るときの確かめと grep）。`panel` を消したり作り直したりしても持ち運べるパネルは壊れず、8 項目を変えるときは 2 つのパネルの両方を直す
+- 宣言は `panel` の木を写して key を付け替える使い捨てのスクリプト（Git に入れていない）で作った。足した行は 816 行で、`panel` とその下、`show-*` は変えていない
+
+### つかむ所（portable-panel）
+
+Canvas の上の端に、つかむ所の帯（key `panel-portable-grip`、名前 `Grip`）を置いた。帯は目印で、操作の要素は置いていない。
+
+| key | 型 | 値 |
+|---|---|---|
+| `panel-portable-grip-rect` | RectTransform | `AnchorMin` (0, 1)・`AnchorMax` (1, 1)・`OffsetMin` (0, −80)・`OffsetMax` (0, 0)。Canvas の上の端の高さ 80 単位（4 cm）、幅いっぱい（1200 単位 = 0.6 m） |
+| `panel-portable-grip-image` | Image | `Tint` (0.30, 0.24, 0.10, 1)（暗い琥珀色。背景・選択肢の灰色・青のどれとも違う色）、`InteractionTarget` false。材質は指定しない |
+| `panel-portable-grip-collider` | BoxCollider | `Type` `NoCollision`、`CharacterCollider` false、`Size` (1200, 80, 10)、`Offset` (0, 360, 0)（Canvas の単位。帯の中心は Canvas の中心から上へ 400 − 40 = 360。厚さ 10 単位 = 5 mm で、Canvas の面の前後に 2.5 mm ずつ出る）。作った後の inspect で `IgnoreRaycasts` false・`Mass` 1 |
+| 子 `panel-portable-grip-label`（`Label`） | RectTransform・Text | 「つかむ所」、`Size` 26、色 (1.0, 0.88, 0.55)、中央 |
+| `panel-portable-grabbable`（root） | `FrooxEngine.Grabbable` | `ReparentOnRelease` true、`Scalable` false（`mic-stand` と同じ）。宣言していない値は、作った直後の inspect で `PreserveUserSpace` true・`DestroyOnRelease` false・`GrabPriority` 0・`EditModeOnly` false・`AllowSteal` false・`DropOnDisable` true・`ActiveUserFilter` `Disabled`・`Receivable` true・`AllowOnlyPhysicalGrab` false（マイクスタンドの節の既定値と同じ） |
+
+- 帯とボタン・スライダー・入力欄の間は 10 単位以上離した。`Content` の上の端は Canvas の上の端から 92 単位で、帯の下の端（80）から 12 単位離れる
+- Grabbable は root の `panel-portable` に付けたので、つかむと Canvas ごと動く。この形のため、検証の `uix audit '$slot:panel-portable'` と `capture --frame '$slot:panel-portable'` がそのまま Canvas を指す
+- 型・メンバーは Reflection（`type describe`）で確かめた。Grabbable に形や大きさのメンバーは無い。BoxCollider は `Offset`・`Type`・`Mass`・`CharacterCollider`・`IgnoreRaycasts`・`Size` を持ち、`ColliderType` の enum は 11 個（`NoCollision` 0・`Static` 1 など）でマイクスタンドの節と同じ。Canvas は当たりに関わるメンバーとして `AcceptRemoteTouch`・`AcceptPhysicalTouch`・`AcceptExistingTouch`・`IgnoreTouchesFromBehind`・`BlockAllInteractions`・`LaserPassThrough` と、collider を指す `Collider` を持つ
+- **Canvas の当たり（inspect で確かめたこと）:** `panel` の Slot には、宣言に無い BoxCollider（`Type` `Static`、`CharacterCollider` false、`IgnoreRaycasts` false、`Size` (1200, 800, 0)、`Offset` (0, 0, 0)）がある。Canvas の `Collider` メンバーが指す collider を Canvas が自分の Slot に足し、`Size` を Canvas の大きさに駆動していると読んだ。`panel-portable` でも、apply の直後の inspect で、root の Slot に同じ値の BoxCollider が Canvas によって足されたことを確かめた（宣言には無く、diff にも出ない）。Canvas の当たりのメンバーは `AcceptRemoteTouch` true・`AcceptPhysicalTouch` true・`IgnoreTouchesFromBehind` true・`LaserPassThrough` false・`BlockAllInteractions` false（`panel` と同じ）
+- **Spec の 2 つの場合のうち、「Canvas の collider からもつかめる場合」とした:** Canvas の collider は Grabbable と同じ Slot にあるので、つかむ物は当たった collider の Slot から Grabbable を探して決まると読めば（マイクスタンドの節と同じ読み方）、面のどこからでもつかめる見込み。Resonite ではつかむ入力（グリップ）とボタンを押す入力（トリガー）は別のボタンなので、レーザーで操作するときは、つかんでいる手で誤ってボタンを押すことは起きにくいと読んだ。ただし Canvas の `AcceptPhysicalTouch` が true で、Grabbable の `AllowOnlyPhysicalGrab` は false なので、手を近づけてつかむこともできる見込み（実機では確かめていない）。手で面をつかんだときに指が触れたボタン・選択肢・スライダーが反応するか（手で触れて押す経路）は確かめていない。このため、帯を目印として残し、Canvas の当たりを外す仕組みは足していない。**つかめる範囲は実機で確かめていない。** 帯は目印にとどまり、面のどこをつかめるかは Canvas の `Static` の collider によると読んだだけである。帯の `NoCollision` の collider がレーザーを受けるかも確かめていない
+- 帯の collider を Canvas の面の前後にまたがる厚さにしたのは、前からレーザーを当てたときに、帯の所で Canvas の面より先に帯の collider に当たるようにするため（意図）。帯から 10 単位以上離れた要素に、帯の collider の下の面が当たるのは、面の法線から約 63° より傾けて、上から浅い角度（面から約 27° 以下）で当てたときだけ（計算値: 前へ 5 単位出た collider の下の面の端と、10 単位下の要素の点を結ぶ線で tan θ = 10 / 5）
+- **帯の collider が `NoCollision` なのは、アバターがぶつからないようにするため:** マイクスタンドの節で、`NoCollision` の collider のアイテムがつかめると判断した根拠（同じセッションの画像のアイテムが同じ形）を、そのまま引いた。実機でつかんではいない。面全体を覆う Canvas の collider は `Static` だが、`CharacterCollider` が false（`panel` と同じ）なので、これもアバターはぶつからない見込み（未確認）
+
+### 位置と管理の外（portable-panel）
+
+- `panel-portable` の Slot に `managedFields` `["scale"]` を書き、位置と回転を apply の管理から外した（`mic-stand` の root と同じ形）。宣言の `position`・`rotation` は、最初の apply で新しく作ったときに宣言の値になったことを inspect で確かめた（下の「反映と撮影（portable-panel）」の表）。消して作り直したときは確かめていない
+- **最初の位置:** 操作卓（key `console`、世界の (−14.8492, 1.8, −14.8492)、yaw 45°）の、操作する人（局所の (0, 1.65, −0.75) のあたり）の右手の側（局所の +X）。腰から胸の高さに浮かせ、表を操作する人の側へ向け、上を奥へ少し倒す。局所の (+0.85, **1.35**, −0.35) で、局所から世界へは[パネルの位置](#パネルの位置)の式（cos 45° = 0.70710678）で直した
+  - X = −14.8492 + 0.70710678 × 0.85 + 0.70710678 × (−0.35) = −14.49565
+  - Y = 1.8 + 1.35 = 3.15
+  - Z = −14.8492 − 0.70710678 × 0.85 + 0.70710678 × (−0.35) = −15.69773
+- **高さ 1.35 にした理由:** Spec の目安の局所の高さ 1.2 では、操作卓（`mixing-console`）の外接する箱（局所の x ±0.7467・y 0〜1.1・z ±0.4463）と重なった。向きを持った箱どうしの判定と、世界の軸にそろえた外接する箱（AABB）どうしの判定のどちらでも重なる（パネルの下の縁の左の端が、箱の右手前の上の角に入る）。操作卓のそばという条件を保つため、高さだけを 1.35 に上げた（司令塔の裁定）。重ならないことを確かめるために動かしたのは高さだけで、水平の位置と向きは目安のまま
+- **回転:** 操作卓の yaw 45°（[0, 0.38268343, 0, 0.92387953]）に、X 軸まわり +30°（[sin 15°, 0, 0, cos 15°] = [0.25881905, 0, 0, 0.96592583]）を yaw × pitch の順に掛けた [0.23911762, 0.36964381, −0.09904576, 0.8923991]（`panel` の 15° と同じ掛け方。15° で同じ計算をすると `panel` の宣言の値と一致した）。表の法線（Canvas の −Z）は、操作卓の局所で (0, 0.5, −0.866)
+- 四隅（計算値、世界）: (−14.7785, 2.9768, −15.5563)・(−14.6371, 3.3232, −15.4149)・(−14.3542, 2.9768, −15.9806)・(−14.2128, 3.3232, −15.8392)
+
+重ならない確かめ（計算値。実機の mesh では測っていない）:
+
+- 方法: `props.json` と `band.json` の `$prototype` の行 114 件（props 85・band 29。`material` の行を除く）について、bundle の mesh の頂点の範囲を外接する箱にし、行の `position`・`rotation` で置いた。`panel` は 1.2 × 0.8 の板（厚さ 0）、`panel-portable` は 0.6 × 0.4 で厚さ 5 mm（帯の collider の厚さ）の板とした。上の 2 つの判定の両方で調べた。計算のスクリプトは Git に入れていない
+- 決めた位置では、114 件のどれとも、2 つの判定のどちらでも重ならない。操作卓との間は、AABB の y の間が 0.0755 m（パネルの下の縁 2.9755、箱の上 2.9）、箱までの最短が 0.0756 m。余裕は小さい。パネルの下の縁は操作卓の局所の z −0.45・高さ 1.177 で、その下は操作卓の手前の縁（高さ 0.79〜0.81）なので、mesh との実際の間は約 0.35 m 以上の見込み（文書の値からの計算値）
+- `panel` とは、AABB の z の間が 0.352 m、最短 0.633 m。そのほか中心の近い物（`spark-machine-s-1`・`subwoofer-14`・`flame-unit-w-0`・`fog-machine-sw`）とは 3.31〜6.04 m 以上離れる。`band.json` の物でいちばん近いのは `band-key2-keyboard`（原点の間 15.99 m）
+- ステージの床（y 1.8）より上: いちばん低い角は y 2.9768 で、床より 1.1768 m 上（0.8 m 以上）。ステージの縁の内側: 四隅の中心からの水平の距離の最大は 21.4807 m（半径 25 m の内側）
+- 操作する人（局所の (0, 1.65, −0.75)）から、`panel` の四隅と操作卓の画面の面の端への視線は、`panel-portable` の局所の x の範囲（0.55〜1.15）を通らない（視線が z −0.35 の面を横切る x は 0.19〜0.34。計算値）。持ち運べるパネルは、操作卓の画面と `panel` を隠さない
+
+元の位置へ戻す操作は足していない。人がつかんで動かせば足りる（Spec の決め。`mic-stand` と同じ）。
+
+### カメラ（portable-panel）
+
+`content/main.json` の `cameras` に `portable-panel-view` を足した。
+
+| カメラ | 位置 | 狙い | fov | 写すもの |
+|---|---|---|---|---|
+| `portable-panel-view` | (−16.1927, 3.65, −15.6977) | (−14.6017, 3.2, −15.026) | 60（1280 × 720） | 操作卓（手前の下）、`panel`（左）、`panel-portable`（右）が 1 枚に写る |
+
+- 位置は、操作卓の局所の (−0.35, 1.85, −1.55)（操作する人の目の局所の (0, 1.65, −0.75) から 0.8 m 後ろ・0.35 m 左・0.2 m 上）、狙いは局所の (0.3, 1.4, 0.05)（2 つのパネルの間）を、[パネルの位置](#パネルの位置)の式で直した計算値。1 回目の撮影で 3 つが写ったので、値は変えていない
+- カメラの位置は、ステージの中心から水平に 22.5 m（縁の内側）で、操作卓の外接する箱の外（局所の z −1.55 は箱の手前の端 −0.4463 より 1.1 m 手前）
+- パネルの表の確かめは、カメラを足さずに `resoloop capture content/main.json --frame '$slot:panel-portable' --view front` で撮った（`panel` と同じ撮り方）
+
+### ノード数（portable-panel）
+
+- `panel-portable` を足した後の `resoloop validate content/main.json --json` は、`APPLY_EXPANDED_NODE_LIMIT` で失敗した（展開後の JSON のノード数 21634、上限 20000）
+- `content/main.json` の `limits.expandedNodes` を **20000 から 24000** に上げた。決め方は Spec のとおり、超えた数 21634 に 1 割（2163）を足して 23797、1000 単位に切り上げて 24000。include するファイルには `limits` を書いていない。`main.json` の変更は、この 1 値と `cameras` の 1 項目だけ
+- 上げた後の `resoloop validate content/main.json --json`（`--strict` なし）は ok で、Slot 995・Component 1576・参照 1441、issues 0。[バックバンドの楽器と機材（backband）](#バックバンドの楽器と機材backband)の後の記録（892・1271・1323）から +103・+305・+118。`APPLY_COMPONENT_IDENTITY_RISK` を含め、警告は出なかった
+- `--strict`（接続先を渡した）も ok（Slot 995・参照 1441、issues 0）で、Component は 1738 と数えられた。`--strict` なしの 1576 と違う理由は調べていない。このため、上の数は `--strict` なしの値を使う
+- `./scripts/verify.sh </dev/null` は終了コード 0
+
+### 反映と撮影（portable-panel）
+
+反映の diff・apply は、ワークスペースの main worktree から `studio_worktree.py run`（`--mode diff`・`--mode apply`）で実行した。
+
+- **反映の前の diff:** 作成 409（Slot 103・Component 306。Component には resoloop が root に足す `AI_GeneratedContent` 1 を含む）、asset の作成 0、更新 0・名前の変更 0・削除 0。作成 409 はすべて `Root/KisarazuMegaStage/Show/Panel portable` とその下で、そのパスの外の作成が 0 件であることを grep で確かめた。`Root`・ユーザー・システムの Slot、ほかの Slot は出なかった。カメラは宣言の Slot ではないので diff に出ない
+  - 内訳の照合: `panel` の木は今 Slot 101・Component 300（`AI_GeneratedContent` を含む）。`panel-portable` はそれに、帯の Slot 2（`Grip`・`Label`）と Component 6（Grabbable 1・帯の 5）を足した Slot 103・Component 306 で、diff と一致した
+- **apply:** `--prune` なし。Slot 103・Component 306 を作り、更新 0。**apply の後の diff は作成 0・更新 0・名前の変更 0・削除 0**
+- **直下の子の数:** `KisarazuMegaStage` の直下の子は、反映の前も後も 44 個
+- **`Enabled`:** `panel-portable` の下の Component は 308 個（apply が作った 306 のほかに、宣言に無い 2 つ。Canvas の BoxCollider と、URL の入力欄の 2 つ目の TextEditor）で、すべて true（false・欠けは 0）
+- **宣言に無い TextEditor:** URL の入力欄（`uix-text-input--pp-url`）に、recipe の `uix-text-input--pp-url-editor` のほか、`Text` が null の TextEditor がもう 1 つある。`panel` の入力欄（`uix-text-input--url`）にも同じ形の 2 つ目があり、作り方の違いではない。どちらも diff には出ない
+- **root の Slot（inspect）:** 位置と回転は宣言の値と float の精度で一致し、scale は (0.0005, 0.0005, 0.0005)、`IsActive` true
+- **uix audit:** `resoloop uix audit '$slot:panel-portable' --state .resoloop/state/world-kisarazu-megastage.json --strict --depth 8 --max-slots 256` が成功した（指摘 0、観測した Slot 103、`truncated` false。`structuralOnly` true・`verification` partial で、操作は確かめていない）。報告は `artifacts/portable-panel-audit.json`（Git の追跡外）
+
+撮影の所見（画像は `artifacts/`。Git の追跡外）:
+
+- `portable-panel-front.jpg`（`--frame '$slot:panel-portable' --view front`）: 上の端に暗い琥珀色の帯と「つかむ所」の文字が欠けずに写る。その下に見出し「演出パネル（持ち運び）」、照明・スクリーン・観客の見出し、8 項目がすべて Canvas の中に写り、どれも欠けずに読める。プリセットの 8 つも読め（「ゆっくりした明滅」は `panel` と同じく 3 行）、日本語の欠けは無い。BPM の行の下に余白があり、帯と見出しの間も空く。選ばれた選択肢は客電・ライブ映像・北が青、消音「オン」、揺れ「オフ」、明るさ 100%、BPM 120。URL の行には、実機の `show-url` の今の値が表示される（値はここに写さない）
+- `portable-panel-rear.jpg`（`--view rear`）: 背面は暗い色の一枚の面で、裏返った文字・操作・帯は見えない。後ろの物は透けない
+- `portable-panel-fixed-p0.jpg`（`--frame '$slot:panel' --view front`、比べるため）: 選ばれた選択肢と表示は `panel-portable` と同じ
+- `portable-panel-portable-panel-view.jpg`（カメラ `portable-panel-view`）: 操作卓、`panel`、操作卓の右手前に浮く `panel-portable`（上の端の帯が見える）が 1 枚に写る。持ち運べるパネルは操作卓の画面と `panel` に重ならず、隠さない。ステージの中心の方も写る
+- これらの画像の URL の行には実機の `show-url` の今の値が写るので、画像を PR や文書に貼らない
+
+**2 つのパネルの一致の確かめ:** observe で、`show-preset`・`show-brightness` の `Value`、2 つのスライダーの `Value`、2 つの数字の表示の `Content`、2 つのパネルのプリセット 8 つの `selected` と面の `Tint` を読んだ。書いたのは `resoloop component set` による `show-preset` と `show-brightness` の `Value` だけ（Component の ID は observe の出力から取った）。`show-url`・`show-crowd-motion`・`show-screen-source` は読んでも書いてもいない（`show-screen-source` を 1・2 にするとスクリーンが `show-url` の外部の URL を読み込むので書かなかった）。
+
+| 段階 | `show-preset` | `show-brightness` | 2 つのパネルの表示（observe） | diff |
+|---|---|---|---|---|
+| 書く前 | 0 | 1 | どちらも `preset-0` だけが選ばれて青、ほかの 7 つは灰色。スライダーは 1 と 1、数字は「100%」と「100%」 | （apply の後の 0 件） |
+| `show-preset` を 6 に | 6 | 1 | どちらも `preset-6` の面だけが青、ほかの 7 つは灰色 | 0 件 |
+| `show-brightness` を 0.5 に | 6 | 0.5 | スライダーの `Value` は 0.5 と 0.5、数字は「50%」と「50%」。プリセットは 6 のまま | 0 件 |
+| 変えたまま apply し直した | 6 | 0.5 | apply は書き込み 0。apply の後の observe でも 6・0.5・「50%」・`preset-6` だけが青（設定値を既定値へ戻さない） | （apply は書き込み 0） |
+| 書く前の値へ戻した | 0 | 1 | 書く前と同じ | 0 件 |
+
+- 6 のときの撮影（`portable-panel-front-p6.jpg`・`portable-panel-fixed-p6.jpg`）でも、どちらも「全体照明」だけが青で、ほかの行も同じ
+- 「変えたまま apply し直した」は、受け入れ条件（apply し直しても設定値を既定値へ戻さない）を直接見るために足した段階。diff が 0 件の状態での apply なので、書き込みは 0。パネルの操作（実際のつかむ・押す）で値を変えた後ではない
+
+**管理の外の確かめ:** `panel-portable` の Slot を `resoloop slot set` で動かした。
+
+| 段階 | 位置 | 回転 | diff・apply |
+|---|---|---|---|
+| 宣言の初期値（apply の直後の inspect） | (−14.49565, 3.15, −15.69773) | (0.23911765, 0.36964384, −0.099045776, 0.8923992) | — |
+| 動かした（x を +1 m、回転を yaw −30°） | (−13.49565, 3.15, −15.69773) | (0, −0.25881907, 0, 0.96592593) | diff 0 件 |
+| apply（`--prune` なし） | のまま | のまま | 更新 0。元の位置へ戻らない。apply の後の diff 0 件 |
+| 宣言の初期の位置と回転へ戻した | (−14.49565, 3.15, −15.69773) | (0.23911765, 0.36964384, −0.099045776, 0.8923992) | diff 0 件 |
+
+- scale は全段階で (0.0005, 0.0005, 0.0005)
+- 一時的に書いたのは、`show-preset`・`show-brightness` の `Value` と、`panel-portable` の Slot の位置・回転だけ。すべて書く前の値へ戻し、observe・inspect・diff 0 件で確かめた。作業の最後の状態は diff 0 件、`KisarazuMegaStage` の直下の子 44 個
+
+### 確かめていないこと（後の子へ）（portable-panel）
+
+- **実機でつかむ・離す・レーザーで操作すること（利用者の確認）:** ResoniteLink ではつかめず、UIX のボタンも押せない。確かめる項目: パネルをつかんで動かせるか、面のどこからつかめるか（帯の所だけか、面のどこでもか。上の「つかむ所（portable-panel）」は Canvas の collider によると読んだだけ）、手で面をつかんだときに、指が触れたボタン・選択肢・スライダーが動かないか（帯をつかんだときと、操作の行の上をつかんだときの両方。レーザーでつかむ場合と、手を近づけてつかむ場合を分ける）、離したとき（`ReparentOnRelease` による）に元の親へ戻るか、アバターがパネル（Canvas の `Static` の collider と帯の collider）にぶつからないか、レーザーでの各操作（選択肢・スライダー・入力欄・トグル）、片方のパネルの操作でもう片方の表示が変わること。2 つのパネルの一致は、`component set` で設定値を書いて確かめただけ
+- **`show-sync`（#17）:** 2 人での操作と、2 つのパネルの同期。保存して開き直した後の `panel-portable` の位置と値、diff が 0 件か。パネルを操作して値を変えた後の再 apply の diff が 0 件で値が残るか（上の再 apply は、操作ではなく `component set` で書いた値で確かめた）。1 人がつかんでいる間に、ほかの人が操作したとき
+- **負荷（`finish`、#18）:** パネルが 2 つになり、Slot が 103・Component が 306 増えた。負荷は測っていない
+- **手に持ったときの読みやすさ:** 実寸 0.6 × 0.4 m、`Size` 22 の選択肢が約 11 mm で、30〜50 cm で読めるか。撮影の画像で判断しただけで、VR では見ていない
+- **ステージの内側からの位置:** 最初の位置が操作する人から使いやすいか、操作卓の mesh との実際の間（約 0.35 m 以上の見込み）は、計算値のままで実機では見ていない
+- **見えにくかった所（Task A の報告から）:**
+  - 帯の `NoCollision` の collider がレーザーを受けるか。受けるなら帯の所でも、`Static` の Canvas の collider と同じ Grabbable に届く
+  - `--strict` の Component の数が 1738 で、`--strict` なしの 1576 と違う理由
+  - 「ゆっくりした明滅」は `panel` と同じく 3 行に折り返し、面の上下に約 2.4 単位はみ出す見込み（上下の間隔 6 より小さいので隣の行とは重ならない計算）。撮影では読めた
+  - 撮影の画像の URL の行に実機の `show-url` の今の値が写る（画像を貼らない）
+  - 宣言に無い Component（Canvas の BoxCollider、URL の入力欄の 2 つ目の TextEditor）が 2 つあり、保存して開き直した後も diff に出ないかは確かめていない
+- **つかんでいる間の diff・apply:** つかむと Slot の親が手の側の Slot に移る。`panel-portable` もマイクスタンドと同じ形（root に Grabbable、`ReparentOnRelease` true、`managedFields` `["scale"]`、`runtimeRelocatable` なし）なので、つかんでいる間に apply すると、宣言の親（`Show`）へ戻される見込み。`relocationTransform` の既定が `local` なら、手に対する局所の位置のまま移るので、パネルが遠くへ飛ぶ見込み（未確認）。位置と回転は管理の外なので、apply し直しても戻らない。diff・apply は、誰も `panel-portable` をつかんでいないときに行う。宣言に `runtimeRelocatable` は付けていない（付けるかどうかは後の子で検討する。付けるときは、同じ Slot の管理する Component に変わらない `identityFields` が要る）
+- **手で触れて押す経路の誤操作が出たときの直し方の候補（宣言は変えていない）:** `panel-portable-canvas` の `AcceptPhysicalTouch` を false にして、レーザーだけで操作する。または Canvas の当たりからはつかめないようにして、帯だけをつかむ所にする。どちらも、利用者の実機の確認の結果で判断する
+- **この子の対象外:** 複数のユーザーが同時に操作したときの競合、操作できる人の制限、人数分の複製、インベントリへの保存と別のワールドでの利用
+
+### 後の子に持ち越すこと（portable-panel）
+
+- **`show-sync`（#17）:** diff・apply は誰も `panel-portable` をつかんでいないときに行う。diff に `Panel portable` の親の違い（`relocate`）が出たら apply しない。上の「確かめていないこと（後の子へ）（portable-panel）」の 2 人での操作・保存して開き直した後。`panel-portable` の位置は `managedFields` で管理の外なので、保存した位置が開き直した後に残るかは、このときに確かめる
+- **`finish`（#18）:** パネルが 2 つになった分の Slot・Component の数。`limits.expandedNodes` は 24000 で、宣言が超えたら `main.json` のこの値を上げる
+- **`panel` を作り直すとき:** `panel-portable` は `panel` の Component を参照しないので、独立して直せる。8 項目を変えるときは、2 つのパネルの両方を直す
+- **`console` を動かすとき:** `panel` と同じく、`panel-portable` も `console` を動かしても付いてこない（位置と回転は管理の外で、人がつかんで動かす）。動かした後は、`panel-portable` が操作卓の外接する箱と重ならないか、操作卓の局所の位置で確かめる
+- **resoloop を上げるとき:** `panel-portable` も、入っている CLI（resoloop 0.2.0）の recipe から作られる。CLI を上げたら、`panel` と同じく diff に作り直し（`recreate`）が出ないかを確かめる
