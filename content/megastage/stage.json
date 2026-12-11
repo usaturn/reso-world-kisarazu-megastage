@@ -118,7 +118,7 @@
             {
               "slot": {"key": "floor", "name": "Floor", "position": [0, 1.65, 0]},
               "components": [
-                {"key": "floor-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 0.3, "CharacterCollider": true}}
+                {"key": "floor-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 0.3, "CharacterCollider": true, "IgnoreRaycasts": true}}
               ]
             },
             {
