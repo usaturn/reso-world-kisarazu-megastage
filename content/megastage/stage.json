@@ -124,7 +124,7 @@
             {
               "slot": {"key": "stage-base", "name": "Base", "position": [0, 0.75, 0]},
               "components": [
-                {"key": "stage-base-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 1.5, "CharacterCollider": true}}
+                {"key": "stage-base-cylinder-collider", "type": "FrooxEngine.CylinderCollider", "fields": {"Radius": 25, "Height": 1.5, "CharacterCollider": true, "IgnoreRaycasts": true}}
               ]
             },
             {"$prototype": "stage-surfaces", "$with": {"key": "stage-surfaces", "name": "Stage surfaces", "position": [0, 0, 0], "rotation": [0, 0, 0, 1]}}
